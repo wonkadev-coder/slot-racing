@@ -2,5 +2,5 @@
 
 Juego de Scalextric para navegador (HTML + JavaScript, sin dependencias). Abre `index.html` para jugar.
 
-- `index.html` — versión actual: dos controles a elegir (1 dedo, gas + freno).
+- `index.html` — versión actual: dos circuitos (Circuit del Vallès y pista de prueba), dos controles (1 dedo, gas + freno) y cámara que sigue al coche con minimapa.
 - `versiones/scalextric-realista.html` — versión anterior: gatillo analógico (ruleta, barra, deslizar, escalones, pulsar) e imanes.
