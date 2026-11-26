@@ -28,6 +28,8 @@ h1{margin:0 0 4px;font-size:21px}h2{margin:0 0 10px;font-size:20px}
 .row{margin:9px 0}.row label{display:block;font-size:11px;color:#9ab;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
 .seg{display:flex;gap:6px}
 .seg button{flex:1;padding:9px 2px;border-radius:9px;border:1px solid #3c5245;background:#26352b;color:#dde;font-size:12.5px;min-height:38px}
+.seg.car{flex-wrap:wrap}.seg.car button{flex:1 0 30%;padding:7px 2px;display:flex;align-items:center;justify-content:center;gap:6px}
+.seg.car i{width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);flex:none}
 .seg button.sel{background:#e10600;border-color:#e10600;color:#fff;font-weight:700}
 .go{width:100%;margin-top:12px;padding:13px;border:0;border-radius:11px;background:#e10600;color:#fff;font-size:16px;font-weight:800}
 .go.alt{background:#33463a;margin-top:8px}
@@ -67,6 +69,8 @@ td{padding:5px 2px;border-bottom:1px solid #2c3d32}td:last-child{text-align:righ
     <div class="row"><label>Marca de frenada en la pista</label><div class="seg" data-k="aid"><button data-v="1" class="sel">Sí</button><button data-v="0">No</button></div></div>
     <div class="row"><label>Rival</label><div class="seg" data-k="diff"><button data-v="0">Fácil</button><button data-v="1" class="sel">Normal</button><button data-v="2">Difícil</button></div></div>
     <div class="row"><label>Vueltas</label><div class="seg" data-k="laps"><button data-v="3" class="sel">3</button><button data-v="5">5</button><button data-v="10">10</button></div></div>
+    <div class="row"><label>Tu coche</label><div class="seg car" data-k="car"><button data-v="0" class="sel"><i style="background:#e10600"></i>Rojo</button><button data-v="1"><i style="background:#1f6bff"></i>Azul</button><button data-v="2"><i style="background:#0d8a5f"></i>Verde</button><button data-v="3"><i style="background:#f07a10"></i>Naranja</button><button data-v="4"><i style="background:#22252b"></i>Negro</button><button data-v="5"><i style="background:#e9eaec"></i>Blanco</button></div></div>
+    <div class="row"><label>Coche rival</label><div class="seg car" data-k="rival"><button data-v="0"><i style="background:#e10600"></i>Rojo</button><button data-v="1" class="sel"><i style="background:#1f6bff"></i>Azul</button><button data-v="2"><i style="background:#0d8a5f"></i>Verde</button><button data-v="3"><i style="background:#f07a10"></i>Naranja</button><button data-v="4"><i style="background:#22252b"></i>Negro</button><button data-v="5"><i style="background:#e9eaec"></i>Blanco</button></div></div>
     <div class="row"><label>Tu carril</label><div class="seg" data-k="lane"><button data-v="0">Carril 1 (largo)</button><button data-v="1" class="sel">Carril 2 (corto)</button></div></div>
     <button class="go" id="start">Empezar carrera</button>
   </div>
@@ -134,7 +138,8 @@ function look(c,dec,m){const L=lanes[c.lane];let al=VMAX,sl=Infinity,dB=0;
   for(let d=0;d<=600;d+=8){const vl=vlimAt(L,c.s+d,m),a=Math.sqrt(vl*vl+2*dec*d);if(a<al)al=a;if(vl<c.v){const x=d-(c.v*c.v-vl*vl)/(2*dec);if(x<sl){sl=x;dB=d;}}}
   return {al,sl,dB};}
 // ---------- Estado ----------
-const opt={diff:1,laps:3,lane:1,ctrl:0,aid:1,cam:0,track:1};
+const opt={diff:1,laps:3,lane:1,ctrl:0,aid:1,cam:0,track:1,car:0,rival:1};
+const CARS=[{id:'red',name:'Rojo',col:'#e10600'},{id:'blue',name:'Azul',col:'#1f6bff'},{id:'green',name:'Verde',col:'#0d8a5f'},{id:'orange',name:'Naranja',col:'#f07a10'},{id:'black',name:'Negro',col:'#22252b'},{id:'white',name:'Blanco',col:'#e9eaec'}];
 const DIFF=[[0.78,0.90],[0.86,0.985],[0.92,1.01]];
 let cars=[],phase='menu',raceT=0,lightsT=0,lightsGo=0,finishOrder=[],resultTimer=-1,markS=null;
 const input={gas:false,brk:false};
@@ -142,7 +147,7 @@ function makeCar(lane,color,name,ai){return {lane,color,name,ai,s:0,v:0,slip:0,o
 function newMargin(c){const r=DIFF[opt.diff];c.margin=r[0]+Math.random()*(r[1]-r[0]);}
 function placeCar(c){const p=sample(lanes[c.lane],c.s);c.x=p.x;c.y=p.y;c.h=p.a;}
 function startRace(){
-  const me=makeCar(opt.lane,'#e10600','Tú',false),cpu=makeCar(1-opt.lane,'#1f6bff','CPU',true);
+  const me=makeCar(opt.lane,CARS[opt.car].col,'Tú',false),cpu=makeCar(1-opt.lane,CARS[opt.rival].col,'CPU',true);
   newMargin(cpu);cars=[me,cpu];cars.forEach(placeCar);input.gas=input.brk=false;
   finishOrder=[];raceT=0;lightsT=0;lightsGo=3.4+Math.random()*1.2;resultTimer=-1;markS=null;skids=[];smoke=[];camBlend=0;fol.init=false;snap=null;
   phase='lights';$('lights').style.display='flex';$('menu').style.display='none';$('res').style.display='none';
@@ -524,7 +529,8 @@ function carSprite(col){
 // monoplazas: imágenes de un modelo 3D fotografiado desde arriba en 64 giros con el sol del circuito (sombra incluida).
 // Se elige el giro más cercano a la dirección del coche y se corrige el resto girando la imagen unos grados.
 const F1={},F1N=64,F1C=160,F1W=64;
-for(const [col,file] of [['#e10600','cars/f1-red.png'],['#1f6bff','cars/f1-blue.png']]){const im=new Image();im.src=file;F1[col]=im;}
+// cada decoración pesa 1 MB, así que solo se descargan las que se eligen en el menú
+function loadCar(i){const k=CARS[i];if(!F1[k.col]){const im=new Image();im.src='cars/f1-'+k.id+'.png';F1[k.col]=im;}}
 const f1img=c=>{const im=F1[c.color];return im&&im.complete&&im.naturalWidth?im:null;};
 function drawShadow(c){if(f1img(c))return;ctx.save();ctx.translate(c.x+SUNX*5.5,c.y+SUNY*5.5);ctx.rotate(c.h);ctx.drawImage(shadowImg,-CAR_L-10,-CAR_W/2-14,CAR_L+28,CAR_W+28);ctx.restore();}
 function drawCar(c){
@@ -605,13 +611,16 @@ addEventListener('keydown',e=>{const m=opt.ctrl,k=e.code;if(k==='Space'||k==='Ar
 addEventListener('keyup',e=>{const m=opt.ctrl,k=e.code;if(m===0&&(k==='Space'||k==='ArrowUp'))input.gas=false;if(m===1){if(k==='ArrowUp'||k==='Space')input.gas=false;if(k==='ArrowDown')input.brk=false;}});
 function applyCtrl(){const m=opt.ctrl;$('pill').style.display=m===0?'':'none';$('bGas').style.display=$('bBrk').style.display=m===1?'':'none';
   $('help').textContent=HELP[m];input.gas=input.brk=false;held.clear();if(center)resize();}
-document.querySelectorAll('.seg').forEach(seg=>seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;seg.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');if(seg.dataset.k==='cam'){setCam(+b.dataset.v);return;}opt[seg.dataset.k]=+b.dataset.v;if(seg.dataset.k==='track')loadTrack();applyCtrl();}));
+document.querySelectorAll('.seg').forEach(seg=>seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;seg.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');if(seg.dataset.k==='cam'){setCam(+b.dataset.v);return;}opt[seg.dataset.k]=+b.dataset.v;if(seg.dataset.k==='track')loadTrack();if(seg.dataset.k==='car'||seg.dataset.k==='rival')pickCars(seg.dataset.k);applyCtrl();}));
 $('start').onclick=()=>{initAudio();startRace();};$('again').onclick=startRace;
 $('toMenu').onclick=()=>{$('res').style.display='none';$('menu').style.display='flex';phase='menu';};
 $('camBtn').onclick=()=>{setCam((opt.cam+1)%3);toast(CAMN[opt.cam]);};
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';};
 addEventListener('resize',resize);
 // ---------- Bucle ----------
+// los dos coches no pueden llevar la misma decoración: si coinciden, se cambia el que no se acaba de tocar
+function pickCars(k){const o=k==='car'?'rival':'car';if(opt.car===opt.rival){opt[o]=(opt[k]+1)%CARS.length;document.querySelectorAll('[data-k='+o+'] button').forEach(b=>b.classList.toggle('sel',+b.dataset.v===opt[o]));}loadCar(opt.car);loadCar(opt.rival);}
+loadCar(0);loadCar(1);
 function loadTrack(){cars=[];buildTrack();computeBounds();buildScenery();renderTrack();}
 buildPatterns();loadTrack();applyCtrl();
 function tick(dt){
