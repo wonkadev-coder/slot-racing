@@ -38,17 +38,12 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 td{padding:5px 2px;border-bottom:1px solid #2c3d32}td:last-child{text-align:right}
 #camBtn{top:48px}#quit{top:88px}
 #mute{top:8px}
-.lc{position:absolute;top:44%;width:76px;height:76px;border-radius:20px;font-size:28px;color:#fff;background:rgba(20,40,80,.6);border:2px solid rgba(140,180,255,.55);z-index:3;touch-action:none;transition:opacity .3s}
-#lcL{left:10px}#lcR{right:10px}.lc.zn{background:rgba(31,107,255,.75);border-color:#cfe0ff;box-shadow:0 0 0 3px rgba(80,150,255,.45),0 0 20px #2f7bff;animation:lcp .7s infinite alternate}.lc.on{background:#ffe14a;border-color:#fff;color:#111}
-#lg{position:absolute;left:0;right:0;bottom:0;height:34%;z-index:2;pointer-events:none;display:none}
+#lg{position:absolute;left:0;right:0;bottom:0;height:34%;z-index:2;pointer-events:none;display:flex}
 #lg div{flex:1;border-left:1.5px solid rgba(255,255,255,.3);display:flex;align-items:flex-end;justify-content:center;padding-bottom:58px;border-bottom:5px solid transparent}
-#lg div:first-child{border-left:0}#lg b{font-size:15px;color:rgba(255,255,255,.65)}
+#lg div:first-child{border-left:0}#lg b{font-size:13px;letter-spacing:.04em;color:rgba(255,255,255,.65)}
 #lg div.cur{border-bottom-color:#fff}#lg div.cur b{color:#fff}#lg div.tgt{background:linear-gradient(to top,rgba(47,123,255,.5),rgba(47,123,255,0));border-bottom-color:#2f7bff}#lg div.tgt b{color:#cfe0ff}
 #lg.bar{z-index:4;border-radius:24px;overflow:hidden}#lg.bar div{padding-bottom:6px;border-left-color:rgba(255,255,255,.35)}
 #bGas.bar{right:10px}
-#l4{position:absolute;left:50%;transform:translateX(-50%);bottom:76px;z-index:3;display:none;gap:8px}
-#l4 button{width:62px;height:58px;border-radius:16px;font-size:20px;font-weight:800;color:#fff;background:rgba(20,40,80,.6);border:2px solid rgba(140,180,255,.5);touch-action:none}
-#l4 button.cur{background:rgba(255,255,255,.9);color:#111;border-color:#fff}#l4 button.tgt{background:#1f6bff;border-color:#cfe0ff;box-shadow:0 0 16px #2f7bff}
 @keyframes lcp{from{transform:scale(1)}to{transform:scale(1.07)}}
 #zone{position:absolute;left:50%;transform:translateX(-50%);bottom:150px;z-index:2;pointer-events:none;background:rgba(20,30,50,.8);color:#cfe0ff;font-size:12px;font-weight:800;letter-spacing:.04em;border-radius:8px;padding:5px 11px;visibility:hidden;white-space:nowrap;top:150px;bottom:auto}
 #zone.in{background:#1f6bff;color:#fff;font-size:14px;box-shadow:0 0 16px #2f7bff}
@@ -73,17 +68,17 @@ td{padding:5px 2px;border-bottom:1px solid #2c3d32}td:last-child{text-align:righ
 <div id="lights"><i></i><i></i><i></i><i></i><i></i></div>
 <div id="toast"></div>
 <div id="pill"></div>
-<button class="lc" id="lcL" aria-label="Carril izquierdo">◀</button><button class="lc" id="lcR" aria-label="Carril derecho">▶</button><div id="lg"><div data-l="0"><b>1</b></div><div data-l="1"><b>2</b></div><div data-l="2"><b>3</b></div><div data-l="3"><b>4</b></div></div><div id="l4"><button data-l="0">1</button><button data-l="1">2</button><button data-l="2">3</button><button data-l="3">4</button></div><div id="zone">ZONA DE CAMBIO</div><div id="tower"></div>
+<div id="lg"></div><div id="zone">ZONA DE CAMBIO</div><div id="tower"></div>
 <button class="cb" id="bBrk">FRENO</button><button class="cb" id="bGas">GAS</button>
 <button id="mute">🔊</button><button id="camBtn" aria-label="Cambiar cámara">🎥</button><button id="quit" aria-label="Salir al menú">✕</button>
 
 <div class="ov" id="menu">
   <div class="card">
     <h1>🏁 Slot Racing · prueba de controles</h1>
-    <p class="sub">Carrera de 20 coches en cuatro carriles. Se cambia de carril en las zonas azules de las rectas, si hay hueco. Los rivales conducen con el mismo control que tú.</p>
+    <p class="sub">Carrera de 20 coches. Se cambia de carril en las zonas azules de las rectas, si hay hueco. Los rivales conducen con el mismo control que tú.</p>
     <div class="row"><label>Circuito</label><div class="seg" data-k="track"><button data-v="1" class="sel">Circuit del Vallès</button><button data-v="0">Pista de prueba</button></div></div>
     <div class="row"><label>Modo</label><div class="seg" data-k="solo"><button data-v="0" class="sel">Carrera · 20 coches</button><button data-v="1">Prueba libre · tú solo</button></div></div>
-    <div class="row"><label>Cambio de carril (a prueba)</label><div class="seg" data-k="lc"><button data-v="0" class="sel">El dedo elige</button><button data-v="1">Botones ◀ ▶</button><button data-v="2">Cuatro botones</button></div></div>
+    <div class="row"><label>Carriles (a prueba)</label><div class="seg" data-k="nl"><button data-v="3" class="sel">3 carriles</button><button data-v="4">4 carriles</button></div></div>
     <div class="row"><label>Control</label><div class="seg" data-k="ctrl"><button data-v="0" class="sel">1 dedo</button><button data-v="1">Gas + freno</button></div>
     <div class="help" id="help"></div></div>
     <div class="row"><label>Cámara</label><div class="seg" data-k="cam"><button data-v="0" class="sel">Sigue · girada</button><button data-v="1">Sigue · fija</button><button data-v="2">Completa</button></div></div>
@@ -112,7 +107,9 @@ const VMAX=300,AMAX=360,ACC=2.2;
 const REL1=300,FLOOR=VMAX*0.37;       // 1 dedo: retención al soltar y velocidad mínima de crucero
 const COAST=60,BRK2=480;                   // gas+freno: inercia y freno
 const DEC=[REL1,BRK2];
-const LSP=19,LAT=[-28.5,-9.5,9.5,28.5],TRACK_W=92,CAR_L=36,CAR_W=17; // cuatro carriles separados 19 u
+const LSP=19,CAR_L=36,CAR_W=17;let NL=3,LAT=[-19,0,19],TRACK_W=74;   // carriles separados 19 u; se puede elegir entre 3 y 4
+function setLanes(n){NL=n;LAT=n===3?[-19,0,19]:[-28.5,-9.5,9.5,28.5];TRACK_W=n===3?74:92;}
+const gridLane=k=>k%2?2:NL===3?0:1;                        // columnas de la parrilla
 const NCARS=20,CLEN=38,GRID0=14,GRIDSP=30;            // coches, largo de coche para el tráfico y parrilla
 // ---------- Trazado ----------
 const TRACKS=[{name:'Pista de prueba',sc:1.6,sm:40,pts:[[100,300],[150,120],[350,80],[500,150],[555,320],[665,335],[720,160],[880,110],[940,300],[860,480],[650,520],[450,455],[300,520],[140,480]]},
@@ -164,7 +161,7 @@ function look(c,dec,m){const lat=LAT[c.lane];let al=VMAX,sl=Infinity,dB=0;
   return {al,sl,dB};}
 const wrapS=d=>{const L=center.len;d=((d%L)+L)%L;return d>L/2?d-L:d;};
 // ---------- Estado ----------
-const opt={diff:1,laps:3,ctrl:0,aid:1,cam:0,track:1,car:0,grid:9,solo:0,lc:0};
+const opt={diff:1,laps:3,ctrl:0,aid:1,cam:0,track:1,car:0,grid:9,solo:0,nl:3};
 // diez equipos de dos coches; el tuyo lleva la decoración que elijas
 const CARS=[{id:'silver',name:'Plata y rojo',col:'#c3c8cf'},{id:'red',name:'Rojo',col:'#e10600'},{id:'blue',name:'Azul',col:'#1f6bff'},{id:'green',name:'Verde',col:'#0d8a5f'},{id:'orange',name:'Naranja',col:'#f07a10'},{id:'black',name:'Negro',col:'#22252b'},{id:'white',name:'Blanco',col:'#e9eaec'},{id:'yellow',name:'Amarillo',col:'#f2c40f'},{id:'cyan',name:'Turquesa',col:'#12b5c9'},{id:'purple',name:'Morado',col:'#8e44d6'}];
 const DRIVERS=['Arlandis','Bertrán','Colomer','Dorval','Esquivel','Ferriol','Garmendia','Hask','Ibarrola','Jorba','Kessel','Lindqvist','Moraga','Novak','Orriols','Pallarés','Quintero','Rasmus','Soler'];
@@ -181,7 +178,7 @@ function startRace(){
   for(let i=0;i<(opt.solo?0:NCARS-1);i++){const c=makeCar(liv[Math.floor((i+1)/2)],DRIVERS[i],true);c.skill=r[0]+(r[1]-r[0])*Math.random();c.react=0.08+Math.random()*0.3;newMargin(c);ai.push(c);}
   // parrilla: los rápidos delante, tú en el puesto elegido; dos columnas escalonadas en los carriles centrales
   ai.sort((a,b)=>b.skill-a.skill);const g=ai.slice();g.splice(Math.min(opt.grid,g.length),0,me);
-  g.forEach((c,k)=>{c.lane=k%2?2:1;c.lat=LAT[c.lane];c.s=center.len-GRID0-k*GRIDSP;placeCar(c);});
+  g.forEach((c,k)=>{c.lane=gridLane(k);c.lat=LAT[c.lane];c.s=center.len-GRID0-k*GRIDSP;placeCar(c);});
   cars=[me,...ai];input.gas=input.brk=false;
   finishOrder=[];raceT=0;lightsT=0;lightsGo=3.4+Math.random()*1.2;resultTimer=-1;markS=null;skids=[];smoke=[];camBlend=0;fol.init=false;snap=null;
   phase='lights';$('lights').style.display='flex';$('menu').style.display='none';$('res').style.display='none';
@@ -201,7 +198,7 @@ function laneFree(c,l,ahead){for(const o of cars){if(o===c||o.state!=='slot'||o.
 function rejoinOK(c){for(const o of cars){if(o===c||o.state!=='slot'||o.done||o.lane!==c.lane)continue;const d=wrapS(o.s-c.offS);if(d>-CLEN*4&&d<CLEN*1.5)return false;}return true;}
 // la IA pide cambiar de carril cuando el de delante le estorba y hay hueco al lado; el cambio se hace al llegar a una zona
 function aiTraffic(c){const o=c.ahead;if(!o||c.want||c.chg||c.gapA>120)return;
-  if(o.v<c.al-25||o.v<c.v-10){const ops=[c.lane-1,c.lane+1].filter(l=>l>=0&&l<4&&laneFree(c,l,150));if(ops.length){c.want=ops[Math.floor(Math.random()*ops.length)]-c.lane;c.wantT=5;}}}
+  if(o.v<c.al-25||o.v<c.v-10){const ops=[c.lane-1,c.lane+1].filter(l=>l>=0&&l<NL&&laneFree(c,l,150));if(ops.length){c.want=ops[Math.floor(Math.random()*ops.length)]-c.lane;c.wantT=5;}}}
 // quién va delante de quién en cada carril: rebufo, toques y que nadie atraviese a nadie
 function pairs(){
   for(const c of cars){c.ahead=null;c.gapA=1e9;}
@@ -249,7 +246,7 @@ function stepCar(c,dt){
     const slipT=Math.sign(kl)*(Math.max(0,(load-0.6)/0.4)*0.25+(c.sliding?0.35:0));
     c.slip+=(slipT-c.slip)*(1-Math.exp(-9*dt));
     // cambio de carril: solo en zona y con hueco; si no, la petición espera unos segundos y caduca
-    if(c.want){c.wantT-=dt;const l=c.lane+c.want;if(l<0||l>3||c.wantT<=0)c.want=0;else if(!c.chg&&center.zone[i]&&laneFree(c,l,CLEN*1.3)){c.lane=l;c.chg=c.want;c.want=0;}}
+    if(c.want){c.wantT-=dt;const l=c.lane+c.want;if(l<0||l>=NL||c.wantT<=0)c.want=0;else if(!c.chg&&center.zone[i]&&laneFree(c,l,CLEN*1.3)){c.lane=l;c.chg=c.want;c.want=0;}}
     if(c.chg){const tg=LAT[c.lane],st=Math.max(c.v,160)*dt*0.16;if(Math.abs(tg-c.lat)<=st){c.lat=tg;c.chg=0;}else c.lat+=Math.sign(tg-c.lat)*st;}
     c.s+=c.v*dt/(1-k*c.lat);
     if(c.s>=center.len){c.s-=center.len;if(racing)onLine(c);}
@@ -420,7 +417,7 @@ function buildScenery(){
   const inField=(x,y)=>{const i=Math.floor((x-fx0)/FS),j=Math.floor((y-fy0)/FS);return i>=0&&j>=0&&i<fw&&j<fh&&fgrid[j*fw+i];};
   // marcas de goma permanentes a la entrada y salida de cada curva, y público en una de cada dos escapatorias
   const marks=[],mr=rng(4242+opt.track),specM=new Uint8Array(n);let run=0;
-  for(let i=0;i<n;i++)if(kerb[i]&&!kerb[(i-1+n)%n]){let len=0;while(kerb[(i+len)%n]&&len<n)len++;for(let q=0;q<6;q++){const l=18+(mr()*46|0),i0=(i-30+((mr()*(len+20))|0)+n)%n;marks.push({i0,l,o:LAT[(mr()*4)|0]+(mr()-0.5)*14,a:0.07+mr()*0.15,w:1.8+mr()*1.5});}}
+  for(let i=0;i<n;i++)if(kerb[i]&&!kerb[(i-1+n)%n]){let len=0;while(kerb[(i+len)%n]&&len<n)len++;for(let q=0;q<6;q++){const l=18+(mr()*46|0),i0=(i-30+((mr()*(len+20))|0)+n)%n;marks.push({i0,l,o:LAT[(mr()*NL)|0]+(mr()-0.5)*14,a:0.07+mr()*0.15,w:1.8+mr()*1.5});}}
   for(let i=0;i<n;i++){if(grav[i]&&!grav[(i-1+n)%n])run++;if(grav[i]&&run%2===0&&!inSt[i])specM[i]=1;}
   // árboles: en arboledas (según un ruido de baja frecuencia) y lejos del asfalto; siempre igual para cada circuito
   const cell=80,M=560,gw=Math.ceil((bounds.x1-bounds.x0+2*M)/cell),gh=Math.ceil((bounds.y1-bounds.y0+2*M)/cell),occ=new Uint8Array(gw*gh),ox=bounds.x0-M,oy=bounds.y0-M;
@@ -484,7 +481,7 @@ function buildStraight(){
   // parrilla de salida pintada en el asfalto
   boxes.sort((p,q)=>p.z-q.z);
   c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1.1;c.beginPath();
-  for(let k=0;k<NCARS;k++){const x=T.x0-GRID0+7-k*GRIDSP,y=LAT[k%2?2:1];if(x<30)break;c.moveTo(x-9,y-8);c.lineTo(x,y-8);c.lineTo(x,y+8);c.lineTo(x-9,y+8);}c.stroke();
+  for(let k=0;k<NCARS;k++){const x=T.x0-GRID0+7-k*GRIDSP,y=LAT[gridLane(k)];if(x<30)break;c.moveTo(x-9,y-8);c.lineTo(x,y-8);c.lineTo(x,y+8);c.lineTo(x-9,y+8);}c.stroke();
 }
 function drawTrack(c,V){
   const {cx,cy,nx,ny,n}=center,S=scn,runs=V.runs,hw=TRACK_W/2,sd=S.side;
@@ -646,14 +643,13 @@ function hud(){
   $('bGrip').style.width=Math.min(100,g/1.5*100)+'%';$('bGrip').style.background=sl?'#ff3b30':g>0.8?'#ffcc00':'#3ad16b';
   if(sl&&navigator.vibrate&&!me.vib){me.vib=true;try{navigator.vibrate(60);}catch(e){}}if(g<0.85)me.vib=false;
   const m=opt.ctrl,P=$('pill');
-  if(m===0){P.textContent=input.gas?'GAS':opt.lc===0?'PULSA SOBRE EL CARRIL QUE QUIERAS':'MANTÉN PULSADO PARA ACELERAR';P.className=input.gas?'on':'';}
+  if(m===0){P.textContent=input.gas?'GAS':'PULSA SOBRE EL CARRIL QUE QUIERAS';P.className=input.gas?'on':'';}
   $('bGas').classList.toggle('on',input.gas);$('bBrk').classList.toggle('on',input.brk);
   const racing=phase==='race'&&me.state==='slot'&&!me.done,inZ=racing&&center.zone[idxAt(center,me.s)[0]];
   const ZE=$('zone');let zd=-1;if(racing&&!inZ){const i0=idxAt(center,me.s)[0];for(let d=4;d<220;d+=4)if(center.zone[(i0+d)%center.n]){zd=d*2;break;}}
   ZE.style.visibility=inZ||zd>0||(racing&&me.want)?'visible':'hidden';ZE.className=inZ?'in':'';
-  ZE.textContent=inZ?(me.want?'CAMBIANDO EN CUANTO HAYA HUECO':'ZONA DE CAMBIO  ◀ ▶'):me.want?'Cambio a la '+(me.want<0?'izquierda':'derecha')+' pedido'+(zd>0?' · zona en '+Math.round(zd/3.7)+' m':''):'Zona de cambio en '+Math.round(zd/3.7)+' m';
-  for(const [id,d] of [['lcL',-1],['lcR',1]]){const B=$(id),ok=racing&&me.lane+d>=0&&me.lane+d<4;B.classList.toggle('on',me.want===d);B.classList.toggle('zn',!!inZ&&ok);B.style.opacity=phase==='race'||phase==='lights'?(ok?(inZ?1:0.6):0.25):0;}
-  if(opt.lc!==1){const tg=me.tgt!=null?me.tgt:me.lane;for(const q of document.querySelectorAll('#lg div,#l4 button')){const l=+q.dataset.l;q.classList.toggle('cur',l===me.lane);q.classList.toggle('tgt',l===tg&&tg!==me.lane);}}
+  ZE.textContent=inZ?(me.want?'CAMBIANDO EN CUANTO HAYA HUECO':'ZONA DE CAMBIO'):me.want?'Cambio a la '+(me.want<0?'izquierda':'derecha')+' pedido'+(zd>0?' · zona en '+Math.round(zd/3.7)+' m':''):'Zona de cambio en '+Math.round(zd/3.7)+' m';
+  {const tg=me.tgt!=null?me.tgt:me.lane;for(const q of document.querySelectorAll('#lg div')){const l=+q.dataset.l;q.classList.toggle('cur',l===me.lane);q.classList.toggle('tgt',l===tg&&tg!==me.lane);}}
   markS=null;
   if(opt.aid&&racing){const lk=look(me,DEC[m],0.95);if(lk.sl>0&&lk.sl<420)markS=me.s+lk.sl;}
   const lit=phase==='lights'?Math.min(5,Math.floor(lightsT/0.68)):0;
@@ -681,50 +677,36 @@ function crashSound(){if(!AC||muted)return;const n=AC.sampleRate*0.25,b=AC.creat
 const NAMES=['1 dedo','Gas + freno'];
 const HELP=['Mantén un dedo en cualquier punto de la pantalla para acelerar a fondo. Al soltar, el coche frena solo hasta una velocidad de crucero lenta y la mantiene. Teclado: Espacio y ← →.',
  'Pulgar derecho en GAS, pulgar izquierdo en FRENO. Sin tocar nada, el coche sigue rodando por inercia y casi no pierde velocidad. Teclado: ↑ gas, ↓ freno, ← →.'];
-// Tres formas de cambiar de carril (opt.lc), para probar cuál es más cómoda:
-//  0 · el dedo elige el carril: la pantalla (o la barra de gas) se divide en cuatro franjas y el coche va a la que pisas
-//  1 · botones ◀ ▶ a media altura, un carril cada vez
-//  2 · cuatro botones, uno por carril
-// En 0 y 2 se guarda el carril de destino (me.tgt) y el coche va saltando hacia él en las zonas de cambio.
-const laneAtX=(x,l,w)=>Math.max(0,Math.min(3,Math.floor((x-l)/w*4)));
-function setTgt(l){if(!me||phase!=='race'||me.done)return;me.tgt=Math.max(0,Math.min(3,l));}
-function lane(d){if(!me||phase!=='race'||me.state!=='slot'||me.done)return;
-  if(opt.lc!==1){setTgt((me.tgt!=null?me.tgt:me.lane)+d);return;}
-  const l=me.lane+d;if(l<0||l>3){toast('No hay más carriles a ese lado');return;}
-  if(me.want===-d){me.want=0;toast('Cambio cancelado');return;}
-  me.want=d;me.wantT=40;if(!center.zone[idxAt(center,me.s)[0]])toast('Cambio pedido: se hará en la próxima zona azul');}
+// Cambio de carril: la pantalla (o la barra de gas) se divide en una franja por carril y el coche va a la que pisas.
+// Se guarda el carril de destino (me.tgt) y el coche salta hacia él en las zonas de cambio.
+const laneAtX=(x,l,w)=>Math.max(0,Math.min(NL-1,Math.floor((x-l)/w*NL)));
+function setTgt(l){if(!me||phase!=='race'||me.done)return;me.tgt=Math.max(0,Math.min(NL-1,l));}
+function lane(d){if(me&&phase==='race'&&me.state==='slot')setTgt((me.tgt!=null?me.tgt:me.lane)+d);}   // teclado
 const padEl=$('pad'),held=new Map();
 padEl.addEventListener('pointerdown',e=>{initAudio();
-  if(opt.ctrl===0&&!held.size){held.set(e.pointerId,e.clientX);padEl.setPointerCapture(e.pointerId);input.gas=true;if(opt.lc===0)setTgt(laneAtX(e.clientX,0,innerWidth));}
-  else if(opt.lc===1)lane(e.clientX<innerWidth/2?-1:1);e.preventDefault();});
-padEl.addEventListener('pointermove',e=>{if(opt.ctrl!==0||!held.has(e.pointerId))return;
-  if(opt.lc===0)setTgt(laneAtX(e.clientX,0,innerWidth));
-  else if(opt.lc===1){const dx=e.clientX-held.get(e.pointerId);if(Math.abs(dx)>46){lane(Math.sign(dx));held.set(e.pointerId,e.clientX);}}});
+  if(opt.ctrl===0&&!held.size){held.set(e.pointerId,e.clientX);padEl.setPointerCapture(e.pointerId);input.gas=true;setTgt(laneAtX(e.clientX,0,innerWidth));}e.preventDefault();});
+padEl.addEventListener('pointermove',e=>{if(opt.ctrl===0&&held.has(e.pointerId))setTgt(laneAtX(e.clientX,0,innerWidth));});
 const padRel=e=>{held.delete(e.pointerId);if(opt.ctrl===0&&!held.size)input.gas=false;};
 padEl.addEventListener('pointerup',padRel);padEl.addEventListener('pointercancel',padRel);
-function hold(id,key){const el=$(id);let pid=null,x0=0;
-  const pick=e=>{if(key==='gas'&&opt.lc===0){const r=el.getBoundingClientRect();setTgt(laneAtX(e.clientX,r.left,r.width));}};
-  el.addEventListener('pointerdown',e=>{initAudio();pid=e.pointerId;x0=e.clientX;el.setPointerCapture(pid);input[key]=true;pick(e);e.preventDefault();});
-  el.addEventListener('pointermove',e=>{if(pid!==e.pointerId)return;pick(e);if(opt.lc===1){const dx=e.clientX-x0;if(Math.abs(dx)>42){lane(Math.sign(dx));x0=e.clientX;}}});
+function hold(id,key){const el=$(id);let pid=null;
+  const pick=e=>{if(key==='gas'){const r=el.getBoundingClientRect();setTgt(laneAtX(e.clientX,r.left,r.width));}};
+  el.addEventListener('pointerdown',e=>{initAudio();pid=e.pointerId;el.setPointerCapture(pid);input[key]=true;pick(e);e.preventDefault();});
+  el.addEventListener('pointermove',e=>{if(pid===e.pointerId)pick(e);});
   const r=e=>{if(pid===e.pointerId){pid=null;input[key]=false;}};el.addEventListener('pointerup',r);el.addEventListener('pointercancel',r);}
 hold('bGas','gas');hold('bBrk','brk');
-document.querySelectorAll('#l4 button').forEach(b=>b.addEventListener('pointerdown',e=>{initAudio();setTgt(+b.dataset.l);e.preventDefault();e.stopPropagation();}));
-$('lcL').addEventListener('pointerdown',e=>{initAudio();lane(-1);e.preventDefault();e.stopPropagation();});$('lcR').addEventListener('pointerdown',e=>{initAudio();lane(1);e.preventDefault();e.stopPropagation();});
 addEventListener('keydown',e=>{const m=opt.ctrl,k=e.code;if(k==='Space'||k.startsWith('Arrow'))e.preventDefault();if(e.repeat)return;
   if(k==='ArrowLeft')lane(-1);if(k==='ArrowRight')lane(1);
   if(m===0&&(k==='Space'||k==='ArrowUp'))input.gas=true;
   if(m===1){if(k==='ArrowUp'||k==='Space')input.gas=true;if(k==='ArrowDown')input.brk=true;}});
 addEventListener('keyup',e=>{const m=opt.ctrl,k=e.code;if(m===0&&(k==='Space'||k==='ArrowUp'))input.gas=false;if(m===1){if(k==='ArrowUp'||k==='Space')input.gas=false;if(k==='ArrowDown')input.brk=false;}});
-const LCHELP=['Cambio de carril: la pantalla se divide en cuatro franjas, una por carril. Acelera con el dedo sobre la franja del carril al que quieras ir y deslízalo a otra para cambiar; el coche se mueve al llegar a una zona azul.',
- 'Cambio de carril: botones ◀ ▶ a media altura, un carril cada vez. También vale tocar la pista con otro dedo en el lado al que quieras ir.',
- 'Cambio de carril: cuatro botones, uno por carril. Toca el carril al que quieras ir y el coche irá saltando hasta él en las zonas azules.'];
-function applyCtrl(){const m=opt.ctrl,L=opt.lc,G=$('bGas'),lg=$('lg');$('pill').style.display=m===0?'':'none';G.style.display=$('bBrk').style.display=m===1?'':'none';
-  $('lcL').style.display=$('lcR').style.display=L===1?'':'none';$('l4').style.display=L===2?'flex':'none';lg.style.display=L===0?'flex':'none';$('l4').style.bottom=(m===1?140:76)+'px';
-  // con "el dedo elige el carril" y pedales, el gas pasa a ser una barra ancha con las cuatro franjas
-  const bar=L===0&&m===1;G.style.left=bar?'calc(132px + 4%)':'';G.style.width=bar?'auto':'';G.classList.toggle('bar',bar);
+const LCHELP='Cambio de carril: la pantalla se divide en una franja por carril. Acelera con el dedo sobre la franja del carril al que quieras ir y deslízalo a otra para cambiar; el coche se mueve al llegar a una zona azul.';
+function applyCtrl(){const m=opt.ctrl,G=$('bGas'),lg=$('lg');$('pill').style.display=m===0?'':'none';G.style.display=$('bBrk').style.display=m===1?'':'none';
+  // con pedales, el gas es una barra ancha con las franjas de carril y el freno queda a la izquierda
+  const bar=m===1;G.style.left=bar?'calc(132px + 4%)':'';G.style.width=bar?'auto':'';G.classList.toggle('bar',bar);
+  lg.innerHTML=LAT.map((_,i)=>'<div data-l="'+i+'"><b>'+(NL===3?['IZQ','CENTRO','DCHA'][i]:i+1)+'</b></div>').join('');
   lg.style.left=bar?'calc(132px + 4%)':'0';lg.style.right=bar?'10px':'0';lg.style.bottom=bar?'16px':'0';lg.style.height=bar?'112px':'34%';lg.classList.toggle('bar',bar);
-  $('help').textContent=HELP[m]+' '+LCHELP[L];input.gas=input.brk=false;held.clear();if(me)me.tgt=null;if(center)resize();}
-document.querySelectorAll('.seg').forEach(seg=>seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;seg.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');if(seg.dataset.k==='cam'){setCam(+b.dataset.v);return;}opt[seg.dataset.k]=+b.dataset.v;if(seg.dataset.k==='track')loadTrack();applyCtrl();}));
+  $('help').textContent=HELP[m]+' '+LCHELP;input.gas=input.brk=false;held.clear();if(me)me.tgt=null;if(center)resize();}
+document.querySelectorAll('.seg').forEach(seg=>seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;seg.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');if(seg.dataset.k==='cam'){setCam(+b.dataset.v);return;}opt[seg.dataset.k]=+b.dataset.v;if(seg.dataset.k==='nl'){setLanes(opt.nl);loadTrack();}if(seg.dataset.k==='track')loadTrack();applyCtrl();}));
 $('start').onclick=()=>{initAudio();startRace();};$('again').onclick=startRace;
 const toMenu=()=>{$('res').style.display='none';$('lights').style.display='none';$('tower').style.display='none';$('zone').style.visibility='hidden';$('menu').style.display='flex';phase='menu';resultTimer=-1;input.gas=input.brk=false;};
 $('toMenu').onclick=toMenu;$('quit').onclick=toMenu;
