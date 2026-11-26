@@ -785,11 +785,11 @@ function goRace(){initAudio();show('Race');applyCtrl();startRace();}
 // ---- Trayectoria
 // Categorías: kv multiplica la velocidad punta de todos los coches; sk es el rango de habilidad de los rivales.
 const NR=6,PTS=[25,18,15,12,10,8,6,4,2,1];
-const CATS={kart:{name:'Karting',cls:2,kv:1,sk:[0.80,0.95],next:['promo'],info:'Donde empieza todo'},promo:{name:'Fórmula de promoción',cls:0,kv:0.86,sk:[0.83,0.97],next:['gp','gt'],info:'Tu primer monoplaza'},
+const CATS={kart:{name:'Karting',cls:2,kv:1,sk:[0.74,0.94],next:['promo'],info:'Donde empieza todo'},promo:{name:'Fórmula de promoción',cls:0,kv:0.86,sk:[0.78,0.96],next:['gp','gt'],info:'Tu primer monoplaza'},
  gp:{name:'Fórmula GP',cls:0,kv:1,sk:[0.86,1.0],next:[],info:'La cima de los monoplazas'},gt:{name:'GT',cls:1,kv:1,sk:[0.86,1.0],next:[],info:'Resistencia y turismos'}};
 const UPS=[['m','Motor','Más velocidad punta en las rectas'],['a','Agarre','Paso por curva más rápido'],['f','Frenos','Frenas más tarde']];
 let SV=null;
-const perf=()=>({kv:0.985+0.008*SV.up.m,ka:0.97+0.02*SV.up.a,kb:0.92+0.05*SV.up.f});  // el coche empieza algo por debajo de la media
+const perf=()=>({kv:1+0.006*SV.up.m,ka:1+0.015*SV.up.a,kb:1+0.04*SV.up.f});  // sin mejoras, tu coche es igual que el de los rivales
 const calendar=r=>({track:(r+1)%TRACKS.length});
 function newSeason(cat,keep){const c=CATS[cat];SV.cat=cat;SV.race=0;SV.pts=new Array(NCARS).fill(0);SV.sk=DRIVERS.map(()=>+(c.sk[0]+(c.sk[1]-c.sk[0])*Math.random()).toFixed(3));if(!keep){SV.up={m:0,a:0,f:0};SV.dev=2;}SV.last=null;}
 function standing(){return SV.pts.map((p,i)=>({i,p,name:i?DRIVERS[i-1]:SV.name,liv:i?rivalLiv(i-1):SV.liv})).sort((a,b)=>b.p-a.p||a.i-b.i);}
