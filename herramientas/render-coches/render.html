@@ -56,8 +56,23 @@ f4:`int cls(vec3 p){float x=p.x,y=p.y,z=p.z,az=abs(z);
   if(x<-16.4&&az<1.5)return 1;                                                        // punta del morro
   if(x>-1.&&x<10.&&az>4.1&&az<5.0&&y>-1.)return 1;                                    // franja sobre los pontones
   return 0;}
+`,
+indy:`int cls(vec3 p){float x=p.x,y=p.y,z=p.z,az=abs(z);
+  {float d=length(vec2(x+10.1,y+2.16));if(az>6.5&&d<3.05)return d<1.9?4:3;}
+  {float d=length(vec2(x-15.0,y+2.16));if(az>5.5&&d<3.15)return d<2.0?4:3;}
+  if(length(vec3(x-1.1,y-2.4,z))<1.3)return (x<0.7&&y>2.1&&y<2.9&&az<0.9)?8:5;        // casco y visera
+  {float e=pow((x-0.9)/3.9,2.)+pow(z/2.45,2.);if(e<1.&&y>0.7)return e<0.72?7:2;}       // habitáculo y marco del parabrisas
+  if(y<-3.7)return 2;                                                                 // suelo
+  if(x>13.8&&y>2.0)return 1;                                                          // alerón trasero
+  if(x>16.2&&az<2.2)return 10;                                                        // caja de cambios
+  if(x>12.6&&az>1.9&&az<5.6&&y<0.6)return 2;                                          // suspensión trasera
+  if(x<-14.0&&az>1.3)return az>8.3?0:1;                                               // alerón delantero
+  if(x>-12.6&&x<-5.2&&az>1.6+(x+12.6)*0.14)return 2;                                  // suspensión delantera
+  if(x>5.0&&x<7.2&&az<1.1&&y>2.6)return 1;                                            // arco antivuelco
+  if(az<0.7&&y>0.&&(x<-5.0||x>7.2))return 1;                                          // franja central
+  return 0;}
 `};
-const MODELS={f4:{sc:16.5,ao:[38,19]},f1:{sc:18.5,ao:[42,21]},kart:{sc:12.5,ao:[28,18]},gt:{sc:17.5,ao:[38,19]}},MD=MODELS[QM];
+const MODELS={indy:{sc:18.5,ao:[42,22]},f4:{sc:16.5,ao:[38,19]},f1:{sc:18.5,ao:[42,21]},kart:{sc:12.5,ao:[28,18]},gt:{sc:17.5,ao:[38,19]}},MD=MODELS[QM];
 const GLSL=`
 varying vec3 vMP;uniform vec3 uBody,uAcc,uHelm,uAccE;uniform vec4 uBodyP;uniform float uSilver;
 int wheel(float x,float y,float az,float xc,float yc,float r,float zi,float zo){

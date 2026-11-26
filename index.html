@@ -281,7 +281,8 @@ const opt={diff:1,laps:3,ctrl:0,aid:1,cam:0,track:1,car:0,grid:9,solo:0,nl:3,cls
 const CLASSES=[{id:'f1',name:'Fórmula GP',vmax:300,amax:360,off:13,clen:38,tail:[30.4,0],sk:[25.5,6.3]},
  {id:'gt',name:'GT',vmax:265,amax:330,off:12,clen:37,tail:[28.2,5.2],sk:[20.6,6.3]},
  {id:'kart',name:'Kart',vmax:200,amax:330,off:8,clen:27,tail:null,sk:[15.6,5.8]},
- {id:'f4',name:'Promoción',vmax:258,amax:345,off:11,clen:34,tail:[26.5,0],sk:[22.7,5.8]}];
+ {id:'f4',name:'Promoción',vmax:258,amax:345,off:11,clen:34,tail:[26.5,0],sk:[22.7,5.8]},
+ {id:'indy',name:'América',vmax:292,amax:345,off:13,clen:38,tail:[30.6,0],sk:[26.9,6.8]}];
 let KL=CLASSES[0];
 function setClass(i,kv){opt.cls=i;KL=CLASSES[i];VMAX=KL.vmax*(kv||1);AMAX=KL.amax;FLOOR=VMAX*0.37;CLEN=KL.clen;CARS.forEach((_,j)=>loadCar(j));}
 // diez equipos de dos coches; el tuyo lleva la decoración que elijas
@@ -851,7 +852,7 @@ function renderFree(){useTrack(fr.track);setClass(fr.cls);
   $('freeBody').innerHTML='<div class="top"><h2>Modo libre</h2><button class="lnk" data-a="go" data-v="Home">‹ Volver</button></div>'+
    '<div class="pn"><div class="eb">Circuito</div>'+trackSvg(fr.track)+'<div class="kv"><span style="color:var(--ink);font-weight:600">'+esc(TRACKS[fr.track].name)+'</span><div class="st2"><button data-a="trk" data-v="-1" aria-label="Circuito anterior">‹</button><b>'+(fr.track+1)+' / '+TRACKS.length+'</b><button data-a="trk" data-v="1" aria-label="Circuito siguiente">›</button></div></div>'+
    '<p class="note" style="margin-top:6px">Vuelta de unos '+Math.round(estLap())+' s con el '+CLASSES[fr.cls].name+'</p></div>'+
-   '<div class="pn"><div class="eb" style="margin-bottom:8px">Coche</div><div class="ch" style="flex-wrap:wrap">'+[2,3,0,1].map(i=>[CLASSES[i],i]).map(([c,i])=>'<button style="flex:1 0 40%" data-a="cls" data-v="'+i+'"'+(i===fr.cls?' class="on"':'')+'>'+c.name+'</button>').join('')+'</div>'+
+   '<div class="pn"><div class="eb" style="margin-bottom:8px">Coche</div><div class="ch" style="flex-wrap:wrap">'+[2,3,0,4,1].map(i=>[CLASSES[i],i]).map(([c,i])=>'<button style="flex:1 0 30%" data-a="cls" data-v="'+i+'"'+(i===fr.cls?' class="on"':'')+'>'+c.name+'</button>').join('')+'</div>'+
    '<div class="dots" style="margin-top:12px">'+CARS.map((c,i)=>'<button data-a="liv" data-v="'+i+'" aria-label="'+c.name+'" style="background:'+c.col+'"'+(i===fr.car?' class="on"':'')+'></button>').join('')+'</div></div>'+
    '<div class="pn" style="padding-block:5px">'+row('laps','Vueltas')+row('diff','Rivales')+(fr.diff<0?'':row('grid','Sales'))+'</div><div class="sp"></div><button class="btn" data-a="race">A la parrilla</button>';}
 function goRace(){initAudio();show('Race');applyCtrl();startRace();}
@@ -860,8 +861,8 @@ function goRace(){initAudio();show('Race');applyCtrl();startRace();}
 const NR=6,PTS=[25,18,15,12,10,8,6,4,2,1];
 const CATS={kart:{name:'Karting',trk:[8,3,4,9,6,5,2,7],cls:2,kv:1,sk:[0.74,0.94],next:['promo'],info:'Donde empieza todo'},promo:{name:'Fórmula de promoción',trk:[10,11,12,13,14,15,16],cls:3,kv:1,sk:[0.78,0.96],next:['gp','gt','indy'],info:'Tu primer monoplaza'},
  gp:{name:'Fórmula GP',trk:[1,17,18,19,20,21,22,23],cls:0,kv:1,sk:[0.86,1.0],next:[],info:'La cima de los monoplazas'},gt:{name:'GT',trk:[24,25,26,27,28,29,30,18],cls:1,kv:1,sk:[0.86,1.0],next:[],info:'Resistencia y turismos'},
- // monoplazas americanos: óvalo y circuitos mixtos. Hasta tener su coche, corre con el Fórmula GP
- indy:{name:'Fórmula América',trk:[36,31,32,37,33,34,35,27],cls:0,kv:1,sk:[0.86,1.0],next:[],info:'Óvalo y circuitos americanos'}};
+ // monoplazas americanos: óvalo, urbanos y circuitos mixtos
+ indy:{name:'Fórmula América',trk:[36,31,32,37,33,34,35,27],cls:4,kv:1,sk:[0.86,1.0],next:[],info:'Óvalo y circuitos americanos'}};
 const UPS=[['m','Motor','Más velocidad punta en las rectas'],['a','Agarre','Paso por curva más rápido'],['f','Frenos','Frenas más tarde']];
 let SV=null;
 const perf=()=>({kv:1+0.006*SV.up.m,ka:1+0.015*SV.up.a,kb:1+0.04*SV.up.f});  // sin mejoras, tu coche es igual que el de los rivales
