@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><body style="margin:0;background:#3a3c41"><script src="three.min.js"></script><script src="GLTFLoader.js"></script><script>
-const V3=THREE.Vector3,SC=18.5,FR=56,CELL=160,SS=4;
+const V3=THREE.Vector3,SC=18.5,FR=56,CELL=128,SS=4;
 // El modelo llega sin colores: el material decide en cada píxel qué pieza es, según su posición en el coche
 // (coordenadas del modelo x20: x hacia atrás, y arriba, z a los lados), y le da color, brillo y metal.
 const GLSL=`
@@ -39,7 +39,8 @@ const lin=h=>new THREE.Color(h).convertSRGBToLinear();
 const LIV={
   silver:{body:0xdfe2e6,P:[.92,.24,1.15,.6],acc:0xe2190a,accE:0x2a0300,helmet:0xf2d21a},
   red:{body:0xd40f0f,acc:0xf2f2f2,helmet:0xf2c230},blue:{body:0x1456d8,acc:0xf2f2f2,helmet:0xe9e9e9},green:{body:0x0d6b4b,acc:0xd9e021,helmet:0xe04a1a},
-  orange:{body:0xf07a10,acc:0x15171a,helmet:0x1b6fd0},black:{body:0x16181c,acc:0xc8a24a,helmet:0xc8102e},white:{body:0xe9eaec,acc:0xc8102e,helmet:0x15171a}};
+  orange:{body:0xf07a10,acc:0x15171a,helmet:0x1b6fd0},black:{body:0x16181c,acc:0xc8a24a,helmet:0xc8102e},white:{body:0xe9eaec,acc:0xc8102e,helmet:0x15171a},
+  yellow:{body:0xf2c40f,acc:0x15171a,helmet:0xf2f2f2},cyan:{body:0x12b5c9,acc:0xff5a00,helmet:0x15171a},purple:{body:0x8e44d6,acc:0xf2f2f2,helmet:0xf2c230}};
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(CELL*SS,CELL*SS);renderer.setClearColor(0,0);
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.LinearToneMapping;renderer.toneMappingExposure=0.9;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.OrthographicCamera(-FR/2,FR/2,FR/2,-FR/2,1,300);cam.position.set(0,120,0);cam.up.set(0,0,-1);cam.lookAt(0,0,0);
