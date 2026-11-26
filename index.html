@@ -13,13 +13,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .box span{font-size:15px;font-weight:700}
 #pad{position:absolute;inset:0;z-index:1;touch-action:none}
 #pill{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;z-index:2;pointer-events:none;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.3);border-radius:22px;padding:9px 18px;font-weight:800;font-size:14px;white-space:nowrap}
-#pill.on{background:#1f9a48;border-color:#9be7b4}#pill.brk{background:#c8281e;border-color:#ff9a90}
+#pill.on{background:#1f9a48;border-color:#9be7b4}
 .cb{position:absolute;bottom:16px;width:112px;height:112px;border-radius:24px;font-size:18px;font-weight:800;z-index:3;touch-action:none;color:#fff;border:2px solid rgba(255,255,255,.3)}
 #bGas{right:10px;background:rgba(31,154,72,.6)}#bBrk{left:10px;background:rgba(200,40,30,.6)}
 #bGas.on{background:#25c45a}#bBrk.on{background:#ff3b30}
-#gears{position:absolute;right:10px;bottom:16px;width:88px;z-index:3;display:flex;flex-direction:column;gap:8px;align-items:stretch}
-#gears button{height:92px;border-radius:20px;font-size:30px;color:#fff;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.3);touch-action:none}
-#gNum{text-align:center;font-size:26px;font-weight:800;background:rgba(0,0,0,.6);border-radius:12px;padding:6px 0}
 #lights{position:absolute;left:50%;top:120px;transform:translateX(-50%);display:none;gap:8px;background:#111;padding:8px 10px;border-radius:10px;z-index:4}
 #lights i{width:22px;height:22px;border-radius:50%;background:#311;display:block}
 #lights i.on{background:#ff2a1a;box-shadow:0 0 12px #ff2a1a}
@@ -55,14 +52,13 @@ td{padding:5px 2px;border-bottom:1px solid #2c3d32}td:last-child{text-align:righ
 <div id="toast"></div>
 <div id="pill"></div>
 <button class="cb" id="bBrk">FRENO</button><button class="cb" id="bGas">GAS</button>
-<div id="gears"><button id="gUp">▲</button><div id="gNum">1ª</div><button id="gDn">▼</button></div>
 <button id="mute">🔊</button>
 
 <div class="ov" id="menu">
   <div class="card">
     <h1>🏁 Slot Racing · prueba de controles</h1>
-    <p class="sub">Misma pista, cuatro formas de conducir. Cada una tiene su física ajustada y el rival conduce con el mismo sistema que tú.</p>
-    <div class="row"><label>Control</label><div class="seg" data-k="ctrl"><button data-v="0" class="sel">1 dedo</button><button data-v="1">Gas + freno</button><button data-v="2">Marchas</button><button data-v="3">Frenada</button></div>
+    <p class="sub">Misma pista, dos formas de conducir. Cada una tiene su física ajustada y el rival conduce con el mismo sistema que tú.</p>
+    <div class="row"><label>Control</label><div class="seg" data-k="ctrl"><button data-v="0" class="sel">1 dedo</button><button data-v="1">Gas + freno</button></div>
     <div class="help" id="help"></div></div>
     <div class="row"><label>Marca de frenada en la pista</label><div class="seg" data-k="aid"><button data-v="1" class="sel">Sí</button><button data-v="0">No</button></div></div>
     <div class="row"><label>Rival</label><div class="seg" data-k="diff"><button data-v="0">Fácil</button><button data-v="1" class="sel">Normal</button><button data-v="2">Difícil</button></div></div>
@@ -87,9 +83,7 @@ const $=id=>document.getElementById(id);
 const VMAX=300,AMAX=360,ACC=2.2;
 const REL1=300,FLOOR=VMAX*0.37;       // 1 dedo: retención al soltar y velocidad mínima de crucero
 const COAST=60,BRK2=480;                   // gas+freno: inercia y freno
-const DOWN3=400,GV=[0.37,0.6,0.76,1].map(x=>x*VMAX); // marchas
-const BRK4=420;                            // frenada por tiempos
-const DEC=[REL1,BRK2,DOWN3,BRK4];
+const DEC=[REL1,BRK2];
 const LANE_OFF=19,TRACK_W=80,CAR_L=36,CAR_W=17;
 // ---------- Trazado ----------
 const PTS=[[100,300],[150,120],[350,80],[500,150],[555,320],[665,335],[720,160],[880,110],[940,300],[860,480],[650,520],[450,455],[300,520],[140,480]];
@@ -135,42 +129,27 @@ function look(c,dec,m){const L=lanes[c.lane];let al=VMAX,sl=Infinity,dB=0;
   return {al,sl,dB};}
 // ---------- Estado ----------
 const opt={diff:1,laps:5,lane:1,ctrl:0,aid:1};
-const DIFF=[[0.78,0.90],[0.86,0.985],[0.92,1.01]],TAP=[[20,70],[5,40],[0,22]];
+const DIFF=[[0.78,0.90],[0.86,0.985],[0.92,1.01]];
 let cars=[],phase='menu',raceT=0,lightsT=0,lightsGo=0,finishOrder=[],resultTimer=-1,markS=null;
-const input={gas:false,brk:false,tap:false};
-function makeCar(lane,color,name,ai){return {lane,color,name,ai,s:0,v:0,slip:0,over:0,load:0,sliding:false,gear:0,bk:null,tapAt:10,state:'slot',laps:0,lapT0:0,last:null,best:null,x:0,y:0,h:0,fvx:0,fvy:0,fw:0,wait:0,offS:0,margin:0.95,thr:0,done:false,finishT:0,deslots:0};}
-function newMargin(c){const r=DIFF[opt.diff],t=TAP[opt.diff];c.margin=r[0]+Math.random()*(r[1]-r[0]);c.tapAt=t[0]+Math.random()*(t[1]-t[0]);}
+const input={gas:false,brk:false};
+function makeCar(lane,color,name,ai){return {lane,color,name,ai,s:0,v:0,slip:0,over:0,load:0,sliding:false,state:'slot',laps:0,lapT0:0,last:null,best:null,x:0,y:0,h:0,fvx:0,fvy:0,fw:0,wait:0,offS:0,margin:0.95,thr:0,done:false,finishT:0,deslots:0};}
+function newMargin(c){const r=DIFF[opt.diff];c.margin=r[0]+Math.random()*(r[1]-r[0]);}
 function placeCar(c){const p=sample(lanes[c.lane],c.s);c.x=p.x;c.y=p.y;c.h=p.a;}
 function startRace(){
   const me=makeCar(opt.lane,'#e10600','Tú',false),cpu=makeCar(1-opt.lane,'#1f6bff','CPU',true);
-  newMargin(cpu);cars=[me,cpu];cars.forEach(placeCar);input.gas=input.brk=input.tap=false;
+  newMargin(cpu);cars=[me,cpu];cars.forEach(placeCar);input.gas=input.brk=false;
   finishOrder=[];raceT=0;lightsT=0;lightsGo=3.4+Math.random()*1.2;resultTimer=-1;markS=null;
   phase='lights';$('lights').style.display='flex';$('menu').style.display='none';$('res').style.display='none';
 }
 // ---------- Conducción según el control ----------
-function doTap(c,quiet){
-  const L=lanes[c.lane],lk=look(c,BRK4,0.95);
-  if(lk.sl===Infinity){if(!quiet)toast('Aún no hay curva');return;}
-  let mn=Infinity,dm=lk.dB;
-  for(let d=lk.dB;d<=lk.dB+400;d+=6){const vl=vlimAt(L,c.s+d,0.95);if(vl<mn){mn=vl;dm=d;}if(vl>mn*1.12)break;}
-  c.bk={vc:mn,d:dm+10};
-  if(!quiet)toast(Math.abs(lk.sl)<=18?'✓ Frenada perfecta':lk.sl>18?'Pronto':'¡Tarde!');
-}
 function drive(c,L,dt,bot){
   const m=opt.ctrl,mg=c.ai?c.margin:0.95,acc=()=>c.v+(VMAX-c.v)*(1-Math.exp(-ACC*dt));
   if(m===0){
     const gas=bot?c.v<look(c,REL1*0.85,mg).al-2:input.gas;c.thr=gas?1:0;
     if(gas)c.v=acc();else if(c.v>FLOOR)c.v=Math.max(FLOOR,c.v-REL1*dt);else c.v=Math.min(FLOOR,acc());
-  }else if(m===1){
+  }else{
     let gas,brk;if(bot){const al=look(c,BRK2*0.85,mg).al;gas=c.v<al-2;brk=c.v>al+5;}else{gas=input.gas;brk=input.brk;}
     if(brk)c.v=Math.max(0,c.v-BRK2*dt);else if(gas)c.v=acc();else c.v=Math.max(0,c.v-COAST*dt);c.thr=gas&&!brk?1:0;
-  }else if(m===2){
-    if(bot){const al=look(c,DOWN3*0.85,mg).al;let g=0;for(let i=0;i<GV.length;i++)if(GV[i]<=al+3)g=i;c.gear=g;}
-    const tv=GV[c.gear];if(c.v<tv){c.v=Math.min(tv,acc());c.thr=1;}else{c.v=Math.max(tv,c.v-DOWN3*dt);c.thr=0;}
-  }else{
-    if(bot){if(!c.bk&&look(c,BRK4,0.95).sl<=c.tapAt)doTap(c,true);}else if(input.tap){input.tap=false;if(!c.bk)doTap(c,false);}
-    if(c.bk){const tv=c.bk.vc;if(c.v>tv){c.v=Math.max(tv,c.v-BRK4*dt);c.thr=0;}else{c.v=Math.min(tv,acc());c.thr=0.5;}c.bk.d-=c.v*dt;if(c.bk.d<=0)c.bk=null;}
-    else{let tv=VMAX;for(let d=0;d<=30;d+=15)tv=Math.min(tv,vlimAt(L,c.s+d,0.95));if(c.v<tv){c.v=Math.min(tv,acc());c.thr=1;}else{c.v=Math.max(0,c.v-COAST*dt);c.thr=0;}}
   }
 }
 function onLap(c){
@@ -179,7 +158,7 @@ function onLap(c){
   if(!c.done&&c.laps>=opt.laps){c.done=true;c.finishT=raceT;finishOrder.push(c);if(!c.ai&&resultTimer<0)resultTimer=2.0;}
 }
 function deslot(c,k){
-  c.state='off';c.offS=c.s;c.deslots++;c.sliding=false;c.bk=null;c.gear=0;
+  c.state='off';c.offS=c.s;c.deslots++;c.sliding=false;
   c.fvx=Math.cos(c.h)*c.v;c.fvy=Math.sin(c.h)*c.v;c.fw=(Math.sign(k)||1)*(5+Math.random()*6);c.v=0;c.over=0;
   if(!c.ai){toast('¡Fuera de la guía!');crashSound();}
 }
@@ -188,7 +167,7 @@ function stepCar(c,dt){
   if(c.state==='slot'){
     const racing=phase==='race'||phase==='finish';
     if(!racing){c.v=0;c.thr=0;}
-    else if(c.done){c.v+=(VMAX*0.3-c.v)*(1-Math.exp(-3*dt));c.thr=0.3;c.bk=null;}
+    else if(c.done){c.v+=(VMAX*0.3-c.v)*(1-Math.exp(-3*dt));c.thr=0.3;}
     else drive(c,L,dt,c.ai||!!window.__auto);
     const sp=sample(L,c.s),load=c.v*c.v*Math.abs(sp.k)/AMAX;c.load=load;
     // zona de derrape: por encima del 100 % de agarre el coche colea y pierde velocidad; solo se sale si entra muy pasado o insiste
@@ -222,7 +201,7 @@ function computeBounds(){
 function resize(){
   dpr=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
   const m=opt.ctrl,por=H>W;let pl=8,pr=8,pb=10;
-  if(por){if(m===1)pb=140;else if(m===2)pr=104;else pb=66;}else{if(m===1){pl=126;pr=126;}else if(m===2)pr=106;}
+  if(por)pb=m===1?140:66;else if(m===1){pl=126;pr=126;}
   const bw=bounds.x1-bounds.x0,bh=bounds.y1-bounds.y0,top=W<520?96:58,availW=W-pl-pr,availH=H-top-pb;
   const sc=Math.min(availW/(por?bh:bw),availH/(por?bw:bh));
   view={rot:por,sc,ox:pl+availW/2,oy:top+availH/2,wx:(bounds.x0+bounds.x1)/2,wy:(bounds.y0+bounds.y1)/2};
@@ -278,10 +257,9 @@ function hud(){
   if(sl&&navigator.vibrate&&!me.vib){me.vib=true;try{navigator.vibrate(60);}catch(e){}}if(g<0.85)me.vib=false;
   const m=opt.ctrl,P=$('pill');
   if(m===0){P.textContent=input.gas?'GAS':'MANTÉN PULSADO PARA ACELERAR';P.className=input.gas?'on':'';}
-  if(m===3){P.textContent=me.bk?'FRENANDO':'TOCA PARA FRENAR';P.className=me.bk?'brk':'';}
-  $('bGas').classList.toggle('on',input.gas);$('bBrk').classList.toggle('on',input.brk);$('gNum').textContent=(me.gear+1)+'ª';
+  $('bGas').classList.toggle('on',input.gas);$('bBrk').classList.toggle('on',input.brk);
   markS=null;
-  if(opt.aid&&m!==2&&phase==='race'&&me.state==='slot'&&!me.done&&!me.bk){const lk=look(me,DEC[m],0.95);if(lk.sl>0&&lk.sl<420)markS=me.s+lk.sl;}
+  if(opt.aid&&phase==='race'&&me.state==='slot'&&!me.done){const lk=look(me,DEC[m],0.95);if(lk.sl>0&&lk.sl<420)markS=me.s+lk.sl;}
   const lit=phase==='lights'?Math.min(5,Math.floor(lightsT/0.68)):0;
   document.querySelectorAll('#lights i').forEach((e,i)=>e.classList.toggle('on',i<lit));
 }
@@ -300,28 +278,22 @@ function audio(){if(!AC||!cars[0])return;const c=cars[0],t=AC.currentTime,fr=55+
   gain.gain.setTargetAtTime(muted||phase==='menu'||phase==='done'?0:(c.state==='slot'?0.012+0.04*c.thr+0.02*(c.v/VMAX):0.004),t,0.05);}
 function crashSound(){if(!AC||muted)return;const n=AC.sampleRate*0.25,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=AC.createBufferSource();s.buffer=b;const g=AC.createGain();g.gain.value=0.25;s.connect(g);g.connect(AC.destination);s.start();}
 // ---------- Entrada ----------
-const NAMES=['1 dedo','Gas + freno','Marchas','Frenada'];
+const NAMES=['1 dedo','Gas + freno'];
 const HELP=['Mantén un dedo en cualquier punto de la pantalla para acelerar a fondo. Al soltar, el coche frena solo hasta una velocidad de crucero lenta y la mantiene. Se conduce decidiendo cuándo levantas y cuándo vuelves a pisar. Teclado: Espacio.',
- 'Pulgar derecho en GAS, pulgar izquierdo en FRENO. Sin tocar nada, el coche sigue rodando por inercia y casi no pierde velocidad, así que las curvas largas se pasan sin pulsar. Teclado: ↑ gas, ↓ freno.',
- 'Cuatro velocidades fijas. Subes con ▲ y bajas con ▼; el coche mantiene la que elijas. Reduce antes de la curva y sube al salir. Teclado: ↑ y ↓.',
- 'El coche acelera y traza solo. Tú das un toque en la pantalla para frenar antes de cada curva: si aciertas el punto, pasa al límite; si llegas tarde, derrapa o se sale; si frenas pronto, pierdes tiempo. Teclado: Espacio.'];
-function shift(d){const me=cars[0];if(me&&opt.ctrl===2)me.gear=Math.max(0,Math.min(GV.length-1,me.gear+d));}
+ 'Pulgar derecho en GAS, pulgar izquierdo en FRENO. Sin tocar nada, el coche sigue rodando por inercia y casi no pierde velocidad, así que las curvas largas se pasan sin pulsar. Teclado: ↑ gas, ↓ freno.'];
 const padEl=$('pad'),held=new Set();
-padEl.addEventListener('pointerdown',e=>{initAudio();if(opt.ctrl===0){held.add(e.pointerId);padEl.setPointerCapture(e.pointerId);input.gas=true;}else if(opt.ctrl===3)input.tap=true;e.preventDefault();});
+padEl.addEventListener('pointerdown',e=>{initAudio();if(opt.ctrl===0){held.add(e.pointerId);padEl.setPointerCapture(e.pointerId);input.gas=true;}e.preventDefault();});
 const padRel=e=>{held.delete(e.pointerId);if(opt.ctrl===0&&!held.size)input.gas=false;};
 padEl.addEventListener('pointerup',padRel);padEl.addEventListener('pointercancel',padRel);
 function hold(id,key){const el=$(id);let pid=null;el.addEventListener('pointerdown',e=>{initAudio();pid=e.pointerId;el.setPointerCapture(pid);input[key]=true;e.preventDefault();});
   const r=e=>{if(pid===e.pointerId){pid=null;input[key]=false;}};el.addEventListener('pointerup',r);el.addEventListener('pointercancel',r);}
 hold('bGas','gas');hold('bBrk','brk');
-$('gUp').addEventListener('pointerdown',e=>{initAudio();shift(1);e.preventDefault();});$('gDn').addEventListener('pointerdown',e=>{initAudio();shift(-1);e.preventDefault();});
 addEventListener('keydown',e=>{const m=opt.ctrl,k=e.code;if(k==='Space'||k==='ArrowUp'||k==='ArrowDown')e.preventDefault();if(e.repeat)return;
   if(m===0&&(k==='Space'||k==='ArrowUp'))input.gas=true;
-  if(m===1){if(k==='ArrowUp'||k==='Space')input.gas=true;if(k==='ArrowDown')input.brk=true;}
-  if(m===2){if(k==='ArrowUp')shift(1);if(k==='ArrowDown')shift(-1);}
-  if(m===3&&(k==='Space'||k==='ArrowDown'))input.tap=true;});
+  if(m===1){if(k==='ArrowUp'||k==='Space')input.gas=true;if(k==='ArrowDown')input.brk=true;}});
 addEventListener('keyup',e=>{const m=opt.ctrl,k=e.code;if(m===0&&(k==='Space'||k==='ArrowUp'))input.gas=false;if(m===1){if(k==='ArrowUp'||k==='Space')input.gas=false;if(k==='ArrowDown')input.brk=false;}});
-function applyCtrl(){const m=opt.ctrl;$('pill').style.display=(m===0||m===3)?'':'none';$('bGas').style.display=$('bBrk').style.display=m===1?'':'none';$('gears').style.display=m===2?'flex':'none';
-  $('help').textContent=HELP[m];input.gas=input.brk=input.tap=false;held.clear();if(center)resize();}
+function applyCtrl(){const m=opt.ctrl;$('pill').style.display=m===0?'':'none';$('bGas').style.display=$('bBrk').style.display=m===1?'':'none';
+  $('help').textContent=HELP[m];input.gas=input.brk=false;held.clear();if(center)resize();}
 document.querySelectorAll('.seg').forEach(seg=>seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;seg.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');opt[seg.dataset.k]=+b.dataset.v;applyCtrl();}));
 $('start').onclick=()=>{initAudio();startRace();};$('again').onclick=startRace;
 $('toMenu').onclick=()=>{$('res').style.display='none';$('menu').style.display='flex';phase='menu';};
@@ -339,7 +311,7 @@ function tick(dt){
 }
 let last=performance.now();
 function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;tick(dt);if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}render();hud();audio();requestAnimationFrame(loop);}
-window.__slot={tick,input,opt,look,vlimAt,DEC,GV,FLOOR,VMAX,get lanes(){return lanes;},get cars(){return cars;},get phase(){return phase;}};
+window.__slot={tick,input,opt,look,vlimAt,DEC,FLOOR,VMAX,get lanes(){return lanes;},get cars(){return cars;},get phase(){return phase;}};
 requestAnimationFrame(loop);
 })();
 </script>
