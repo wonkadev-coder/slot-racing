@@ -20,7 +20,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #lights{position:absolute;left:50%;top:196px;transform:translateX(-50%);display:none;gap:8px;background:#111;padding:8px 10px;border-radius:10px;z-index:4}
 #lights i{width:22px;height:22px;border-radius:50%;background:#311;display:block}
 #lights i.on{background:#ff2a1a;box-shadow:0 0 12px #ff2a1a}
-#toast{position:absolute;left:50%;top:196px;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:8px 14px;border-radius:10px;font-weight:700;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:4;text-align:center;white-space:nowrap}
+#toast{position:absolute;left:50%;top:236px;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:8px 14px;border-radius:10px;font-weight:700;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:4;text-align:center;white-space:nowrap}
 .ov{position:absolute;inset:0;background:rgba(8,14,10,.9);display:flex;align-items:flex-start;justify-content:center;z-index:10;padding:14px;box-sizing:border-box;overflow-y:auto;touch-action:pan-y}
 .card{background:#1f2b23;border:1px solid #33463a;border-radius:16px;padding:16px;max-width:400px;width:100%;box-sizing:border-box;margin:auto}
 h1{margin:0 0 4px;font-size:21px}h2{margin:0 0 10px;font-size:20px}
@@ -38,9 +38,11 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 td{padding:5px 2px;border-bottom:1px solid #2c3d32}td:last-child{text-align:right}
 #camBtn{top:48px}
 #mute{top:8px}
-.lc{position:absolute;bottom:72px;width:64px;height:64px;border-radius:18px;font-size:24px;color:#fff;background:rgba(20,40,80,.6);border:2px solid rgba(140,180,255,.55);z-index:3;touch-action:none;transition:opacity .3s}
-#lcL{left:10px}#lcR{right:10px}.lc.on{background:#1f6bff;border-color:#cfe0ff}
-#zone{position:absolute;left:50%;transform:translateX(-50%);bottom:150px;z-index:2;pointer-events:none;background:#1f6bff;color:#fff;font-size:12px;font-weight:800;letter-spacing:.05em;border-radius:8px;padding:4px 10px;visibility:hidden}
+.lc{position:absolute;bottom:72px;width:76px;height:76px;border-radius:20px;font-size:28px;color:#fff;background:rgba(20,40,80,.6);border:2px solid rgba(140,180,255,.55);z-index:3;touch-action:none;transition:opacity .3s}
+#lcL{left:10px}#lcR{right:10px}.lc.zn{background:rgba(31,107,255,.75);border-color:#cfe0ff;box-shadow:0 0 0 3px rgba(80,150,255,.45),0 0 20px #2f7bff;animation:lcp .7s infinite alternate}.lc.on{background:#ffe14a;border-color:#fff;color:#111}
+@keyframes lcp{from{transform:scale(1)}to{transform:scale(1.07)}}
+#zone{position:absolute;left:50%;transform:translateX(-50%);bottom:150px;z-index:2;pointer-events:none;background:rgba(20,30,50,.8);color:#cfe0ff;font-size:12px;font-weight:800;letter-spacing:.04em;border-radius:8px;padding:5px 11px;visibility:hidden;white-space:nowrap;top:150px;bottom:auto}
+#zone.in{background:#1f6bff;color:#fff;font-size:14px;box-shadow:0 0 16px #2f7bff}
 #tower{position:absolute;left:8px;top:270px;z-index:2;pointer-events:none;background:rgba(0,0,0,.55);border-radius:10px;padding:4px 6px;font-size:11.5px;font-variant-numeric:tabular-nums;line-height:1.5;display:none}
 #tower div{display:flex;align-items:center;gap:5px}#tower b{width:15px;text-align:right;color:#9aa}#tower i{width:8px;height:8px;border-radius:50%;border:1px solid rgba(255,255,255,.6);flex:none}
 #tower span{width:30px;font-weight:700}#tower em{font-style:normal;color:#cdd;min-width:42px;text-align:right}#tower .me{color:#ffe14a}#tower .me b,#tower .me em{color:#ffe14a}
@@ -310,6 +312,7 @@ function renderTrack(){
   miniImg=document.createElement('canvas');miniImg.width=Math.ceil(bw*M);miniImg.height=Math.ceil(bh*M);
   const mc=miniImg.getContext('2d'),{cx,cy,nx,ny,n}=center;mc.setTransform(M,0,0,M,-bounds.x0*M,-bounds.y0*M);mc.lineJoin='round';
   mc.strokeStyle='#f2f2f2';mc.lineWidth=3.5/ms;lanePath(mc,cx,cy,n);mc.stroke();
+  mc.strokeStyle='#4f93ff';mc.lineWidth=3.5/ms;mc.beginPath();for(let i=0;i<n;i++){if(!center.zone[i])continue;const j=(i+1)%n;mc.moveTo(cx[i],cy[i]);mc.lineTo(cx[j],cy[j]);}mc.stroke();
   mc.strokeStyle='#e10600';mc.lineWidth=3/ms;mc.beginPath();mc.moveTo(cx[0]+nx[0]*5/ms,cy[0]+ny[0]*5/ms);mc.lineTo(cx[0]-nx[0]*5/ms,cy[0]-ny[0]*5/ms);mc.stroke();
 }
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
@@ -417,7 +420,7 @@ function buildScenery(){
   trees.sort((p,q)=>(p[0]+p[1])-(q[0]+q[1]));
   // puestos de comisarios al principio de cada escapatoria
   const posts=[];for(let i=0;i<n;i++)if(grav[i]&&!grav[(i-1+n)%n]){const j=(i+34)%n,o=-side[j]*(K0+10+RO+GW+13);posts.push([cx[j]+nx[j]*o,cy[j]+ny[j]*o,Math.atan2(ny[j],nx[j])]);}
-  scn={kerb,grav,side,bz,edges,trees,st,posts,ro:outer(K0+10+RO/2),gv:outer(K0+10+RO+GW/2),tw:outer(K0+12+RO+GW),fence:outer(K0+19+RO+GW),sp:outer(K0+19+RO+GW+20),specM,marks,fields};skids=[];smoke=[];
+  scn={kerb,grav,side,bz,edges,trees,st,posts,ro:outer(K0+10+RO/2),gv:outer(K0+10+RO+GW/2),tw:outer(K0+12+RO+GW),zl:[off(-(hw-3.5)),off(hw-3.5)],zd:[-LSP,0,LSP].map(off),zs:Array.from({length:n},(_,i)=>i).filter(i=>center.zone[i]&&!center.zone[(i-1+n)%n]),ze:Array.from({length:n},(_,i)=>i).filter(i=>center.zone[i]&&!center.zone[(i+1)%n]),fence:outer(K0+19+RO+GW),sp:outer(K0+19+RO+GW+20),specM,marks,fields};skids=[];smoke=[];
   if(st)buildStraight();
 }
 // recta de meta completa (tribuna, aparcamiento, boxes, paddock, parrilla) pintada una sola vez en una imagen
@@ -494,8 +497,14 @@ function drawTrack(c,V){
   c.strokeStyle='#ecece8';c.lineWidth=TRACK_W+7;c.stroke();
   c.strokeStyle=PAT.asph;c.lineWidth=TRACK_W;c.stroke();
   c.strokeStyle='rgba(0,0,0,.2)';c.lineWidth=0.9;c.stroke();
-  // zonas de cambio de carril: un velo azul sobre el asfalto
-  maskPath(c,runs,cx,cy,center.zone);c.strokeStyle='rgba(70,140,255,.13)';c.lineWidth=TRACK_W;c.stroke();
+  // zonas de cambio de carril: asfalto azulado, bordes azules, líneas discontinuas entre carriles y franjas de entrada y salida
+  const Z=center.zone;maskPath(c,runs,cx,cy,Z);c.strokeStyle='rgba(60,130,255,.2)';c.lineWidth=TRACK_W;c.stroke();
+  for(const E of S.zl){maskPath(c,runs,E[0],E[1],Z);c.strokeStyle='#2f7bff';c.lineWidth=5;c.stroke();}
+  c.beginPath();for(const [a,b] of runs)for(let i=Math.ceil(a/12)*12;i<b&&i<n;i+=12){const j=(i+5)%n;if(!Z[i]||!Z[j])continue;for(const D of S.zd){c.moveTo(D[0][i],D[1][i]);c.lineTo(D[0][j],D[1][j]);}}
+  c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2.2;c.stroke();
+  const band=(i,w,col)=>{const j=(i+w)%n;if(Math.abs(cx[i]-V.x)>V.R+60||Math.abs(cy[i]-V.y)>V.R+60)return;c.beginPath();c.moveTo(cx[i]-nx[i]*hw,cy[i]-ny[i]*hw);c.lineTo(cx[i]+nx[i]*hw,cy[i]+ny[i]*hw);c.lineTo(cx[j]+nx[j]*hw,cy[j]+ny[j]*hw);c.lineTo(cx[j]-nx[j]*hw,cy[j]-ny[j]*hw);c.closePath();c.fillStyle=col;c.fill();};
+  for(const i of S.zs){band(i,5,'#2f7bff');band((i+6)%n,1,'#fff');band((i+9)%n,1,'#fff');}
+  for(const i of S.ze){band((i-5+n)%n,5,'rgba(255,255,255,.8)');band((i-9+n)%n,2,'#d3231f');}
   // pianos: base blanca continua y bloques rojos por índice, así el rayado no se mueve al entrar en pantalla
   for(const E of S.edges){maskPath(c,runs,E.m[0],E.m[1],S.kerb);c.strokeStyle='#f1f1ee';c.lineWidth=10;c.stroke();}
   c.beginPath();
@@ -600,7 +609,10 @@ function render(){
   if(markS!==null&&cars[0]){const q=sample(center,markS),ux=-Math.sin(q.a),uy=Math.cos(q.a),p={x:q.x+ux*cars[0].lat,y:q.y+uy*cars[0].lat};
     ctx.lineCap='round';ctx.strokeStyle='#111';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(p.x-ux*15,p.y-uy*15);ctx.lineTo(p.x+ux*15,p.y+uy*15);ctx.stroke();
     ctx.strokeStyle='#ffe14a';ctx.lineWidth=5.5;ctx.beginPath();ctx.moveTo(p.x-ux*15,p.y-uy*15);ctx.lineTo(p.x+ux*15,p.y+uy*15);ctx.stroke();ctx.lineCap='butt';}
-  cars.forEach(drawShadow);cars.forEach(drawCar);drawOver(ctx,V);
+  cars.forEach(drawShadow);cars.forEach(drawCar);
+  if(me&&me.want&&me.state==='slot'){const fx=Math.cos(me.h),fy=Math.sin(me.h),w=me.want,bx=me.x-13*fx-fy*w*15,by=me.y-13*fy+fx*w*15,q=(a,l)=>[bx+fx*a-fy*w*l,by+fy*a+fx*w*l];
+    ctx.beginPath();for(const [a,l] of [[-7,0],[0,9],[7,0],[3,0],[3,-6],[-3,-6],[-3,0]]){const p=q(a,l);ctx.lineTo(p[0],p[1]);}ctx.closePath();ctx.fillStyle='rgba(47,123,255,'+(0.65+0.3*Math.sin(performance.now()/110))+')';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.stroke();}
+  drawOver(ctx,V);
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);ctx.fillStyle=vig;ctx.fillRect(0,0,W,H);
   // minimapa: solo cuando la cámara sigue al coche
   const ma=opt.cam<2?camBlend:0;
@@ -628,8 +640,10 @@ function hud(){
   if(m===0){P.textContent=input.gas?'GAS':'MANTÉN PULSADO PARA ACELERAR';P.className=input.gas?'on':'';}
   $('bGas').classList.toggle('on',input.gas);$('bBrk').classList.toggle('on',input.brk);
   const racing=phase==='race'&&me.state==='slot'&&!me.done,inZ=racing&&center.zone[idxAt(center,me.s)[0]];
-  $('zone').style.visibility=inZ?'visible':'hidden';$('lcL').classList.toggle('on',me.want<0);$('lcR').classList.toggle('on',me.want>0);
-  $('lcL').style.opacity=$('lcR').style.opacity=phase==='race'||phase==='lights'?1:0;
+  const ZE=$('zone');let zd=-1;if(racing&&!inZ){const i0=idxAt(center,me.s)[0];for(let d=4;d<220;d+=4)if(center.zone[(i0+d)%center.n]){zd=d*2;break;}}
+  ZE.style.visibility=inZ||zd>0||(racing&&me.want)?'visible':'hidden';ZE.className=inZ?'in':'';
+  ZE.textContent=inZ?(me.want?'CAMBIANDO EN CUANTO HAYA HUECO':'ZONA DE CAMBIO  ◀ ▶'):me.want?'Cambio a la '+(me.want<0?'izquierda':'derecha')+' pedido'+(zd>0?' · zona en '+Math.round(zd/3.7)+' m':''):'Zona de cambio en '+Math.round(zd/3.7)+' m';
+  for(const [id,d] of [['lcL',-1],['lcR',1]]){const B=$(id),ok=racing&&me.lane+d>=0&&me.lane+d<4;B.classList.toggle('on',me.want===d);B.classList.toggle('zn',!!inZ&&ok);B.style.opacity=phase==='race'||phase==='lights'?(ok?(inZ?1:0.6):0.25):0;}
   markS=null;
   if(opt.aid&&racing){const lk=look(me,DEC[m],0.95);if(lk.sl>0&&lk.sl<420)markS=me.s+lk.sl;}
   const lit=phase==='lights'?Math.min(5,Math.floor(lightsT/0.68)):0;
@@ -655,17 +669,23 @@ function audio(){if(!AC||!cars[0])return;const c=cars[0],t=AC.currentTime,fr=55+
 function crashSound(){if(!AC||muted)return;const n=AC.sampleRate*0.25,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=AC.createBufferSource();s.buffer=b;const g=AC.createGain();g.gain.value=0.25;s.connect(g);g.connect(AC.destination);s.start();}
 // ---------- Entrada ----------
 const NAMES=['1 dedo','Gas + freno'];
-const HELP=['Mantén un dedo en cualquier punto de la pantalla para acelerar a fondo. Al soltar, el coche frena solo hasta una velocidad de crucero lenta y la mantiene. Para cambiar de carril, desliza el dedo a un lado o usa ◀ ▶. Teclado: Espacio y ← →.',
- 'Pulgar derecho en GAS, pulgar izquierdo en FRENO. Sin tocar nada, el coche sigue rodando por inercia y casi no pierde velocidad. Para cambiar de carril usa ◀ ▶, encima de cada pedal. Teclado: ↑ gas, ↓ freno, ← →.'];
+const HELP=['Mantén un dedo en cualquier punto de la pantalla para acelerar a fondo. Al soltar, el coche frena solo hasta una velocidad de crucero lenta y la mantiene. Para cambiar de carril, toca con otro dedo la mitad izquierda o derecha de la pantalla, o desliza a un lado el dedo con el que aceleras. Teclado: Espacio y ← →.',
+ 'Pulgar derecho en GAS, pulgar izquierdo en FRENO. Sin tocar nada, el coche sigue rodando por inercia y casi no pierde velocidad. Para cambiar de carril, desliza el pulgar a un lado sin soltar el pedal, o toca ◀ ▶ o la pista en el lado al que quieras ir. Teclado: ↑ gas, ↓ freno, ← →.'];
 // pedir cambio de carril: se hace en cuanto el coche está en una zona de cambio y hay hueco
 function lane(d){if(!me||phase!=='race'||me.state!=='slot'||me.done)return;const l=me.lane+d;if(l<0||l>3){toast('No hay más carriles a ese lado');return;}
-  me.want=d;me.wantT=6;if(!center.zone[idxAt(center,me.s)[0]])toast('Cambio pedido: se hará en la próxima zona');}
+  if(me.want===-d){me.want=0;toast('Cambio cancelado');return;}
+  me.want=d;me.wantT=40;if(!center.zone[idxAt(center,me.s)[0]])toast('Cambio pedido: se hará en la próxima zona azul');}
 const padEl=$('pad'),held=new Map();
-padEl.addEventListener('pointerdown',e=>{initAudio();if(opt.ctrl===0){held.set(e.pointerId,e.clientX);padEl.setPointerCapture(e.pointerId);input.gas=true;}e.preventDefault();});
+// 1 dedo: el primer dedo acelera; un toque con otro dedo en la mitad izquierda o derecha de la pantalla cambia de carril.
+// Gas + freno: tocar la pista (fuera de los pedales) en una mitad u otra también cambia de carril.
+padEl.addEventListener('pointerdown',e=>{initAudio();const side=e.clientX<innerWidth/2?-1:1;
+  if(opt.ctrl===0&&!held.size){held.set(e.pointerId,e.clientX);padEl.setPointerCapture(e.pointerId);input.gas=true;}else lane(side);e.preventDefault();});
 padEl.addEventListener('pointermove',e=>{if(opt.ctrl!==0||!held.has(e.pointerId))return;const dx=e.clientX-held.get(e.pointerId);if(Math.abs(dx)>46){lane(Math.sign(dx));held.set(e.pointerId,e.clientX);}});
 const padRel=e=>{held.delete(e.pointerId);if(opt.ctrl===0&&!held.size)input.gas=false;};
 padEl.addEventListener('pointerup',padRel);padEl.addEventListener('pointercancel',padRel);
-function hold(id,key){const el=$(id);let pid=null;el.addEventListener('pointerdown',e=>{initAudio();pid=e.pointerId;el.setPointerCapture(pid);input[key]=true;e.preventDefault();});
+// los pedales también cambian de carril: sin soltar, desliza el pulgar a un lado
+function hold(id,key){const el=$(id);let pid=null,x0=0;el.addEventListener('pointerdown',e=>{initAudio();pid=e.pointerId;x0=e.clientX;el.setPointerCapture(pid);input[key]=true;e.preventDefault();});
+  el.addEventListener('pointermove',e=>{if(pid!==e.pointerId)return;const dx=e.clientX-x0;if(Math.abs(dx)>42){lane(Math.sign(dx));x0=e.clientX;}});
   const r=e=>{if(pid===e.pointerId){pid=null;input[key]=false;}};el.addEventListener('pointerup',r);el.addEventListener('pointercancel',r);}
 hold('bGas','gas');hold('bBrk','brk');
 $('lcL').addEventListener('pointerdown',e=>{initAudio();lane(-1);e.preventDefault();e.stopPropagation();});$('lcR').addEventListener('pointerdown',e=>{initAudio();lane(1);e.preventDefault();e.stopPropagation();});
