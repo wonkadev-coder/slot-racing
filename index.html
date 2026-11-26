@@ -69,8 +69,8 @@ td{padding:5px 2px;border-bottom:1px solid #2c3d32}td:last-child{text-align:righ
     <div class="row"><label>Marca de frenada en la pista</label><div class="seg" data-k="aid"><button data-v="1" class="sel">Sí</button><button data-v="0">No</button></div></div>
     <div class="row"><label>Rival</label><div class="seg" data-k="diff"><button data-v="0">Fácil</button><button data-v="1" class="sel">Normal</button><button data-v="2">Difícil</button></div></div>
     <div class="row"><label>Vueltas</label><div class="seg" data-k="laps"><button data-v="3" class="sel">3</button><button data-v="5">5</button><button data-v="10">10</button></div></div>
-    <div class="row"><label>Tu coche</label><div class="seg car" data-k="car"><button data-v="0" class="sel"><i style="background:#e10600"></i>Rojo</button><button data-v="1"><i style="background:#1f6bff"></i>Azul</button><button data-v="2"><i style="background:#0d8a5f"></i>Verde</button><button data-v="3"><i style="background:#f07a10"></i>Naranja</button><button data-v="4"><i style="background:#22252b"></i>Negro</button><button data-v="5"><i style="background:#e9eaec"></i>Blanco</button></div></div>
-    <div class="row"><label>Coche rival</label><div class="seg car" data-k="rival"><button data-v="0"><i style="background:#e10600"></i>Rojo</button><button data-v="1" class="sel"><i style="background:#1f6bff"></i>Azul</button><button data-v="2"><i style="background:#0d8a5f"></i>Verde</button><button data-v="3"><i style="background:#f07a10"></i>Naranja</button><button data-v="4"><i style="background:#22252b"></i>Negro</button><button data-v="5"><i style="background:#e9eaec"></i>Blanco</button></div></div>
+    <div class="row"><label>Tu coche</label><div class="seg car" data-k="car"><button data-v="0"><i style="background:#e10600"></i>Rojo</button><button data-v="1"><i style="background:#1f6bff"></i>Azul</button><button data-v="2"><i style="background:#0d8a5f"></i>Verde</button><button data-v="3"><i style="background:#f07a10"></i>Naranja</button><button data-v="4"><i style="background:#22252b"></i>Negro</button><button data-v="5"><i style="background:#e9eaec"></i>Blanco</button><button data-v="6" class="sel"><i style="background:#c3c8cf"></i>Plata y rojo</button></div></div>
+    <div class="row"><label>Coche rival</label><div class="seg car" data-k="rival"><button data-v="0" class="sel"><i style="background:#e10600"></i>Rojo</button><button data-v="1"><i style="background:#1f6bff"></i>Azul</button><button data-v="2"><i style="background:#0d8a5f"></i>Verde</button><button data-v="3"><i style="background:#f07a10"></i>Naranja</button><button data-v="4"><i style="background:#22252b"></i>Negro</button><button data-v="5"><i style="background:#e9eaec"></i>Blanco</button><button data-v="6"><i style="background:#c3c8cf"></i>Plata y rojo</button></div></div>
     <div class="row"><label>Tu carril</label><div class="seg" data-k="lane"><button data-v="0">Carril 1 (largo)</button><button data-v="1" class="sel">Carril 2 (corto)</button></div></div>
     <button class="go" id="start">Empezar carrera</button>
   </div>
@@ -138,8 +138,8 @@ function look(c,dec,m){const L=lanes[c.lane];let al=VMAX,sl=Infinity,dB=0;
   for(let d=0;d<=600;d+=8){const vl=vlimAt(L,c.s+d,m),a=Math.sqrt(vl*vl+2*dec*d);if(a<al)al=a;if(vl<c.v){const x=d-(c.v*c.v-vl*vl)/(2*dec);if(x<sl){sl=x;dB=d;}}}
   return {al,sl,dB};}
 // ---------- Estado ----------
-const opt={diff:1,laps:3,lane:1,ctrl:0,aid:1,cam:0,track:1,car:0,rival:1};
-const CARS=[{id:'red',name:'Rojo',col:'#e10600'},{id:'blue',name:'Azul',col:'#1f6bff'},{id:'green',name:'Verde',col:'#0d8a5f'},{id:'orange',name:'Naranja',col:'#f07a10'},{id:'black',name:'Negro',col:'#22252b'},{id:'white',name:'Blanco',col:'#e9eaec'}];
+const opt={diff:1,laps:3,lane:1,ctrl:0,aid:1,cam:0,track:1,car:6,rival:0};
+const CARS=[{id:'red',name:'Rojo',col:'#e10600'},{id:'blue',name:'Azul',col:'#1f6bff'},{id:'green',name:'Verde',col:'#0d8a5f'},{id:'orange',name:'Naranja',col:'#f07a10'},{id:'black',name:'Negro',col:'#22252b'},{id:'white',name:'Blanco',col:'#e9eaec'},{id:'silver',name:'Plata',col:'#c3c8cf'}];
 const DIFF=[[0.78,0.90],[0.86,0.985],[0.92,1.01]];
 let cars=[],phase='menu',raceT=0,lightsT=0,lightsGo=0,finishOrder=[],resultTimer=-1,markS=null;
 const input={gas:false,brk:false};
@@ -193,7 +193,7 @@ function stepCar(c,dt){
     if(c.s>=L.len){c.s-=L.len;if(racing)onLap(c);}
     const p=sample(L,c.s);c.x=p.x;c.y=p.y;c.h=p.a+c.slip;
     // derrape: las ruedas traseras dejan marca en el asfalto y humo
-    if(c.sliding){const co=Math.cos(c.h),si=Math.sin(c.h),w=[c.x-25*co+5.4*si,c.y-25*si-5.4*co,c.x-25*co-5.4*si,c.y-25*si+5.4*co];
+    if(c.sliding){const co=Math.cos(c.h),si=Math.sin(c.h),w=[c.x-29*co+7.2*si,c.y-29*si-7.2*co,c.x-29*co-7.2*si,c.y-29*si+7.2*co];
       if(c.sk){skids.push([c.sk[0],c.sk[1],w[0],w[1]],[c.sk[2],c.sk[3],w[2],w[3]]);if(skids.length>900)skids.splice(0,2);}c.sk=w;
       if(Math.random()<dt*45)smoke.push({x:w[Math.random()<.5?0:2],y:w[1],r:4,l:1});}else c.sk=null;
   }else if(c.state==='off'){
@@ -526,7 +526,7 @@ function carSprite(col){
   body();c.strokeStyle='rgba(0,0,0,.55)';c.lineWidth=0.45;c.stroke();
   return carImg[col]=t;
 }
-// monoplazas: imágenes de un modelo 3D fotografiado desde arriba en 64 giros con el sol del circuito (sombra incluida).
+// monoplazas: imágenes del modelo 3D de modelos/f1.glb fotografiado desde arriba en 64 giros con el sol del circuito (sombra incluida).
 // Se elige el giro más cercano a la dirección del coche y se corrige el resto girando la imagen unos grados.
 const F1={},F1N=64,F1C=160,F1W=64;
 // cada decoración pesa 1 MB, así que solo se descargan las que se eligen en el menú
@@ -538,8 +538,8 @@ function drawCar(c){
   ctx.globalAlpha=c.state==='wait'?0.55+0.45*Math.sin(performance.now()/80):1;
   const im=f1img(c);
   if(im){const st=Math.PI*2/F1N,k=((Math.round(c.h/st)%F1N)+F1N)%F1N,d=wrapA(c.h-k*st);
-    ctx.save();ctx.translate(-16,0);ctx.rotate(d-c.h);ctx.drawImage(im,(k%8)*F1C,(k>>3)*F1C,F1C,F1C,-F1W/2,-F1W/2,F1W,F1W);ctx.restore();
-    if(c.braking&&c.state==='slot'){ctx.fillStyle='rgba(255,40,20,.45)';ctx.beginPath();ctx.arc(-33.4,0,4,0,7);ctx.fill();ctx.fillStyle='#ff5a3c';ctx.fillRect(-34,-0.9,1.2,1.8);}
+    ctx.save();ctx.translate(-15,0);ctx.rotate(d-c.h);ctx.drawImage(im,(k%8)*F1C,(k>>3)*F1C,F1C,F1C,-F1W/2,-F1W/2,F1W,F1W);ctx.restore();
+    if(c.braking&&c.state==='slot'){ctx.fillStyle='rgba(255,40,20,.45)';ctx.beginPath();ctx.arc(-34.6,0,4,0,7);ctx.fill();ctx.fillStyle='#ff5a3c';ctx.fillRect(-35.2,-0.9,1.2,1.8);}
     ctx.restore();return;}
   ctx.drawImage(carSprite(c.color),-(CAR_L+2),-(CAR_W+12)/2,CAR_L+12,CAR_W+12);
   if(c.braking&&c.state==='slot'){ctx.fillStyle='rgba(255,40,20,.4)';ctx.beginPath();ctx.arc(-31,-5.2,4.6,0,7);ctx.arc(-31,5.2,4.6,0,7);ctx.fill();ctx.fillStyle='#ff4a2e';ctx.fillRect(-31.3,-7,1.2,3.6);ctx.fillRect(-31.3,3.4,1.2,3.6);}
@@ -620,7 +620,7 @@ addEventListener('resize',resize);
 // ---------- Bucle ----------
 // los dos coches no pueden llevar la misma decoración: si coinciden, se cambia el que no se acaba de tocar
 function pickCars(k){const o=k==='car'?'rival':'car';if(opt.car===opt.rival){opt[o]=(opt[k]+1)%CARS.length;document.querySelectorAll('[data-k='+o+'] button').forEach(b=>b.classList.toggle('sel',+b.dataset.v===opt[o]));}loadCar(opt.car);loadCar(opt.rival);}
-loadCar(0);loadCar(1);
+loadCar(opt.car);loadCar(opt.rival);
 function loadTrack(){cars=[];buildTrack();computeBounds();buildScenery();renderTrack();}
 buildPatterns();loadTrack();applyCtrl();
 function tick(dt){
