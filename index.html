@@ -305,7 +305,9 @@ function newMargin(c){c.margin=c.skill+(Math.random()-0.5)*0.03;}
 function placeCar(c){const [i,f]=idxAt(center,c.s),j=(i+1)%center.n;c.x=center.x[i]+(center.x[j]-center.x[i])*f+center.nx[i]*c.lat;c.y=center.y[i]+(center.y[j]-center.y[i])*f+center.ny[i]*c.lat;c.h=center.ang[i]+c.slip+c.chg*0.1;}
 // rival i (0..18): equipo, piloto y habilidad. La habilidad sale de la trayectoria o de la clasificación, para que sea la misma en qualy y carrera
 function makeRival(i){const liv=[opt.car,...CARS.map((_,j)=>j).filter(j=>j!==opt.car)],tm=liv[Math.floor((i+1)/2)],c=makeCar(tm,CARS[tm].drv[(i+1)%2],true),r=DIFF[opt.diff];
-  c.di=i+1;c.skill=mode==='career'?SV.sk[i]:Q?Q.sk[i]:r[0]+(r[1]-r[0])*Math.random();return c;}
+  c.di=i+1;c.skill=mode==='career'?SV.sk[i]:Q?Q.sk[i]:r[0]+(r[1]-r[0])*Math.random();
+  if(mode==='career')Object.assign(c,perfOf(tm===SV.liv?SV.up:teamUps()[tm]));   // tu compañero lleva tu coche; cada rival, el desarrollo de su equipo
+  return c;}
 // vuelta lanzada: la clasificación sale de dentro de la última curva, para cruzar la meta ya en velocidad
 function qStart(){const n=center.n,k=center.k;let d=0;while(d<n/2&&Math.abs(k[n-1-d])<1/400)d++;return Math.max(350,Math.min(3000,d*2+110));}
 // vuelta de clasificación de un rival: se simula su vuelta en solitario con la misma física que la carrera
@@ -897,7 +899,15 @@ const CATS={kart:{name:'Karting',trk:[8,3,4,9,6,5,2,7],cls:2,kv:1,sk:[0.74,0.94]
  indy:{name:'Fórmula América',trk:[36,31,32,37,33,34,35,27],cls:4,kv:1,sk:[0.86,1.0],next:[],info:'Óvalo y circuitos americanos'}};
 const UPS=[['m','Motor','Más velocidad punta: rinde en circuitos de rectas largas'],['a','Aerodinámica','Más agarre en curvas rápidas'],['c','Chasis','Más agarre en curvas lentas'],['t','Tracción','Acelera antes al salir de las curvas: rinde en circuitos de parar y arrancar']];
 let SV=null;
-const upL=k=>SV.up[k]||0;
+const upL=k=>SV.up[k]||0,devFor=pos=>pos===1?4:pos<=3?3:pos<=6?2:1;
+// Desarrollo de los equipos rivales: ganan puntos con el resultado de su mejor piloto, igual que tú, y los gastan según sus preferencias
+function teamUps(){if(!SV.tu||SV.tu.length!==10)SV.tu=Array.from({length:10},()=>({m:0,a:0,c:0,t:0,d:2}));return SV.tu;}
+function devRivals(ord){const T=teamUps(),best={};ord.forEach((c,k)=>{if(best[c.liv]===undefined)best[c.liv]=k+1;});
+  T.forEach((u,i)=>{if(i===SV.liv)return;u.d+=devFor(best[i]||20);
+    for(;;){const ks=['m','a','c','t'].filter(k=>u[k]<5&&u.d>=u[k]+1);if(!ks.length)break;
+      const w=ks.map(k=>1+(k==='mact'[i%4]?2.5:0)+(k==='mact'[(i+1)%4]?1:0));let r=Math.random()*w.reduce((a,b)=>a+b,0),j=0;while((r-=w[j])>0&&j<ks.length-1)j++;
+      u.d-=u[ks[j]]+1;u[ks[j]]++;}});}
+const upSum=u=>(u.m||0)+(u.a||0)+(u.c||0)+(u.t||0);
 const perfOf=u=>({kv:1+0.0032*(u.m||0),kaF:1+0.05*(u.a||0),kaS:1+0.05*(u.c||0),kc:1+0.13*(u.t||0)});   // calibrado para que cada aspecto al máximo valga entre 1 y 1,6 % de vuelta donde más rinde
 const perf=()=>perfOf(SV.up);  // sin mejoras, tu coche es igual que el de los rivales
 // Qué pide el circuito cargado, de 1 a 5 en cada aspecto: se mide simulando cuánto gana por vuelta un coche con ese aspecto al máximo
@@ -908,7 +918,7 @@ function trackProfile(){const key=opt.track+KL.id+VMAX+opt.ctrl;if(PROF[key])ret
   Math.random=rnd;return PROF[key]=P;}
 const profBars=()=>{const P=trackProfile();return '<div class="prof">'+UPS.map(([k,nm])=>'<div><span>'+nm+'</span><div class="lv">'+[1,2,3,4,5].map(i=>'<i'+(i<=P[k]?' class="rq"':'')+'></i>').join('')+'</div><b>'+upL(k)+'</b></div>').join('')+'</div>';};
 const calendar=r=>{const t=CATS[SV.cat].trk;return {track:t[(r+(SV.season-1)*NR)%t.length]};};  // el calendario rota cada temporada
-function newSeason(cat,keep){const c=CATS[cat];SV.cat=cat;SV.race=0;SV.pts=new Array(NCARS).fill(0);SV.sk=Array.from({length:NCARS-1},()=>+(c.sk[0]+(c.sk[1]-c.sk[0])*Math.random()).toFixed(3));if(!keep){SV.up={m:0,a:0,c:0,t:0};SV.dev=2;}SV.last=null;}
+function newSeason(cat,keep){const c=CATS[cat];SV.cat=cat;SV.race=0;SV.pts=new Array(NCARS).fill(0);SV.sk=Array.from({length:NCARS-1},()=>+(c.sk[0]+(c.sk[1]-c.sk[0])*Math.random()).toFixed(3));if(!keep){SV.up={m:0,a:0,c:0,t:0};SV.dev=2;SV.tu=null;}SV.last=null;}
 const catTeams=()=>TEAMS[CLASSES[CATS[SV.cat].cls].id];
 const rivalLiv=i=>[SV.liv,...catTeams().map((_,j)=>j).filter(j=>j!==SV.liv)][Math.floor((i+1)/2)];
 function standing(){const T=catTeams();return SV.pts.map((p,i)=>{const liv=i?rivalLiv(i-1):SV.liv;return {i,p,liv,team:T[liv],name:i?T[liv].drv[i%2]:SV.name};}).sort((a,b)=>b.p-a.p||a.i-b.i);}
@@ -937,7 +947,9 @@ function renderCareer(){const c=CATS[SV.cat],B=$('carBody');document.querySelect
   else if(tab===1){B.innerHTML='<div class="top"><h2>Mejoras del coche</h2><b style="color:var(--ok);font:700 16px var(--fd);letter-spacing:.05em">'+SV.dev+' PUNTOS</b></div>'+
      '<div class="carbox"><i style="background-image:url(cars/'+CLASSES[c.cls].id+'-'+CARS[SV.liv].id+'.png)"></i></div>'+
      UPS.map(([k,n,d])=>{const l=upL(k),cost=l+1;return '<div class="pn up"><b>'+n+'</b><div class="lv">'+[0,1,2,3,4].map(i=>'<i'+(i<l?' class="on"':'')+'></i>').join('')+'</div><small>'+d+'</small><button class="plus" data-a="up" data-v="'+k+'"'+(l>=5||SV.dev<cost?' disabled':'')+'>'+(l>=5?'MÁX':'+ '+cost)+'</button></div>';}).join('')+
-     '<p class="note">Cada mejora rinde más o menos según el circuito: mira en la pestaña Temporada qué pide el siguiente. Cada carrera da puntos de desarrollo según tu resultado. Subir un nivel cuesta tantos puntos como el nivel al que llegas. Al cambiar de categoría estrenas coche y las mejoras empiezan de cero.</p>';}
+     (()=>{const T=teamUps(),rows=CARS.map((t,i)=>({t,i,n:i===SV.liv?upSum(SV.up):upSum(T[i]),u:i===SV.liv?SV.up:T[i]})).sort((a,b)=>b.n-a.n);
+       return '<div class="pn" style="padding-block:7px"><div class="eb" style="margin-bottom:3px">Desarrollo de los equipos · M A C T</div><table class="tb">'+rows.map((r,k)=>'<tr'+(r.i===SV.liv?' class="me"':'')+'><td>'+(k+1)+'</td><td><i style="background:'+r.t.col+';border-color:'+r.t.c2+'"></i>'+esc(r.t.name)+'</td><td>'+[r.u.m||0,r.u.a||0,r.u.c||0,r.u.t||0].join(' ')+'</td></tr>').join('')+'</table></div>';})()+
+     '<p class="note">Los rivales también mejoran su coche carrera a carrera. Cada mejora rinde más o menos según el circuito: mira en la pestaña Temporada qué pide el siguiente. Cada carrera da puntos de desarrollo según tu resultado. Subir un nivel cuesta tantos puntos como el nivel al que llegas. Al cambiar de categoría estrenas coche y las mejoras empiezan de cero.</p>';}
   else{const order=['kart','promo'],at=k=>k===SV.cat?' now':(SV.hist||[]).some(h=>h.cat===k)?' done':' lock',st=(k,t)=>'<div class="step'+at(k)+'"><b>'+CATS[k].name+'</b><small>'+(k===SV.cat?'Estás aquí · '+t:CATS[k].info)+'</small></div>';
     B.innerHTML='<div class="top"><h2>Escalera</h2><b style="color:var(--mute);font:700 15px var(--fd);letter-spacing:.05em">'+SV.age+' AÑOS</b></div>'+st('kart','acaba entre los 3 primeros para subir')+'<div class="lk"></div>'+st('promo','acaba entre los 3 primeros para elegir camino')+'<div class="lk"></div><div class="eb" style="text-align:center">Aquí eliges camino</div><div class="fork">'+st('gp','gana el campeonato')+st('gt','gana el campeonato')+st('indy','gana el campeonato')+'</div>'+
      ((SV.hist||[]).length?'<div class="pn" style="padding-block:7px"><div class="eb" style="margin-bottom:3px">Historial</div><table class="tb">'+SV.hist.map(h=>'<tr><td>'+h.age+'</td><td>'+CATS[h.cat].name+'</td><td>P'+h.pos+'</td></tr>').join('')+'</table></div>':'');}}
@@ -946,7 +958,7 @@ function careerRace(){mode='career';const c=CATS[SV.cat];setClass(c.cls,c.kv);op
 function showResults(){
   if(quali)return showQuali();
   phase='done';const ord=order(),pos=ord.indexOf(me)+1,win=ord[0];let extra='',btn;
-  if(mode==='career'){ord.forEach((c,k)=>{SV.pts[c.di]+=PTS[k]||0;});const dev=pos===1?4:pos<=3?3:pos<=6?2:1;SV.dev+=dev;SV.last={pos,pts:PTS[pos-1]||0,dev};SV.race++;persist();
+  if(mode==='career'){ord.forEach((c,k)=>{SV.pts[c.di]+=PTS[k]||0;});const dev=devFor(pos);SV.dev+=dev;devRivals(ord);SV.last={pos,pts:PTS[pos-1]||0,dev};SV.race++;persist();
     extra='<div class="gain"><div><b>+'+SV.last.pts+'</b><span>puntos de campeonato</span></div><div><b>+'+dev+'</b><span>puntos de desarrollo</span></div></div>';btn='<button class="btn" data-a="cnext">Continuar</button>';}
   else btn='<button class="btn" data-a="race">Revancha</button><button class="btn sec" data-a="go" data-v="Free">Volver</button>';
   const t=(c,k)=>k===0?(c.done?c.finishT.toFixed(2)+' s':'en pista'):c.done&&win.done&&c.laps===win.laps?'+'+(c.finishT-win.finishT).toFixed(2):c.done?'+'+(win.laps-c.laps)+' v':'en pista';
