@@ -292,18 +292,27 @@ function setClass(i,kv){opt.cls=i;KL=CLASSES[i];VMAX=KL.vmax*(kv||1);AMAX=KL.ama
 const TEAMS={"kart":[{"id":"0","name":"Rayo Kart","tag":"RAY","col":"#e10600","c2":"#ffd400","c3":"#ffffff","ds":0,"g":0,"drv":["Arlandis","Bertrán"]},{"id":"1","name":"Volta Junior","tag":"VLT","col":"#1f6bff","c2":"#ffffff","c3":"#ffd400","ds":1,"g":1,"drv":["Colomer","Dorval"]},{"id":"2","name":"Tramontana KT","tag":"TRM","col":"#0d8a5f","c2":"#ffffff","c3":"#0b2e24","ds":2,"g":2,"drv":["Esquivel","Ferriol"]},{"id":"3","name":"Garbí Racing","tag":"GRB","col":"#f07a10","c2":"#16181c","c3":"#ffffff","ds":3,"g":3,"drv":["Garmendia","Hask"]},{"id":"4","name":"Cierzo Kart","tag":"CRZ","col":"#16181c","c2":"#00d1c7","c3":"#ffffff","ds":4,"g":4,"drv":["Ibarrola","Jorba"]},{"id":"5","name":"Lince Motorsport","tag":"LNC","col":"#e9eaec","c2":"#c8102e","c3":"#16181c","ds":5,"g":0,"drv":["Kessel","Lindqvist"]},{"id":"6","name":"Aneto Kart Team","tag":"ANT","col":"#f2c40f","c2":"#16181c","c3":"#e10600","ds":6,"g":1,"drv":["Moraga","Novak"]},{"id":"7","name":"Brisa Competición","tag":"BRS","col":"#12b5c9","c2":"#ffffff","c3":"#0c3a5a","ds":7,"g":2,"drv":["Orriols","Pallarés"]},{"id":"8","name":"Halcón KT","tag":"HLC","col":"#8e44d6","c2":"#ffd400","c3":"#ffffff","ds":8,"g":3,"drv":["Quintero","Rasmus"]},{"id":"9","name":"Nord Kart","tag":"NRD","col":"#c3c8cf","c2":"#1f6bff","c3":"#e10600","ds":9,"g":4,"drv":["Soler","Tárrega"]}],"f4":[{"id":"0","name":"Academia Levante","tag":"LEV","col":"#f07a10","c2":"#1b2a4a","c3":"#ffffff","ds":2,"g":1,"drv":["Albrecht","Bianchini"]},{"id":"1","name":"Volta Racing","tag":"VLT","col":"#1f6bff","c2":"#ffd400","c3":"#ffffff","ds":5,"g":0,"drv":["Castell","Delacroix"]},{"id":"2","name":"Scuderia Aurora","tag":"AUR","col":"#c8102e","c2":"#ffffff","c3":"#f2c40f","ds":9,"g":2,"drv":["Eriksen","Fontana"]},{"id":"3","name":"Team Kessler","tag":"KSL","col":"#e9eaec","c2":"#0d8a5f","c3":"#16181c","ds":1,"g":3,"drv":["Gallagher","Hartmann"]},{"id":"4","name":"Écurie Mistral","tag":"MIS","col":"#1b3fa8","c2":"#e10600","c3":"#ffffff","ds":6,"g":4,"drv":["Ivanov","Jansen"]},{"id":"5","name":"Nordwind Junior","tag":"NWD","col":"#16181c","c2":"#ffd400","c3":"#c3c8cf","ds":3,"g":0,"drv":["Kovacs","Lemaire"]},{"id":"6","name":"Atlas Racing","tag":"ATL","col":"#0d8a5f","c2":"#f2c40f","c3":"#ffffff","ds":0,"g":2,"drv":["Montoro","Nyberg"]},{"id":"7","name":"Corsa Verde","tag":"CVD","col":"#3fae2a","c2":"#16181c","c3":"#ffffff","ds":7,"g":1,"drv":["Oliveira","Petrov"]},{"id":"8","name":"Blue Harbour","tag":"BHB","col":"#12b5c9","c2":"#1b2a4a","c3":"#ffffff","ds":4,"g":3,"drv":["Quiroga","Rossetti"]},{"id":"9","name":"Sierra Motorsport","tag":"SRA","col":"#8e44d6","c2":"#ffffff","c3":"#f07a10","ds":8,"g":4,"drv":["Svensson","Thackeray"]}],"f1":[{"id":"0","name":"Scuderia Vulcano","tag":"VUL","col":"#d40f0f","c2":"#16181c","c3":"#ffd400","ds":9,"g":2,"drv":["Adler","Beaumont"]},{"id":"1","name":"Kestrel Grand Prix","tag":"KES","col":"#1b2a4a","c2":"#e10600","c3":"#ffd400","ds":1,"g":0,"drv":["Cordero","Dragovic"]},{"id":"2","name":"Silberwerk","tag":"SIL","col":"#c3c8cf","c2":"#16181c","c3":"#00d1c7","ds":4,"g":4,"drv":["Ekstrom","Falcone"]},{"id":"3","name":"Aurora Racing","tag":"AUR","col":"#f07a10","c2":"#1f6bff","c3":"#ffffff","ds":2,"g":1,"drv":["Greaves","Hoshino"]},{"id":"4","name":"Team Meridian","tag":"MER","col":"#0d6b4b","c2":"#d9e021","c3":"#ffffff","ds":6,"g":3,"drv":["Imai","Juarez"]},{"id":"5","name":"Écurie Lumière","tag":"LUM","col":"#1f6bff","c2":"#ffffff","c3":"#e10600","ds":5,"g":2,"drv":["Keller","Lazzari"]},{"id":"6","name":"Nippon Kaze","tag":"KAZ","col":"#e9eaec","c2":"#c8102e","c3":"#16181c","ds":7,"g":0,"drv":["Morel","Nakamoto"]},{"id":"7","name":"Orion GP","tag":"ORI","col":"#16181c","c2":"#c8a24a","c3":"#ffffff","ds":3,"g":4,"drv":["Okafor","Prescott"]},{"id":"8","name":"Atlas-Sable","tag":"SAB","col":"#ff4fa3","c2":"#1b2a4a","c3":"#ffffff","ds":8,"g":1,"drv":["Rinaldi","Santoro"]},{"id":"9","name":"Volta F","tag":"VLT","col":"#12b5c9","c2":"#16181c","c3":"#ffd400","ds":0,"g":3,"drv":["Tanaka","Voss"]}],"gt":[{"id":"0","name":"Tormenta GT","tag":"TOR","col":"#f2c40f","c2":"#16181c","c3":"#e10600","ds":3,"g":3,"drv":["Ashcroft","Baumann"]},{"id":"1","name":"Ironwood Racing","tag":"IRW","col":"#0d6b4b","c2":"#f07a10","c3":"#ffffff","ds":0,"g":0,"drv":["Carvalho","Duval"]},{"id":"2","name":"Scuderia Notte","tag":"NOT","col":"#16181c","c2":"#e10600","c3":"#c3c8cf","ds":9,"g":2,"drv":["Engel","Ferreira"]},{"id":"3","name":"Polar Motorsport","tag":"POL","col":"#e9eaec","c2":"#12b5c9","c3":"#1b2a4a","ds":2,"g":4,"drv":["Gruber","Holloway"]},{"id":"4","name":"Team Hanami","tag":"HAN","col":"#ff4fa3","c2":"#ffffff","c3":"#16181c","ds":6,"g":1,"drv":["Ishikawa","Jacobs"]},{"id":"5","name":"Écurie Rouge","tag":"ROU","col":"#c8102e","c2":"#ffffff","c3":"#1b2a4a","ds":5,"g":2,"drv":["Kramer","Leclair"]},{"id":"6","name":"Eifel Werk","tag":"EIF","col":"#c3c8cf","c2":"#3fae2a","c3":"#16181c","ds":1,"g":3,"drv":["Mackenzie","Nolan"]},{"id":"7","name":"Southern Cross","tag":"SCX","col":"#1b3fa8","c2":"#ffd400","c3":"#ffffff","ds":7,"g":0,"drv":["Ortega","Pereira"]},{"id":"8","name":"Desert Fox Racing","tag":"FOX","col":"#f07a10","c2":"#ffffff","c3":"#16181c","ds":8,"g":4,"drv":["Reinhardt","Stroud"]},{"id":"9","name":"Bravo Endurance","tag":"BRV","col":"#8e44d6","c2":"#d9e021","c3":"#16181c","ds":4,"g":1,"drv":["Tavares","Whitlock"]}],"indy":[{"id":"0","name":"Lakeshore Racing","tag":"LKS","col":"#1f6bff","c2":"#ffffff","c3":"#e10600","ds":5,"g":0,"drv":["Abbott","Brennan"]},{"id":"1","name":"Thunder Road","tag":"THR","col":"#16181c","c2":"#ffd400","c3":"#e10600","ds":3,"g":3,"drv":["Calloway","Dawson"]},{"id":"2","name":"Bayou Motorsports","tag":"BYU","col":"#0d8a5f","c2":"#ffd400","c3":"#ffffff","ds":8,"g":1,"drv":["Ellis","Foster"]},{"id":"3","name":"Red Rock Racing","tag":"RRK","col":"#d40f0f","c2":"#ffffff","c3":"#16181c","ds":1,"g":2,"drv":["Grayson","Hayes"]},{"id":"4","name":"Liberty Autosport","tag":"LIB","col":"#e9eaec","c2":"#1b3fa8","c3":"#c8102e","ds":9,"g":4,"drv":["Irving","Jennings"]},{"id":"5","name":"Prairie Wind","tag":"PRW","col":"#f2c40f","c2":"#1b3fa8","c3":"#ffffff","ds":6,"g":0,"drv":["Kowalski","Lawson"]},{"id":"6","name":"Motor City GP","tag":"MCG","col":"#c3c8cf","c2":"#e10600","c3":"#16181c","ds":4,"g":3,"drv":["Mercer","Navarro"]},{"id":"7","name":"Copperhead Racing","tag":"CPH","col":"#f07a10","c2":"#16181c","c3":"#ffffff","ds":2,"g":2,"drv":["Odell","Parker"]},{"id":"8","name":"Sunset Speed","tag":"SUN","col":"#ff4fa3","c2":"#f2c40f","c3":"#1b2a4a","ds":7,"g":1,"drv":["Ramsey","Sutton"]},{"id":"9","name":"Great Lakes Racing","tag":"GLR","col":"#12b5c9","c2":"#1b2a4a","c3":"#ffffff","ds":0,"g":4,"drv":["Turner","Vasquez"]}]};
 let CARS=TEAMS.f1;   // equipos de la categoría en uso
 const DIFF=[[0.74,0.90],[0.82,0.985],[0.88,1.01]];
-let cars=[],me=null,phase='menu',raceT=0,lightsT=0,lightsGo=0,finishOrder=[],resultTimer=-1,markS=null;
+let cars=[],me=null,phase='menu',raceT=0,lightsT=0,lightsGo=0,finishOrder=[],resultTimer=-1,markS=null,quali=false,Q=null;   // Q: resultado de la clasificación {sk: habilidad de cada rival, t: tiempos}
 const input={gas:false,brk:false};
 function makeCar(liv,name,ai){return {liv,color:CARS[liv].col,name,tag:name.slice(0,3).toUpperCase(),ai,lane:1,lat:0,s:0,v:0,slip:0,over:0,load:0,sliding:false,state:'slot',started:false,laps:0,lapT0:0,last:null,best:null,
   x:0,y:0,h:0,fvx:0,fvy:0,fw:0,wait:0,offS:0,skill:0.95,margin:0.95,react:0,al:VMAX,thr:0,done:false,finishT:0,deslots:0,di:0,kv:1,ka:1,kb:1,want:0,wantT:0,tgt:null,chg:0,draft:0,hitCd:0,ahead:null,gapA:1e9};}
 function newMargin(c){c.margin=c.skill+(Math.random()-0.5)*0.03;}
 function placeCar(c){const [i,f]=idxAt(center,c.s),j=(i+1)%center.n;c.x=center.x[i]+(center.x[j]-center.x[i])*f+center.nx[i]*c.lat;c.y=center.y[i]+(center.y[j]-center.y[i])*f+center.ny[i]*c.lat;c.h=center.ang[i]+c.slip+c.chg*0.1;}
+// rival i (0..18): equipo, piloto y habilidad. La habilidad sale de la trayectoria o de la clasificación, para que sea la misma en qualy y carrera
+function makeRival(i){const liv=[opt.car,...CARS.map((_,j)=>j).filter(j=>j!==opt.car)],tm=liv[Math.floor((i+1)/2)],c=makeCar(tm,CARS[tm].drv[(i+1)%2],true),r=DIFF[opt.diff];
+  c.di=i+1;c.skill=mode==='career'?SV.sk[i]:Q?Q.sk[i]:r[0]+(r[1]-r[0])*Math.random();return c;}
+// vuelta de clasificación de un rival: se simula su vuelta en solitario con la misma física que la carrera
+function simLap(c){const K=[cars,phase,raceT,finishOrder,smoke,skids,resultTimer,quali];cars=[c];phase='race';raceT=0;finishOrder=[];quali=true;
+  c.react=0.1;newMargin(c);c.lane=gridLane(0);c.lat=LAT[c.lane];c.s=center.len-GRID0;placeCar(c);const dec=(opt.ctrl===0?REL1:BRK2)*0.85,dt=1/60;
+  for(let n=0;n<60*400&&!c.done;n++){raceT+=dt;if(c.state==='slot')c.al=look(c,dec,c.margin).al;for(let i=0;i<3;i++)stepCar(c,dt/3);}
+  const t=c.done?c.last:400;[cars,phase,raceT,finishOrder,smoke,skids,resultTimer,quali]=K;return t;}
 function startRace(){
   const car=mode==='career',r=DIFF[opt.diff],liv=[opt.car,...CARS.map((_,i)=>i).filter(i=>i!==opt.car)],ai=[];
   me=makeCar(opt.car,car?SV.name:'Tú',false);me.tag=car?SV.name.slice(0,3).toUpperCase():'TÚ';if(car)Object.assign(me,perf());
-  for(let i=0;i<(opt.solo?0:NCARS-1);i++){const tm=liv[Math.floor((i+1)/2)],c=makeCar(tm,CARS[tm].drv[(i+1)%2],true);c.di=i+1;c.skill=car?SV.sk[i]:r[0]+(r[1]-r[0])*Math.random();c.react=0.08+Math.random()*0.3;newMargin(c);ai.push(c);}
+  for(let i=0;i<(opt.solo||quali?0:NCARS-1);i++){const c=makeRival(i);c.react=0.08+Math.random()*0.3;newMargin(c);ai.push(c);}
   // parrilla: en modo libre, los rápidos delante y tú en el puesto elegido; en la trayectoria, por orden del campeonato (la primera carrera sales 10.º)
   let slot=opt.grid;
+  if(Q&&Q.t){const all=[me,...ai].sort((a,b)=>Q.t[a.di]-Q.t[b.di]);slot=all.indexOf(me);ai.length=0;ai.push(...all.filter(c=>c!==me));}else
   if(car&&SV.race>0){ai.sort((a,b)=>SV.pts[b.di]-SV.pts[a.di]||b.skill-a.skill);slot=ai.filter(c=>SV.pts[c.di]>SV.pts[0]).length;}
   else{ai.sort((a,b)=>b.skill-a.skill);if(car)slot=9;}
   const g=ai.slice();g.splice(Math.min(slot,g.length),0,me);
@@ -351,6 +360,7 @@ function onLine(c){
   c.laps++;const t=raceT-c.lapT0;c.last=t;if(c.best===null||t<c.best)c.best=t;c.lapT0=raceT;
   if(c.ai)newMargin(c);
   // cuando el ganador cruza la meta, cada coche termina al completar la vuelta en la que va
+  if(quali){c.done=true;c.finishT=raceT;finishOrder.push(c);if(c===me)resultTimer=1.5;return;}
   if(!opt.solo&&(c.laps>=opt.laps||finishOrder.length>0)){c.done=true;c.finishT=raceT;finishOrder.push(c);if(c===me&&resultTimer<0)resultTimer=2.5;}
 }
 function deslot(c,k){
@@ -764,8 +774,8 @@ const gapTxt=(a,b)=>{const d=progress(a)-progress(b);return d>=1?'+'+Math.floor(
 let hudN=0;
 function hud(){
   if(!me||!cars.length)return;const ord=order(),pos=ord.indexOf(me)+1;
-  $('hLap').textContent=opt.solo?String(me.laps+1):Math.min(me.laps+1,opt.laps)+'/'+opt.laps;
-  $('hPos').textContent=opt.solo?'solo':'P'+pos+'/'+cars.length;
+  $('hLap').textContent=quali?'1/1':opt.solo?String(me.laps+1):Math.min(me.laps+1,opt.laps)+'/'+opt.laps;
+  $('hPos').textContent=quali?'qualy':opt.solo?'solo':'P'+pos+'/'+cars.length;
   $('hLast').textContent=fmt(me.last);$('hBest').textContent=fmt(me.best);
   $('hGap').textContent=opt.solo?'–':pos>1?gapTxt(ord[pos-2],me):'líder';
   const g=me.state==='slot'?me.load:0,sl=me.sliding;$('hGrip').textContent=Math.round(g*100)+'%'+(sl?' ¡derrape!':'');$('hGrip').style.color=sl?'#ff6b60':'';
@@ -784,7 +794,7 @@ function hud(){
   const lit=phase==='lights'?Math.min(5,Math.floor(lightsT/0.68)):0;
   document.querySelectorAll('#lights i').forEach((e,i)=>e.classList.toggle('on',i<lit));
   // torre de posiciones: siete filas alrededor de la tuya, con la diferencia al líder
-  if(hudN++%8===0){const T=$('tower'),on=!opt.solo&&(phase==='race'||phase==='lights');T.style.display=on?'block':'none';
+  if(hudN++%8===0){const T=$('tower'),on=!opt.solo&&!quali&&(phase==='race'||phase==='lights');T.style.display=on?'block':'none';
     if(on){const a=Math.max(0,Math.min(pos-4,ord.length-7));let h='';for(let k=a;k<a+7&&k<ord.length;k++){const c=ord[k];h+='<div class="'+(c===me?'me':'')+'"><b>'+(k+1)+'</b><i style="background:'+c.color+'"></i><span>'+c.tag+'</span><em>'+(k===0?'líder':c.state!=='slot'?'fuera':gapTxt(ord[0],c))+'</em></div>';}T.innerHTML=h;}}
 }
 let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;toastT=1.4;}
@@ -848,8 +858,8 @@ function renderSet(){let h='<div class="top"><h2>Ajustes</h2><button class="lnk"
   $('setBody').innerHTML=h;}
 function saveSet(){try{localStorage.setItem('slot.set',JSON.stringify({ctrl:opt.ctrl,cam:opt.cam,aid:opt.aid,muted}));}catch(e){}}
 // ---- Modo libre
-const CYC={laps:[1,2,3,5,10],diff:[-1,0,1,2],grid:[0,4,9,14,19]},CYN={diff:{'-1':'Ninguno',0:'Fácil',1:'Normal',2:'Difícil'},grid:{0:'1.º',4:'5.º',9:'10.º',14:'15.º',19:'20.º'}};
-const fr={laps:3,diff:1,grid:9,track:1,cls:0,car:0};
+const CYC={laps:[1,2,3,5,10],diff:[-1,0,1,2],grid:[-1,0,4,9,14,19]},CYN={diff:{'-1':'Ninguno',0:'Fácil',1:'Normal',2:'Difícil'},grid:{'-1':'Qualy',0:'1.º',4:'5.º',9:'10.º',14:'15.º',19:'20.º'}};
+const fr={laps:3,diff:1,grid:-1,track:1,cls:0,car:0};
 function renderFree(){useTrack(fr.track);setClass(fr.cls);
   const row=(k,n)=>'<div class="kv"><span>'+n+'</span><div class="st2"><button data-a="cyc" data-k="'+k+'" data-v="-1" aria-label="Menos">‹</button><b>'+(CYN[k]?CYN[k][fr[k]]:fr[k])+'</b><button data-a="cyc" data-k="'+k+'" data-v="1" aria-label="Más">›</button></div></div>';
   $('freeBody').innerHTML='<div class="top"><h2>Modo libre</h2><button class="lnk" data-a="go" data-v="Home">‹ Volver</button></div>'+
@@ -859,6 +869,16 @@ function renderFree(){useTrack(fr.track);setClass(fr.cls);
    '</div><div class="pn"><div class="eb" style="margin-bottom:8px">Equipo</div>'+teamPick(CARS,fr.car,'liv')+'</div>'+
    '<div class="pn" style="padding-block:5px">'+row('laps','Vueltas')+row('diff','Rivales')+(fr.diff<0?'':row('grid','Sales'))+'</div><div class="sp"></div><button class="btn" data-a="race">A la parrilla</button>';}
 function goRace(){initAudio();show('Race');applyCtrl();startRace();}
+// clasificación a una vuelta: sales tú solo; los tiempos de los rivales se calculan al terminar
+function goQuali(){const r=DIFF[opt.diff];Q={sk:Array.from({length:NCARS-1},()=>r[0]+(r[1]-r[0])*Math.random()),t:null};quali=true;goRace();toast('Clasificación · una vuelta');}
+function showQuali(){phase='done';quali=false;const t=[me.done?me.last:400],rows=[{c:me,t:t[0]}];
+  for(let i=0;i<NCARS-1;i++){const c=makeRival(i);t.push(simLap(c));rows.push({c,t:t[i+1]});}
+  Q.t=t;rows.sort((a,b)=>a.t-b.t);const pos=rows.findIndex(r=>r.c===me)+1,pole=rows[0].t;
+  $('resBody').innerHTML='<div class="eb">Clasificación · '+esc(TRACKS[opt.track].name)+'</div><p class="big">'+(pos===1?'¡Pole position!':'Sales P'+pos)+'</p>'+
+   '<div class="gain"><div><b>'+t[0].toFixed(2)+' s</b><span>tu vuelta</span></div><div><b>'+(pos===1?'–':'+'+(t[0]-pole).toFixed(2))+'</b><span>a la pole</span></div></div>'+
+   '<div class="pn" style="padding-block:7px"><table class="tb">'+rows.map((r,k)=>'<tr'+(r.c===me?' class="me"':'')+'><td>'+(k+1)+'</td><td><i style="background:'+r.c.color+';border-color:'+CARS[r.c.liv].c2+'"></i>'+esc(r.c.name)+'<small>'+esc(CARS[r.c.liv].name)+'</small></td><td>'+(k?'+'+(r.t-pole).toFixed(2):r.t.toFixed(2)+' s')+'</td></tr>').join('')+'</table></div>'+
+   '<button class="btn" data-a="qrace">A la parrilla</button>';
+  show('Res');phase='done';}
 // ---- Trayectoria
 // Categorías: kv multiplica la velocidad punta de todos los coches; sk es el rango de habilidad de los rivales.
 const NR=6,PTS=[25,18,15,12,10,8,6,4,2,1];
@@ -894,7 +914,7 @@ function renderCareer(){const c=CATS[SV.cat],B=$('carBody');document.querySelect
     B.innerHTML=head+'<span class="bdg">'+c.name+'</span>'+
      (SV.last?'<div class="gain"><div><b>P'+SV.last.pos+'</b><span>última carrera</span></div><div><b>+'+SV.last.pts+'</b><span>puntos</span></div><div><b>+'+SV.last.dev+'</b><span>desarrollo</span></div></div>':'')+
      '<div class="pn"><div class="eb">Siguiente · carrera '+(SV.race+1)+' de '+NR+'</div>'+trackSvg(opt.track)+'<div class="kv"><span style="color:var(--ink);font-weight:600">'+esc(TRACKS[opt.track].name)+'</span><b>'+laps+' vueltas</b></div>'+
-     '<div class="kv"><span>Sales</span><b>'+(SV.race?my+1:10)+'.º</b></div><button class="btn" data-a="crace" style="margin-top:10px">Correr</button></div>'+
+     '<div class="kv"><span>Formato</span><b>Qualy + carrera</b></div><button class="btn" data-a="crace" style="margin-top:10px">Ir a la clasificación</button></div>'+
      '<div class="pn" style="padding-block:7px"><div class="eb" style="margin-bottom:3px">Campeonato</div><table class="tb">'+rows.map(r=>'<tr'+(r.i===0?' class="me"':'')+'><td>'+(st.indexOf(r)+1)+'</td><td><i style="background:'+r.team.col+';border-color:'+r.team.c2+'"></i>'+esc(r.name)+'<small>'+esc(r.team.name)+'</small>'+'</td><td>'+r.p+'</td></tr>').join('')+'</table></div>';}
   else if(tab===1){B.innerHTML='<div class="top"><h2>Mejoras del coche</h2><b style="color:var(--ok);font:700 16px var(--fd);letter-spacing:.05em">'+SV.dev+' PUNTOS</b></div>'+
      '<div class="carbox"><i style="background-image:url(cars/'+CLASSES[c.cls].id+'-'+CARS[SV.liv].id+'.png)"></i></div>'+
@@ -903,9 +923,10 @@ function renderCareer(){const c=CATS[SV.cat],B=$('carBody');document.querySelect
   else{const order=['kart','promo'],at=k=>k===SV.cat?' now':(SV.hist||[]).some(h=>h.cat===k)?' done':' lock',st=(k,t)=>'<div class="step'+at(k)+'"><b>'+CATS[k].name+'</b><small>'+(k===SV.cat?'Estás aquí · '+t:CATS[k].info)+'</small></div>';
     B.innerHTML='<div class="top"><h2>Escalera</h2><b style="color:var(--mute);font:700 15px var(--fd);letter-spacing:.05em">'+SV.age+' AÑOS</b></div>'+st('kart','acaba entre los 3 primeros para subir')+'<div class="lk"></div>'+st('promo','acaba entre los 3 primeros para elegir camino')+'<div class="lk"></div><div class="eb" style="text-align:center">Aquí eliges camino</div><div class="fork">'+st('gp','gana el campeonato')+st('gt','gana el campeonato')+st('indy','gana el campeonato')+'</div>'+
      ((SV.hist||[]).length?'<div class="pn" style="padding-block:7px"><div class="eb" style="margin-bottom:3px">Historial</div><table class="tb">'+SV.hist.map(h=>'<tr><td>'+h.age+'</td><td>'+CATS[h.cat].name+'</td><td>P'+h.pos+'</td></tr>').join('')+'</table></div>':'');}}
-function careerRace(){mode='career';const c=CATS[SV.cat];setClass(c.cls,c.kv);opt.laps=SV.laps;opt.diff=1;opt.solo=0;opt.car=SV.liv;goRace();}
+function careerRace(){mode='career';const c=CATS[SV.cat];setClass(c.cls,c.kv);opt.laps=SV.laps;opt.diff=1;opt.solo=0;opt.car=SV.liv;goQuali();}
 // ---- Resultados
 function showResults(){
+  if(quali)return showQuali();
   phase='done';const ord=order(),pos=ord.indexOf(me)+1,win=ord[0];let extra='',btn;
   if(mode==='career'){ord.forEach((c,k)=>{SV.pts[c.di]+=PTS[k]||0;});const dev=pos===1?4:pos<=3?3:pos<=6?2:1;SV.dev+=dev;SV.last={pos,pts:PTS[pos-1]||0,dev};SV.race++;persist();
     extra='<div class="gain"><div><b>+'+SV.last.pts+'</b><span>puntos de campeonato</span></div><div><b>+'+dev+'</b><span>puntos de desarrollo</span></div></div>';btn='<button class="btn" data-a="cnext">Continuar</button>';}
@@ -928,7 +949,8 @@ const ACT={go:v=>show(v),career:()=>{if(SV)(SV.race>=NR?seasonEnd():(tab=0,show(
  set:(v,k)=>{v=+v;if(k==='snd'){muted=!v;}else if(k==='cam')setCam(v);else opt[k]=v;saveSet();renderSet();},
  trk:v=>{fr.track=(fr.track+(+v)+TRACKS.length)%TRACKS.length;renderFree();},cls:v=>{fr.cls=+v;renderFree();},liv:v=>{fr.car=+v;renderFree();},
  cyc:(v,k)=>{const a=CYC[k];fr[k]=a[(a.indexOf(fr[k])+(+v)+a.length)%a.length];renderFree();},
- race:()=>{mode='free';setClass(fr.cls);opt.laps=fr.laps;opt.solo=fr.diff<0?1:0;opt.diff=Math.max(0,fr.diff);opt.grid=fr.grid;opt.car=fr.car;goRace();},
+ race:()=>{mode='free';setClass(fr.cls);opt.laps=fr.laps;opt.solo=fr.diff<0?1:0;opt.diff=Math.max(0,fr.diff);opt.grid=fr.grid;opt.car=fr.car;Q=null;if(fr.grid<0&&!opt.solo)goQuali();else goRace();},
+ qrace:()=>goRace(),
  nliv:v=>{newLiv=+v;renderNew();},
  create:()=>{const n=$('nName').value.trim()||'Piloto',num=($('nNum').value.replace(/\D/g,'')||'27').slice(0,2);SV={v:1,name:n.slice(0,14),num,liv:newLiv,age:14,season:1,hist:[]};newSeason('kart');persist();tab=0;show('Career');},
  tab:v=>{tab=+v;renderCareer();},crace:()=>careerRace(),
@@ -937,7 +959,7 @@ const ACT={go:v=>show(v),career:()=>{if(SV)(SV.race>=NR?seasonEnd():(tab=0,show(
  promo:k=>{SV.hist.push({age:SV.age,cat:SV.cat,pos:SV.endPos});const same=k===SV.cat;SV.age++;SV.season++;newSeason(k,same);persist();tab=0;show('Career');},
  wipe:()=>{if(!ACT.wipe.sure){ACT.wipe.sure=1;const b=document.querySelector('[data-a=wipe]');b.textContent='Pulsa otra vez para borrarla';b.style.color='#ff6b60';return;}ACT.wipe.sure=0;SV=null;try{localStorage.removeItem('slot.save');}catch(e){}cloud.wipe();renderSet();}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.dataset.a!=='wipe')ACT.wipe.sure=0;ACT[b.dataset.a](b.dataset.v,b.dataset.k);});
-$('quit').onclick=()=>{if(mode==='career'){tab=0;show('Career');}else show('Free');};
+$('quit').onclick=()=>{quali=false;if(mode==='career'){tab=0;show('Career');}else show('Free');};
 try{const s=JSON.parse(localStorage.getItem('slot.set')||'null');if(s){opt.ctrl=s.ctrl|0;opt.cam=s.cam|0;opt.aid=s.aid?1:0;muted=!!s.muted;}const v=JSON.parse(localStorage.getItem('slot.save')||'null');if(v&&v.v===1)SV=v;}catch(e){}
 $('camBtn').onclick=()=>{setCam((opt.cam+1)%3);toast(CAMN[opt.cam]);};
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';saveSet();};
@@ -961,7 +983,7 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;tick(dt);upd
   // si el dispositivo no llega a ~40 fps durante un rato, se baja la resolución de dibujo
   if(phase==='race'){slow=dt>0.026?slow+dt:Math.max(0,slow-dt*2);if(slow>1.5&&dprCap>1){dprCap-=0.5;slow=0;const c0=cam;resize();cam=c0;}}
   for(let i=smoke.length-1;i>=0;i--){const q=smoke[i];q.l-=dt*1.7;q.r+=dt*16;if(q.l<=0)smoke.splice(i,1);}if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}render();hud();audio();requestAnimationFrame(loop);}
-window.__slot={tick,input,opt,look,vlimAt,DEC,FLOOR,VMAX,order,get lanes(){return lanes;},get cars(){return cars;},get me(){return me;},get phase(){return phase;},get SV(){return SV;},set SV(v){SV=v;},ACT,show,get center(){return center;},get cam(){return cam;}};
+window.__slot={tick,input,opt,look,vlimAt,DEC,FLOOR,VMAX,order,get lanes(){return lanes;},get cars(){return cars;},get me(){return me;},get phase(){return phase;},get quali(){return quali;},get Q(){return Q;},get SV(){return SV;},set SV(v){SV=v;},ACT,show,get center(){return center;},get cam(){return cam;}};
 requestAnimationFrame(loop);
 })();
 </script>
