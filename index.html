@@ -94,6 +94,7 @@ body:not(.ingame) #hud,body:not(.ingame) #pill,body:not(.ingame) #lg,body:not(.i
 .up{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}.up b{font:700 17px var(--fd);text-transform:uppercase;letter-spacing:.04em}.up small{color:var(--mute);font-size:12.5px}
 .tb small{color:var(--mute);font-size:11px;font-weight:400;margin-left:7px}.tb i{border-width:1.5px;width:11px;height:11px}
 .tms{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.tms button{background:var(--panel2);border:2px solid transparent;border-radius:5px;padding:6px 0;display:flex;justify-content:center}.tms button.on{border-color:var(--ink);background:#2c313c}
+.lv i.rq{background:#ffd43a}.prof{display:grid;gap:5px;margin:6px 0 4px}.prof>div{display:grid;grid-template-columns:104px 1fr 18px;align-items:center;gap:8px}.prof span{font-size:12.5px;color:var(--mute)}.prof b{font:700 15px var(--fd);text-align:right;color:var(--ok)}
 .lv{display:flex;gap:3px}.lv i{height:8px;flex:1;border-radius:2px;background:var(--panel2)}.lv i.on{background:var(--ok)}
 .plus{grid-row:1/span 3;grid-column:2;min-width:54px;height:46px;border:0;border-radius:5px;background:var(--acc);color:#fff;font:800 17px var(--fd)}.plus:disabled{background:var(--panel2);color:var(--mute)}
 .step{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:10px 12px}.step b{font:800 18px var(--fd);text-transform:uppercase;letter-spacing:.04em;display:block}.step small{color:var(--mute);font-size:12.5px}
@@ -271,7 +272,11 @@ function idxAt(L,s){s=((s%L.len)+L.len)%L.len;let lo=0,hi=L.n-1;while(lo<hi){con
 function sample(L,s){const [i,f]=idxAt(L,s),i2=(i+1)%L.n;return {x:L.x[i]+(L.x[i2]-L.x[i])*f,y:L.y[i]+(L.y[i2]-L.y[i])*f,a:L.ang[i],k:L.k[i]};}
 // curvatura que ve un coche desplazado lat del centro (lat>0: lado derecho), velocidad límite de la guía y mirada hacia delante
 const kAt=(s,lat)=>{const k=center.k[idxAt(center,s)[0]];return k/(1-k*lat);};
-function vlimAt(s,lat,m,c){return Math.min(VMAX*(c?c.kv:1),Math.sqrt(AMAX*(c?c.ka:1)*m/(Math.abs(kAt(s,lat))+1e-6)));}
+// Agarre del coche según la curva: la aerodinámica (kaF) cuenta en las rápidas y el chasis (kaS) en las lentas.
+// u es la velocidad de paso de la curva respecto a la punta: por debajo del 55 % es lenta; por encima del 90 %, rápida.
+const fastW=k=>Math.max(0,Math.min(1,(Math.sqrt(AMAX/(k+1e-9))/VMAX-0.55)/0.35));
+const grip=(c,k)=>{const w=fastW(k);return 1+(c.kaF-1)*w+(c.kaS-1)*(1-w);};
+function vlimAt(s,lat,m,c){const k=Math.abs(kAt(s,lat));return Math.min(VMAX*(c?c.kv:1),Math.sqrt(AMAX*(c?grip(c,k):1)*m/(k+1e-6)));}
 function look(c,dec,m){const lat=LAT[c.lane];dec*=c.kb;let al=VMAX*c.kv,sl=Infinity,dB=0;
   for(let d=0;d<=600;d+=8){const vl=vlimAt(c.s+d,lat,m,c),a=Math.sqrt(vl*vl+2*dec*d);if(a<al)al=a;if(vl<c.v){const x=d-(c.v*c.v-vl*vl)/(2*dec);if(x<sl){sl=x;dB=d;}}}
   return {al,sl,dB};}
@@ -295,7 +300,7 @@ const DIFF=[[0.74,0.90],[0.82,0.985],[0.88,1.01]];
 let cars=[],me=null,phase='menu',raceT=0,lightsT=0,lightsGo=0,finishOrder=[],resultTimer=-1,markS=null,quali=false,Q=null;   // Q: resultado de la clasificación {sk: habilidad de cada rival, t: tiempos}
 const input={gas:false,brk:false};
 function makeCar(liv,name,ai){return {liv,color:CARS[liv].col,name,tag:name.slice(0,3).toUpperCase(),ai,lane:1,lat:0,s:0,v:0,slip:0,over:0,load:0,sliding:false,state:'slot',started:false,laps:0,lapT0:0,last:null,best:null,
-  x:0,y:0,h:0,fvx:0,fvy:0,fw:0,wait:0,offS:0,skill:0.95,margin:0.95,react:0,al:VMAX,thr:0,done:false,finishT:0,deslots:0,di:0,kv:1,ka:1,kb:1,want:0,wantT:0,tgt:null,chg:0,draft:0,hitCd:0,ahead:null,gapA:1e9};}
+  x:0,y:0,h:0,fvx:0,fvy:0,fw:0,wait:0,offS:0,skill:0.95,margin:0.95,react:0,al:VMAX,thr:0,done:false,finishT:0,deslots:0,di:0,kv:1,kaF:1,kaS:1,kc:1,kb:1,want:0,wantT:0,tgt:null,chg:0,draft:0,hitCd:0,ahead:null,gapA:1e9};}
 function newMargin(c){c.margin=c.skill+(Math.random()-0.5)*0.03;}
 function placeCar(c){const [i,f]=idxAt(center,c.s),j=(i+1)%center.n;c.x=center.x[i]+(center.x[j]-center.x[i])*f+center.nx[i]*c.lat;c.y=center.y[i]+(center.y[j]-center.y[i])*f+center.ny[i]*c.lat;c.h=center.ang[i]+c.slip+c.chg*0.1;}
 // rival i (0..18): equipo, piloto y habilidad. La habilidad sale de la trayectoria o de la clasificación, para que sea la misma en qualy y carrera
@@ -326,7 +331,9 @@ function startRace(){
 // ---------- Conducción según el control ----------
 // la IA conduce con el mismo control que tú; c.al es la velocidad que le admite lo que viene (se calcula una vez por fotograma)
 function drive(c,dt,bot){
-  const m=opt.ctrl,vm=VMAX*c.kv*(c.draft>0?1.05:1),acc=()=>c.v+(vm-c.v)*(1-Math.exp(-ACC*dt));let gas,brk=false;
+  // aceleración en dos fases: fuerte hasta el 88 % de la punta y lenta desde ahí, con tope en la punta del coche.
+  // Así el motor (kv) solo cuenta en las rectas largas, y la tracción (kc) al salir de las curvas.
+  const m=opt.ctrl,dr=c.draft>0?1.05:1,vm=VMAX*c.kv*dr,acc=()=>{const hi=c.v>VMAX*0.88;return Math.max(c.v,Math.min(vm,c.v+(VMAX*(hi?1.14:1.06)*dr-c.v)*(1-Math.exp(-ACC*(hi?0.38:1)*c.kc*dt))));};let gas,brk=false;
   if(bot){gas=c.v<c.al-2&&raceT>=c.react;brk=m===1&&c.v>c.al+5;
     const o=c.ahead;if(o&&c.gapA<CLEN+26&&c.v>o.v-5){gas=false;if(m===1&&c.v>o.v+20)brk=true;}}
   else{gas=input.gas;brk=m===1&&input.brk;}
@@ -378,7 +385,7 @@ function stepCar(c,dt){
     if(!racing){c.v=0;c.thr=0;}
     else if(c.done){c.v+=(VMAX*0.45-c.v)*(1-Math.exp(-3*dt));c.thr=0.3;}
     else{const v0=c.v;drive(c,dt,c.ai||!!window.__auto);c.braking=c.v<v0-100*dt;}
-    const i=idxAt(center,c.s)[0],k=center.k[i],kl=k/(1-k*c.lat),load=c.v*c.v*Math.abs(kl)/(AMAX*c.ka);c.load=load;
+    const i=idxAt(center,c.s)[0],k=center.k[i],kl=k/(1-k*c.lat),load=c.v*c.v*Math.abs(kl)/(AMAX*grip(c,Math.abs(kl)));c.load=load;
     // zona de derrape: por encima del 100 % de agarre el coche colea y pierde velocidad; solo se sale si entra muy pasado o insiste
     if(load>1)c.sliding=true;else if(load<0.88)c.sliding=false;
     if(c.sliding)c.v-=c.v*1.6*dt;
@@ -888,11 +895,20 @@ const CATS={kart:{name:'Karting',trk:[8,3,4,9,6,5,2,7],cls:2,kv:1,sk:[0.74,0.94]
  gp:{name:'Fórmula GP',trk:[1,17,18,19,20,21,22,23],cls:0,kv:1,sk:[0.86,1.0],next:[],info:'La cima de los monoplazas'},gt:{name:'GT',trk:[24,25,26,27,28,29,30,18],cls:1,kv:1,sk:[0.86,1.0],next:[],info:'Resistencia y turismos'},
  // monoplazas americanos: óvalo, urbanos y circuitos mixtos
  indy:{name:'Fórmula América',trk:[36,31,32,37,33,34,35,27],cls:4,kv:1,sk:[0.86,1.0],next:[],info:'Óvalo y circuitos americanos'}};
-const UPS=[['m','Motor','Más velocidad punta en las rectas'],['a','Agarre','Paso por curva más rápido'],['f','Frenos','Frenas más tarde']];
+const UPS=[['m','Motor','Más velocidad punta: rinde en circuitos de rectas largas'],['a','Aerodinámica','Más agarre en curvas rápidas'],['c','Chasis','Más agarre en curvas lentas'],['t','Tracción','Acelera antes al salir de las curvas: rinde en circuitos de parar y arrancar']];
 let SV=null;
-const perf=()=>({kv:1+0.006*SV.up.m,ka:1+0.015*SV.up.a,kb:1+0.04*SV.up.f});  // sin mejoras, tu coche es igual que el de los rivales
+const upL=k=>SV.up[k]||0;
+const perfOf=u=>({kv:1+0.0032*(u.m||0),kaF:1+0.05*(u.a||0),kaS:1+0.05*(u.c||0),kc:1+0.13*(u.t||0)});   // calibrado para que cada aspecto al máximo valga entre 1 y 1,6 % de vuelta donde más rinde
+const perf=()=>perfOf(SV.up);  // sin mejoras, tu coche es igual que el de los rivales
+// Qué pide el circuito cargado, de 1 a 5 en cada aspecto: se mide simulando cuánto gana por vuelta un coche con ese aspecto al máximo
+const PROF={};
+function trackProfile(){const key=opt.track+KL.id+VMAX+opt.ctrl;if(PROF[key])return PROF[key];const rnd=Math.random;Math.random=()=>0.5;
+  const lap=u=>{const c=makeCar(0,'',true);c.skill=0.93;Object.assign(c,perfOf(u));return simLap(c);},b=lap({}),P={};
+  for(const [k] of UPS){const g=(b-lap({[k]:5}))/b*100;P[k]=Math.max(1,Math.min(5,Math.round(g/0.3)));P[k+'g']=g;}
+  Math.random=rnd;return PROF[key]=P;}
+const profBars=()=>{const P=trackProfile();return '<div class="prof">'+UPS.map(([k,nm])=>'<div><span>'+nm+'</span><div class="lv">'+[1,2,3,4,5].map(i=>'<i'+(i<=P[k]?' class="rq"':'')+'></i>').join('')+'</div><b>'+upL(k)+'</b></div>').join('')+'</div>';};
 const calendar=r=>{const t=CATS[SV.cat].trk;return {track:t[(r+(SV.season-1)*NR)%t.length]};};  // el calendario rota cada temporada
-function newSeason(cat,keep){const c=CATS[cat];SV.cat=cat;SV.race=0;SV.pts=new Array(NCARS).fill(0);SV.sk=Array.from({length:NCARS-1},()=>+(c.sk[0]+(c.sk[1]-c.sk[0])*Math.random()).toFixed(3));if(!keep){SV.up={m:0,a:0,f:0};SV.dev=2;}SV.last=null;}
+function newSeason(cat,keep){const c=CATS[cat];SV.cat=cat;SV.race=0;SV.pts=new Array(NCARS).fill(0);SV.sk=Array.from({length:NCARS-1},()=>+(c.sk[0]+(c.sk[1]-c.sk[0])*Math.random()).toFixed(3));if(!keep){SV.up={m:0,a:0,c:0,t:0};SV.dev=2;}SV.last=null;}
 const catTeams=()=>TEAMS[CLASSES[CATS[SV.cat].cls].id];
 const rivalLiv=i=>[SV.liv,...catTeams().map((_,j)=>j).filter(j=>j!==SV.liv)][Math.floor((i+1)/2)];
 function standing(){const T=catTeams();return SV.pts.map((p,i)=>{const liv=i?rivalLiv(i-1):SV.liv;return {i,p,liv,team:T[liv],name:i?T[liv].drv[i%2]:SV.name};}).sort((a,b)=>b.p-a.p||a.i-b.i);}
@@ -916,12 +932,12 @@ function renderCareer(){const c=CATS[SV.cat],B=$('carBody');document.querySelect
     B.innerHTML=head+'<span class="bdg">'+c.name+'</span>'+
      (SV.last?'<div class="gain"><div><b>P'+SV.last.pos+'</b><span>última carrera</span></div><div><b>+'+SV.last.pts+'</b><span>puntos</span></div><div><b>+'+SV.last.dev+'</b><span>desarrollo</span></div></div>':'')+
      '<div class="pn"><div class="eb">Siguiente · carrera '+(SV.race+1)+' de '+NR+'</div>'+trackSvg(opt.track)+'<div class="kv"><span style="color:var(--ink);font-weight:600">'+esc(TRACKS[opt.track].name)+'</span><b>'+laps+' vueltas</b></div>'+
-     '<div class="kv"><span>Formato</span><b>Qualy + carrera</b></div><button class="btn" data-a="crace" style="margin-top:10px">Ir a la clasificación</button></div>'+
+     '<div class="eb" style="margin-top:8px">Lo que pide el circuito · tu nivel</div>'+profBars()+'<div class="kv"><span>Formato</span><b>Qualy + carrera</b></div><button class="btn" data-a="crace" style="margin-top:10px">Ir a la clasificación</button></div>'+
      '<div class="pn" style="padding-block:7px"><div class="eb" style="margin-bottom:3px">Campeonato</div><table class="tb">'+rows.map(r=>'<tr'+(r.i===0?' class="me"':'')+'><td>'+(st.indexOf(r)+1)+'</td><td><i style="background:'+r.team.col+';border-color:'+r.team.c2+'"></i>'+esc(r.name)+'<small>'+esc(r.team.name)+'</small>'+'</td><td>'+r.p+'</td></tr>').join('')+'</table></div>';}
   else if(tab===1){B.innerHTML='<div class="top"><h2>Mejoras del coche</h2><b style="color:var(--ok);font:700 16px var(--fd);letter-spacing:.05em">'+SV.dev+' PUNTOS</b></div>'+
      '<div class="carbox"><i style="background-image:url(cars/'+CLASSES[c.cls].id+'-'+CARS[SV.liv].id+'.png)"></i></div>'+
-     UPS.map(([k,n,d])=>{const l=SV.up[k],cost=l+1;return '<div class="pn up"><b>'+n+'</b><div class="lv">'+[0,1,2,3,4].map(i=>'<i'+(i<l?' class="on"':'')+'></i>').join('')+'</div><small>'+d+'</small><button class="plus" data-a="up" data-v="'+k+'"'+(l>=5||SV.dev<cost?' disabled':'')+'>'+(l>=5?'MÁX':'+ '+cost)+'</button></div>';}).join('')+
-     '<p class="note">Cada carrera da puntos de desarrollo según tu resultado. Subir un nivel cuesta tantos puntos como el nivel al que llegas. Al cambiar de categoría estrenas coche y las mejoras empiezan de cero.</p>';}
+     UPS.map(([k,n,d])=>{const l=upL(k),cost=l+1;return '<div class="pn up"><b>'+n+'</b><div class="lv">'+[0,1,2,3,4].map(i=>'<i'+(i<l?' class="on"':'')+'></i>').join('')+'</div><small>'+d+'</small><button class="plus" data-a="up" data-v="'+k+'"'+(l>=5||SV.dev<cost?' disabled':'')+'>'+(l>=5?'MÁX':'+ '+cost)+'</button></div>';}).join('')+
+     '<p class="note">Cada mejora rinde más o menos según el circuito: mira en la pestaña Temporada qué pide el siguiente. Cada carrera da puntos de desarrollo según tu resultado. Subir un nivel cuesta tantos puntos como el nivel al que llegas. Al cambiar de categoría estrenas coche y las mejoras empiezan de cero.</p>';}
   else{const order=['kart','promo'],at=k=>k===SV.cat?' now':(SV.hist||[]).some(h=>h.cat===k)?' done':' lock',st=(k,t)=>'<div class="step'+at(k)+'"><b>'+CATS[k].name+'</b><small>'+(k===SV.cat?'Estás aquí · '+t:CATS[k].info)+'</small></div>';
     B.innerHTML='<div class="top"><h2>Escalera</h2><b style="color:var(--mute);font:700 15px var(--fd);letter-spacing:.05em">'+SV.age+' AÑOS</b></div>'+st('kart','acaba entre los 3 primeros para subir')+'<div class="lk"></div>'+st('promo','acaba entre los 3 primeros para elegir camino')+'<div class="lk"></div><div class="eb" style="text-align:center">Aquí eliges camino</div><div class="fork">'+st('gp','gana el campeonato')+st('gt','gana el campeonato')+st('indy','gana el campeonato')+'</div>'+
      ((SV.hist||[]).length?'<div class="pn" style="padding-block:7px"><div class="eb" style="margin-bottom:3px">Historial</div><table class="tb">'+SV.hist.map(h=>'<tr><td>'+h.age+'</td><td>'+CATS[h.cat].name+'</td><td>P'+h.pos+'</td></tr>').join('')+'</table></div>':'');}}
@@ -956,7 +972,7 @@ const ACT={go:v=>show(v),career:()=>{if(SV)(SV.race>=NR?seasonEnd():(tab=0,show(
  nliv:v=>{newLiv=+v;renderNew();},
  create:()=>{const n=$('nName').value.trim()||'Piloto',num=($('nNum').value.replace(/\D/g,'')||'27').slice(0,2);SV={v:1,name:n.slice(0,14),num,liv:newLiv,age:14,season:1,hist:[]};newSeason('kart');persist();tab=0;show('Career');},
  tab:v=>{tab=+v;renderCareer();},crace:()=>careerRace(),
- up:k=>{const l=SV.up[k];if(l<5&&SV.dev>=l+1){SV.dev-=l+1;SV.up[k]++;persist();renderCareer();}},
+ up:k=>{const l=upL(k);if(l<5&&SV.dev>=l+1){SV.dev-=l+1;SV.up[k]=l+1;persist();renderCareer();}},
  cnext:()=>{if(SV.race>=NR)seasonEnd();else{tab=0;show('Career');}},
  promo:k=>{SV.hist.push({age:SV.age,cat:SV.cat,pos:SV.endPos});const same=k===SV.cat;SV.age++;SV.season++;newSeason(k,same);persist();tab=0;show('Career');},
  wipe:()=>{if(!ACT.wipe.sure){ACT.wipe.sure=1;const b=document.querySelector('[data-a=wipe]');b.textContent='Pulsa otra vez para borrarla';b.style.color='#ff6b60';return;}ACT.wipe.sure=0;SV=null;try{localStorage.removeItem('slot.save');}catch(e){}cloud.wipe();renderSet();}};
@@ -985,7 +1001,7 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;tick(dt);upd
   // si el dispositivo no llega a ~40 fps durante un rato, se baja la resolución de dibujo
   if(phase==='race'){slow=dt>0.026?slow+dt:Math.max(0,slow-dt*2);if(slow>1.5&&dprCap>1){dprCap-=0.5;slow=0;const c0=cam;resize();cam=c0;}}
   for(let i=smoke.length-1;i>=0;i--){const q=smoke[i];q.l-=dt*1.7;q.r+=dt*16;if(q.l<=0)smoke.splice(i,1);}if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}render();hud();audio();requestAnimationFrame(loop);}
-window.__slot={tick,input,opt,look,vlimAt,DEC,FLOOR,VMAX,order,get lanes(){return lanes;},get cars(){return cars;},get me(){return me;},get phase(){return phase;},get quali(){return quali;},qStart,get Q(){return Q;},get SV(){return SV;},set SV(v){SV=v;},ACT,show,get center(){return center;},get cam(){return cam;}};
+window.__slot={tick,input,opt,look,vlimAt,DEC,FLOOR,VMAX,order,get lanes(){return lanes;},get cars(){return cars;},get me(){return me;},get phase(){return phase;},get quali(){return quali;},qStart,simLap,makeRival,perfOf,trackProfile,get Q(){return Q;},get SV(){return SV;},set SV(v){SV=v;},ACT,show,get center(){return center;},get cam(){return cam;}};
 requestAnimationFrame(loop);
 })();
 </script>
