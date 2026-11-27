@@ -60,10 +60,22 @@ for cat,(rows,drv) in RAW.items():
     assert len(T[cat])==10 and len(d)==20
 # Nivel de partida del coche (motor, aerodinámica, chasis, tracción) y ficha de cada piloto: edad, ritmo, qualy, regularidad, adelantamiento
 CAR={'kart':[[2,1,0,0],[1,2,1,0],[0,0,1,1],[0,0,0,1],[2,1,0,1],[0,1,1,0],[0,0,2,0],[0,0,0,1],[1,1,0,0],[0,0,0,0]]}
+# resto de categorías: tres equipos punteros, cuatro de media tabla y tres modestos; el reparto sigue la apuesta de cada equipo (motor, aero, chasis, tracción)
+TOP={'f4':[1,2,4],'f1':[0,2,1],'gt':[2,5,6],'indy':[0,1,4]};LOW={'f4':[5,7,9],'f1':[6,8,9],'gt':[4,8,9],'indy':[2,7,8]}
+for cat in TOP:
+    CAR[cat]=[]
+    for i in range(10):
+        c=[0,0,0,0];p=i%4
+        if i in TOP[cat]:c[p]+=2;c[(p+1)%4]+=1;c[(p+2)%4]+=1
+        elif i in LOW[cat]:c[p]+=(1 if i!=LOW[cat][-1] else 0)
+        else:c[p]+=1;c[(p+1)%4]+=1
+        CAR[cat].append(c)
 DRV={'kart':{'Arlandis':[15,86,84,80,82],'Bertrán':[14,78,80,74,76],'Colomer':[14,80,78,82,74],'Dorval':[15,84,88,76,78],'Esquivel':[15,76,74,80,78],'Ferriol':[13,72,76,66,70],
  'Garmendia':[16,70,68,78,72],'Hask':[14,68,72,62,74],'Ibarrola':[15,82,80,84,80],'Jorba':[14,79,82,70,77],'Kessel':[15,81,83,72,75],'Lindqvist':[14,74,72,78,70],
  'Moraga':[16,75,73,82,76],'Novak':[14,77,79,68,80],'Orriols':[15,69,66,76,71],'Pallarés':[13,66,70,60,68],'Quintero':[15,76,75,74,82],'Rasmus':[14,73,77,69,73],'Soler':[16,67,65,79,69],'Tárrega':[13,71,74,61,72]}}
 for cat in CAR:
-    for i,t in enumerate(T[cat]):t['car']=CAR[cat][i];t['st']=[DRV[cat][d] for d in t['drv']]
+    for i,t in enumerate(T[cat]):
+        t['car']=CAR[cat][i]
+        if cat in DRV:t['st']=[DRV[cat][d] for d in t['drv']]
 json.dump(T,open('equipos.json','w'),ensure_ascii=False,separators=(',',':'))
 print({k:len(v) for k,v in T.items()})
