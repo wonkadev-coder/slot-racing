@@ -301,9 +301,11 @@ function placeCar(c){const [i,f]=idxAt(center,c.s),j=(i+1)%center.n;c.x=center.x
 // rival i (0..18): equipo, piloto y habilidad. La habilidad sale de la trayectoria o de la clasificación, para que sea la misma en qualy y carrera
 function makeRival(i){const liv=[opt.car,...CARS.map((_,j)=>j).filter(j=>j!==opt.car)],tm=liv[Math.floor((i+1)/2)],c=makeCar(tm,CARS[tm].drv[(i+1)%2],true),r=DIFF[opt.diff];
   c.di=i+1;c.skill=mode==='career'?SV.sk[i]:Q?Q.sk[i]:r[0]+(r[1]-r[0])*Math.random();return c;}
+// vuelta lanzada: la clasificación sale de dentro de la última curva, para cruzar la meta ya en velocidad
+function qStart(){const n=center.n,k=center.k;let d=0;while(d<n/2&&Math.abs(k[n-1-d])<1/400)d++;return Math.max(350,Math.min(3000,d*2+110));}
 // vuelta de clasificación de un rival: se simula su vuelta en solitario con la misma física que la carrera
 function simLap(c){const K=[cars,phase,raceT,finishOrder,smoke,skids,resultTimer,quali];cars=[c];phase='race';raceT=0;finishOrder=[];quali=true;
-  c.react=0.1;newMargin(c);c.lane=gridLane(0);c.lat=LAT[c.lane];c.s=center.len-GRID0;placeCar(c);const dec=(opt.ctrl===0?REL1:BRK2)*0.85,dt=1/60;
+  c.react=0.1;newMargin(c);c.lane=gridLane(0);c.lat=LAT[c.lane];c.s=center.len-qStart();placeCar(c);const dec=(opt.ctrl===0?REL1:BRK2)*0.85,dt=1/60;
   for(let n=0;n<60*400&&!c.done;n++){raceT+=dt;if(c.state==='slot')c.al=look(c,dec,c.margin).al;for(let i=0;i<3;i++)stepCar(c,dt/3);}
   const t=c.done?c.last:400;[cars,phase,raceT,finishOrder,smoke,skids,resultTimer,quali]=K;return t;}
 function startRace(){
@@ -316,7 +318,7 @@ function startRace(){
   if(car&&SV.race>0){ai.sort((a,b)=>SV.pts[b.di]-SV.pts[a.di]||b.skill-a.skill);slot=ai.filter(c=>SV.pts[c.di]>SV.pts[0]).length;}
   else{ai.sort((a,b)=>b.skill-a.skill);if(car)slot=9;}
   const g=ai.slice();g.splice(Math.min(slot,g.length),0,me);
-  g.forEach((c,k)=>{c.lane=gridLane(k);c.lat=LAT[c.lane];c.s=center.len-GRID0-k*GRIDSP;placeCar(c);});
+  g.forEach((c,k)=>{c.lane=gridLane(k);c.lat=LAT[c.lane];c.s=center.len-(quali?qStart():GRID0+k*GRIDSP);placeCar(c);});
   cars=[me,...ai];input.gas=input.brk=false;
   finishOrder=[];raceT=0;lightsT=0;lightsGo=3.4+Math.random()*1.2;resultTimer=-1;markS=null;skids=[];smoke=[];camBlend=0;fol.init=false;snap=null;
   phase='lights';$('lights').style.display='flex';
@@ -774,7 +776,7 @@ const gapTxt=(a,b)=>{const d=progress(a)-progress(b);return d>=1?'+'+Math.floor(
 let hudN=0;
 function hud(){
   if(!me||!cars.length)return;const ord=order(),pos=ord.indexOf(me)+1;
-  $('hLap').textContent=quali?'1/1':opt.solo?String(me.laps+1):Math.min(me.laps+1,opt.laps)+'/'+opt.laps;
+  $('hLap').textContent=quali?(me.started?'crono':'salida'):opt.solo?String(me.laps+1):Math.min(me.laps+1,opt.laps)+'/'+opt.laps;
   $('hPos').textContent=quali?'qualy':opt.solo?'solo':'P'+pos+'/'+cars.length;
   $('hLast').textContent=fmt(me.last);$('hBest').textContent=fmt(me.best);
   $('hGap').textContent=opt.solo?'–':pos>1?gapTxt(ord[pos-2],me):'líder';
@@ -870,7 +872,7 @@ function renderFree(){useTrack(fr.track);setClass(fr.cls);
    '<div class="pn" style="padding-block:5px">'+row('laps','Vueltas')+row('diff','Rivales')+(fr.diff<0?'':row('grid','Sales'))+'</div><div class="sp"></div><button class="btn" data-a="race">A la parrilla</button>';}
 function goRace(){initAudio();show('Race');applyCtrl();startRace();}
 // clasificación a una vuelta: sales tú solo; los tiempos de los rivales se calculan al terminar
-function goQuali(){const r=DIFF[opt.diff];Q={sk:Array.from({length:NCARS-1},()=>r[0]+(r[1]-r[0])*Math.random()),t:null};quali=true;goRace();toast('Clasificación · una vuelta');}
+function goQuali(){const r=DIFF[opt.diff];Q={sk:Array.from({length:NCARS-1},()=>r[0]+(r[1]-r[0])*Math.random()),t:null};quali=true;goRace();toast('Clasificación · vuelta lanzada');}
 function showQuali(){phase='done';quali=false;const t=[me.done?me.last:400],rows=[{c:me,t:t[0]}];
   for(let i=0;i<NCARS-1;i++){const c=makeRival(i);t.push(simLap(c));rows.push({c,t:t[i+1]});}
   Q.t=t;rows.sort((a,b)=>a.t-b.t);const pos=rows.findIndex(r=>r.c===me)+1,pole=rows[0].t;
@@ -983,7 +985,7 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;tick(dt);upd
   // si el dispositivo no llega a ~40 fps durante un rato, se baja la resolución de dibujo
   if(phase==='race'){slow=dt>0.026?slow+dt:Math.max(0,slow-dt*2);if(slow>1.5&&dprCap>1){dprCap-=0.5;slow=0;const c0=cam;resize();cam=c0;}}
   for(let i=smoke.length-1;i>=0;i--){const q=smoke[i];q.l-=dt*1.7;q.r+=dt*16;if(q.l<=0)smoke.splice(i,1);}if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}render();hud();audio();requestAnimationFrame(loop);}
-window.__slot={tick,input,opt,look,vlimAt,DEC,FLOOR,VMAX,order,get lanes(){return lanes;},get cars(){return cars;},get me(){return me;},get phase(){return phase;},get quali(){return quali;},get Q(){return Q;},get SV(){return SV;},set SV(v){SV=v;},ACT,show,get center(){return center;},get cam(){return cam;}};
+window.__slot={tick,input,opt,look,vlimAt,DEC,FLOOR,VMAX,order,get lanes(){return lanes;},get cars(){return cars;},get me(){return me;},get phase(){return phase;},get quali(){return quali;},qStart,get Q(){return Q;},get SV(){return SV;},set SV(v){SV=v;},ACT,show,get center(){return center;},get cam(){return cam;}};
 requestAnimationFrame(loop);
 })();
 </script>
