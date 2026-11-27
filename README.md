@@ -10,3 +10,9 @@ Juego de Scalextric para navegador (HTML + JavaScript, sin dependencias). Abre `
 - `versiones/scalextric-realista.html` — versión anterior: gatillo analógico (ruleta, barra, deslizar, escalones, pulsar) e imanes.
 - `3d.html` — prototipo en 3D (Three.js): misma física y controles, con coches en volumen, luz, sombras, desnivel y cámara trasera.
 - `herramientas/circuitos/` — convierte trazados de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL) en circuitos del juego.
+
+## Contratos, sueldos y probador
+
+Cada fichaje es un contrato con sueldo y duración (`SV.ct`, `SV.money`). El sueldo se cobra al acabar la temporada; irse con contrato en vigor cuesta una cláusula. Un test que se queda cerca del objetivo da una oferta de piloto probador (`SV.tp`): sin carreras, tres sesiones de vuelta lanzada y asiento de titular si se baten dos objetivos. El dinero compra entrenamientos (experiencia) y tests extra.
+
+Especialidad por categoría: DRS en Fórmula GP, botón PUSH en Fórmula América, nada en karting, promoción y GT.
