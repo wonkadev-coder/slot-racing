@@ -291,7 +291,7 @@ const kAt=(s,lat)=>{const k=center.k[idxAt(center,s)[0]];return k/(1-k*lat);};
 // u es la velocidad de paso de la curva respecto a la punta: por debajo del 55 % es lenta; por encima del 90 %, rápida.
 const fastW=k=>Math.max(0,Math.min(1,(Math.sqrt(AMAX/(k+1e-9))/VMAX-0.55)/0.35));
 const grip=(c,k)=>{const w=fastW(k);return (1+(c.kaF-1)*w+(c.kaS-1)*(1-w))*(1+KL.aero*w)*(c.tg||1);};
-function vlimAt(s,lat,m,c){const k=Math.abs(kAt(s,lat));return Math.min(VMAX*(c?c.kv:1),Math.sqrt(AMAX*(c?grip(c,k):1)*m/(k+1e-6)));}
+function vlimAt(s,lat,m,c){const k=Math.abs(kAt(s,lat));return Math.min(VMAX*(c?c.kv:1),Math.sqrt(AMAX*(c?grip(c,k):1)*(OIL.length?oilF(s,lat):1)*m/(k+1e-6)));}
 function look(c,dec,m){const lat=LAT[c.lane];dec*=c.kb*KL.brk;let al=VMAX*c.kv,sl=Infinity,dB=0;
   for(let d=0;d<=600;d+=8){const vl=vlimAt(c.s+d,lat,m,c),a=Math.sqrt(vl*vl+2*dec*d);if(a<al)al=a;if(vl<c.v){const x=d-(c.v*c.v-vl*vl)/(2*dec);if(x<sl){sl=x;dB=d;}}}
   return {al,sl,dB};}
@@ -353,7 +353,7 @@ function startRace(){
   g.forEach((c,k)=>{c.lane=gridLane(k);c.lat=LAT[c.lane];c.s=center.len-(quali?qStart():GRID0+k*GRIDSP);placeCar(c);});
   {const x=!quali&&!opt.solo&&strat.wx?strat.wx:{w0:0,at:9,to:0};WX.w=WX.tgt=x.w0;WX.to=x.to;WX.at=x.at<1?x.at*opt.laps*estLap():1e9;if(WX.w>0.5)for(const c of ai)c.ty=3;}
   me.ty=strat.ty;cars=[me,...ai];input.gas=input.brk=input.sp=false;for(const c of cars)c.p2p=Math.max(10,opt.laps*6);
-  SC.on=false;SC.n=0;finishOrder=[];raceT=0;lightsT=0;lightsGo=3.4+Math.random()*1.2;resultTimer=-1;markS=null;skids=[];smoke=[];camBlend=0;fol.init=false;snap=null;
+  SC.on=false;SC.n=0;OIL.length=0;finishOrder=[];raceT=0;lightsT=0;lightsGo=3.4+Math.random()*1.2;resultTimer=-1;markS=null;skids=[];smoke=[];camBlend=0;fol.init=false;snap=null;
   phase='lights';$('lights').style.display='flex';
 }
 // ---------- Conducción según el control ----------
@@ -386,8 +386,11 @@ function scCall(){if(quali||opt.solo||SC.on||SC.n>=2||phase!=='race'||finishOrde
   SC.on=true;SC.t=0;SC.n++;SC.s=(ld.s+450)%center.len;SC.v=VMAX*0.42;toast('SAFETY CAR · prohibido adelantar');}
 // Sanciones de tiempo: se suman al tiempo final. Salida anticipada, causar colisiones y salirse de la pista repetidamente.
 function penal(c,sec,why){if(quali||opt.solo||c.done||c.out)return;c.pen=(c.pen||0)+sec;toast(c===me?'Sanción de '+sec+' s · '+why:c.name+': '+sec+' s de sanción · '+why);}
-function retire(c,why){if(c.out)return;c.out=why;if(c.state==='slot'){c.state='off';c.offS=c.s;c.sliding=false;c.chg=0;c.want=0;c.fvx=Math.cos(c.h)*c.v*0.7+center.nx[idxAt(center,c.s)[0]]*60;c.fvy=Math.sin(c.h)*c.v*0.7+center.ny[idxAt(center,c.s)[0]]*60;c.fw=0.6;c.v=0;}
-  for(let q=0;q<18;q++)smoke.push({x:c.x+(Math.random()-0.5)*16,y:c.y+(Math.random()-0.5)*16,r:5+Math.random()*5,l:1,d:1});toast(c===me?why+': abandonas la carrera':c.name+' abandona · '+why.toLowerCase());scCall();}
+// Aceite: un motor roto deja una mancha en su carril. Encima hay mucho menos agarre y tracción; se va limpiando sola en algo más de un minuto.
+const OIL=[];
+function oilF(s,lat){let f=1;for(const o of OIL){const d=wrapS(s-o.s);if(d>=0&&d<o.len&&Math.abs(lat-o.lat)<13)f=Math.min(f,1-0.42*Math.min(1,o.t/25));}return f;}
+function retire(c,why){if(c.out)return;c.out=why;if(why==='Motor roto'&&c.state==='slot'&&!quali&&!opt.solo){OIL.push({s:c.s,lat:c.lat,len:150+Math.random()*90,t:75});if(OIL.length>4)OIL.shift();}if(c.state==='slot'){c.state='off';c.offS=c.s;c.sliding=false;c.chg=0;c.want=0;c.fvx=Math.cos(c.h)*c.v*0.7+center.nx[idxAt(center,c.s)[0]]*60;c.fvy=Math.sin(c.h)*c.v*0.7+center.ny[idxAt(center,c.s)[0]]*60;c.fw=0.6;c.v=0;}
+  for(let q=0;q<18;q++)smoke.push({x:c.x+(Math.random()-0.5)*16,y:c.y+(Math.random()-0.5)*16,r:5+Math.random()*5,l:1,d:1});toast(c===me?why+': abandonas la carrera':c.name+' abandona · '+why.toLowerCase()+(why==='Motor roto'?' · aceite en pista':''));scCall();}
 
 const MAPN=['AHORRO','NORMAL','ATAQUE'],MAPP=[0.985,1,1.015],MAPA=[0.9,1,1.1],MAPF=[0.82,1,1.22],strat={ty:1};
 const fuelOn=()=>KL.id!=='kart'&&!quali&&!opt.solo;
@@ -400,7 +403,7 @@ function special(c,dt){const sp=KL.sp,bot=c.ai||!!window.__auto;c.bo=1;c.spOn=fa
 function drive(c,dt,bot){
   // aceleración en dos fases: fuerte hasta el 88 % de la punta y lenta desde ahí, con tope en la punta del coche.
   // Así el motor (kv) solo cuenta en las rectas largas, y la tracción (kc) al salir de las curvas.
-  const m=opt.ctrl,dr=(c.draft>0?1+(c.drf||0.05):1)*(c.bo||1)*(c.pw||1),vm=VMAX*c.kv*dr,acc=()=>{const hi=c.v>VMAX*0.88;return Math.max(c.v,Math.min(vm,c.v+(VMAX*(hi?1.14:1.06)*dr-c.v)*(1-Math.exp(-ACC*KL.acc*(hi?0.38:1)*c.kc*(c.pa||1)*Math.pow(c.tg||1,2.5)*dt))));};let gas,brk=false;
+  const m=opt.ctrl,dr=(c.draft>0?1+(c.drf||0.05):1)*(c.bo||1)*(c.pw||1),vm=VMAX*c.kv*dr,acc=()=>{const hi=c.v>VMAX*0.88;return Math.max(c.v,Math.min(vm,c.v+(VMAX*(hi?1.14:1.06)*dr-c.v)*(1-Math.exp(-ACC*KL.acc*(hi?0.38:1)*c.kc*(c.pa||1)*Math.pow((c.tg||1)*(c.oil||1),2.5)*dt))));};let gas,brk=false;
   if(bot){const lim=c.al>=VMAX*c.kv-1?Math.max(c.al,vm):c.al;   // en recta, el rebufo, el DRS o el botón de potencia permiten pasar de la punta normal
     gas=c.v<lim-2&&raceT>=c.react;brk=m===1&&c.v>lim+5;
     const o=c.ahead;if(o&&c.gapA<CLEN+26&&c.v>o.v-5){gas=false;if(m===1&&c.v>o.v+20)brk=true;}}
@@ -456,7 +459,7 @@ function stepCar(c,dt){
     if(!racing){c.v=0;c.thr=0;}
     else if(c.done){c.v+=(VMAX*0.45-c.v)*(1-Math.exp(-3*dt));c.thr=0.3;}
     else{const v0=c.v;special(c,dt);drive(c,dt,c.ai||!!window.__auto);c.braking=c.v<v0-100*dt;}
-    const i=idxAt(center,c.s)[0],k=center.k[i],kl=k/(1-k*c.lat),load=c.v*c.v*Math.abs(kl)/(AMAX*grip(c,Math.abs(kl)));c.load=load;
+    const i=idxAt(center,c.s)[0],k=center.k[i],kl=k/(1-k*c.lat),oil=OIL.length?oilF(c.s,c.lat):1,load=c.v*c.v*Math.abs(kl)/(AMAX*grip(c,Math.abs(kl))*oil);c.load=load;c.oil=oil;if(oil<0.95&&c===me&&!c.oilT){c.oilT=1;toast('¡Aceite! Resbala');}else if(oil>=0.95)c.oilT=0;
     // zona de derrape: por encima del 100 % de agarre el coche colea y pierde velocidad; solo se sale si entra muy pasado o insiste
     if(load>1)c.sliding=true;else if(load<0.88)c.sliding=false;
     // neumáticos y gasolina: el desgaste sube con la distancia y con lo que exprimes el agarre; la gasolina, con la distancia y el mapa de motor
@@ -883,6 +886,8 @@ function drawCar(c){
 function render(){
   ctx.setTransform(1,0,0,1,0,0);applyView(ctx,dpr);const V=viewInfo();
   ctx.fillStyle=PAT.grass;ctx.fillRect(V.x-V.R,V.y-V.R,2*V.R,2*V.R);drawFields(ctx,V);ctx.fillStyle=PAT.macro;ctx.fillRect(V.x-V.R,V.y-V.R,2*V.R,2*V.R);drawTrack(ctx,V);drawPit(ctx,V);
+  for(const o of OIL){const al=Math.min(1,o.t/25);ctx.lineCap='round';ctx.lineJoin='round';for(const [w,col,off] of [[15,'rgba(8,8,10,'+(0.55*al)+')',0],[8,'rgba(30,24,40,'+(0.6*al)+')',2],[3,'rgba(120,110,160,'+(0.35*al)+')',-3]]){ctx.beginPath();
+    for(let d=0;d<=o.len;d+=10){const q=sample(center,(o.s+d)%center.len),l=o.lat+off+Math.sin(d*0.09+o.s)*2.2;d?ctx.lineTo(q.x-Math.sin(q.a)*l,q.y+Math.cos(q.a)*l):ctx.moveTo(q.x-Math.sin(q.a)*l,q.y+Math.cos(q.a)*l);}ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke();}ctx.lineCap='butt';}
   if(markS!==null&&cars[0]){const q=sample(center,markS),ux=-Math.sin(q.a),uy=Math.cos(q.a),p={x:q.x+ux*cars[0].lat,y:q.y+uy*cars[0].lat};
     ctx.lineCap='round';ctx.strokeStyle='#111';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(p.x-ux*15,p.y-uy*15);ctx.lineTo(p.x+ux*15,p.y+uy*15);ctx.stroke();
     ctx.strokeStyle='#ffe14a';ctx.lineWidth=5.5;ctx.beginPath();ctx.moveTo(p.x-ux*15,p.y-uy*15);ctx.lineTo(p.x+ux*15,p.y+uy*15);ctx.stroke();ctx.lineCap='butt';}
@@ -1392,6 +1397,7 @@ function tick(dt){
     if(phase==='race'){raceT+=dt;const dec=(opt.ctrl===0?REL1:BRK2)*0.85;
       if(!quali&&!opt.solo){if(raceT>WX.at){WX.at=1e9;WX.tgt=WX.to;toast(WX.to?'Empieza a llover':'Deja de llover: la pista se seca');}WX.w+=Math.sign(WX.tgt-WX.w)*Math.min(Math.abs(WX.tgt-WX.w),dt/14);
         for(const c of cars)if(c.ai&&c.state==='slot'&&!c.done){if(c.err>0)c.err-=dt;else if(Math.random()<dt*0.002*(1+(90-(c.st?c.st[3]:80))/12)*(1+WX.w*1.5)){c.err=1;if(c.load>0.6&&Math.random()<0.3)deslot(c,kAt(c.s,c.lat));}}}
+      for(let i=OIL.length-1;i>=0;i--){OIL[i].t-=dt;if(OIL[i].t<=0)OIL.splice(i,1);}
       if(SC.on){SC.t+=dt;SC.s=(SC.s+SC.v*dt)%center.len;if(SC.t>34||finishOrder.length){SC.on=false;toast('Bandera verde · el safety car se retira');}
         else for(const c of cars){if(c.state!=='slot'||c.done){c.scv=null;continue;}let dm=wrapS(SC.s-c.s),vr=SC.v;if(dm<=0)dm=1e9;for(const o of cars){if(o===c||o.state!=='slot')continue;const d=wrapS(o.s-c.s);if(d>0&&d<dm){dm=d;vr=o.v;}}
           c.scv=dm<46?Math.min(vr,SC.v)*0.92:dm<70?Math.min(Math.max(vr,SC.v*0.8),SC.v*1.1):VMAX*0.8;}}
@@ -1410,7 +1416,7 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;tick(dt);upd
   // si el dispositivo no llega a ~40 fps durante un rato, se baja la resolución de dibujo
   if(phase==='race'){slow=dt>0.026?slow+dt:Math.max(0,slow-dt*2);if(slow>1.5&&dprCap>1){dprCap-=0.5;slow=0;const c0=cam;resize();cam=c0;}}
   for(let i=smoke.length-1;i>=0;i--){const q=smoke[i];q.l-=dt*1.7;q.r+=dt*16;if(q.l<=0)smoke.splice(i,1);}if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}render();hud();audio();requestAnimationFrame(loop);}
-window.__slot={SC,scCall,penal,estLap,len:()=>center.len,VMAX2:()=>VMAX,setup:(t,c,o)=>{if(o)Object.assign(CLASSES[c],o);setClass(c);useTrack(t);},rankOf,strat,pitInfo,WX,retire,TEAMS,tick,input,opt,look,vlimAt,DEC,FLOOR,VMAX,order,get lanes(){return lanes;},get cars(){return cars;},get me(){return me;},get phase(){return phase;},get quali(){return quali;},get mode(){return mode;},DEFW,genWorld,qStart,simLap,makeRival,perfOf,trackProfile,get Q(){return Q;},get SV(){return SV;},set SV(v){SV=v;},ACT,show,get center(){return center;},get cam(){return cam;}};
+window.__slot={OIL,SC,scCall,penal,estLap,len:()=>center.len,VMAX2:()=>VMAX,setup:(t,c,o)=>{if(o)Object.assign(CLASSES[c],o);setClass(c);useTrack(t);},rankOf,strat,pitInfo,WX,retire,TEAMS,tick,input,opt,look,vlimAt,DEC,FLOOR,VMAX,order,get lanes(){return lanes;},get cars(){return cars;},get me(){return me;},get phase(){return phase;},get quali(){return quali;},get mode(){return mode;},DEFW,genWorld,qStart,simLap,makeRival,perfOf,trackProfile,get Q(){return Q;},get SV(){return SV;},set SV(v){SV=v;},ACT,show,get center(){return center;},get cam(){return cam;}};
 requestAnimationFrame(loop);
 })();
 </script>
