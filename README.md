@@ -36,3 +36,7 @@ Cada pista tiene calle de boxes (`pitInfo`): en las que tienen edificio coincide
 ## Safety car y sanciones
 
 Cuando un coche abandona en pista puede salir el safety car (`SC`, `scCall`): rueda delante del líder, el pelotón se agrupa en fila y la velocidad queda limitada, así que no se puede adelantar. Sanciones de tiempo (`penal`) por salida anticipada, por causar colisiones y por salirse de la pista tres veces; se suman al tiempo final.
+
+## Casco
+
+El casco del piloto sale de un modelo 3D (`herramientas/render-casco`): se renderizan dos imágenes, luz (`casco/luz.png`) y posición de cada punto (`casco/pos.png`), y el juego proyecta encima el diseño elegido, la visera y los patrocinadores personales (`bake3`). Diez diseños, tres colores y cinco viseras. Los patrocinadores personales (`PSP`) pagan por carrera y piden un mínimo de afición.
