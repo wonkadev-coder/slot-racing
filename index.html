@@ -1438,7 +1438,7 @@ function renderNew(){const nm=$('nName').value.trim(),sn=$('nSur').value.trim(),
   $('nCard').innerHTML=helmet(ND,96)+'<div><h3><small>'+esc(nm||'Nombre')+'</small>'+esc(sn||'Apellido')+'</h3><p>'+flag(ND.nat)+' '+nat[1]+' · 14 años · Karting</p></div><div class="num">'+num+'</div>';
   $('nNat').innerHTML=NATS.map(n=>'<button data-a="nnat" data-v="'+n[0]+'"'+(n[0]===ND.nat?' class="on"':'')+'>'+flag(n[0])+' '+n[1]+'</button>').join('');
   const pg=SG.np||0;$('nSeg').innerHTML=seg('np',['Piloto','País','Diseño','Colores','Visera']);$('np0').hidden=pg!==0;$('np1').hidden=pg!==1;$('np2').hidden=pg<2;if(pg>=2)$('np2').innerHTML=helmCtl(ND,pg-2);}
-for(const id of ['nName','nSur','nNum'])$(id).addEventListener('input',()=>renderNew());
+for(const id of ['nName','nSur','nNum'])$(id).addEventListener('input',()=>{const C=$('nCard'),h=C.querySelector('h3'),n=C.querySelector('.num');if(!h||!n)return renderNew();h.firstChild.textContent=$('nName').value.trim()||'Nombre';h.lastChild.textContent=$('nSur').value.trim()||'Apellido';n.textContent=($('nNum').value.replace(/\D/g,'')||'27').slice(0,2);});
 // Para que nada obligue a desplazar la pantalla: cada menú se parte en secciones (seg) y las listas largas en páginas (pager)
 const SG={};let lastDrv=0;
 const seg=(k,names)=>'<div class="seg">'+names.map((n,i)=>'<button data-a="seg" data-k="'+k+'" data-v="'+i+'"'+((SG[k]||0)===i?' class="on"':'')+'>'+n+'</button>').join('')+'</div>';
@@ -1595,7 +1595,9 @@ function tick(dt){
   }
 }
 let last=performance.now();
-function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;tick(dt);updateCam(dt);
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(!document.body.classList.contains('ingame')){if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}audio();requestAnimationFrame(loop);return;}   // en los menús no se simula ni se dibuja la pista
+  tick(dt);updateCam(dt);
   // si el dispositivo no llega a ~40 fps durante un rato, se baja la resolución de dibujo
   if(phase==='race'){slow=dt>0.026?slow+dt:Math.max(0,slow-dt*2);if(slow>1.5&&dprCap>1){dprCap-=0.5;slow=0;const c0=cam;resize();cam=c0;}}
   for(let i=smoke.length-1;i>=0;i--){const q=smoke[i];q.l-=dt*1.7;q.r+=dt*16;if(q.l<=0)smoke.splice(i,1);}if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}render();hud();audio();requestAnimationFrame(loop);}
