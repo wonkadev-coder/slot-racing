@@ -32,3 +32,7 @@ Parada en boxes al pasar por meta (botón BOXES, elige neumático). El desgaste 
 ## Calle de boxes, patrocinadores y partida
 
 Cada pista tiene calle de boxes (`pitInfo`): en las que tienen edificio coincide con lo pintado en la recta; en las demás se dibuja el carril con una carpa por equipo (`drawPit`). El coche entra, frena en su box, los mecánicos cambian ruedas y vuelve a pista. Cada equipo tiene cuatro patrocinadores inventados (`sp` en `equipos.json`), que van en la decoración del coche, y un logo con emblema propio. Botones de Guardar (en la trayectoria) y Nueva partida (en el inicio).
+
+## Safety car y sanciones
+
+Cuando un coche abandona en pista puede salir el safety car (`SC`, `scCall`): rueda delante del líder, el pelotón se agrupa en fila y la velocidad queda limitada, así que no se puede adelantar. Sanciones de tiempo (`penal`) por salida anticipada, por causar colisiones y por salirse de la pista tres veces; se suman al tiempo final.
