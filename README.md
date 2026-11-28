@@ -40,3 +40,7 @@ Cuando un coche abandona en pista puede salir el safety car (`SC`, `scCall`): ru
 ## Casco
 
 El casco del piloto sale de un modelo 3D (`herramientas/render-casco`): se renderizan dos imágenes, luz (`casco/luz.png`) y posición de cada punto (`casco/pos.png`), y el juego proyecta encima el diseño elegido, la visera y los patrocinadores personales (`bake3`). Diez diseños, tres colores y cinco viseras. Los patrocinadores personales (`PSP`) pagan por carrera y piden un mínimo de afición.
+
+## Clasificación, puntos y sonido por categoría
+
+Formatos de clasificación (`qFmt`, `showQuali`): una vuelta en karting, promoción y GT; Q1, Q2 y Q3 en Fórmula GP; grupos, Fast 12 y Fast 6 en Fórmula América, y cuatro vueltas a la media en el óvalo. Puntos por campeonato en `PTSC`. El motor se sintetiza con parámetros por categoría (`SND`): cilindros, régimen, marchas, armónicos y silbido de turbo.
