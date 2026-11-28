@@ -16,3 +16,11 @@ Juego de Scalextric para navegador (HTML + JavaScript, sin dependencias). Abre `
 Cada fichaje es un contrato con sueldo y duración (`SV.ct`, `SV.money`). El sueldo se cobra al acabar la temporada; irse con contrato en vigor cuesta una cláusula. Un test que se queda cerca del objetivo da una oferta de piloto probador (`SV.tp`): sin carreras, tres sesiones de vuelta lanzada y asiento de titular si se baten dos objetivos. El dinero compra entrenamientos (experiencia) y tests extra.
 
 Especialidad por categoría: DRS en Fórmula GP, botón PUSH en Fórmula América, nada en karting, promoción y GT.
+
+## Conducción, neumáticos y gasolina
+
+Cada categoría tiene su carácter (`CLASSES`: empuje `acc`, frenos `brk`, agarre aerodinámico `aero`, tolerancia al derrape `tol`/`sl`). Antes de la carrera se elige neumático (`TY`: blando, medio, duro) con desgaste según distancia y carga. Salvo en karting hay mapa de motor (ahorro, normal, ataque) y gasolina justa para la carrera.
+
+## Reputación, entrevistas y estilo de vida
+
+Tras algunas carreras hay una entrevista: las respuestas mueven afición y equipo (`SV.rep`), la personalidad (`SV.per`) y los rivales (`SV.riv`). La experiencia y las primas dependen del resultado; los equipos cambian de nivel cada temporada según su campeonato (`SV.tc`). El dinero se gasta en estilo de vida (`LIFE`).
