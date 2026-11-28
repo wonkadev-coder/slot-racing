@@ -1,4 +1,4 @@
-# slot-racing
+# Motorsport Driver
 
 Juego de Scalextric para navegador (HTML + JavaScript, sin dependencias). Abre `index.html` para jugar.
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Slot Racing</title>
+<title>Motorsport Driver</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&display=swap">
 <style>
 html,body{margin:0;height:100%;background:#2f5a2a;color:#eee;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -100,6 +100,23 @@ body:not(.ingame) #hud,body:not(.ingame) #pill,body:not(.ingame) #lg,body:not(.i
 .meter{display:grid;grid-template-columns:74px 1fr 30px;align-items:center;gap:10px;padding:6px 0}.meter span{color:var(--mute);font-size:14px}.meter div{height:7px;background:var(--panel2);border-radius:4px;overflow:hidden}.meter i{display:block;height:100%;border-radius:4px;background:var(--ok)}.meter b{text-align:right;font:700 16px var(--fd)}
 .row2{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}.row2 b{font:700 17px var(--fd);text-transform:uppercase;letter-spacing:.04em}
 .last{display:flex;gap:14px;justify-content:center;color:var(--mute);font-size:13.5px}.last b{color:var(--ink);font-weight:600}
+#sHome{background:radial-gradient(120% 70% at 80% 0%,#2a1114 0%,#0e1014 55%),#0e1014;overflow:hidden}
+.cover{position:absolute;inset:0;pointer-events:none;overflow:hidden}.cover:before{content:'';position:absolute;left:-30%;top:22%;width:160%;height:150px;background:linear-gradient(90deg,transparent,#e10600 18%,#e10600 60%,transparent);transform:rotate(-24deg);opacity:.9}
+.cover:after{content:'';position:absolute;left:-30%;top:calc(22% + 164px);width:160%;height:16px;background:repeating-linear-gradient(90deg,#f3f4f6 0 16px,#0e1014 16px 32px);transform:rotate(-24deg);opacity:.85}
+.cover svg{position:absolute;right:-70px;top:34px;width:330px;height:230px;opacity:.13}.cover svg *{stroke:#fff!important}
+.cover i{position:absolute;width:128px;height:128px;background-size:1024px 768px;background-position:-256px -640px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6));transform:scale(1.7)}
+.brand{position:relative;margin-top:26px;text-transform:uppercase;font-family:var(--fd);text-shadow:0 3px 18px rgba(0,0,0,.75)}.brand span{display:block;font:700 30px/1 var(--fd);letter-spacing:.34em}.brand b{display:block;font:800 92px/.82 var(--fd);letter-spacing:.01em;font-style:italic;margin-left:-3px}.brand b:first-letter{color:var(--acc)}
+.brand small{display:block;margin-top:12px;font:600 13px var(--fb);letter-spacing:.16em;color:#c9ced6;text-transform:uppercase}
+#sHome .wrap{position:relative}#sHome .btn{border-radius:0}
+.lic{position:relative;display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;background:linear-gradient(135deg,#242a38,#171a21 70%);border:1px solid #3a4152;border-radius:14px;padding:16px;overflow:hidden}
+.lic:after{content:'';position:absolute;right:-30px;top:-10px;width:120px;height:200px;background:var(--acc);transform:skewX(-20deg);opacity:.9}.lic>*{position:relative;z-index:1}
+.lic h3{margin:0;font:800 30px/.95 var(--fd);text-transform:uppercase;letter-spacing:.02em}.lic h3 small{display:block;font:600 16px var(--fd);letter-spacing:.08em;color:#c9ced6}
+.lic p{margin:6px 0 0;font-size:13px;color:#c9ced6}.lic .num{position:absolute;right:14px;bottom:6px;font:800 54px/1 var(--fd);font-style:italic;color:#fff;z-index:2}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fld input{border-radius:9px!important}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:18px;padding:6px 10px;font:600 13px var(--fb)}.chips button.on{background:#fff;color:#111;border-color:#fff}
+.sw{display:flex;gap:7px;flex-wrap:wrap}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.18);padding:0}.sw button.on{border-color:#fff;box-shadow:0 0 0 2px var(--bg),0 0 0 4px #fff}
+.tcard{position:relative;overflow:hidden;border-left-width:5px!important}.tcard .thumb{position:absolute;right:-6px;top:-18px;width:128px;height:128px;background-size:1024px 768px;opacity:.95;transform:scale(.8);pointer-events:none}
+.tcard .lvl{display:flex;gap:3px;margin-top:5px}.tcard .lvl i{width:16px;height:5px;border-radius:2px;background:var(--panel2)}.tcard .lvl i.on{background:#ffcc00}
 .tabs button svg{display:block;margin:0 auto 4px;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tabs button{font-size:11.5px!important;padding:10px 2px 11px!important}
 .tabs{display:flex;border-top:1px solid var(--line);background:var(--panel);padding-bottom:env(safe-area-inset-bottom,0px);position:sticky;bottom:0}
 .tabs button{flex:1;border:0;background:none;font:700 13px var(--fd);text-transform:uppercase;letter-spacing:.06em;padding:14px 2px;color:var(--mute)}.tabs button.on{color:var(--ink);box-shadow:0 -3px 0 var(--acc) inset}
@@ -142,8 +159,8 @@ body:not(.ingame) #hud,body:not(.ingame) #pill,body:not(.ingame) #lg,body:not(.i
 <button class="cb" id="bBox"></button><button class="cb" id="bMap"></button><button class="cb" id="bSp"></button><button class="cb" id="bBrk">FRENO</button><button class="cb" id="bGas">GAS</button>
 <button id="mute">🔊</button><button id="camBtn" aria-label="Cambiar cámara">🎥</button><button id="quit" aria-label="Salir al menú">✕</button>
 
-<div class="scr on" id="sHome"><div class="wrap">
-  <div class="logo">Slot<em>Racing</em></div><div class="sp"></div>
+<div class="scr on" id="sHome"><div class="cover" id="cover"></div><div class="wrap">
+  <div class="brand"><span>Motorsport</span><b>Driver</b><small>Del karting a la cima</small></div><div class="sp"></div>
   <button class="btn" data-a="career"><span id="hCar">Trayectoria</span><small id="hCarS">Empieza en el karting y llega a lo más alto</small></button>
   <button class="btn sec" data-a="go" data-v="Free">Modo libre<small>Elige circuito y coche, y a correr</small></button>
   <button class="btn sec" data-a="newgame" id="hNew" style="display:none">Nueva partida<small>Empieza una trayectoria desde cero</small></button>
@@ -152,11 +169,15 @@ body:not(.ingame) #hud,body:not(.ingame) #pill,body:not(.ingame) #lg,body:not(.i
 <div class="scr" id="sFree"><div class="wrap" id="freeBody"></div></div>
 <div class="scr" id="sSet"><div class="wrap" id="setBody"></div></div>
 <div class="scr" id="sNew"><div class="wrap">
-  <div class="top"><h2>Nuevo piloto</h2><button class="lnk" data-a="go" data-v="Home">‹ Volver</button></div>
-  <p class="note">Empiezas con 14 años en el karting. Primero harás tests con los equipos: según tu tiempo, te ofrecerán un asiento.</p>
-  <div class="pn fld"><label class="eb" for="nName">Nombre</label><input id="nName" maxlength="14" autocomplete="off" placeholder="Tu nombre"></div>
-  <div class="pn fld"><label class="eb" for="nNum">Dorsal</label><input id="nNum" inputmode="numeric" maxlength="2" value="27"></div>
-  <div class="sp"></div><button class="btn" data-a="create">Empezar trayectoria</button>
+  <div class="top"><h2>Tu piloto</h2><button class="lnk" data-a="go" data-v="Home">‹ Volver</button></div>
+  <div class="lic" id="nCard"></div>
+  <div class="grid2"><div class="fld"><label class="eb" for="nName">Nombre</label><input id="nName" maxlength="12" autocomplete="off" placeholder="Nombre"></div>
+  <div class="fld"><label class="eb" for="nSur">Apellido</label><input id="nSur" maxlength="14" autocomplete="off" placeholder="Apellido"></div></div>
+  <div class="grid2"><div class="fld"><label class="eb" for="nNum">Dorsal</label><input id="nNum" inputmode="numeric" maxlength="2" value="27"></div><div class="fld"><span class="eb">Diseño del casco</span><div class="chips" id="nPat" style="margin-top:2px"></div></div></div>
+  <div class="pn"><div class="eb" style="margin-bottom:8px">Nacionalidad</div><div class="chips" id="nNat"></div></div>
+  <div class="pn"><div class="eb" style="margin-bottom:8px">Color principal del casco</div><div class="sw" id="nCa"></div><div class="eb" style="margin:12px 0 8px">Color del dibujo</div><div class="sw" id="nCb"></div></div>
+  <p class="note">Empiezas con 14 años en el karting. Antes de nada harás tests con los equipos.</p>
+  <button class="btn" data-a="create">Empezar trayectoria</button>
 </div></div>
 <div class="scr" id="sCareer"><div class="wrap" id="carBody"></div><div class="tabs"><button data-a="tab" data-v="0"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg>Carrera</button><button data-a="tab" data-v="1"><svg viewBox="0 0 24 24"><path d="M3 15l2-5h11l4 3v4H3zM7 17a2 2 0 1 0 .01 0M17 17a2 2 0 1 0 .01 0"/></svg>Coche</button><button data-a="tab" data-v="2"><svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0v3H4zM12 13h8M4 16h16"/></svg>Piloto</button><button data-a="tab" data-v="3"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/></svg>Equipo</button><button data-a="tab" data-v="4"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .01 0M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Mundo</button></div></div>
 <div class="scr" id="sRes"><div class="wrap" id="resBody"></div></div>
@@ -311,11 +332,11 @@ const opt={diff:1,laps:3,ctrl:0,aid:1,cam:0,track:1,car:0,grid:9,solo:0,nl:3,cls
 // acc: empuje del motor; brk: frenos; aero: agarre extra en curva rápida; tol: cuánto perdona un derrape; sl: velocidad que se pierde derrapando;
 // sv: cuánto colea a la vista; fl: velocidad que conserva al soltar (1 dedo).
 // sk: eje trasero para las marcas de derrape [x, media vía]. Las prestaciones cambian la velocidad punta y el agarre.
-const CLASSES=[{id:'f1',sp:'drs',name:'Fórmula GP',vmax:300,amax:240,acc:1.25,brk:1.3,aero:0.10,tol:0.75,sl:2.2,sv:0.8,fl:0.3,off:13,clen:38,tail:[30.4,0],sk:[25.5,6.3]},
+const CLASSES=[{id:'f1',hx:-5,sp:'drs',name:'Fórmula GP',vmax:300,amax:240,acc:1.25,brk:1.3,aero:0.10,tol:0.75,sl:2.2,sv:0.8,fl:0.3,off:13,clen:38,tail:[30.4,0],sk:[25.5,6.3]},
  {id:'gt',name:'GT',vmax:265,amax:195,acc:0.78,brk:0.78,aero:0,tol:1.6,sl:1.1,sv:1.5,fl:0.3,off:12,clen:37,tail:[28.2,5.2],sk:[20.6,6.3]},
- {id:'kart',name:'Kart',vmax:200,amax:190,acc:1.5,brk:0.85,aero:0,tol:1.5,sl:1.0,sv:1.6,fl:0.4,off:8,clen:27,tail:null,sk:[15.6,5.8]},
- {id:'f4',name:'Promoción',vmax:258,amax:215,acc:0.9,brk:0.95,aero:0.04,tol:1.1,sl:1.5,sv:1,fl:0.3,off:11,clen:34,tail:[26.5,0],sk:[22.7,5.8]},
- {id:'indy',sp:'p2p',name:'América',vmax:292,amax:205,acc:1.1,brk:1.05,aero:0.06,tol:0.9,sl:1.8,sv:0.9,fl:0.3,off:13,clen:38,tail:[30.6,0],sk:[26.9,6.8]}];
+ {id:'kart',hx:-7,name:'Kart',vmax:200,amax:190,acc:1.5,brk:0.85,aero:0,tol:1.5,sl:1.0,sv:1.6,fl:0.4,off:8,clen:27,tail:null,sk:[15.6,5.8]},
+ {id:'f4',hx:-9,name:'Promoción',vmax:258,amax:215,acc:0.9,brk:0.95,aero:0.04,tol:1.1,sl:1.5,sv:1,fl:0.3,off:11,clen:34,tail:[26.5,0],sk:[22.7,5.8]},
+ {id:'indy',hx:-3,sp:'p2p',name:'América',vmax:292,amax:205,acc:1.1,brk:1.05,aero:0.06,tol:0.9,sl:1.8,sv:0.9,fl:0.3,off:13,clen:38,tail:[30.6,0],sk:[26.9,6.8]}];
 let KL=CLASSES[0];
 function setClass(i,kv){opt.cls=i;KL=CLASSES[i];VMAX=KL.vmax*(kv||1);AMAX=KL.amax;FLOOR=VMAX*KL.fl;CLEN=KL.clen;CARS=TEAMS[KL.id];CARS.forEach((_,j)=>loadCar(j));}
 // diez equipos de dos coches; el tuyo lleva la decoración que elijas
@@ -887,6 +908,7 @@ function drawCar(c){
   if(im){const st=Math.PI*2/F1N,k=((Math.round(c.h/st)%F1N)+F1N)%F1N,d=wrapA(c.h-k*st);
     ctx.save();ctx.translate(-KL.off,0);ctx.rotate(d-c.h);ctx.drawImage(im,(k%8)*F1C,(k>>3)*F1C,F1C,F1C,-F1W/2,-F1W/2,F1W,F1W);ctx.restore();
     if(c.braking&&c.state==='slot'&&KL.tail){const [tx,tz]=KL.tail;for(const z of tz?[-tz,tz]:[0]){ctx.fillStyle='rgba(255,40,20,.45)';ctx.beginPath();ctx.arc(-tx,z,3.6,0,7);ctx.fill();ctx.fillStyle='#ff5a3c';ctx.fillRect(-tx-0.6,z-0.9,1.2,1.8);}}
+    if(c===me&&KL.hx!=null&&SV&&(mode==='career'||mode==='test')){const h=myHelm(),x=-KL.off+KL.hx*F1W/F1C;ctx.fillStyle=h.a;ctx.beginPath();ctx.arc(x,0,1.9,0,7);ctx.fill();if(h.p){ctx.fillStyle=h.b;if(h.p===2){ctx.beginPath();ctx.arc(x,0,1.9,Math.PI/2,Math.PI*1.5);ctx.fill();}else ctx.fillRect(x-1.9,-0.55,3.8,1.1);}ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=0.4;ctx.beginPath();ctx.arc(x,0,1.9,0,7);ctx.stroke();}
     ctx.restore();return;}
   ctx.drawImage(carSprite(c.color),-(CAR_L+2),-(CAR_W+12)/2,CAR_L+12,CAR_W+12);
   if(c.braking&&c.state==='slot'){ctx.fillStyle='rgba(255,40,20,.4)';ctx.beginPath();ctx.arc(-31,-5.2,4.6,0,7);ctx.arc(-31,5.2,4.6,0,7);ctx.fill();ctx.fillStyle='#ff4a2e';ctx.fillRect(-31.3,-7,1.2,3.6);ctx.fillRect(-31.3,3.4,1.2,3.6);}
@@ -1011,7 +1033,7 @@ function trackSvg(i){const T=TRACKS[i],Q=T.pts,N=Q.length,P=[];for(let a=0;a<N;a
   return '<svg class="trk" viewBox="'+(-pad)+' '+(-pad)+' '+(w+2*pad)+' '+(h+2*pad)+'" preserveAspectRatio="xMidYMid meet" style="--k:'+w+'"><path style="stroke-width:'+(w/70)+'" d="M'+P.map(([x,y])=>rot?(y-y0)+' '+(x1-x):(x-x0)+' '+(y-y0)).join('L')+'Z"/></svg>';}
 const estLap=()=>center.len/(VMAX*0.86);
 // ---- Inicio y ajustes
-function renderHome(){$('hCar').textContent=SV?'Continuar partida':'Trayectoria';{const b=$('hNew');b.style.display=SV?'':'none';b.firstChild.textContent='Nueva partida';ACT.newgame.sure=0;}$('hCarS').textContent=SV&&SV.pre&&SV.pre.start?'Continuar · tests con los equipos':SV?'Continuar · '+CATS[SV.cat].name+' · carrera '+Math.min(SV.race+1,NR)+' de '+NR:'Empieza en el karting y llega a lo más alto';}
+function renderHome(){{const C=$('cover');if(!C.firstChild)C.innerHTML=trackSvg(18)+[['f1-0',58,46],['f1-3',30,62],['gt-1',4,76]].map(([f,x,y])=>'<i style="left:'+x+'%;top:calc('+y+'% - 150px);background-image:url(cars/'+f+'.png)"></i>').join('');}$('hCar').textContent=SV?'Continuar partida':'Trayectoria';{const b=$('hNew');b.style.display=SV?'':'none';b.firstChild.textContent='Nueva partida';ACT.newgame.sure=0;}$('hCarS').textContent=SV&&SV.pre&&SV.pre.start?'Continuar · tests con los equipos':SV?'Continuar · '+CATS[SV.cat].name+' · carrera '+Math.min(SV.race+1,NR)+' de '+NR:'Empieza en el karting y llega a lo más alto';}
 const SETS=[['ctrl','Control',['1 dedo','Gas + freno']],['cam','Cámara',['Girada','Fija','Completa']],['aid','Marca de frenada',['No','Sí']],['snd','Sonido',['No','Sí']]];
 function renderSet(){let h='<div class="top"><h2>Ajustes</h2><button class="lnk" data-a="go" data-v="Home">‹ Volver</button></div>';
   for(const [k,n,o] of SETS)h+='<div class="pn"><div class="eb" style="margin-bottom:8px">'+n+'</div><div class="ch">'+o.map((t,i)=>'<button data-a="set" data-k="'+k+'" data-v="'+i+'"'+((k==='snd'?+!muted:opt[k])===i?' class="on"':'')+'>'+t+'</button>').join('')+'</div></div>';
@@ -1191,12 +1213,12 @@ function preCands(){const P=SV.pre,out=[];
   return out;}
 function renderPre(){const P=SV.pre,C=preCands();mode='career';
   const card=(cat,i,free)=>{const T=TEAMS[CATCLS[cat]],t=T[i],rk=rankOf(cat).indexOf(i)+1,m=SV.w[cat][i*2+1],r=P.res[cat+':'+i],brk=clause()?' Romper tu contrato actual te cuesta '+eur(clause())+'.':'';
-    return '<div class="pn"><div class="offer">'+logo(t,46)+'<div><b>'+esc(t.name)+'</b><small>'+catName(cat)+' · equipo n.º '+rk+' de 10</small><small>Compañero: '+(m?esc(m[0])+', '+m[1]+' años, media '+dAvg(m):'por decidir')+'</small></div></div>'+
+    return '<div class="pn tcard" style="border-left-color:'+t.col+'"><i class="thumb" style="background-image:url(cars/'+CATCLS[cat]+'-'+t.id+'.png)"></i><div class="offer">'+logo(t,52)+'<div><b>'+esc(t.name)+'</b><small>'+catName(cat)+'</small><div class="lvl" title="Nivel del equipo">'+[0,1,2,3,4].map(k=>'<i'+(k<Math.round((11-rk)/2)?' class="on"':'')+'></i>').join('')+'</div><small>Compañero: '+(m?esc(m[0])+', '+m[1]+' años, media '+dAvg(m):'por decidir')+'</small></div></div>'+
      (free?'<p class="note" style="margin:8px 0">Te ofrecen un asiento de piloto n.º 2 sin necesidad de test. Contrato: '+ctTxt(offerOf(cat,i,2))+'.'+brk+'</p><button class="btn sec" data-a="sign" data-k="'+cat+'" data-v="'+i+'">Firmar como n.º 2</button>'
       :r?'<p class="note" style="margin:8px 0;color:'+(r.role?'var(--ok)':'#ff6b60')+'">Test: '+r.t.toFixed(2)+' s · objetivo '+r.target.toFixed(2)+' s ('+(r.gap>0?'+':'')+r.gap.toFixed(2)+' %). '+(r.role===1?'Te quieren como piloto n.º 1.':r.role===2?'Te ofrecen el asiento de n.º 2.':r.role===3?'Te ofrecen ser su piloto probador.':'No hay oferta.')+(r.role?' Contrato: '+ctTxt(offerOf(cat,i,r.role))+'.'+brk:'')+'</p>'+(r.role?'<button class="btn" data-a="sign" data-k="'+cat+'" data-v="'+i+'">Firmar como '+(r.role===3?'probador':'n.º '+r.role)+'</button>':'')
       :'<button class="btn sec" data-a="test" data-k="'+cat+'" data-v="'+i+'"'+(P.left<1?' disabled':'')+' style="margin-top:9px">Hacer el test</button>')+'</div>';};
   const low=rankOf('kart')[9];
-  $('offBody').innerHTML='<div class="eb">'+(P.start?'Antes de empezar':'Pretemporada '+(SV.season+1))+'</div><p class="big">Tests y ofertas</p>'+
+  $('offBody').innerHTML='<div class="drv">'+helmet(myHelm(),46)+'<div><h3>Tests y ofertas</h3><p>'+(P.start?'Antes de empezar':'Pretemporada '+(SV.season+1))+' · '+esc(fullName())+'</p></div></div>'+
    '<p class="note">Da una vuelta lanzada con el coche de cada equipo: si bates su tiempo, te hace una oferta. Te quedan <b style="color:var(--ink)">'+P.left+'</b> tests.</p>'+(P.start?'':'<div class="kv" style="border:0;padding:0"><span>Tu dinero</span><b>'+eur(SV.money||0)+'</b></div><button class="lnk" data-a="buytest"'+((SV.money||0)<testCost()?' disabled':'')+'>Comprar un test extra · '+eur(testCost())+'</button>')+
    (P.start?'':(()=>{const t=catTeams()[SV.liv],ok=renewOK(),role=stayRole(),o=inCt()&&!SV.tp?{sal:SV.ct.sal,yrs:SV.ct.end-SV.season}:offerOf(SV.cat,SV.liv,role);
      const txt=SV.tp?(role===2?'Has batido el objetivo en '+SV.tp.won+' de 3 sesiones: te suben a piloto titular (n.º 2)':'Te ofrecen seguir un año más como probador'):!ok?'Tu contrato ha terminado y el equipo no te renueva: no has cumplido sus objetivos':inCt()?'Contrato en vigor · '+(role===1?'serás el n.º 1':'seguirás como n.º 2'):'Te ofrecen renovar como n.º '+role;
@@ -1286,7 +1308,21 @@ const cloud={ref:null,async init(){try{const cl=window.claude;if(!cl||!cl.use)re
     this.ref=db.collection('data/users/'+id).doc('career');const snap=await this.ref.get(),d=snap.exists&&snap.data();
     if(d&&typeof d.json==='string'){const r=JSON.parse(d.json);if(r&&r.v===1&&(!SV||(r.ts||0)>(SV.ts||0))){SV=r;applyTC();try{localStorage.setItem('slot.save',d.json);}catch(e){}if($('sHome').classList.contains('on'))renderHome();}else if(SV)this.push();}else if(SV)this.push();}catch(e){}},
   push(){if(this.ref&&SV)this.ref.set({json:JSON.stringify(SV),ts:SV.ts}).catch(()=>{});},wipe(){if(this.ref)this.ref.delete().catch(()=>{});}};
-function renderNew(){}
+// Identidad del piloto: nacionalidad y casco (dos colores y un dibujo). El casco se ve en los menús y, pequeño, sobre tu coche en carrera.
+const NATS=[['ES','España'],['MX','México'],['AR','Argentina'],['CO','Colombia'],['CL','Chile'],['BR','Brasil'],['US','EE. UU.'],['GB','Reino Unido'],['FR','Francia'],['IT','Italia'],['DE','Alemania'],['NL','Países Bajos'],['PT','Portugal'],['JP','Japón'],['AU','Australia'],['FI','Finlandia']];
+const flag=c=>c?String.fromCodePoint(...[...c].map(ch=>0x1F1E6+ch.charCodeAt(0)-65)):'',HCOL=['#e10600','#ff7a00','#ffd400','#2fd16b','#00b8c4','#1f6bff','#7a2cff','#ff3fa4','#f3f4f6','#16181c'],HPAT=['Liso','Franja','Mitades','Rayas'];
+const ND={nat:'ES',a:'#e10600',b:'#ffd400',p:1};
+function helmet(h,sz){const id='hm'+(helmet.n=(helmet.n||0)+1),a=h.a,b=h.b,sh='M8 34c-2-16 9-28 25-28 14 0 24 9 25 22l1 12c0 4-3 7-7 7H24c-9 0-15-5-16-13z';
+  const pat=[ '', '<path d="M20 4c14 2 26 10 30 28h-9C37 18 28 11 14 9z" fill="'+b+'"/>','<path d="M0 30h64v20H0z" fill="'+b+'"/>','<path d="M6 0l14 50h7L13 0zM24 0l14 50h7L31 0zM42 0l14 50h7L49 0z" fill="'+b+'"/>'][h.p||0];
+  return '<svg width="'+sz+'" height="'+Math.round(sz*0.84)+'" viewBox="0 0 64 54" aria-hidden="true"><defs><clipPath id="'+id+'"><path d="'+sh+'"/></clipPath></defs><path d="'+sh+'" fill="'+a+'"/><g clip-path="url(#'+id+')">'+pat+'<ellipse cx="30" cy="10" rx="22" ry="7" fill="#fff" opacity=".22"/><path d="M0 44h64v10H0z" fill="#000" opacity=".25"/></g>'+
+   '<path d="M33 22h25l1 11c-9 2-18 1-26-1z" fill="#11141a"/><path d="M36 24h20l.5 4c-7 1-14 1-20.500 0z" fill="#5fb7ff" opacity=".55"/><path d="'+sh+'" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="1.5"/></svg>';}
+const myHelm=()=>SV.helm||{a:CARS[SV.liv].c3==='#ffffff'?CARS[SV.liv].c2:CARS[SV.liv].c3,b:CARS[SV.liv].col,p:1},fullName=()=>(SV.fname?SV.fname+' ':'')+SV.name;
+function renderNew(){const nm=$('nName').value.trim(),sn=$('nSur').value.trim(),num=($('nNum').value.replace(/\D/g,'')||'27').slice(0,2),nat=NATS.find(n=>n[0]===ND.nat);
+  $('nCard').innerHTML=helmet(ND,96)+'<div><h3><small>'+esc(nm||'Nombre')+'</small>'+esc(sn||'Apellido')+'</h3><p>'+flag(ND.nat)+' '+nat[1]+' · 14 años · Karting</p></div><div class="num">'+num+'</div>';
+  $('nNat').innerHTML=NATS.map(n=>'<button data-a="nnat" data-v="'+n[0]+'"'+(n[0]===ND.nat?' class="on"':'')+'>'+flag(n[0])+' '+n[1]+'</button>').join('');
+  $('nPat').innerHTML=HPAT.map((n,i)=>'<button data-a="nhp" data-v="'+i+'"'+(i===ND.p?' class="on"':'')+'>'+n+'</button>').join('');
+  for(const k of ['a','b'])$('nC'+k).innerHTML=HCOL.map(c=>'<button data-a="nhc" data-k="'+k+'" data-v="'+c+'" aria-label="Color" style="background:'+c+'"'+(c===ND[k]?' class="on"':'')+'></button>').join('');}
+for(const id of ['nName','nSur','nNum'])$(id).addEventListener('input',()=>renderNew());
 // Secciones plegables: recuerdan si estaban abiertas al volver a pintar la pantalla
 const FO={camp4:true};
 const fold=(k,t,em,h)=>'<details class="fold" data-k="'+k+'"'+(FO[k]?' open':'')+'><summary>'+t+(em?'<em>'+em+'</em>':'')+'</summary><div>'+h+'</div></details>';
@@ -1295,7 +1331,7 @@ function renderCareer(){const c=CATS[SV.cat],B=$('carBody'),T=CARS;document.quer
   setClass(c.cls,c.kv);useTrack(calendar(SV.tp?Math.min(SV.tp.done,2)*2:Math.min(SV.race,NR-1)).track);const tm=CARS[SV.liv],money=SV.money||0;
   const role=SV.tp?'Probador':'Piloto n.º '+(isLead()?1:2),top=(t,r)=>'<div class="top"><h2>'+t+'</h2>'+(r||'')+'</div>',tag=(t,col)=>'<b style="color:'+(col||'var(--mute)')+';font:700 15px var(--fd);letter-spacing:.05em;text-transform:uppercase">'+t+'</b>';
   const stRow=r=>'<tr'+(r.i===0?' class="me"':'')+'><td>'+(r.k+1)+'</td><td><i style="background:'+r.team.col+';border-color:'+r.team.c2+'"></i>'+esc(r.name)+'<small>'+esc(r.team.name)+'</small></td><td>'+r.p+'</td></tr>';
-  if(tab===0){const head='<div class="drv">'+logo(tm,48)+'<div><h3>'+esc(SV.name)+'</h3><p>'+c.name+' · '+esc(tm.name)+'</p></div><div class="sp"></div><button class="lnk" data-a="save" style="color:var(--ok)">Guardar</button><button class="lnk" data-a="go" data-v="Home">Salir</button></div>';
+  if(tab===0){const head='<div class="drv">'+helmet(myHelm(),50)+'<div><h3>'+esc(fullName())+'</h3><p>'+flag(SV.nat)+' '+c.name+' · '+esc(tm.name)+'</p></div><div class="sp"></div><button class="lnk" data-a="save" style="color:var(--ok)">Guardar</button><button class="lnk" data-a="go" data-v="Home">Salir</button></div>';
     if(SV.tp){const tp=SV.tp;B.innerHTML=head+'<div class="gain"><div><b>'+tp.done+' / 3</b><span>sesiones</span></div><div><b>'+tp.won+'</b><span>objetivos batidos</span></div><div><b>'+eur(money)+'</b><span>dinero</span></div></div>'+
        (tp.done<3?'<div class="pn hero"><div class="eb">Sesión de pruebas '+(tp.done+1)+' de 3</div>'+trackSvg(opt.track)+'<div class="kv"><span style="color:var(--ink);font-weight:600">'+esc(TRACKS[opt.track].name)+'</span><b>Vuelta lanzada</b></div><button class="btn" data-a="ptest" style="margin-top:10px">Salir a pista</button></div>'
         :'<div class="pn hero"><p class="note" style="margin-bottom:10px">Has completado el programa de pruebas de este año.</p><button class="btn" data-a="tpend">Cerrar la temporada</button></div>')+
@@ -1314,7 +1350,7 @@ function renderCareer(){const c=CATS[SV.cat],B=$('carBody'),T=CARS;document.quer
      fold('dev','Desarrollo de los equipos','M A C T','<table class="tb">'+rows.map((r,k)=>'<tr'+(r.i===SV.liv?' class="me"':'')+'><td>'+(k+1)+'</td><td><i style="background:'+r.t.col+';border-color:'+r.t.c2+'"></i>'+esc(r.t.name)+'</td><td>'+[r.u.m||0,r.u.a||0,r.u.c||0,r.u.t||0].join(' ')+'</td></tr>').join('')+'</table>')+
      fold('uph','Cómo funciona','',UPS.map(([k,n,d])=>'<p class="note"><b style="color:var(--ink)">'+n+'.</b> '+d+'.</p>').join('')+'<p class="note">Cada carrera da puntos de desarrollo según tu resultado; subir un nivel cuesta tantos puntos como el nivel al que llegas. Los rivales también mejoran. Cada temporada todos estrenan coche y las mejoras vuelven al nivel de partida del equipo.</p>');}
   else if(tab===2){const ms=myStats(),xp=SV.xp||0,at=k=>k===SV.cat?' now':(SV.hist||[]).some(h=>h.cat===k)?' done':' lock',sp=(k,t)=>'<div class="step'+at(k)+'"><b>'+CATS[k].name+'</b><small>'+(k===SV.cat?'Estás aquí · '+t:CATS[k].info)+'</small></div>',rv=rivals();
-    B.innerHTML=top(esc(SV.name)+' · '+esc(SV.num),tag(xp+' exp.','var(--ok)'))+'<div class="gain"><div><b>'+myAvg()+'</b><span>media</span></div><div><b>'+SV.age+'</b><span>años</span></div><div><b>'+(SV.titles||0)+'</b><span>títulos</span></div></div>'+
+    B.innerHTML='<div class="lic">'+helmet(myHelm(),96)+'<div><h3><small>'+esc(SV.fname||'')+'</small>'+esc(SV.name)+'</h3><p>'+flag(SV.nat)+' '+((NATS.find(n=>n[0]===SV.nat)||[0,''])[1])+' · '+xp+' exp.</p></div><div class="num">'+esc(SV.num)+'</div></div>'+'<div class="gain"><div><b>'+myAvg()+'</b><span>media</span></div><div><b>'+SV.age+'</b><span>años</span></div><div><b>'+(SV.titles||0)+'</b><span>títulos</span></div></div>'+
      '<div class="pn">'+STN.map(([n],k)=>'<div class="row2" style="padding:7px 0"><b>'+n+' · '+ms[k]+'</b><button class="plus" style="grid-row:span 2" data-a="st" data-v="'+k+'"'+(xp<1||ms[k]>=99?' disabled':'')+'>+1</button><div class="lv">'+[0,1,2,3,4,5,6,7,8,9].map(i=>'<i'+(ms[k]>=55+i*5?' class="on"':'')+'></i>').join('')+'</div></div>').join('')+'</div>'+
      '<div class="pn"><div class="eb" style="margin-bottom:4px">Reputación</div><div class="meter"><span>Afición</span><div><i style="width:'+rep().fans+'%;background:#ffb300"></i></div><b>'+rep().fans+'</b></div><div class="meter"><span>Equipo</span><div><i style="width:'+rep().team+'%"></i></div><b>'+rep().team+'</b></div>'+
       '<div class="kv" style="margin-top:4px"><span>Personalidad</span><b>'+persona()+'</b></div>'+(rv.length?'<div class="kv"><span>Rivales</span><b>'+rv.map(esc).join(' · ')+'</b></div>':'')+'</div>'+
@@ -1371,8 +1407,8 @@ const ACT={go:v=>show(v),career:()=>{if(SV&&SV.retired)renderRetire();else if(SV
  cyc:(v,k)=>{const a=CYC[k];fr[k]=a[(a.indexOf(fr[k])+(+v)+a.length)%a.length];renderFree();},
  race:()=>{mode='free';setClass(fr.cls);opt.laps=fr.laps;opt.solo=fr.diff<0?1:0;opt.diff=Math.max(0,fr.diff);opt.grid=fr.grid;opt.car=fr.car;Q=null;if(fr.grid<0&&!opt.solo)goQuali();else{rollWx();if(strat.wx.w0)toast('Pista mojada');goRace();}},
  qrace:()=>goRace(),ty:v=>{strat.ty=+v;document.querySelectorAll('.scr.on [data-a=ty]').forEach((b,i)=>b.classList.toggle('on',i===strat.ty));const n=document.querySelector('.scr.on #tyN');if(n)n.textContent=TY[strat.ty].d;},
- nliv:v=>{newLiv=+v;renderNew();},
- create:()=>{const n=$('nName').value.trim()||'Piloto',num=($('nNum').value.replace(/\D/g,'')||'27').slice(0,2);SV={v:1,name:n.slice(0,14),num,liv:0,age:14,season:1,hist:[],lead:false,cat:'kart',race:0,pts:new Array(NCARS).fill(0),w:genWorld((Date.now()%1e9)|0),money:0,pre:{start:1,left:3,res:{}}};applyTC();persist();renderPre();},
+ nliv:v=>{newLiv=+v;renderNew();},nnat:v=>{ND.nat=v;renderNew();},nhp:v=>{ND.p=+v;renderNew();},nhc:(v,k)=>{ND[k]=v;renderNew();},
+ create:()=>{const fn=$('nName').value.trim().slice(0,12),n=($('nSur').value.trim()||fn||'Piloto'),num=($('nNum').value.replace(/\D/g,'')||'27').slice(0,2);SV={v:1,name:n.slice(0,14),fname:$('nSur').value.trim()?fn:'',nat:ND.nat,helm:{a:ND.a,b:ND.b,p:ND.p},num,liv:0,age:14,season:1,hist:[],lead:false,cat:'kart',race:0,pts:new Array(NCARS).fill(0),w:genWorld((Date.now()%1e9)|0),money:0,pre:{start:1,left:3,res:{}}};applyTC();persist();renderPre();},
  tab:v=>{tab=+v;renderCareer();},crace:()=>careerRace(),
  up:k=>{const l=upL(k);if(isLead()&&l<5&&SV.dev>=l+1){SV.dev-=l+1;SV.up[k]=l+1;persist();renderCareer();}},
  cnext:()=>{const L=SV.last;if(L&&!SV.tp&&!L.iv&&L.ah&&(L.pos===1||SV.race%2===1)){L.iv=1;renderInt();return;}ACT.cdone();},
