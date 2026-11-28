@@ -17,6 +17,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #pill.on{background:#1f9a48;border-color:#9be7b4}
 .cb{position:absolute;bottom:16px;width:112px;height:112px;border-radius:24px;font-size:18px;font-weight:800;z-index:3;touch-action:none;color:#fff;border:2px solid rgba(255,255,255,.3)}
 #bGas{right:10px;background:rgba(31,154,72,.6)}#bBrk{left:10px;background:rgba(200,40,30,.6)}
+#bBox{left:10px;bottom:270px;width:112px;height:50px;font-size:14px;border-radius:16px;background:rgba(30,40,60,.7);font-family:var(--fd);letter-spacing:.05em}#bBox.on{background:#c77700;border-color:#ffe0a3}
 #bMap{left:10px;bottom:212px;width:112px;height:50px;font-size:14px;border-radius:16px;background:rgba(30,40,60,.7);font-family:var(--fd);letter-spacing:.05em}#bMap.m2{background:#b3261e;border-color:#ffb4ab}#bMap.m0{background:#1f6f9a;border-color:#a8dcff}
 #bSp{left:10px;bottom:146px;width:112px;height:58px;font-size:16px;border-radius:16px;background:rgba(30,40,60,.7);font-family:var(--fd);letter-spacing:.05em}#bSp.ok{background:#1f9a48;border-color:#9be7b4}#bSp.on{background:#2f7bff;border-color:#cfe0ff;box-shadow:0 0 16px #2f7bff}
 #bGas.on{background:#25c45a}#bBrk.on{background:#ff3b30}
@@ -127,7 +128,7 @@ body:not(.ingame) #hud,body:not(.ingame) #pill,body:not(.ingame) #lg,body:not(.i
 <div id="toast"></div>
 <div id="pill"></div>
 <div id="lg"></div><div id="zone">ZONA DE CAMBIO</div><div id="tower"></div>
-<button class="cb" id="bMap"></button><button class="cb" id="bSp"></button><button class="cb" id="bBrk">FRENO</button><button class="cb" id="bGas">GAS</button>
+<button class="cb" id="bBox"></button><button class="cb" id="bMap"></button><button class="cb" id="bSp"></button><button class="cb" id="bBrk">FRENO</button><button class="cb" id="bGas">GAS</button>
 <button id="mute">🔊</button><button id="camBtn" aria-label="Cambiar cámara">🎥</button><button id="quit" aria-label="Salir al menú">✕</button>
 
 <div class="scr on" id="sHome"><div class="wrap">
@@ -313,7 +314,7 @@ const DIFF=[[0.74,0.90],[0.82,0.985],[0.88,1.01]];
 let cars=[],me=null,phase='menu',raceT=0,lightsT=0,lightsGo=0,finishOrder=[],resultTimer=-1,markS=null,quali=false,Q=null;   // Q: resultado de la clasificación {sk: habilidad de cada rival, t: tiempos}
 const input={gas:false,brk:false,sp:false};
 function makeCar(liv,name,ai){return {liv,color:CARS[liv].col,name,tag:name.slice(0,3).toUpperCase(),ai,lane:1,lat:0,s:0,v:0,slip:0,over:0,load:0,sliding:false,state:'slot',started:false,laps:0,lapT0:0,last:null,best:null,
-  x:0,y:0,h:0,fvx:0,fvy:0,fw:0,wait:0,offS:0,skill:0.95,margin:0.95,react:0,al:VMAX,thr:0,done:false,finishT:0,deslots:0,di:0,kv:1,kaF:1,kaS:1,kc:1,kb:1,ty:1,tw:0,tg:1,map:1,fuel:1.03,fm:0,want:0,wantT:0,tgt:null,chg:0,draft:0,hitCd:0,ahead:null,gapA:1e9};}
+  x:0,y:0,h:0,fvx:0,fvy:0,fw:0,wait:0,offS:0,skill:0.95,margin:0.95,react:0,al:VMAX,thr:0,done:false,finishT:0,deslots:0,di:0,kv:1,kaF:1,kaS:1,kc:1,kb:1,ty:1,tw:0,tg:1,map:1,fuel:1.03,fm:0,pit:-1,stops:0,err:0,out:null,wr:0.9+((liv*7+3)%10)*0.024,rel:0.6+((liv*3+1)%10)*0.11,want:0,wantT:0,tgt:null,chg:0,draft:0,hitCd:0,ahead:null,gapA:1e9};}
 function newMargin(c){c.margin=c.skill+(Math.random()-0.5)*2*(c.amp||0.015);}
 function placeCar(c){const [i,f]=idxAt(center,c.s),j=(i+1)%center.n;c.x=center.x[i]+(center.x[j]-center.x[i])*f+center.nx[i]*c.lat;c.y=center.y[i]+(center.y[j]-center.y[i])*f+center.ny[i]*c.lat;c.h=center.ang[i]+c.slip+c.chg*0.1;}
 // rival i (0..18): equipo, piloto y habilidad. La habilidad sale de la trayectoria o de la clasificación, para que sea la misma en qualy y carrera
@@ -347,6 +348,7 @@ function startRace(){
   else{ai.sort((a,b)=>b.skill-a.skill);if(car)slot=9;}
   const g=ai.slice();g.splice(Math.min(slot,g.length),0,me);
   g.forEach((c,k)=>{c.lane=gridLane(k);c.lat=LAT[c.lane];c.s=center.len-(quali?qStart():GRID0+k*GRIDSP);placeCar(c);});
+  {const x=!quali&&!opt.solo&&strat.wx?strat.wx:{w0:0,at:9,to:0};WX.w=WX.tgt=x.w0;WX.to=x.to;WX.at=x.at<1?x.at*opt.laps*estLap():1e9;if(WX.w>0.5)for(const c of ai)c.ty=3;}
   me.ty=strat.ty;cars=[me,...ai];input.gas=input.brk=input.sp=false;for(const c of cars)c.p2p=Math.max(10,opt.laps*6);
   finishOrder=[];raceT=0;lightsT=0;lightsGo=3.4+Math.random()*1.2;resultTimer=-1;markS=null;skids=[];smoke=[];camBlend=0;fol.init=false;snap=null;
   phase='lights';$('lights').style.display='flex';
@@ -356,7 +358,16 @@ function startRace(){
 // Especialidad de la categoría. DRS (Fórmula GP): +6 % de punta en las zonas, solo a menos de 1 s del de delante y desde la segunda vuelta
 // (libre en clasificación). Botón de potencia (Fórmula América): +5 % mientras lo mantienes, con segundos limitados por carrera.
 // Neumáticos: g agarre de nuevo, r ritmo de desgaste. Mapas de motor: potencia (punta y empuje) contra consumo.
-const TY=[{n:'Blando',g:1.05,r:1.15,col:'#ff5a4f',d:'El más rápido, pero es el que antes se gasta: al final de la carrera agarra mucho menos.'},{n:'Medio',g:1,r:0.7,col:'#ffd43a',d:'Equilibrio entre agarre y duración.'},{n:'Duro',g:0.98,r:0.42,col:'#f2f2f2',d:'Menos agarre al principio, pero aguanta casi igual toda la carrera.'}];
+const TY=[{n:'Blando',g:1.05,r:1.7,col:'#ff5a4f',d:'El más rápido, pero es el que antes se gasta: al final de la carrera agarra mucho menos.'},{n:'Medio',g:1,r:1.0,col:'#ffd43a',d:'Equilibrio entre agarre y duración.'},{n:'Duro',g:0.98,r:0.62,col:'#f2f2f2',d:'Menos agarre al principio, pero aguanta casi igual toda la carrera.'},{n:'Lluvia',g:0.84,r:0.8,col:'#4aa3ff',d:'Solo para pista mojada: en seco agarra poco y se destroza enseguida.'}];
+// Clima: w es lo mojada que está la pista (0 seco, 1 lluvia fuerte). Se sortea antes de la carrera y puede cambiar a mitad.
+const WX={w:0,tgt:0,at:1e9,to:0};
+function rollWx(){const R=Math.random,pr=[0,0,0.1,0.1,0.3,0.3,0.6,0.9][Math.floor(R()*8)],w0=R()<pr*0.6?1:0,chg=w0?R()<0.4:R()<pr;strat.wx={p:pr,w0,at:chg?0.2+R()*0.5:9,to:w0?0:1};}
+// desgaste que provoca el circuito (según cuánta curva tiene) y pérdida de tiempo en boxes
+const trackWear=()=>{if(!center.wr){let q=0;for(let i=0;i<center.n;i++)if(Math.abs(center.k[i])>1/260)q++;center.wr=Math.max(0.8,Math.min(1.4,0.7+q/center.n*1.3));}return center.wr;};
+const PITT=2.5,lvl=v=>v>1.15?'alto':v<0.95?'bajo':'medio';
+function retire(c,why){if(c.out)return;c.out=why;if(c.state==='slot'){c.state='off';c.offS=c.s;c.sliding=false;c.chg=0;c.want=0;c.fvx=Math.cos(c.h)*c.v*0.7+center.nx[idxAt(center,c.s)[0]]*60;c.fvy=Math.sin(c.h)*c.v*0.7+center.ny[idxAt(center,c.s)[0]]*60;c.fw=0.6;c.v=0;}
+  for(let q=0;q<18;q++)smoke.push({x:c.x+(Math.random()-0.5)*16,y:c.y+(Math.random()-0.5)*16,r:5+Math.random()*5,l:1,d:1});toast(c===me?why+': abandonas la carrera':c.name+' abandona · '+why.toLowerCase());}
+function startPit(c){c.state='pit';c.pitT=PITT;c.ty=c.pit;c.pit=-1;c.tw=0;c.stops++;c.v=0;c.offS=c.s;c.sliding=false;c.chg=0;c.want=0;c.lat=LAT[c.lane];if(c===me)toast('Parada en boxes · '+TY[c.ty].n);}
 const MAPN=['AHORRO','NORMAL','ATAQUE'],MAPP=[0.985,1,1.015],MAPA=[0.9,1,1.1],MAPF=[0.82,1,1.22],strat={ty:1};
 const fuelOn=()=>KL.id!=='kart'&&!quali&&!opt.solo;
 function special(c,dt){const sp=KL.sp,bot=c.ai||!!window.__auto;c.bo=1;c.spOn=false;c.spOK=false;c.pw=1;c.pa=1;
@@ -368,7 +379,7 @@ function special(c,dt){const sp=KL.sp,bot=c.ai||!!window.__auto;c.bo=1;c.spOn=fa
 function drive(c,dt,bot){
   // aceleración en dos fases: fuerte hasta el 88 % de la punta y lenta desde ahí, con tope en la punta del coche.
   // Así el motor (kv) solo cuenta en las rectas largas, y la tracción (kc) al salir de las curvas.
-  const m=opt.ctrl,dr=(c.draft>0?1+(c.drf||0.05):1)*(c.bo||1)*(c.pw||1),vm=VMAX*c.kv*dr,acc=()=>{const hi=c.v>VMAX*0.88;return Math.max(c.v,Math.min(vm,c.v+(VMAX*(hi?1.14:1.06)*dr-c.v)*(1-Math.exp(-ACC*KL.acc*(hi?0.38:1)*c.kc*(c.pa||1)*dt))));};let gas,brk=false;
+  const m=opt.ctrl,dr=(c.draft>0?1+(c.drf||0.05):1)*(c.bo||1)*(c.pw||1),vm=VMAX*c.kv*dr,acc=()=>{const hi=c.v>VMAX*0.88;return Math.max(c.v,Math.min(vm,c.v+(VMAX*(hi?1.14:1.06)*dr-c.v)*(1-Math.exp(-ACC*KL.acc*(hi?0.38:1)*c.kc*(c.pa||1)*Math.pow(c.tg||1,2.5)*dt))));};let gas,brk=false;
   if(bot){const lim=c.al>=VMAX*c.kv-1?Math.max(c.al,vm):c.al;   // en recta, el rebufo, el DRS o el botón de potencia permiten pasar de la punta normal
     gas=c.v<lim-2&&raceT>=c.react;brk=m===1&&c.v>lim+5;
     const o=c.ahead;if(o&&c.gapA<CLEN+26&&c.v>o.v-5){gas=false;if(m===1&&c.v>o.v+20)brk=true;}}
@@ -397,22 +408,26 @@ function pairs(){
     }}
 }
 const progress=c=>(c.started?c.laps:-1)+c.s/center.len;
-function order(){const fin=[...finishOrder].sort((x,y)=>y.laps-x.laps||x.finishT-y.finishT);return [...fin,...cars.filter(c=>!finishOrder.includes(c)).sort((a,b)=>progress(b)-progress(a))];}
+function order(){const fin=[...finishOrder].sort((x,y)=>y.laps-x.laps||x.finishT-y.finishT);return [...fin,...cars.filter(c=>!finishOrder.includes(c)).sort((a,b)=>(a.out?1:0)-(b.out?1:0)||progress(b)-progress(a))];}
 // ---------- Física ----------
 function onLine(c){
   if(!c.started){c.started=true;c.lapT0=raceT;return;}
   if(c.done)return;
   c.laps++;const t=raceT-c.lapT0;c.last=t;if(c.best===null||t<c.best)c.best=t;c.lapT0=raceT;
   if(c.ai)newMargin(c);
+  // estrategia de la IA al pasar por meta: cambia si el neumático no vale para el clima o está acabado y aún quedan vueltas
+  if(!quali&&!opt.solo&&(c.ai||window.__auto)){const L=opt.laps-c.laps,w=WX.w;if(L>=1&&c.ty<3&&w>0.55)c.pit=3;else if(L>=1&&c.ty===3&&w<0.3)c.pit=L<=opt.laps*0.45?0:1;else if(L>=2&&c.tw>0.75)c.pit=L<=opt.laps*0.45?0:1;}
+  if(c.pit>=0&&!quali&&!opt.solo&&c.laps<opt.laps&&!finishOrder.length){startPit(c);return;}
   // cuando el ganador cruza la meta, cada coche termina al completar la vuelta en la que va
   if(quali){c.done=true;c.finishT=raceT;finishOrder.push(c);if(c===me)resultTimer=1.5;return;}
   if(!opt.solo&&(c.laps>=opt.laps||finishOrder.length>0)){c.done=true;c.finishT=raceT;finishOrder.push(c);if(c===me&&resultTimer<0)resultTimer=2.5;}
 }
 function deslot(c,k){
+  if(!quali&&!opt.solo&&phase==='race'&&!c.done&&c.v>VMAX*0.55&&Math.random()<(c.err>0?0.35:0.1))c.out='Accidente';   // una salida a alta velocidad puede acabar en abandono
   c.state='off';c.offS=c.s;c.deslots++;c.sliding=false;c.chg=0;c.want=0;c.lat=LAT[c.lane];
   c.fvx=Math.cos(c.h)*c.v;c.fvy=Math.sin(c.h)*c.v;c.fw=(Math.sign(k)||1)*(5+Math.random()*6);c.v=0;c.over=0;
   for(let q=0;q<14;q++)smoke.push({x:c.x+(Math.random()-0.5)*14,y:c.y+(Math.random()-0.5)*14,r:4+Math.random()*4,l:1,d:1});
-  if(c===me){toast('¡Fuera de la guía!');crashSound();}
+  if(c.out)toast(c===me?'Accidente: abandonas la carrera':c.name+' abandona · accidente');else if(c===me)toast('¡Fuera de la guía!');if(c===me)crashSound();
 }
 function stepCar(c,dt){
   if(c.hitCd>0)c.hitCd-=dt;if(c.draft>0)c.draft-=dt;
@@ -426,7 +441,10 @@ function stepCar(c,dt){
     if(load>1)c.sliding=true;else if(load<0.88)c.sliding=false;
     // neumáticos y gasolina: el desgaste sube con la distancia y con lo que exprimes el agarre; la gasolina, con la distancia y el mapa de motor
     if(racing&&!c.done){if(quali||opt.solo)c.tg=TY[quali?0:c.ty].g;else{const ds=c.v*dt/(opt.laps*center.len),T=TY[c.ty],l=Math.min(load,1.3);
-      c.tw=Math.min(1.6,c.tw+T.r*ds*(0.55+1.2*l*l)+(c.sliding?dt*0.004*T.r:0));c.tg=T.g*(1-0.14*c.tw*c.tw);if(KL.id!=='kart')c.fuel=Math.max(0,c.fuel-ds*MAPF[c.map]);}}
+      const w=WX.w,wm=trackWear()*c.wr*(c.ty===3?(w<0.3?3:1):w>0.5?0.6:1);
+      c.tw=Math.min(1.6,c.tw+T.r*wm*ds*(0.55+1.2*l*l)+(c.sliding?dt*0.004*T.r:0));c.tg=(c.ty===3?T.g-0.04*w:T.g*(1-0.36*w))*(1-0.3*c.tw*c.tw);if(KL.id!=='kart')c.fuel=Math.max(0,c.fuel-ds*MAPF[c.map]);
+      // rotura de motor: poco probable, más con el mapa de ataque y en los coches menos fiables
+      if(Math.random()<0.03*c.rel*ds*(KL.id==='kart'?1:[0.6,1,2][c.map])){retire(c,'Motor roto');return;}}}
     if(c.sliding)c.v-=c.v*KL.sl*dt;
     if(load>1.12)c.over+=dt;else c.over=Math.max(0,c.over-dt*1.5);
     if(load>1.35+0.15*KL.tol||c.over>0.6*KL.tol*(c.tol||1)){deslot(c,kl);return;}
@@ -446,9 +464,12 @@ function stepCar(c,dt){
     c.x+=c.fvx*dt;c.y+=c.fvy*dt;const f=Math.exp(-2.6*dt);c.fvx*=f;c.fvy*=f;c.fw*=Math.exp(-2.2*dt);c.h+=c.fw*dt;
     if(c.x<bounds.x0||c.x>bounds.x1){c.fvx*=-0.4;c.x=Math.max(bounds.x0,Math.min(bounds.x1,c.x));}
     if(c.y<bounds.y0||c.y>bounds.y1){c.fvy*=-0.4;c.y=Math.max(bounds.y0,Math.min(bounds.y1,c.y));}
-    if(Math.hypot(c.fvx,c.fvy)<14){c.state='wait';c.wait=1.1;}
+    if(Math.hypot(c.fvx,c.fvy)<14){c.state=c.out?'out':'wait';c.wait=1.1;}
   }else if(c.state==='wait'){
     c.wait-=dt;if(c.wait<=0&&rejoinOK(c)){c.state='slot';c.v=0;c.slip=0;c.s=c.offS;placeCar(c);}
+  }else if(c.state==='pit'){   // parada: el coche espera junto a la recta y vuelve cuando hay hueco
+    c.pitT-=dt;const i=idxAt(center,c.offS)[0];c.x=center.x[i]+center.nx[i]*(LAT[NL-1]+30);c.y=center.y[i]+center.ny[i]*(LAT[NL-1]+30);c.h=center.ang[i];
+    if(c.pitT<=0&&rejoinOK(c)){c.state='slot';c.v=VMAX*0.5;c.slip=0;c.s=c.offS;placeCar(c);}
   }
 }
 // ---------- Render ----------
@@ -786,7 +807,7 @@ const f1img=c=>{const im=F1[KL.id+c.liv];return im&&im.complete&&im.naturalWidth
 function drawShadow(c){if(f1img(c))return;ctx.save();ctx.translate(c.x+SUNX*5.5,c.y+SUNY*5.5);ctx.rotate(c.h);ctx.drawImage(shadowImg,-CAR_L-10,-CAR_W/2-14,CAR_L+28,CAR_W+28);ctx.restore();}
 function drawCar(c){
   ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.h);
-  ctx.globalAlpha=c.state==='wait'?0.55+0.45*Math.sin(performance.now()/80):c.done?0.5:1;
+  ctx.globalAlpha=c.state==='out'?0.45:c.state==='pit'?0.75:c.state==='wait'?0.55+0.45*Math.sin(performance.now()/80):c.done?0.5:1;
   const im=f1img(c);
   if(im){const st=Math.PI*2/F1N,k=((Math.round(c.h/st)%F1N)+F1N)%F1N,d=wrapA(c.h-k*st);
     ctx.save();ctx.translate(-KL.off,0);ctx.rotate(d-c.h);ctx.drawImage(im,(k%8)*F1C,(k>>3)*F1C,F1C,F1C,-F1W/2,-F1W/2,F1W,F1W);ctx.restore();
@@ -807,6 +828,8 @@ function render(){
     ctx.beginPath();for(const [a,l] of [[-7,0],[0,9],[7,0],[3,0],[3,-6],[-3,-6],[-3,0]]){const p=q(a,l);ctx.lineTo(p[0],p[1]);}ctx.closePath();ctx.fillStyle='rgba(47,123,255,'+(0.65+0.3*Math.sin(performance.now()/110))+')';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.stroke();}
   drawOver(ctx,V);
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);ctx.fillStyle=vig;ctx.fillRect(0,0,W,H);
+  if(WX.w>0.03&&(phase==='race'||phase==='lights')){ctx.fillStyle='rgba(18,28,48,'+(0.3*WX.w)+')';ctx.fillRect(0,0,W,H);ctx.strokeStyle='rgba(200,220,255,'+(0.35*WX.w)+')';ctx.lineWidth=1;ctx.beginPath();
+    const t=performance.now()/1000;for(let i=0;i<90;i++){const x=((i*97.3+t*240)%(W+60))-30,y=((i*53.7+t*900*(0.8+(i%5)*0.08))%(H+40))-20;ctx.moveTo(x,y);ctx.lineTo(x-5,y+16);}ctx.stroke();}
   // minimapa: solo cuando la cámara sigue al coche
   const ma=opt.cam<2?camBlend:0;
   if(ma>0.02&&cars.length){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=ma;const mx=8,my=lay.top+6;
@@ -832,7 +855,8 @@ function hud(){
   const m=opt.ctrl,P=$('pill');
   if(m===0){P.textContent=input.gas?'GAS':'PULSA SOBRE EL CARRIL QUE QUIERAS';P.className=input.gas?'on':'';}
   {const on=!quali&&!opt.solo,fu=on&&KL.id!=='kart',live=phase==='race'||phase==='lights';$('xTy').style.display=on?'':'none';$('xFu').style.display=fu?'':'none';$('bMap').style.display=fu&&live?'':'none';
-   if(on){const T=TY[me.ty];$('hTy').textContent=T.n+' '+Math.max(0,Math.round(100-me.tw*100))+'%';$('hTy').style.color=me.tw>0.8?'#ff6b60':T.col;}
+   {const B=$('bBox');B.style.display=on&&live?'':'none';B.textContent=me.state==='pit'?'EN BOXES':me.pit>=0?'BOX: '+TY[me.pit].n.toUpperCase():'BOXES';B.className='cb'+(me.pit>=0||me.state==='pit'?' on':'');}
+   if(on){const T=TY[me.ty];$('hTy').textContent=(WX.w>0.5?'☔ ':'')+T.n+' '+Math.max(0,Math.round(100-me.tw*100))+'%';$('hTy').style.color=me.tw>0.8?'#ff6b60':T.col;}
    if(fu){$('hFu').textContent=me.fuel<=0?'¡vacío!':(me.fm>=0?'+':'')+me.fm.toFixed(1)+' v';$('hFu').style.color=me.fm<0?'#ff6b60':'';const B=$('bMap');B.textContent='MAPA '+MAPN[me.map];B.className='cb m'+me.map;}}
   {const B=$('bSp'),sp=KL.sp,on=sp&&(phase==='race'||phase==='lights')&&!(sp==='p2p'&&quali);B.style.display=on?'':'none';
    if(on){B.textContent=sp==='drs'?(me.spOn?'DRS ABIERTO':'DRS'):'PUSH '+Math.max(0,Math.ceil(me.p2p||0))+' s';B.classList.toggle('ok',!!me.spOK&&!me.spOn);B.classList.toggle('on',!!me.spOn);}}
@@ -848,7 +872,7 @@ function hud(){
   document.querySelectorAll('#lights i').forEach((e,i)=>e.classList.toggle('on',i<lit));
   // torre de posiciones: siete filas alrededor de la tuya, con la diferencia al líder
   if(hudN++%8===0){const T=$('tower'),on=!opt.solo&&!quali&&(phase==='race'||phase==='lights');T.style.display=on?'block':'none';
-    if(on){const a=Math.max(0,Math.min(pos-4,ord.length-7));let h='';for(let k=a;k<a+7&&k<ord.length;k++){const c=ord[k];h+='<div class="'+(c===me?'me':'')+'"><b>'+(k+1)+'</b><i style="background:'+c.color+'"></i><span>'+c.tag+'</span><em>'+(k===0?'líder':c.state!=='slot'?'fuera':gapTxt(ord[0],c))+'</em></div>';}T.innerHTML=h;}}
+    if(on){const a=Math.max(0,Math.min(pos-4,ord.length-7));let h='';for(let k=a;k<a+7&&k<ord.length;k++){const c=ord[k];h+='<div class="'+(c===me?'me':'')+'"><b>'+(k+1)+'</b><i style="background:'+c.color+'"></i><span>'+c.tag+'</span><em>'+(c.out?'OUT':c.state==='pit'?'box':k===0?'líder':c.state!=='slot'?'fuera':gapTxt(ord[0],c))+'</em></div>';}T.innerHTML=h;}}
 }
 let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;toastT=1.4;}
 // ---------- Audio ----------
@@ -880,8 +904,9 @@ function hold(id,key){const el=$(id);let pid=null;
 hold('bGas','gas');hold('bBrk','brk');
 {const B=$('bSp'),dn=e=>{initAudio();input.sp=true;if(me)me.spReq=true;e.preventDefault();e.stopPropagation();},up=()=>{input.sp=false;};
  B.addEventListener('pointerdown',e=>{B.setPointerCapture(e.pointerId);dn(e);});B.addEventListener('pointerup',up);B.addEventListener('pointercancel',up);}
+$('bBox').addEventListener('pointerdown',e=>{if(me&&me.state!=='pit')me.pit=me.pit>=3?-1:me.pit+1;e.preventDefault();e.stopPropagation();});
 $('bMap').addEventListener('pointerdown',e=>{if(me)me.map=(me.map+1)%3;e.preventDefault();e.stopPropagation();});
-addEventListener('keydown',e=>{const m=opt.ctrl,k=e.code;if(k==='KeyM'&&me)me.map=(me.map+1)%3;if(k==='KeyD'||k==='ShiftLeft'){input.sp=true;if(me)me.spReq=true;}if(k==='Space'||k.startsWith('Arrow'))e.preventDefault();if(e.repeat)return;
+addEventListener('keydown',e=>{const m=opt.ctrl,k=e.code;if(k==='KeyM'&&me)me.map=(me.map+1)%3;if(k==='KeyB'&&me&&me.state!=='pit')me.pit=me.pit>=3?-1:me.pit+1;if(k==='KeyD'||k==='ShiftLeft'){input.sp=true;if(me)me.spReq=true;}if(k==='Space'||k.startsWith('Arrow'))e.preventDefault();if(e.repeat)return;
   if(k==='ArrowLeft')lane(-1);if(k==='ArrowRight')lane(1);
   if(m===0&&(k==='Space'||k==='ArrowUp'))input.gas=true;
   if(m===1){if(k==='ArrowUp'||k==='Space')input.gas=true;if(k==='ArrowDown')input.brk=true;}});
@@ -923,8 +948,8 @@ function renderFree(){useTrack(fr.track);setClass(fr.cls);
    '<p class="note" style="margin-top:6px">Vuelta de unos '+Math.round(estLap())+' s con el '+CLASSES[fr.cls].name+'</p></div>'+
    '<div class="pn"><div class="eb" style="margin-bottom:8px">Coche</div><div class="ch" style="flex-wrap:wrap">'+[2,3,0,4,1].map(i=>[CLASSES[i],i]).map(([c,i])=>'<button style="flex:1 0 30%" data-a="cls" data-v="'+i+'"'+(i===fr.cls?' class="on"':'')+'>'+c.name+'</button>').join('')+'</div>'+
    '</div><div class="pn"><div class="eb" style="margin-bottom:8px">Equipo</div>'+teamPick(CARS,fr.car,'liv',CATKEY[KL.id])+'</div>'+
-   '<div class="pn" style="padding-block:5px">'+row('laps','Vueltas')+row('diff','Rivales')+(fr.diff<0?'':row('grid','Sales'))+'</div>'+(fr.diff>=0&&fr.grid>=0?tyPick():'')+'<div class="sp"></div><button class="btn" data-a="race">A la parrilla</button>';}
-const tyPick=()=>'<div class="pn"><div class="eb" style="margin-bottom:8px">Neumático para la carrera</div><div class="ch">'+TY.map((t,i)=>'<button data-a="ty" data-v="'+i+'"'+(i===strat.ty?' class="on"':'')+'>'+t.n+'</button>').join('')+'</div><p class="note" id="tyN" style="margin-top:6px">'+TY[strat.ty].d+'</p></div>';
+   '<div class="pn" style="padding-block:5px">'+row('laps','Vueltas')+row('diff','Rivales')+(fr.diff<0?'':row('grid','Sales'))+'</div>'+(fr.diff>=0&&fr.grid>=0?(strat.fc=0,strat.ty=Math.min(strat.ty,2),tyPick()):'')+'<div class="sp"></div><button class="btn" data-a="race">A la parrilla</button>';}
+const tyPick=()=>'<div class="pn"><div class="eb" style="margin-bottom:8px">Neumático de salida</div>'+(strat.wx&&strat.fc?'<div class="kv" style="border:0;padding:0 0 8px"><span>Previsión</span><b>'+(strat.wx.w0?'Pista mojada · ':'')+(strat.wx.p?'lluvia '+Math.round(strat.wx.p*100)+' %':'seco')+'</b></div>':'')+'<div class="kv" style="border:0;padding:0 0 8px"><span>Desgaste · circuito '+lvl(trackWear())+'</span><b>tu coche '+lvl(0.9+((opt.car*7+3)%10)*0.024+0.05)+'</b></div><div class="ch">'+TY.map((t,i)=>'<button data-a="ty" data-v="'+i+'"'+(i===strat.ty?' class="on"':'')+'>'+t.n+'</button>').join('')+'</div><p class="note" id="tyN" style="margin-top:6px">'+TY[strat.ty].d+'</p><p class="note">En carrera puedes parar en boxes: pulsa BOXES para elegir neumático y entrarás al pasar por meta.</p></div>';
 function goRace(){initAudio();show('Race');applyCtrl();startRace();if(KL.sp&&!quali)toast(KL.sp==='drs'?'DRS: a menos de 1 s del de delante, desde la vuelta 2':'Botón PUSH: potencia extra mientras lo mantienes');}
 // clasificación a una vuelta: sales tú solo; los tiempos de los rivales se calculan al terminar
 function goQuali(){const r=DIFF[opt.diff];Q={sk:Array.from({length:NCARS-1},()=>r[0]+(r[1]-r[0])*Math.random()),t:null};quali=true;goRace();toast('Clasificación · vuelta lanzada');}
@@ -934,7 +959,7 @@ function showQuali(){phase='done';quali=false;const t=[me.done?me.last:400],rows
   $('resBody').innerHTML='<div class="eb">Clasificación · '+esc(TRACKS[opt.track].name)+'</div><p class="big">'+(pos===1?'¡Pole position!':'Sales P'+pos)+'</p>'+
    '<div class="gain"><div><b>'+t[0].toFixed(2)+' s</b><span>tu vuelta</span></div><div><b>'+(pos===1?'–':'+'+(t[0]-pole).toFixed(2))+'</b><span>a la pole</span></div></div>'+
    '<div class="pn" style="padding-block:7px"><table class="tb">'+rows.map((r,k)=>'<tr'+(r.c===me?' class="me"':'')+'><td>'+(k+1)+'</td><td><i style="background:'+r.c.color+';border-color:'+CARS[r.c.liv].c2+'"></i>'+esc(r.c.name)+'<small>'+esc(CARS[r.c.liv].name)+'</small></td><td>'+(k?'+'+(r.t-pole).toFixed(2):r.t.toFixed(2)+' s')+'</td></tr>').join('')+'</table></div>'+
-   tyPick()+'<button class="btn" data-a="qrace">A la parrilla</button>';
+   (rollWx(),strat.fc=1,strat.ty=strat.wx.w0?3:Math.min(strat.ty,2),tyPick())+'<button class="btn" data-a="qrace">A la parrilla</button>';
   show('Res');phase='done';}
 // ---- Mundo vivo
 // Cada categoría tiene 20 asientos (equipo*2 + puesto). Un piloto es [nombre, edad, ritmo, qualy, regularidad, adelantamiento, potencial, títulos, temporadas en la categoría].
@@ -1179,12 +1204,12 @@ function renderCareer(){const c=CATS[SV.cat],B=$('carBody');document.querySelect
       :'<div class="pn"><p class="note" style="margin-bottom:9px">Has completado el programa de pruebas de este año.</p><button class="btn" data-a="tpend">Cerrar la temporada</button></div>')+
      '<p class="note">Como probador no corres las carreras: ruedas con el coche del equipo y tu vuelta se compara con la referencia de los titulares. Si bates el objetivo en dos de las tres sesiones, el equipo te sube a piloto titular la próxima temporada. Cada sesión te da experiencia.</p>';}
   else if(tab===0){const st=standing(),my=st.findIndex(r=>r.i===0),rows=st.slice(0,5);if(my>4)rows.push(st[my]);
-    const laps=Math.max(2,Math.round(150/estLap()));SV.laps=laps;
+    const laps=Math.max(2,Math.round(200/estLap()));SV.laps=laps;
     B.innerHTML=head+'<span class="bdg">'+c.name+'</span>'+
      '<div class="kv" style="border:0;padding:0"><span>Duelo con tu compañero, '+esc(mate())+(isLead()?'':' (n.º 1)')+'</span><b style="color:'+(SV.pts[0]>SV.pts[1]?'var(--ok)':SV.pts[0]<SV.pts[1]?'#ff6b60':'var(--ink)')+'">'+SV.pts[0]+' – '+SV.pts[1]+'</b></div>'+
      ctLine()+(SV.last?'<div class="gain"><div><b>P'+SV.last.pos+'</b><span>última carrera</span></div><div><b>+'+SV.last.pts+'</b><span>puntos</span></div><div><b>+'+SV.last.dev+'</b><span>desarrollo</span></div></div>':'')+
      '<div class="pn"><div class="eb">Siguiente · carrera '+(SV.race+1)+' de '+NR+'</div>'+trackSvg(opt.track)+'<div class="kv"><span style="color:var(--ink);font-weight:600">'+esc(TRACKS[opt.track].name)+'</span><b>'+laps+' vueltas</b></div>'+
-     '<div class="eb" style="margin-top:8px">Lo que pide el circuito · tu nivel</div>'+profBars()+'<div class="kv"><span>Formato</span><b>Qualy + carrera</b></div><button class="btn" data-a="crace" style="margin-top:10px">Ir a la clasificación</button></div>'+
+     '<div class="eb" style="margin-top:8px">Lo que pide el circuito · tu nivel</div>'+profBars()+'<div class="kv"><span>Formato</span><b>Qualy + carrera</b></div>'+(SV.inj>0?'<p class="note" style="color:#ff6b60;margin-top:8px">Estás lesionado: te pierdes esta carrera'+(SV.inj>1?' y la siguiente':'')+'. Tu compañero y los rivales sí corren.</p><button class="btn sec" data-a="simrace" style="margin-top:10px">Ver el resultado</button>':'<button class="btn" data-a="crace" style="margin-top:10px">Ir a la clasificación</button>')+'</div>'+
      '<div class="pn" style="padding-block:7px"><div class="eb" style="margin-bottom:3px">Campeonato</div><table class="tb">'+rows.map(r=>'<tr'+(r.i===0?' class="me"':'')+'><td>'+(st.indexOf(r)+1)+'</td><td><i style="background:'+r.team.col+';border-color:'+r.team.c2+'"></i>'+esc(r.name)+'<small>'+esc(r.team.name)+'</small>'+'</td><td>'+r.p+'</td></tr>').join('')+'</table></div>';}
   else if(tab===1){B.innerHTML='<div class="top"><h2>Mejoras del coche</h2><b style="color:var(--ok);font:700 16px var(--fd);letter-spacing:.05em">'+SV.dev+' PUNTOS</b></div>'+
      '<div class="carbox"><i style="background-image:url(cars/'+CLASSES[c.cls].id+'-'+CARS[SV.liv].id+'.png)"></i></div>'+
@@ -1207,19 +1232,25 @@ function renderCareer(){const c=CATS[SV.cat],B=$('carBody');document.querySelect
      '<div class="pn"><div class="eb" style="margin-bottom:4px">Estilo de vida'+(upkeep()?' · mantenimiento '+eur(upkeep())+' por temporada':'')+'</div>'+LIFE.map(([k,n,pr,d])=>'<div class="kv"><span style="color:var(--ink)">'+n+'<small style="display:block;color:var(--mute);margin:0">'+d+'</small></span>'+(has(k)?'<b style="color:var(--ok)">Tuyo</b>':'<button class="lnk" data-a="buy" data-v="'+k+'"'+((SV.money||0)<pr?' disabled style="opacity:.4;white-space:nowrap"':' style="white-space:nowrap;color:var(--ok)"')+'>'+eur(pr)+'</button>')+'</div>').join('')+'</div>'+
      '<p class="note">Ganas experiencia según tu resultado (3 por ganar, 2 por podio, 1 por acabar entre los diez primeros, y 1 más si bates a tu compañero) y la repartes aquí. Hasta los 25 mejoras además un punto por temporada; desde los 34 pierdes ritmo y qualy.</p><div class="eb" style="margin-top:6px">Escalera</div>'+st('kart','acaba entre los 3 primeros para subir')+'<div class="lk"></div>'+st('promo','acaba entre los 3 primeros para elegir camino')+'<div class="lk"></div><div class="eb" style="text-align:center">Aquí eliges camino</div><div class="fork">'+st('gp','gana el campeonato')+st('gt','gana el campeonato')+st('indy','gana el campeonato')+'</div>'+
      ((SV.hist||[]).length?'<div class="pn" style="padding-block:7px"><div class="eb" style="margin-bottom:3px">Historial</div><table class="tb">'+SV.hist.map(h=>'<tr><td>'+h.age+'</td><td>'+CATS[h.cat].name+'</td><td>'+(h.tp?'Probador':'P'+h.pos)+'</td></tr>').join('')+'</table></div>':'');}}
+// carrera que te pierdes por lesión: se simula con el nivel de cada piloto y de su coche
+function simRace(){const T=catTeams(),sc=[];for(let i=1;i<NCARS;i++){const liv=rivalLiv(i-1);sc.push({di:i,liv,name:seatD(liv,i%2)[0],d:SV.w[SV.cat][liv*2+i%2],v:dAvg(seatD(liv,i%2))+tier(T[liv])*1.3+(Math.random()-0.5)*22});}
+  sc.sort((a,b)=>b.v-a.v);sc.forEach((c,k)=>{SV.pts[c.di]+=PTS[k]||0;if(c.d&&k<3){c.d[11]=(c.d[11]||0)+1;if(!k)c.d[10]=(c.d[10]||0)+1;}});
+  SV.dev+=devFor(sc.findIndex(c=>c.di===1)+1);devRivals(sc);if(!isLead()){SV.up.d=SV.dev;autoSpend(SV.up,SV.liv);SV.dev=SV.up.d;delete SV.up.d;}
+  SV.inj--;SV.race++;SV.last=null;addRep(-1,0);persist();
+  $('resBody').innerHTML='<div class="eb">'+esc(TRACKS[opt.track].name)+' · desde casa</div><p class="big">Gana '+esc(sc[0].name)+'</p><div class="pn" style="padding-block:7px"><table class="tb">'+sc.slice(0,10).map((c,k)=>'<tr><td>'+(k+1)+'</td><td><i style="background:'+T[c.liv].col+';border-color:'+T[c.liv].c2+'"></i>'+esc(c.name)+'<small>'+esc(T[c.liv].name)+'</small></td><td>+'+(PTS[k]||0)+'</td></tr>').join('')+'</table></div><p class="note">'+(SV.inj>0?'Sigues de baja una carrera más.':'Ya tienes el alta: vuelves en la próxima carrera.')+'</p><button class="btn" data-a="cdone">Continuar</button>';show('Res');}
 function careerRace(){mode='career';const c=CATS[SV.cat];setClass(c.cls,c.kv);opt.laps=SV.laps;opt.diff=1;opt.solo=0;opt.car=SV.liv;goQuali();}
 // ---- Resultados
 function showResults(){
   if(quali)return mode==='test'?showTest():showQuali();
   phase='done';const ord=order(),pos=ord.indexOf(me)+1,win=ord[0];let extra='',btn;
-  if(mode==='career'){ord.forEach((c,k)=>{SV.pts[c.di]+=PTS[k]||0;});const dev=devFor(Math.min(pos,ord.findIndex(c=>c.di===1)+1||99));SV.dev+=dev;devRivals(ord);if(!isLead()){SV.up.d=SV.dev;autoSpend(SV.up,SV.liv);SV.dev=SV.up.d;delete SV.up.d;}ord.slice(0,3).forEach((c,k)=>{if(c===me){SV.pods=(SV.pods||0)+1;if(!k)SV.wins=(SV.wins||0)+1;}else{const d=SV.w[SV.cat][c.liv*2+c.di%2];if(d){d[11]=(d[11]||0)+1;if(!k)d[10]=(d[10]||0)+1;}}});{const mp=ord.findIndex(c=>c.di===1)+1||99,xg=(pos===1?3:pos<=3?2:pos<=10?1:0)+(pos<mp?1:0),cash=r2(SALB[SV.cat]*0.05*(PTS[pos-1]||0)/25)+r2(SALB[SV.cat]*0.03*rep().fans/50);
+  if(mode==='career'){ord.forEach((c,k)=>{if(!c.out)SV.pts[c.di]+=PTS[k]||0;});const dev=devFor(Math.min(pos,ord.findIndex(c=>c.di===1)+1||99));SV.dev+=dev;devRivals(ord);if(!isLead()){SV.up.d=SV.dev;autoSpend(SV.up,SV.liv);SV.dev=SV.up.d;delete SV.up.d;}ord.slice(0,3).forEach((c,k)=>{if(c===me){SV.pods=(SV.pods||0)+1;if(!k)SV.wins=(SV.wins||0)+1;}else{const d=SV.w[SV.cat][c.liv*2+c.di%2];if(d){d[11]=(d[11]||0)+1;if(!k)d[10]=(d[10]||0)+1;}}});{const mp=ord.findIndex(c=>c.di===1)+1||99,xg=(pos===1?3:pos<=3?2:pos<=10?1:0)+(pos<mp?1:0),cash=r2(SALB[SV.cat]*0.05*(me.out?0:PTS[pos-1]||0)/25)+r2(SALB[SV.cat]*0.03*rep().fans/50);
       SV.xp=(SV.xp||0)+xg;SV.money=(SV.money||0)+cash;addRep(pos===1?3:pos<=3?2:pos>15?-1:0,(pos<mp?1:-1)-(me.deslots>2?1:0));ord.forEach((c,k)=>{if(c.rival)addRep(k+1>pos?1:-1,0);});
-      SV.last={pos,pts:PTS[pos-1]||0,dev,xg,cash,mp,ah:(ord[pos>1?pos-2:1]||me).name};}SV.race++;persist();
-    extra='<div class="gain"><div><b>+'+SV.last.pts+'</b><span>puntos de campeonato</span></div><div><b>+'+dev+'</b><span>puntos de desarrollo</span></div><div><b>+'+SV.last.xg+'</b><span>experiencia</span></div></div><p class="note">Primas por resultado y patrocinadores: +'+eur(SV.last.cash)+'</p>';btn='<button class="btn" data-a="cnext">Continuar</button>';}
+      SV.last={pos,pts:me.out?0:PTS[pos-1]||0,dev,xg,cash,mp,ah:(ord[pos>1?pos-2:1]||me).name};if(me.out==='Accidente'&&Math.random()<0.35){SV.inj=has('fis')||Math.random()<0.65?1:2;SV.last.inj=SV.inj;}}SV.race++;persist();
+    extra=(SV.last.inj?'<p class="note" style="color:#ff6b60">Te has lesionado en el accidente: te pierdes '+(SV.last.inj>1?'las dos próximas carreras':'la próxima carrera')+'.</p>':'')+'<div class="gain"><div><b>+'+SV.last.pts+'</b><span>puntos de campeonato</span></div><div><b>+'+dev+'</b><span>puntos de desarrollo</span></div><div><b>+'+SV.last.xg+'</b><span>experiencia</span></div></div><p class="note">Primas por resultado y patrocinadores: +'+eur(SV.last.cash)+'</p>';btn='<button class="btn" data-a="cnext">Continuar</button>';}
   else btn='<button class="btn" data-a="race">Revancha</button><button class="btn sec" data-a="go" data-v="Free">Volver</button>';
-  const t=(c,k)=>k===0?(c.done?c.finishT.toFixed(2)+' s':'en pista'):c.done&&win.done&&c.laps===win.laps?'+'+(c.finishT-win.finishT).toFixed(2):c.done?'+'+(win.laps-c.laps)+' v':'en pista';
+  const t=(c,k)=>c.out?c.out:k===0?(c.done?c.finishT.toFixed(2)+' s':'en pista'):c.done&&win.done&&c.laps===win.laps?'+'+(c.finishT-win.finishT).toFixed(2):c.done?'+'+(win.laps-c.laps)+' v':'en pista';
   const pd=(k,cl)=>ord[k]?'<div class="'+cl+(ord[k]===me?' me':'')+'"><b>'+(k+1)+'</b>'+esc(ord[k].name)+'</div>':'<div></div>';
-  $('resBody').innerHTML='<div class="eb">'+esc(TRACKS[opt.track].name)+' · '+CLASSES[opt.cls].name+'</div><p class="big">'+(ord.length<2?'Fin de la sesión':pos===1?'¡Victoria!':pos<=3?'Podio · P'+pos:'Has terminado P'+pos)+'</p>'+
+  $('resBody').innerHTML='<div class="eb">'+esc(TRACKS[opt.track].name)+' · '+CLASSES[opt.cls].name+'</div><p class="big">'+(ord.length<2?'Fin de la sesión':me.out?'Abandono · '+me.out:pos===1?'¡Victoria!':pos<=3?'Podio · P'+pos:'Has terminado P'+pos)+'</p>'+
    (ord.length>2?'<div class="pod">'+pd(1,'p2')+pd(0,'p1')+pd(2,'p3')+'</div>':'')+extra+
    '<div class="pn" style="padding-block:7px"><table class="tb">'+ord.map((c,k)=>'<tr'+(c===me?' class="me"':'')+'><td>'+(k+1)+'</td><td><i style="background:'+c.color+';border-color:'+CARS[c.liv].c2+'"></i>'+esc(c.name)+'<small>'+esc(CARS[c.liv].name)+'</small></td><td>'+t(c,k)+'</td></tr>').join('')+'</table></div>'+
    '<p class="note">Tu mejor vuelta: '+fmt(me.best)+' · salidas de pista: '+me.deslots+'</p>'+btn;
@@ -1236,13 +1267,14 @@ const ACT={go:v=>show(v),career:()=>{if(SV&&SV.retired)renderRetire();else if(SV
  set:(v,k)=>{v=+v;if(k==='snd'){muted=!v;}else if(k==='cam')setCam(v);else opt[k]=v;saveSet();renderSet();},
  trk:v=>{fr.track=(fr.track+(+v)+TRACKS.length)%TRACKS.length;renderFree();},cls:v=>{fr.cls=+v;renderFree();},liv:v=>{fr.car=+v;renderFree();},
  cyc:(v,k)=>{const a=CYC[k];fr[k]=a[(a.indexOf(fr[k])+(+v)+a.length)%a.length];renderFree();},
- race:()=>{mode='free';setClass(fr.cls);opt.laps=fr.laps;opt.solo=fr.diff<0?1:0;opt.diff=Math.max(0,fr.diff);opt.grid=fr.grid;opt.car=fr.car;Q=null;if(fr.grid<0&&!opt.solo)goQuali();else goRace();},
+ race:()=>{mode='free';setClass(fr.cls);opt.laps=fr.laps;opt.solo=fr.diff<0?1:0;opt.diff=Math.max(0,fr.diff);opt.grid=fr.grid;opt.car=fr.car;Q=null;if(fr.grid<0&&!opt.solo)goQuali();else{rollWx();if(strat.wx.w0)toast('Pista mojada');goRace();}},
  qrace:()=>goRace(),ty:v=>{strat.ty=+v;document.querySelectorAll('.scr.on [data-a=ty]').forEach((b,i)=>b.classList.toggle('on',i===strat.ty));const n=document.querySelector('.scr.on #tyN');if(n)n.textContent=TY[strat.ty].d;},
  nliv:v=>{newLiv=+v;renderNew();},
  create:()=>{const n=$('nName').value.trim()||'Piloto',num=($('nNum').value.replace(/\D/g,'')||'27').slice(0,2);SV={v:1,name:n.slice(0,14),num,liv:0,age:14,season:1,hist:[],lead:false,cat:'kart',race:0,pts:new Array(NCARS).fill(0),w:genWorld((Date.now()%1e9)|0),money:0,pre:{start:1,left:3,res:{}}};applyTC();persist();renderPre();},
  tab:v=>{tab=+v;renderCareer();},crace:()=>careerRace(),
  up:k=>{const l=upL(k);if(isLead()&&l<5&&SV.dev>=l+1){SV.dev-=l+1;SV.up[k]=l+1;persist();renderCareer();}},
  cnext:()=>{const L=SV.last;if(L&&!SV.tp&&!L.iv&&L.ah&&(L.pos===1||SV.race%2===1)){L.iv=1;renderInt();return;}ACT.cdone();},
+ simrace:()=>{if(SV.inj>0)simRace();},
  cdone:()=>{if(SV.race>=NR&&!SV.tp)seasonEnd();else{tab=0;show('Career');}},
  ians:v=>{const e=SV.iq[+v]||{},was=rivals();addRep(e.f,e.t);const q=per();q.ego+=e.e||0;q.agr+=e.a||0;if(e.r){SV.riv=SV.riv||{};SV.riv[e.r]=(SV.riv[e.r]||0)+e.rv;}persist();
    const nw=rivals().filter(x=>!was.includes(x)),sg=n=>(n>0?'+':'−')+Math.abs(n),ch=[e.f?'Afición '+sg(e.f):'',e.t?'Equipo '+sg(e.t):''].filter(Boolean);
@@ -1274,12 +1306,16 @@ function tick(dt){
   if(phase==='lights'){lightsT+=dt;if(lightsT>=lightsGo){phase='race';raceT=0;$('lights').style.display='none';}}
   if(phase==='race'||phase==='lights'){
     if(phase==='race'){raceT+=dt;const dec=(opt.ctrl===0?REL1:BRK2)*0.85;
+      if(!quali&&!opt.solo){if(raceT>WX.at){WX.at=1e9;WX.tgt=WX.to;toast(WX.to?'Empieza a llover':'Deja de llover: la pista se seca');}WX.w+=Math.sign(WX.tgt-WX.w)*Math.min(Math.abs(WX.tgt-WX.w),dt/14);
+        for(const c of cars)if(c.ai&&c.state==='slot'&&!c.done){if(c.err>0)c.err-=dt;else if(Math.random()<dt*0.002*(1+(90-(c.st?c.st[3]:80))/12)*(1+WX.w*1.5)){c.err=1;if(c.load>0.6&&Math.random()<0.3)deslot(c,kAt(c.s,c.lat));}}}
+      if(me&&me.out&&resultTimer<0&&cars.every(c=>c.done||c.out||c.state==='out'))resultTimer=1.5;
       if(me&&me.tgt!=null&&me.state==='slot'&&!me.done&&!me.chg){me.want=Math.sign(me.tgt-me.lane);me.wantT=40;}
-      for(const c of cars)if(c.state==='slot'&&!c.done&&(c.ai||window.__auto)){c.al=look(c,dec,c.ai?c.margin:0.95).al;aiTraffic(c);}}
+      for(const c of cars)if(c.state==='slot'&&!c.done&&(c.ai||window.__auto)){c.al=look(c,dec,(c.ai?c.margin:0.95)*(c.err>0?1.7:1)).al;aiTraffic(c);}}
     if(KL.sp==='drs'&&phase==='race'){const a=cars.filter(c=>c.state==='slot'&&!c.done).sort((x,y)=>x.s-y.s);
       a.forEach((c,k)=>{const f=a[(k+1)%a.length],d=((f.s-c.s)%center.len+center.len)%center.len;c.drsOK=a.length>1&&d>0&&d<Math.max(c.v,120);});}
     for(let i=0;i<3;i++){for(const c of cars)stepCar(c,dt/3);pairs();}
-    if(resultTimer>=0){resultTimer-=dt;if(resultTimer<0)showResults();}
+    if(resultTimer>=0){resultTimer-=dt;if(resultTimer<0){showResults();return;}}
+    if(me&&me.out&&phase==='race'&&!tick.ff){tick.ff=1;for(let i=0;i<3&&phase==='race';i++)tick(dt);tick.ff=0;}   // si abandonas, el resto de la carrera pasa a cámara rápida
   }
 }
 let last=performance.now();
@@ -1287,7 +1323,7 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;tick(dt);upd
   // si el dispositivo no llega a ~40 fps durante un rato, se baja la resolución de dibujo
   if(phase==='race'){slow=dt>0.026?slow+dt:Math.max(0,slow-dt*2);if(slow>1.5&&dprCap>1){dprCap-=0.5;slow=0;const c0=cam;resize();cam=c0;}}
   for(let i=smoke.length-1;i>=0;i--){const q=smoke[i];q.l-=dt*1.7;q.r+=dt*16;if(q.l<=0)smoke.splice(i,1);}if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}render();hud();audio();requestAnimationFrame(loop);}
-window.__slot={rankOf,strat,TEAMS,tick,input,opt,look,vlimAt,DEC,FLOOR,VMAX,order,get lanes(){return lanes;},get cars(){return cars;},get me(){return me;},get phase(){return phase;},get quali(){return quali;},get mode(){return mode;},DEFW,genWorld,qStart,simLap,makeRival,perfOf,trackProfile,get Q(){return Q;},get SV(){return SV;},set SV(v){SV=v;},ACT,show,get center(){return center;},get cam(){return cam;}};
+window.__slot={rankOf,strat,WX,retire,TEAMS,tick,input,opt,look,vlimAt,DEC,FLOOR,VMAX,order,get lanes(){return lanes;},get cars(){return cars;},get me(){return me;},get phase(){return phase;},get quali(){return quali;},get mode(){return mode;},DEFW,genWorld,qStart,simLap,makeRival,perfOf,trackProfile,get Q(){return Q;},get SV(){return SV;},set SV(v){SV=v;},ACT,show,get center(){return center;},get cam(){return cam;}};
 requestAnimationFrame(loop);
 })();
 </script>

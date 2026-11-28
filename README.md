@@ -24,3 +24,7 @@ Cada categoría tiene su carácter (`CLASSES`: empuje `acc`, frenos `brk`, agarr
 ## Reputación, entrevistas y estilo de vida
 
 Tras algunas carreras hay una entrevista: las respuestas mueven afición y equipo (`SV.rep`), la personalidad (`SV.per`) y los rivales (`SV.riv`). La experiencia y las primas dependen del resultado; los equipos cambian de nivel cada temporada según su campeonato (`SV.tc`). El dinero se gasta en estilo de vida (`LIFE`).
+
+## Boxes, clima y abandonos
+
+Parada en boxes al pasar por meta (botón BOXES, elige neumático). El desgaste depende del compuesto, del circuito (`trackWear`) y del coche (`c.wr`). Clima `WX` con lluvia que puede llegar o irse a mitad de carrera y neumático de lluvia. Los rivales cometen errores, y cualquier coche (también el tuyo) puede abandonar por accidente o rotura de motor (`retire`). Un accidente puede lesionarte y hacerte perder carreras, que se simulan (`simRace`).
