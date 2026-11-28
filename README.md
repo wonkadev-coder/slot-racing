@@ -28,3 +28,7 @@ Tras algunas carreras hay una entrevista: las respuestas mueven afición y equip
 ## Boxes, clima y abandonos
 
 Parada en boxes al pasar por meta (botón BOXES, elige neumático). El desgaste depende del compuesto, del circuito (`trackWear`) y del coche (`c.wr`). Clima `WX` con lluvia que puede llegar o irse a mitad de carrera y neumático de lluvia. Los rivales cometen errores, y cualquier coche (también el tuyo) puede abandonar por accidente o rotura de motor (`retire`). Un accidente puede lesionarte y hacerte perder carreras, que se simulan (`simRace`).
+
+## Calle de boxes, patrocinadores y partida
+
+Cada pista tiene calle de boxes (`pitInfo`): en las que tienen edificio coincide con lo pintado en la recta; en las demás se dibuja el carril con una carpa por equipo (`drawPit`). El coche entra, frena en su box, los mecánicos cambian ruedas y vuelve a pista. Cada equipo tiene cuatro patrocinadores inventados (`sp` en `equipos.json`), que van en la decoración del coche, y un logo con emblema propio. Botones de Guardar (en la trayectoria) y Nueva partida (en el inicio).
