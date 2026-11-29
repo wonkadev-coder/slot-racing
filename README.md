@@ -48,3 +48,7 @@ Formatos de clasificación (`qFmt`, `showQuali`): una vuelta en karting, promoci
 ## Mundo y carrera de casa
 
 Las categorías que no corres disputan una jornada por cada carrera tuya (`simRound`, `SV.wr`). La pestaña Mundo abre con un diario con el último resultado de las cinco categorías y permite ver clasificación, resultados y pilotos de cualquiera. Cuando el circuito está en tu país (`TRKNAT`) puedes pagar un casco especial con los colores de tu bandera para esa carrera.
+
+## Tamaño de las parrillas
+
+Pilotos por equipo según la categoría (`SPT`): karting y promoción 10 equipos de 3 (30 coches), Fórmula GP 11 de 2 (22), GT 10 de 2 (20) y Fórmula América 9 de 3 (27). Los asientos del mundo son `equipo*SPT+puesto`. Las partidas con parrillas de 20 se convierten al cargar (`migrate`).

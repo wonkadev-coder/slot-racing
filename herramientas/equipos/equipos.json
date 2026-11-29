@@ -1303,6 +1303,44 @@
      "seguros"
     ]
    ]
+  },
+  {
+   "id": "10",
+   "name": "Columbia GP",
+   "tag": "COL",
+   "col": "#0b1f3a",
+   "c2": "#c8a25a",
+   "c3": "#ffffff",
+   "ds": 1,
+   "g": 2,
+   "drv": [
+    "Whitaker",
+    "Okafor"
+   ],
+   "car": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "sp": [
+    [
+     "Halobank",
+     "banca"
+    ],
+    [
+     "Voltmotor",
+     "recambios"
+    ],
+    [
+     "Astranet",
+     "internet"
+    ],
+    [
+     "Kinetyres",
+     "neumáticos"
+    ]
+   ]
   }
  ],
  "gt": [
@@ -2027,44 +2065,6 @@
     [
      "Altipay",
      "pagos"
-    ]
-   ]
-  },
-  {
-   "id": "9",
-   "name": "Great Lakes Racing",
-   "tag": "GLR",
-   "col": "#12b5c9",
-   "c2": "#1b2a4a",
-   "c3": "#ffffff",
-   "ds": 0,
-   "g": 4,
-   "drv": [
-    "Turner",
-    "Vasquez"
-   ],
-   "car": [
-    0,
-    1,
-    1,
-    0
-   ],
-   "sp": [
-    [
-     "Quanair",
-     "aerolínea"
-    ],
-    [
-     "Indilab",
-     "tecnología"
-    ],
-    [
-     "Krocloud",
-     "servicios en la nube"
-    ],
-    [
-     "Astraoil",
-     "lubricantes"
     ]
    ]
   }
