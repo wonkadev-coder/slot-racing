@@ -52,3 +52,7 @@ Las categorías que no corres disputan una jornada por cada carrera tuya (`simRo
 ## Tamaño de las parrillas
 
 Pilotos por equipo según la categoría (`SPT`): karting y promoción 10 equipos de 3 (30 coches), Fórmula GP 11 de 2 (22), GT 10 de 2 (20) y Fórmula América 9 de 3 (27). Los asientos del mundo son `equipo*SPT+puesto`. Las partidas con parrillas de 20 se convierten al cargar (`migrate`).
+
+## Aplicación instalable
+
+El juego es una aplicación web instalable (`manifest.webmanifest`, `sw.js`, iconos en `app/`). Publicada con GitHub Pages desde esta rama, se añade a la pantalla de inicio y se abre a pantalla completa. El service worker pide siempre la última versión, así que cada cambio subido a la rama llega solo; sin conexión usa la última copia guardada.

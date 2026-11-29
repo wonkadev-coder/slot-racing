@@ -1,0 +1,16 @@
+{
+  "name": "Motorsport Driver",
+  "short_name": "Motorsport",
+  "description": "Del karting a la cima: trayectoria de piloto en circuitos reales.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#0e1014",
+  "theme_color": "#0e1014",
+  "lang": "es",
+  "icons": [
+    {"src": "app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
