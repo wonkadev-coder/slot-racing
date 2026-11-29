@@ -85,3 +85,7 @@ Según lo que tarde en retirarse el coche parado sale virtual safety car o safet
 ## Trofeos 3D
 
 `img/copa.png` (campeón) e `img/trofeo-g|s|b.png` (oro, plata y bronce) salen de dos modelos 3D con `herramientas/render-trofeos` (`trender.html`, `trun.js`): el modelo no trae textura, el metal se pinta con un material «matcap» y la peana se oscurece por altura. Se usan en el podio, la celebración de campeón, la vitrina y los logros (`cup`).
+
+## Historia del mundo y muro de los campeones
+
+El mundo ya existía antes de la partida (`hof`, `SV.hof`): se generan 30 años de campeones de Fórmula GP, GT y Fórmula América, coherentes con los títulos de los pilotos en activo, y las leyendas retiradas con sus títulos, carreras, victorias y podios. A los pilotos en activo se les reparte un historial acorde con su trayectoria. Después la historia sigue sola: cada temporada añade su campeón (`hofCh`) y cada piloto que se retira pasa al muro (`hofLeg`). Se ve en Mundo › Leyendas: «Muro de campeones» (retirados, en activo y tú) y «Por año».
