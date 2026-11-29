@@ -89,3 +89,5 @@ Según lo que tarde en retirarse el coche parado sale virtual safety car o safet
 ## Historia del mundo y muro de los campeones
 
 El mundo ya existía antes de la partida (`hof`, `SV.hof`): se generan 30 años de campeones de Fórmula GP, GT y Fórmula América, coherentes con los títulos de los pilotos en activo, y las leyendas retiradas con sus títulos, carreras, victorias y podios. A los pilotos en activo se les reparte un historial acorde con su trayectoria. Después la historia sigue sola: cada temporada añade su campeón (`hofCh`) y cada piloto que se retira pasa al muro (`hofLeg`). Se ve en Mundo › Leyendas: «Muro de campeones» (retirados, en activo y tú) y «Por año».
+
+Las leyendas y los pilotos en activo tienen además su paso por el karting y la promoción (`hofJr`, `SV.hof.jr`), y esas dos categorías tienen también 30 años de campeones: casi siempre alguien que luego llegó arriba. En Mundo › Leyendas se ven las cinco categorías y, al tocar un piloto del muro, su ficha con el camino completo (`renderLeg`).
