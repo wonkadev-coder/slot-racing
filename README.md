@@ -56,3 +56,7 @@ Pilotos por equipo según la categoría (`SPT`): karting y promoción 10 equipos
 ## Aplicación instalable
 
 El juego es una aplicación web instalable (`manifest.webmanifest`, `sw.js`, iconos en `app/`). Publicada con GitHub Pages desde esta rama, se añade a la pantalla de inicio y se abre a pantalla completa. El service worker pide siempre la última versión, así que cada cambio subido a la rama llega solo; sin conexión usa la última copia guardada.
+
+## Safety car y reportero
+
+Salen de modelos 3D sin textura, pintados por zonas y renderizados con `herramientas/render-modelos` (`vrender.html`, `vrun.js`): `img/sc0.png` y `img/sc1.png` (safety car desde arriba, con la luz a cada lado) e `img/reportero.png` (medio cuerpo, para las entrevistas).

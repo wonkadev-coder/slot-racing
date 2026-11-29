@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#888"><script src="three.min.js"></script><script src="GLTFLoader.js"></script><script>
+// Render de modelos sin textura pintados por zonas (color por vértice): safety car visto desde arriba y reportero de medio cuerpo
+const Q=new URLSearchParams(location.search),MODEL=Q.get('m'),W=+(Q.get('w')||256),H=+(Q.get('h')||256);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(W,H);renderer.setClearColor(0,0);document.body.appendChild(renderer.domElement);
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,0.1,50);
+const hemi=new THREE.HemisphereLight(0xffffff,0x30303a,0.62),sun=new THREE.DirectionalLight(0xfff4e6,0.72),fill=new THREE.DirectionalLight(0xbfd4ff,0.2);scene.add(hemi,sun,fill);
+const pivot=new THREE.Group();scene.add(pivot);let mesh=null,geo=null,colA=null;
+const hex=h=>{const c=new THREE.Color(h);return [Math.pow(c.r,2.2),Math.pow(c.g,2.2),Math.pow(c.b,2.2)];};
+// --- safety car: plata con dos franjas rojas, lunas oscuras, ruedas negras y barra de luces ámbar (blink: 0 o 1, qué mitad está encendida)
+function paintSC(blink){const P=geo.attributes.position,N=geo.attributes.normal,n=P.count,C=colA.array;
+  const cv=document.createElement('canvas');cv.width=760;cv.height=336;const c=cv.getContext('2d');c.fillStyle='#d4d8de';c.fillRect(0,0,760,336);
+  const X=x=>(x+0.95)/1.9*760,Z=z=>(z+0.42)/0.84*336;
+  c.fillStyle='#d8102a';c.fillRect(0,Z(-0.15),760,Z(-0.06)-Z(-0.15));c.fillRect(0,Z(0.06),760,Z(0.15)-Z(0.06));c.fillStyle='#16181c';c.fillRect(0,Z(-0.165),760,3);c.fillRect(0,Z(0.15),760,3);c.fillRect(0,Z(-0.06),760,2);c.fillRect(0,Z(0.06)-2,760,2);
+  c.fillStyle='#ffb300';for(const z of [-0.36,0.30]){c.fillRect(X(-0.2),Z(z),X(0.5)-X(-0.2),Z(z+0.06)-Z(z));}
+  const D=c.getImageData(0,0,760,336).data,silver=hex('#d4d8de'),glass=hex('#141a24'),tyre=hex('#0b0b0d'),rim=hex('#8a9099'),amb=hex('#ffc533'),ambD=hex('#6b4300'),bar=hex('#22252b'),dark=hex('#191b20');
+  for(let i=0;i<n;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),ny=N.getY(i);let col;
+    const wheel=y<0.02&&Math.abs(z)>0.30&&(Math.hypot(x+0.585,y+0.13)<0.165||Math.hypot(x-0.555,y+0.13)<0.165);
+    if(y>0.243&&Math.abs(x-0.02)<0.11){col=Math.abs(z)>0.19?bar:((z<0)===(blink===0)?amb:ambD);}
+    else if(wheel)col=Math.hypot(x+0.585,y+0.13)<0.1||Math.hypot(x-0.555,y+0.13)<0.1?rim:tyre;
+    else if(y>0.085&&Math.abs(z)<0.345&&x>-0.36&&x<0.56&&ny<0.9&&!(x>-0.08&&x<0.30&&ny>0.75)||y>0.12&&x>0.3&&x<0.53&&Math.abs(z)<0.27)col=glass;
+    else if(y<-0.2)col=dark;
+    else{const u=Math.max(0,Math.min(759,Math.round(X(x)))),v=Math.max(0,Math.min(335,Math.round(Z(z)))),q=(v*760+u)*4;col=[Math.pow(D[q]/255,2.2),Math.pow(D[q+1]/255,2.2),Math.pow(D[q+2]/255,2.2)];}
+    C[i*3]=col[0];C[i*3+1]=col[1];C[i*3+2]=col[2];}
+  colA.needsUpdate=true;}
+// --- reportero: piel, pelo, chaqueta azul marino con cremallera roja, camisa clara, micro con espuma roja, pantalón gris y zapatos
+function paintRep(){const P=geo.attributes.position,N=geo.attributes.normal,n=P.count,C=colA.array;
+  const skin=hex('#e2ac86'),hair=hex('#3a2a1e'),jacket=hex('#16233f'),jk2=hex('#c8102e'),shirt=hex('#eef0f3'),mic=hex('#15171b'),foam=hex('#d8102a'),trs=hex('#3a3f4a'),shoe=hex('#111215'),hs=hex('#1b1d22');
+  for(let i=0;i<n;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),nz=N.getZ(i),ny=N.getY(i);let col;
+    if(y>0.665){const top=y>0.875,back=z<0.005&&y>0.73,side=Math.abs(x)>0.085&&y>0.79&&z<0.07,fringe=y>0.845&&z<0.1;
+      col=top||back||side||fringe?hair:skin;if(Math.abs(x)>0.1&&y>0.74&&y<0.83&&z>-0.03&&z<0.07)col=hs;}
+    else if(y>0.6&&Math.abs(x)<0.07&&z>-0.02)col=y>0.63?skin:shirt;
+    else if(z>0.165&&y>0.2&&y<0.6&&Math.abs(x-0.115)<0.09&&Math.abs(x)<0.24){col=y>0.455?foam:y>0.375?mic:(y>0.285?skin:mic);}
+    else if(y>0.0){col=jacket;if(Math.abs(x)<0.014&&z>0.1&&y<0.58)col=jk2;if(y>0.52&&y<0.6&&Math.abs(x)<0.06&&z>0.1)col=shirt;if(Math.abs(x)>0.25&&y<0.035)col=skin;}
+    else if(Math.abs(x)>0.24&&y>-0.26)col=skin;
+    else if(y<-0.86)col=shoe;else col=trs;
+    C[i*3]=Math.pow(col[0],1);C[i*3+1]=col[1];C[i*3+2]=col[2];}
+  colA.needsUpdate=true;}
+window.ready=new Promise(res=>new THREE.GLTFLoader().load(MODEL+'.glb',g=>{g.scene.traverse(o=>{if(o.isMesh)geo=o.geometry;});geo.computeBoundingBox();if(!geo.attributes.normal)geo.computeVertexNormals();
+  colA=new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count*3),3);geo.setAttribute('color',colA);
+  mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:MODEL==='sc'?0.3:0.75,metalness:MODEL==='sc'?0.35:0}));pivot.add(mesh);res(geo.attributes.position.count);}));
+window.shotSC=blink=>{paintSC(blink);pivot.rotation.set(0,Math.PI,0);const s=1.06;cam.left=-s;cam.right=s;cam.top=s;cam.bottom=-s;cam.updateProjectionMatrix();cam.position.set(0,20,0);cam.up.set(0,0,-1);cam.lookAt(0,0,0);
+  sun.position.set(-8,22,-6);fill.position.set(8,10,6);renderer.render(scene,cam);return renderer.domElement.toDataURL('image/png');};
+window.shotRep=(yaw,cy,half)=>{paintRep();pivot.rotation.set(0,0,0);const a=W/H;cam.left=-half*a;cam.right=half*a;cam.top=half;cam.bottom=-half;cam.updateProjectionMatrix();
+  cam.position.set(Math.sin(yaw)*10,cy+0.6,Math.cos(yaw)*10);cam.up.set(0,1,0);cam.lookAt(0,cy,0);sun.position.set(-5,9,8);fill.position.set(7,2,5);renderer.render(scene,cam);return renderer.domElement.toDataURL('image/png');};
+</script>
