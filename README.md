@@ -60,3 +60,7 @@ El juego es una aplicación web instalable (`manifest.webmanifest`, `sw.js`, ico
 ## Safety car y reportero
 
 Salen de modelos 3D sin textura, pintados por zonas y renderizados con `herramientas/render-modelos` (`vrender.html`, `vrun.js`): `img/sc0.png` y `img/sc1.png` (safety car desde arriba, con la luz a cada lado) e `img/reportero.png` (medio cuerpo, para las entrevistas).
+
+## Neutralizaciones
+
+Según lo que tarde en retirarse el coche parado sale virtual safety car o safety car (`scCall`, `scTick`). En virtual, y en safety car hasta alcanzar la fila, hay que respetar un delta (ritmo máximo) que se muestra en verde o rojo; pasarse un segundo es sanción. El safety car sale de boxes delante del líder, rueda al menos una vuelta, avisa de que entra, se mete en boxes y la carrera se relanza sin adelantar hasta la meta. Nadie gana posiciones mientras dura.

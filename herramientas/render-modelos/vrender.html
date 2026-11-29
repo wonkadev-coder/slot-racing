@@ -26,11 +26,13 @@ function paintSC(blink){const P=geo.attributes.position,N=geo.attributes.normal,
 // --- reportero: piel, pelo, chaqueta azul marino con cremallera roja, camisa clara, micro con espuma roja, pantalón gris y zapatos
 function paintRep(){const P=geo.attributes.position,N=geo.attributes.normal,n=P.count,C=colA.array;
   const skin=hex('#e2ac86'),hair=hex('#3a2a1e'),jacket=hex('#16233f'),jk2=hex('#c8102e'),shirt=hex('#eef0f3'),mic=hex('#15171b'),foam=hex('#d8102a'),trs=hex('#3a3f4a'),shoe=hex('#111215'),hs=hex('#1b1d22');
+  let mx=0,mz=0,mc=0;for(let i=0;i<n;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);if(y>0.47&&y<0.56&&z>0.165&&Math.abs(x-0.115)<0.09){mx+=x;mz+=z;mc++;}}mx/=mc||1;mz/=mc||1;   // eje del micrófono de mano
   for(let i=0;i<n;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),nz=N.getZ(i),ny=N.getY(i);let col;
     if(y>0.665){const top=y>0.875,back=z<0.005&&y>0.73,side=Math.abs(x)>0.085&&y>0.79&&z<0.07,fringe=y>0.845&&z<0.1;
-      col=top||back||side||fringe?hair:skin;if(Math.abs(x)>0.1&&y>0.74&&y<0.83&&z>-0.03&&z<0.07)col=hs;}
+      col=top||back||side||fringe?hair:skin;if(Math.abs(x)>0.1&&y>0.74&&y<0.83&&z>-0.03&&z<0.07)col=hs;
+      if(y>0.695&&y<0.745&&z>0.02&&Math.hypot(x,z)>0.099&&x>0.028||y>0.7&&y<0.738&&x>0.05&&z>-0.01&&Math.hypot(x,z)>0.0885)col=hs;}   // varilla y espuma del micro de diadema
     else if(y>0.6&&Math.abs(x)<0.07&&z>-0.02)col=y>0.63?skin:shirt;
-    else if(z>0.165&&y>0.2&&y<0.6&&Math.abs(x-0.115)<0.09&&Math.abs(x)<0.24){col=y>0.455?foam:y>0.375?mic:(y>0.285?skin:mic);}
+    else if(z>0.165&&y>0.2&&y<0.6&&Math.abs(x-0.115)<0.09&&Math.abs(x)<0.24){col=y>0.455?foam:y>0.375?mic:(y>0.262?(Math.hypot(x-mx,z-mz)<0.024?mic:skin):mic);}
     else if(y>0.0){col=jacket;if(Math.abs(x)<0.014&&z>0.1&&y<0.58)col=jk2;if(y>0.52&&y<0.6&&Math.abs(x)<0.06&&z>0.1)col=shirt;if(Math.abs(x)>0.25&&y<0.035)col=skin;}
     else if(Math.abs(x)>0.24&&y>-0.26)col=skin;
     else if(y<-0.86)col=shoe;else col=trs;
