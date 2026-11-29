@@ -64,3 +64,11 @@ Salen de modelos 3D sin textura, pintados por zonas y renderizados con `herramie
 ## Neutralizaciones
 
 Según lo que tarde en retirarse el coche parado sale virtual safety car o safety car (`scCall`, `scTick`). En virtual, y en safety car hasta alcanzar la fila, hay que respetar un delta (ritmo máximo) que se muestra en verde o rojo; pasarse un segundo es sanción. El safety car sale de boxes delante del líder, rueda al menos una vuelta, avisa de que entra, se mete en boxes y la carrera se relanza sin adelantar hasta la meta. Nadie gana posiciones mientras dura.
+
+## Idioma, lluvia y abandono
+
+- **Idioma** (Ajustes): español o inglés. El juego está escrito en español; en inglés, cada texto que llega a la pantalla pasa por el diccionario `herramientas/idioma/en.json` (incrustado en `index.html`). `herramientas/idioma/extraer-textos.js` saca los textos del juego para ver cuáles faltan por traducir.
+- **Dificultad** (Ajustes): nivel de los rivales en la trayectoria. A los ajustes se llega desde el inicio y desde la trayectoria (⚙).
+- **Neumático gastado**: además de agarrar menos, por debajo de la mitad de vida el coche perdona cada vez menos y trompea antes.
+- **Lluvia**: mucho menos agarre y tracción incluso con neumático de agua (vuelta ~14 % más lenta) y menos margen antes de trompear; con liso es casi imposible.
+- **Abandono**: si te retiras por accidente o avería aparece un cartel fijo con el motivo y un botón para saltar al resultado.
