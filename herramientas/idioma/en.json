@@ -1213,5 +1213,11 @@
  "Versión": "Version",
  "· Buscar actualización": "· Check for updates",
  "· Actualizar": "· Update",
- "Borrar la trayectoria": "Delete the career"
+ "Borrar la trayectoria": "Delete the career",
+ "Blando 100%": "Soft 100%",
+ "Tenemos daños: el coche agarra y corre menos. Si entras en boxes lo reparamos": "We have damage: less grip and less speed. Pit and we will repair it",
+ "Daños graves. Entra en boxes o cuida mucho las curvas": "Heavy damage. Pit or be very careful in the corners",
+ "Accidente: se acabó tu intento": "Accident: your run is over",
+ "Reparamos los daños:": "Repairing the damage:",
+ "s más de parada": "s longer stop"
 }

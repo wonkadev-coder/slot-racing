@@ -102,3 +102,7 @@ Las leyendas y los pilotos en activo tienen además su paso por el karting y la 
 ## Menús a pantalla completa y versión
 
 Los menús están dibujados para 360 × 620. `fitUI` los amplía en pantallas mayores (`--z`, zoom de `.scr`) y, si sobra altura, da más aire a paneles y filas (`--d`), hace crecer el circuito, el coche y la vitrina, y las listas muestran más filas (`xRows`). La versión (`VER`) se ve en el inicio y en Ajustes, donde «Actualizar» borra la copia guardada de la app y recarga.
+
+## Estado del coche y accidentes
+
+`c.dmg` (0 a 1) son los daños: restan agarre (hasta un 20 %) y punta (hasta un 7 %). Llegan por toques (`pairs`) y por salidas de pista a baja velocidad (`deslot`, `hurt`); en boxes se reparan a cambio de hasta 5 s. Una salida a más del 60 % de la velocidad punta es accidente: en carrera, abandono; en clasificación, se acaba el intento. El panel muestra agarre, neumático y coche con barra.
