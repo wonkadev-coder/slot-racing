@@ -98,3 +98,7 @@ Las leyendas y los pilotos en activo tienen además su paso por el karting y la 
 - Las listas paginadas (`pager`, `xRows`) muestran más filas cuanto más alto es el móvil.
 - La parrilla se guarda al acabar la clasificación (`SV.qres`, `qKept`): si sales, al volver vas directo a la estrategia.
 - Clasificación: en el garaje hay mapa con los coches en pista, contadores y botones para avanzar 30 s o 1 min. Al salir hay tráfico real (`qPhase`, `qTraffic`, `qGhost`): los rivales que están rodando en ese momento; los que no van en vuelta rápida circulan despacio por el carril izquierdo.
+
+## Menús a pantalla completa y versión
+
+Los menús están dibujados para 360 × 620. `fitUI` los amplía en pantallas mayores (`--z`, zoom de `.scr`) y, si sobra altura, da más aire a paneles y filas (`--d`), hace crecer el circuito, el coche y la vitrina, y las listas muestran más filas (`xRows`). La versión (`VER`) se ve en el inicio y en Ajustes, donde «Actualizar» borra la copia guardada de la app y recarga.
