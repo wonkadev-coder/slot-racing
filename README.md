@@ -106,3 +106,7 @@ Los menús están dibujados para 360 × 620. `fitUI` los amplía en pantallas ma
 ## Estado del coche y accidentes
 
 `c.dmg` (0 a 1) son los daños: restan agarre (hasta un 20 %) y punta (hasta un 7 %). Llegan por toques (`pairs`) y por salidas de pista a baja velocidad (`deslot`, `hurt`); en boxes se reparan a cambio de hasta 5 s. Una salida a más del 60 % de la velocidad punta es accidente: en carrera, abandono; en clasificación, se acaba el intento. El panel muestra agarre, neumático y coche con barra.
+
+## Después de cada carrera
+
+Siempre, en este orden: resultado → entrega de trofeos a los tres primeros (`renderPodium`) → logros nuevos → rueda de prensa de los tres primeros (`renderPress`; si estás entre ellos, eliges tu respuesta) → si no estás en el podio, entrevista en la zona mixta (`renderInt`) → titulares. Las rivalidades nacen de tus declaraciones, de los toques en pista y de acabar varias carreras pegado al mismo piloto (`rivAdd`, `SV.h2h` lleva el marcador); el ingeniero avisa de dónde sale tu rival.
