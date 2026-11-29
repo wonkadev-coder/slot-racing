@@ -110,3 +110,7 @@ Los menús están dibujados para 360 × 620. `fitUI` los amplía en pantallas ma
 ## Después de cada carrera
 
 Siempre, en este orden: resultado → entrega de trofeos a los tres primeros (`renderPodium`) → logros nuevos → rueda de prensa de los tres primeros (`renderPress`; si estás entre ellos, eliges tu respuesta) → si no estás en el podio, entrevista en la zona mixta (`renderInt`) → titulares. Las rivalidades nacen de tus declaraciones, de los toques en pista y de acabar varias carreras pegado al mismo piloto (`rivAdd`, `SV.h2h` lleva el marcador); el ingeniero avisa de dónde sale tu rival.
+
+## Aspecto propio de cada circuito
+
+`THEMES` define 14 ambientes (verde, mediterráneo, bosque, británico, japonés, tropical, desierto, dorado, americano, arcilla, cemento, urbano, óvalo y el de franjas azules) y `TH_OF` asigna uno a cada circuito; los ocho de karting combinan pianos y césped distintos (`KTH`). `useTheme` cambia el césped o suelo, la grava, los pianos (dos o tres colores), la pintura tras el piano, las franjas de las escapatorias, el color de tribunas y boxes, la barrera de neumáticos, el tipo y la cantidad de árboles, los cultivos y el público en los taludes.
