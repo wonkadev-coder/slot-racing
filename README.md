@@ -114,3 +114,7 @@ Siempre, en este orden: resultado → entrega de trofeos a los tres primeros (`r
 ## Aspecto propio de cada circuito
 
 `THEMES` define 14 ambientes (verde, mediterráneo, bosque, británico, japonés, tropical, desierto, dorado, americano, arcilla, cemento, urbano, óvalo y el de franjas azules) y `TH_OF` asigna uno a cada circuito; los ocho de karting combinan pianos y césped distintos (`KTH`). `useTheme` cambia el césped o suelo, la grava, los pianos (dos o tres colores), la pintura tras el piano, las franjas de las escapatorias, el color de tribunas y boxes, la barrera de neumáticos, el tipo y la cantidad de árboles, los cultivos y el público en los taludes.
+
+## Creación del piloto: países, dorsal y cascos
+
+38 países en una lista paginada; 28 diseños de casco (`helmPat`, `HPAT`), elegidos por páginas; y dorsal con diez estilos y dos colores (`numSvg`, `numCtl`, `SV.ns`), que se ve en la tarjeta del piloto, en Casco › Dorsal y sobre tu coche en pista.
