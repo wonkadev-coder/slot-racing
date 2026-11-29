@@ -118,3 +118,7 @@ Siempre, en este orden: resultado → entrega de trofeos a los tres primeros (`r
 ## Creación del piloto: países, dorsal y cascos
 
 38 países en una lista paginada; 28 diseños de casco (`helmPat`, `HPAT`), elegidos por páginas; y dorsal con diez estilos y dos colores (`numSvg`, `numCtl`, `SV.ns`), que se ve en la tarjeta del piloto, en Casco › Dorsal y sobre tu coche en pista.
+
+## Distancia de carrera
+
+En Ajustes (y en el modo libre) se elige 3 vueltas, 5 vueltas o el 25, 50 o 100 % de la distancia real (`opt.dist`, `raceLaps`, `fullLaps`). Las vueltas de la carrera completa son las reales de cada circuito en Fórmula GP y Fórmula América (`FULLT`: 66 en el Vallès, 78 en el Rocher, 200 en el óvalo…) y, en karting, promoción y GT, las de una final de unos 20 min, media hora y una hora según lo larga que sea la pista. Con porcentajes, el desgaste (`wearK`) está calibrado para que a distancia completa salgan una o dos paradas (en el Vallès: blando ~20 vueltas, medio ~34, duro ~55 de 66); con 3 o 5 vueltas el neumático aguanta la carrera. Los rivales eligen compuesto según las vueltas que quedan.
