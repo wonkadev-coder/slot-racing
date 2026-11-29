@@ -1201,5 +1201,12 @@
  "Se retiró en": "Retired in",
  "desde": "since",
  "En activo": "Active",
- "Leyenda": "Legend"
+ "Leyenda": "Legend",
+ "Avanzar 30 s": "Skip 30 s",
+ "Avanzar 1 min": "Skip 1 min",
+ "En pista": "On track",
+ "En vuelta rápida": "On a flying lap",
+ "En boxes": "In the pits",
+ "Ir a la carrera · sales P": "Go to the race · you start P",
+ "Una sola vuelta. La pista mejora con los minutos, pero hay tráfico: los que ruedan despacio van por el carril izquierdo.": "One lap only. The track improves with time, but there is traffic: slow cars stay in the left lane."
 }

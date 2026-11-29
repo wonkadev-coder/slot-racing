@@ -91,3 +91,10 @@ Según lo que tarde en retirarse el coche parado sale virtual safety car o safet
 El mundo ya existía antes de la partida (`hof`, `SV.hof`): se generan 30 años de campeones de Fórmula GP, GT y Fórmula América, coherentes con los títulos de los pilotos en activo, y las leyendas retiradas con sus títulos, carreras, victorias y podios. A los pilotos en activo se les reparte un historial acorde con su trayectoria. Después la historia sigue sola: cada temporada añade su campeón (`hofCh`) y cada piloto que se retira pasa al muro (`hofLeg`). Se ve en Mundo › Leyendas: «Muro de campeones» (retirados, en activo y tú) y «Por año».
 
 Las leyendas y los pilotos en activo tienen además su paso por el karting y la promoción (`hofJr`, `SV.hof.jr`), y esas dos categorías tienen también 30 años de campeones: casi siempre alguien que luego llegó arriba. En Mundo › Leyendas se ven las cinco categorías y, al tocar un piloto del muro, su ficha con el camino completo (`renderLeg`).
+
+## Ajustes de pantalla de carrera y clasificación con tráfico
+
+- El panel del coche (agarre, distancias, neumático y gasolina) es una franja bajo la barra superior, lejos del dedo.
+- Las listas paginadas (`pager`, `xRows`) muestran más filas cuanto más alto es el móvil.
+- La parrilla se guarda al acabar la clasificación (`SV.qres`, `qKept`): si sales, al volver vas directo a la estrategia.
+- Clasificación: en el garaje hay mapa con los coches en pista, contadores y botones para avanzar 30 s o 1 min. Al salir hay tráfico real (`qPhase`, `qTraffic`, `qGhost`): los rivales que están rodando en ese momento; los que no van en vuelta rápida circulan despacio por el carril izquierdo.
