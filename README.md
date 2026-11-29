@@ -81,3 +81,7 @@ Según lo que tarde en retirarse el coche parado sale virtual safety car o safet
 - **Clasificación en sesión** (`qRun`, `renderGar`, `qOut`): cinco minutos y un solo intento. En el garaje se ve la tabla en directo (cada rival marca su tiempo en un momento distinto) y el reloj corre a ×4; la pista mejora con los minutos. Si se acaba el tiempo sin salir, no hay tiempo.
 - **Ritmo de los rivales** (`pace`): la ficha del piloto y la dificultad se traducen en agarre, tracción y punta; antes solo cambiaban la trazada y apenas se notaba.
 - **Podio, trofeos y logros** (`renderPodium`, `renderChamp`, `vitrina`, `achAll`, `achCheck`): escena de podio al acabar entre los tres primeros; celebración con trofeo y primas al ganar el campeonato de pilotos o el de equipos; vitrina y lista de 29 logros con premio en Piloto.
+
+## Trofeos 3D
+
+`img/copa.png` (campeón) e `img/trofeo-g|s|b.png` (oro, plata y bronce) salen de dos modelos 3D con `herramientas/render-trofeos` (`trender.html`, `trun.js`): el modelo no trae textura, el metal se pinta con un material «matcap» y la peana se oscurece por altura. Se usan en el podio, la celebración de campeón, la vitrina y los logros (`cup`).
