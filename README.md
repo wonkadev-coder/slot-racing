@@ -44,3 +44,7 @@ El casco del piloto sale de un modelo 3D (`herramientas/render-casco`): se rende
 ## Clasificación, puntos y sonido por categoría
 
 Formatos de clasificación (`qFmt`, `showQuali`): una vuelta en karting, promoción y GT; Q1, Q2 y Q3 en Fórmula GP; grupos, Fast 12 y Fast 6 en Fórmula América, y cuatro vueltas a la media en el óvalo. Puntos por campeonato en `PTSC`. El motor se sintetiza con parámetros por categoría (`SND`): cilindros, régimen, marchas, armónicos y silbido de turbo.
+
+## Mundo y carrera de casa
+
+Las categorías que no corres disputan una jornada por cada carrera tuya (`simRound`, `SV.wr`). La pestaña Mundo abre con un diario con el último resultado de las cinco categorías y permite ver clasificación, resultados y pilotos de cualquiera. Cuando el circuito está en tu país (`TRKNAT`) puedes pagar un casco especial con los colores de tu bandera para esa carrera.
