@@ -61,7 +61,7 @@ td{padding:5px 2px;border-bottom:1px solid #2c3d32}td:last-child{text-align:righ
 #scb{position:absolute;left:50%;transform:translateX(-50%);top:186px;z-index:2;pointer-events:none;background:#ffcc00;color:#111;font:800 15px var(--fd);letter-spacing:.1em;border-radius:6px;padding:5px 14px;display:none;box-shadow:0 0 14px rgba(255,204,0,.6)}
 #dlt{position:absolute;left:50%;transform:translateX(-50%);top:268px;z-index:2;pointer-events:none;display:none;font:800 30px/1 var(--fd);letter-spacing:.02em;border-radius:8px;padding:6px 14px;background:rgba(14,16,20,.86);white-space:nowrap}#dlt small{font-size:12px;letter-spacing:.1em;margin:0 8px;vertical-align:middle;opacity:.85}#dlt.ok{color:#2fd16b;box-shadow:0 0 0 2px #2fd16b inset}#dlt.ko{color:#ff4b3e;box-shadow:0 0 0 2px #ff4b3e inset}
 #secs{position:absolute;bottom:104px;left:50%;transform:translateX(-50%);z-index:2;display:none;gap:5px;align-items:center;pointer-events:none;white-space:nowrap}#secs i{min-width:66px;text-align:center;font:700 13.5px var(--fd);font-style:normal;letter-spacing:.03em;padding:5px 6px;border-radius:5px;background:rgba(20,24,32,.82);color:#8e96a4}
-#secs i.p{background:#a23cf0;color:#fff}#secs i.g{background:#1fb655;color:#fff}#secs i.y{background:#e6b400;color:#16181c}#secs b{font:800 16px var(--fd);padding:4px 8px;border-radius:5px;background:#0e1014;visibility:hidden}#secs b.ok{color:#2fd16b}#secs b.ko{color:#ff6b60}
+#secs i.old{opacity:.4}#secs i.p{background:#a23cf0;color:#fff}#secs i.g{background:#1fb655;color:#fff}#secs i.y{background:#e6b400;color:#16181c}#secs b{font:800 16px var(--fd);padding:4px 8px;border-radius:5px;background:#0e1014;visibility:hidden}#secs b.ok{color:#2fd16b}#secs b.ko{color:#ff6b60}
 #zone.in{background:#1f6bff;color:#fff;font-size:14px;box-shadow:0 0 16px #2f7bff}
 #tower{position:absolute;left:8px;top:270px;z-index:2;pointer-events:none;background:rgba(0,0,0,.55);border-radius:10px;padding:4px 6px;font-size:11.5px;font-variant-numeric:tabular-nums;line-height:1.5;display:none}
 #tower div{display:flex;align-items:center;gap:5px}#tower b{width:15px;text-align:right;color:#9aa}#tower i{width:8px;height:8px;border-radius:50%;border:1px solid rgba(255,255,255,.6);flex:none}
@@ -529,7 +529,7 @@ function order(){const fin=[...finishOrder].sort((x,y)=>y.laps-x.laps||(x.finish
 // ---------- Física ----------
 function onLine(c){
   if(!c.started){c.started=true;c.lapT0=raceT;c.qT0=raceT;if(c===me&&quali){me.sq=0;me.sT0=raceT;me.secT=[];secReset();}return;}
-  if(c===me&&quali&&me.sq!=null&&!c.done){secDone(2,raceT-me.sT0);me.sq=0;me.sT0=raceT;}
+  if(c===me&&quali&&me.sq!=null&&!c.done){secDone(2,raceT-me.sT0);me.sq=0;me.sT0=raceT;me.secOld=1;}
   if(c.done)return;
   c.laps++;const t=raceT-c.lapT0;c.last=t;if(c.best===null||t<c.best)c.best=t;c.lapT0=raceT;if(!quali&&c.laps>maxLap){maxLap=c.laps;c.led=(c.led||0)+1;}
   if(c.ai)newMargin(c);
@@ -1158,8 +1158,8 @@ function qPrep(){const S=QS,f=S.fmt,list=f==='indy'&&S.stage===0?[...S.grp[0],..
   for(const di of list){if(di===0)continue;const c=makeRival(di-1);S.nm[di]=[c.name,c.liv];const t=simLap(c)*(f==='oval'?1+(Math.random()-0.5)*0.004:1);S.cache[di]=t;if(c.sec){c.sec.forEach((x,i)=>{if(x<best[i])best[i]=x;});if(!pole||t<pole.t)pole={t,sec:c.sec};}}
   S.best=best;S.ref=pole?pole.sec:null;S.pb=S.pb||[];S.live=1;}
 // Sectores de tu vuelta, como en la tele: morado si es el mejor de la sesión, verde si mejora tu mejor sector y amarillo si no; al lado, la diferencia con la pole provisional
-function secDone(i,t){const S=QS&&QS.live&&mode!=='test'?QS:null,E=$('secs').children;let col='g';if(S){if(t<S.best[i]){col='p';S.best[i]=t;}else if(S.pb[i]!=null&&t>=S.pb[i])col='y';if(S.pb[i]==null||t<S.pb[i])S.pb[i]=t;}
-  me.secT[i]=t;E[i].textContent='S'+(i+1)+' '+t.toFixed(2);E[i].className=col;
+function secDone(i,t){const S=mode==='test'?(TEST&&TEST.ses)||null:QS&&QS.live?QS:null,E=$('secs').children;let col='g';if(S){if(t<S.best[i]){col='p';S.best[i]=t;}else if(S.pb[i]!=null&&t>=S.pb[i])col='y';if(S.pb[i]==null||t<S.pb[i])S.pb[i]=t;}
+  if(me.secOld&&i===0){me.secOld=0;E[1].className+=' old';E[2].className+=' old';}me.secT[i]=t;E[i].textContent='S'+(i+1)+' '+t.toFixed(2);E[i].className=col;
   if(S&&S.ref){let d=0;for(let k=0;k<=i;k++)d+=me.secT[k]-S.ref[k];E[3].textContent=(d>=0?'+':'−')+Math.abs(d).toFixed(2);E[3].className=d<=0?'ok':'ko';E[3].style.visibility='visible';}}
 function secReset(){const E=$('secs').children;for(let i=0;i<3;i++){E[i].textContent='S'+(i+1);E[i].className='';}E[3].style.visibility='hidden';}
 function qRun(){qPrep();quali=true;goRace();toast(QNAMES[QS.fmt][QS.stage]+' · '+(QS.fmt==='oval'?'4 vueltas, cuenta la media':'vuelta lanzada')+' · neumático blando nuevo');}
@@ -1387,8 +1387,7 @@ function renderPre(){const P=SV.pre,C=preCands();mode='career';
    pager(cards,2)+(cards.length>1||P.start?'':'<p class="note">Ningún otro equipo se ha interesado por ti esta temporada.</p>');show('Offer');}
 // Jornada de pruebas inicial: tres vueltas con el kart del equipo más modesto. Tu mejor vuelta se compara con la que haría cada piloto de la parrilla
 // con ese mismo kart; según el puesto llegan tres ofertas de equipos de ese nivel, como n.º 1 si bates a sus dos pilotos.
-function showStartTest(){phase='done';quali=false;mode='career';const t=me.best||999,rnd=Math.random,ref=[];Math.random=()=>0.5;
-  for(let sx=0;sx<SV.w.kart.length;sx++){const d=SV.w.kart[sx];if(!d)continue;const c=makeCar(opt.car,'',true);c.skill=0.78+(d[3]-60)*0.006+LVL[opt.lvl];Object.assign(c,perfOf(baseUp(CARS[opt.car])));ref.push([sx,simLap(c)]);}Math.random=rnd;
+function showStartTest(){phase='done';quali=false;mode='career';const t=me.best||999,ref=TEST.ref||[];
   const pos=ref.filter(r=>r[1]<t).length+1,rk=rankOf('kart'),i0=Math.max(1,Math.min(8,Math.round((pos-1)/ref.length*9))),P=SV.pre,best=Math.min(...ref.map(r=>r[1]));
   P.done=1;P.pos=pos;P.n=ref.length+1;P.t=t;P.offers=[i0-1,i0,i0+1].map(k=>{const team=rk[k],tt=ref.filter(r=>tOf('kart',r[0])===team).map(r=>r[1]),role=t<Math.min(...tt)?1:2;P.res['kart:'+team]={t,target:Math.min(...tt),gap:0,role};return team;});persist();
   $('resBody').innerHTML='<div class="eb">Jornada de pruebas · '+esc(TRACKS[opt.track].name)+'</div><p class="big">'+(pos===1?'¡El más rápido del día!':'P'+pos+' de '+P.n)+'</p>'+
@@ -1687,7 +1686,10 @@ st:k=>{const s=myStats();if((SV.xp||0)>0&&s[k]<99){SV.xp--;s[k]++;persist();rend
  sign:(v,k)=>{const r=SV.pre.res[k+':'+v],role=r?r.role:2,i=+v;mode='career';
    if(SV.pre.start){const o=offerOf(k,i,role);SV.liv=i;SV.w.kart[i*SPT.kart]=null;SV.lead=role===1;SV.pre=null;SV.ct={end:SV.season+o.yrs-1,sal:o.sal,bw:o.bw,bp:o.bp};newSeason('kart');persist();tab=0;show('Career');}else moveOn(k,i,role);},
  ctv:(v,k)=>renderContract(k,+v),
- stest:()=>{TEST={start:1,multi:1};mode='test';const c=CATS.kart;setClass(c.cls,c.kv);useTrack(preTrack('kart'));opt.car=rankOf('kart')[9];opt.solo=0;Q=null;quali=true;goRace();toast('Jornada de pruebas · 3 vueltas, cuenta la mejor');},
+ stest:()=>{TEST={start:1,multi:1};mode='test';const c=CATS.kart;setClass(c.cls,c.kv);useTrack(preTrack('kart'));opt.car=rankOf('kart')[9];opt.solo=0;Q=null;
+   {const rnd=Math.random,ref=[],best=[9e9,9e9,9e9];let pole=null;Math.random=()=>0.5;for(let sx=0;sx<SV.w.kart.length;sx++){const d=SV.w.kart[sx];if(!d)continue;const c=makeCar(opt.car,'',true);c.skill=0.78+(d[3]-60)*0.006+LVL[opt.lvl];Object.assign(c,perfOf(baseUp(CARS[opt.car])));const t=simLap(c);ref.push([sx,t]);
+      if(c.sec){c.sec.forEach((x,i)=>{if(x<best[i])best[i]=x;});if(!pole||t<pole.t)pole={t,sec:c.sec};}}Math.random=rnd;TEST.ref=ref;TEST.ses={best,ref:pole?pole.sec:null,pb:[]};}
+   quali=true;goRace();toast('Jornada de pruebas · 3 vueltas, cuenta la mejor',3);},
  buytest:()=>{const c=testCost();if((SV.money||0)>=c){SV.money-=c;SV.pre.left++;persist();renderPre();}},
  train:()=>{const c=trainCost();if((SV.tr||0)<3&&(SV.money||0)>=c){SV.money-=c;SV.tr=(SV.tr||0)+1;SV.xp=(SV.xp||0)+1;persist();renderCareer();}},
  ptest:()=>{TEST={cat:SV.cat,team:SV.liv,tp:1};mode='test';opt.car=SV.liv;opt.solo=0;Q=null;quali=true;goRace();toast('Sesión de pruebas · vuelta lanzada');},
