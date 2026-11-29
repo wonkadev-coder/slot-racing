@@ -595,12 +595,11 @@ function hurt(c,d){if(quali||opt.solo||c.out||c.done)return;const a=c.dmg||0;c.d
   if(c.dmg>=1&&c.state==='slot')retire(c,'Accidente');}
 function deslot(c,k){
   const fast=c.v>VMAX*0.6,v0=c.v;
-  if(!opt.solo&&phase==='race'&&!c.done&&!c.gh&&fast&&(!c.ai||Math.random()<0.45))c.out='Accidente';   // salida en curva rápida: accidente. A los rivales les pasa casi la mitad de las veces
+  if(!quali&&!opt.solo&&phase==='race'&&!c.done&&c.v>VMAX*0.55&&Math.random()<(c.err>0?0.35:0.1))c.out='Accidente';   // una salida a alta velocidad puede acabar en abandono
   c.state='off';c.offS=c.s;c.deslots++;c.sliding=false;c.chg=0;c.want=0;c.lat=LAT[c.lane];
   c.fvx=Math.cos(c.h)*c.v;c.fvy=Math.sin(c.h)*c.v;c.fw=(Math.sign(k)||1)*(5+Math.random()*6);c.v=0;c.over=0;
   for(let q=0;q<14;q++)smoke.push({x:c.x+(Math.random()-0.5)*14,y:c.y+(Math.random()-0.5)*14,r:4+Math.random()*4,l:1,d:1});
-  if(c.out&&quali){if(c===me){toast('Accidente: se acabó tu intento',3);resultTimer=2.2;}}
-  else if(c.out){toast(c===me?'Accidente: abandonas la carrera':c.name+' abandona · accidente');if(c===me)outBanner(c.out);scCall();}else{if(c===me)toast('¡Fuera de la guía!');hurt(c,0.06+0.3*Math.pow(v0/VMAX,2));}if(c===me)crashSound();
+  if(c.out){toast(c===me?'Accidente: abandonas la carrera':c.name+' abandona · accidente');if(c===me)outBanner(c.out);scCall();}else{if(c===me)toast('¡Fuera de la guía!');hurt(c,0.06+0.3*Math.pow(v0/VMAX,2));}if(c===me)crashSound();
   if(!c.out&&phase==='race'&&!quali&&!opt.solo&&!c.done){c.tl=(c.tl||0)+1;if(c.tl%3===0)penal(c,5,'límites de pista (3 salidas)');else if(c===me&&c.tl%3===2)toast('Aviso: una salida más y hay sanción');}
 }
 function stepCar(c,dt){
@@ -1201,7 +1200,7 @@ function trackSvg(i){const T=TRACKS[i],Q=T.pts,N=Q.length,P=[];for(let a=0;a<N;a
 const estLap=()=>center.len/(VMAX*0.86);
 // ---- Inicio y ajustes
 function renderHome(){$('hVer').textContent='Versión '+VER;{const C=$('cover');if(!C.firstChild)C.innerHTML=trackSvg(18)+[['f1-0',58,46],['f1-3',30,62],['gt-1',4,76]].map(([f,x,y])=>'<i style="left:'+x+'%;top:calc('+y+'% - 150px);background-image:url(cars/'+f+'.png)"></i>').join('');}$('hCar').textContent=SV?'Continuar partida':'Trayectoria';{const b=$('hNew');b.style.display=SV?'':'none';b.firstChild.textContent='Nueva partida';ACT.newgame.sure=0;}$('hCarS').textContent=SV&&SV.pre&&SV.pre.start?'Continuar · tests con los equipos':SV?'Continuar · '+CATS[SV.cat].name+' · carrera '+Math.min(SV.race+1,NR)+' de '+NR:'Empieza en el karting y llega a lo más alto';}
-const VER="78";
+const VER="79";
 const SETS=[['lang','Idioma',['Español','English']],['lvl','Dificultad',['Fácil','Medio','Difícil']],['ctrl','Control',['1 dedo','Gas + freno']],['cam','Cámara',['Girada','Fija','Completa']],['aid','Marca de frenada',['No','Sí']],['snd','Sonido',['No','Sí']]];let setFrom='Home';
 function renderSet(){let h='<div class="top"><h2>Ajustes</h2><button class="lnk" data-a="go" data-v="'+setFrom+'">‹ Volver</button></div>';
   for(const [k,n,o] of SETS)h+='<div class="pn" style="padding-block:calc(3px + 8px*var(--d,0))!important"><div class="eb" style="margin-bottom:3px">'+n+'</div><div class="ch">'+o.map((t,i)=>'<button data-a="set" data-k="'+k+'" data-v="'+i+'"'+((k==='snd'?+!muted:opt[k])===i?' class="on"':'')+'>'+t+'</button>').join('')+'</div></div>';
