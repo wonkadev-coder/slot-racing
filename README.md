@@ -72,3 +72,12 @@ Según lo que tarde en retirarse el coche parado sale virtual safety car o safet
 - **Neumático gastado**: además de agarrar menos, por debajo de la mitad de vida el coche perdona cada vez menos y trompea antes.
 - **Lluvia**: mucho menos agarre y tracción incluso con neumático de agua (vuelta ~14 % más lenta) y menos margen antes de trompear; con liso es casi imposible.
 - **Abandono**: si te retiras por accidente o avería aparece un cartel fijo con el motivo y un botón para saltar al resultado.
+
+## Pantalla de carrera, ingeniero, clasificación en sesión y trofeos
+
+- **Pantalla de carrera**: barra superior (posición, vuelta, última y mejor), torre con el logo de cada equipo a la izquierda, mapa a la derecha y panel del coche abajo a la derecha (agarre, distancia al de delante y al de detrás, neumático y gasolina). El safety car y el delta se muestran entre la torre y el mapa.
+- **Ingeniero** (`radio`, `engStart`, `engLap`): al apagarse el semáforo da el parte del radar (lluvia entre qué vueltas) y, al acabar cada vuelta, lo más relevante: si el de detrás recorta, si alcanzas al de delante, vuelta rápida o ritmo frente a la vuelta anterior.
+- **Delta (VSC y safety car)**: la referencia sigue el trazado (más lenta en las curvas), al soltar el dedo el coche ya no clava los frenos, la sanción llega a 1,5 s por encima y los rivales se mantienen cerca de cero.
+- **Clasificación en sesión** (`qRun`, `renderGar`, `qOut`): cinco minutos y un solo intento. En el garaje se ve la tabla en directo (cada rival marca su tiempo en un momento distinto) y el reloj corre a ×4; la pista mejora con los minutos. Si se acaba el tiempo sin salir, no hay tiempo.
+- **Ritmo de los rivales** (`pace`): la ficha del piloto y la dificultad se traducen en agarre, tracción y punta; antes solo cambiaban la trazada y apenas se notaba.
+- **Podio, trofeos y logros** (`renderPodium`, `renderChamp`, `vitrina`, `achAll`, `achCheck`): escena de podio al acabar entre los tres primeros; celebración con trofeo y primas al ganar el campeonato de pilotos o el de equipos; vitrina y lista de 29 logros con premio en Piloto.
