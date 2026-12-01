@@ -368,15 +368,22 @@ let center,lanes;
 const RLT=[1,18],RLN=['Kartódromo La Hoya'];let RL=null;
 function buildRL(){RL=null;if(opt.rails||NL!==3||!(RLT.includes(opt.track)||RLN.includes(TRACKS[opt.track].name)))return;const {cx,cy,nx,ny,n}=center,W=14,E=31,lat=new Float64Array(n);
   // mínima curvatura: cada punto se mueve a lo ancho hacia donde menos se dobla la línea con sus cuatro vecinos, de lejos a cerca, sin salirse del ancho útil
-  for(const d of [80,40,20,10,5])for(let it=0;it<160;it++)for(let i=0;i<n;i++){const a=(i-d+n)%n,b=(i+d)%n,a2=(i-2*d+2*n)%n,b2=(i+2*d)%n;
-      const mx=(4*(cx[a]+nx[a]*lat[a]+cx[b]+nx[b]*lat[b])-cx[a2]-nx[a2]*lat[a2]-cx[b2]-nx[b2]*lat[b2])/6,my=(4*(cy[a]+ny[a]*lat[a]+cy[b]+ny[b]*lat[b])-cy[a2]-ny[a2]*lat[a2]-cy[b2]-ny[b2]*lat[b2])/6;
-      const t=(mx-cx[i])*nx[i]+(my-cy[i])*ny[i],v=lat[i]+(t-lat[i])*0.5;lat[i]=v<-W?-W:v>W?W:v;}
+  // (cada término se pondera con la distancia real entre puntos: si no, la línea más corta —pegada al interior— parece siempre la mejor)
+  const X=new Float64Array(n),Y=new Float64Array(n);for(let i=0;i<n;i++){X[i]=cx[i];Y[i]=cy[i];}
+  for(const d of [80,40,20,10,5])for(let it=0;it<120;it++)for(let i=0;i<n;i++){const a=(i-d+n)%n,b=(i+d)%n,a2=(i-2*d+2*n)%n,b2=(i+2*d)%n;
+      const ha=Math.hypot(X[a]-X[a2],Y[a]-Y[a2]),h1=Math.hypot(X[i]-X[a],Y[i]-Y[a]),h2=Math.hypot(X[b]-X[i],Y[b]-Y[i]),hb=Math.hypot(X[b2]-X[b],Y[b2]-Y[b]);
+      const wa=1/Math.pow((ha+h1)/2+1e-6,3),w0=4/Math.pow((h1+h2)/2+1e-6,3),wb=1/Math.pow((h2+hb)/2+1e-6,3),W3=wa+w0+wb;
+      const mx=(wa*(2*X[a]-X[a2])+w0*(X[a]+X[b])/2+wb*(2*X[b]-X[b2]))/W3,my=(wa*(2*Y[a]-Y[a2])+w0*(Y[a]+Y[b])/2+wb*(2*Y[b]-Y[b2]))/W3;
+      const t=(mx-cx[i])*nx[i]+(my-cy[i])*ny[i],v=lat[i]+(t-lat[i])*0.5,l=v<-W?-W:v>W?W:v;lat[i]=l;X[i]=cx[i]+nx[i]*l;Y[i]=cy[i]+ny[i]*l;}
   const sm=(a,w,q)=>{for(let p=0;p<q;p++){const b=new Float64Array(n);for(let i=0;i<n;i++){let t=0;for(let d=-w;d<=w;d++)t+=a[(i+d+n)%n];b[i]=t/(2*w+1);}a.set(b);}return a;};sm(lat,5,2);
   const side=o=>sm(Float64Array.from(lat,v=>Math.max(-E,Math.min(E,v+o))),4,1),L=[side(-17),lat,side(17)];
   const geo=a=>{const x=new Float64Array(n),y=new Float64Array(n);for(let i=0;i<n;i++){x[i]=cx[i]+nx[i]*a[i];y[i]=cy[i]+ny[i]*a[i];}const stp=new Float64Array(n),ang=new Float64Array(n);
     for(let i=0;i<n;i++){const j=(i+1)%n;stp[i]=Math.hypot(x[j]-x[i],y[j]-y[i]);ang[i]=Math.atan2(y[j]-y[i],x[j]-x[i]);}let k=new Float64Array(n);for(let i=0;i<n;i++){const q=(i-1+n)%n;k[i]=wrapA(ang[i]-ang[q])/((stp[i]+stp[q])/2);}
     sm(k,4,3);const c0=center.len/n,rat=Float64Array.from(stp,v=>Math.max(0.6,Math.min(1.4,v/c0)));sm(rat,3,1);return {x,y,k,rat,ang};};
-  const G=L.map(geo);RL={lat:L,k:G.map(g=>g.k),rat:G.map(g=>g.rat)};lanes=G.map((g,l)=>({x:g.x,y:g.y,n,off:0,rl:l===1}));}
+  const G=L.map(geo);RL={lat:L,k:G.map(g=>g.k),rat:G.map(g=>g.rat),ang:G.map(g=>g.ang)};lanes=G.map((g,l)=>({x:g.x,y:g.y,n,off:0,rl:l===1}));}
+// entre qué dos líneas está el coche y cuánto de cada una
+function rlMix(lat,i){const a=lat<=RL.lat[1][i]?0:1,l0=RL.lat[a][i],l1=RL.lat[a+1][i],t=l1-l0>0.5?Math.max(0,Math.min(1,(lat-l0)/(l1-l0))):0.5;return [a,t];}
+const rlVal=(A,lat,i)=>{const [a,t]=rlMix(lat,i);return A[a][i]+(A[a+1][i]-A[a][i])*t;};
 const laneLat=(l,s)=>RL?RL.lat[l][idxAt(center,s)[0]]:LAT[l];
 function buildTrack(){
   const T=TRACKS[opt.track],PTS=T.pts,N=PTS.length,dense=[];
@@ -448,7 +455,9 @@ const input={gas:false,brk:false,sp:false};
 function makeCar(liv,name,ai){return {liv,color:CARS[liv].col,name,tag:name.slice(0,3).toUpperCase(),ai,lane:1,lat:0,s:0,v:0,slip:0,over:0,load:0,sliding:false,state:'slot',started:false,laps:0,lapT0:0,last:null,best:null,
   x:0,y:0,h:0,fvx:0,fvy:0,fw:0,wait:0,offS:0,skill:0.95,margin:0.95,react:0,al:VMAX,thr:0,done:false,finishT:0,deslots:0,di:0,kv:1,kaF:1,kaS:1,kc:1,kb:1,ty:1,tw:0,tg:1,map:1,fuel:1.03,fm:0,pit:-1,stops:0,err:0,out:null,wr:0.9+((liv*7+3)%10)*0.024,rel:0.6+((liv*3+1)%10)*0.11,want:0,wantT:0,tgt:null,chg:0,draft:0,hitCd:0,ahead:null,gapA:1e9};}
 function newMargin(c){c.margin=c.skill+(Math.random()-0.5)*2*(c.amp||0.015);}
-function placeCar(c){const [i,f]=idxAt(center,c.s),j=(i+1)%center.n;c.x=center.x[i]+(center.x[j]-center.x[i])*f+center.nx[i]*c.lat;c.y=center.y[i]+(center.y[j]-center.y[i])*f+center.ny[i]*c.lat;c.h=center.ang[i]+c.slip+c.chg*0.1;}
+function placeCar(c){const [i,f]=idxAt(center,c.s),j=(i+1)%center.n;const nx=center.nx[i]+(center.nx[j]-center.nx[i])*f,ny=center.ny[i]+(center.ny[j]-center.ny[i])*f;c.x=center.x[i]+(center.x[j]-center.x[i])*f+nx*c.lat;c.y=center.y[i]+(center.y[j]-center.y[i])*f+ny*c.lat;
+  if(RL){const [a,t]=rlMix(c.lat,i),h0=RL.ang[a][i]+wrapA(RL.ang[a+1][i]-RL.ang[a][i])*t,h1=RL.ang[a][j]+wrapA(RL.ang[a+1][j]-RL.ang[a][j])*t;c.h=h0+wrapA(h1-h0)*f+c.slip+c.chg*0.14;}
+  else c.h=center.ang[i]+wrapA(center.ang[j]-center.ang[i])*f+c.slip+c.chg*0.1;}
 // rival i (0..18): equipo, piloto y habilidad. La habilidad sale de la trayectoria o de la clasificación, para que sea la misma en qualy y carrera
 const baseUp=t=>t.car?{m:t.car[0],a:t.car[1],c:t.car[2],t:t.car[3]}:{m:0,a:0,c:0,t:0};   // nivel de partida del coche de un equipo
 // Ritmo de un rival: su habilidad y el nivel de dificultad se traducen en agarre, tracción y punta (q ≈ tanto por uno de tiempo por vuelta).
@@ -582,7 +591,7 @@ function drive(c,dt,bot){
 function laneFree(c,l,ahead,back){back=back||CLEN*1.5;for(const o of cars){if(o===c||o.state!=='slot'||o.done)continue;if(Math.abs(o.lat-laneLat(l,o.s))>LSP*0.55&&o.lane!==l)continue;const d=wrapS(o.s-c.s);if(d>-back&&d<ahead)return false;}return true;}
 function rejoinOK(c){for(const o of cars){if(o===c||o.state!=='slot'||o.done||o.lane!==c.lane)continue;const d=wrapS(o.s-c.offS);if(d>-CLEN*4&&d<CLEN*1.5)return false;}return true;}
 // la IA pide cambiar de carril cuando el de delante le estorba y hay hueco al lado; el cambio se hace al llegar a una zona
-function backToLine(c,dt){c.atkCd=Math.max(0,(c.atkCd||0)-dt);c.lift=0;if(!RL||c.state!=='slot'||c.done||c.chg||(quali&&c!==me)){if(c.chg)c.offT=0;return;}if(c.lane===1){c.offT=0;return;}c.offT=(c.offT||0)+dt;if(c.offT<1.3)return;
+function backToLine(c,dt){c.atkCd=Math.max(0,(c.atkCd||0)-dt);c.lift=0;if(!RL||c.state!=='slot'||c.done||c.chg||(quali&&c!==me)){if(c.chg)c.offT=0;return;}if(c.lane===1){c.offT=0;return;}c.offT=(c.offT||0)+dt;if(c.offT<(c===me?2.2:1.3))return;
   if(laneFree(c,1,CLEN*1.05,c.offT>3?CLEN*0.55:CLEN)){if(c===me)me.tgt=1;else if(!c.want){c.want=Math.sign(1-c.lane);c.wantT=3;}}else if(c.offT>3)c.lift=1;}
 function aiTraffic(c){const o=c.ahead;if(!o||c.want||c.chg||c.gapA>120||(c.agg&&Math.random()>c.agg))return;
   if(RL){if(c.lane!==1||c.atkCd>0||c.gapA>75||!(o.v<c.al-25))return;const i0=idxAt(center,c.s)[0],n=center.n;let sd=0;for(let d=0;d<220&&!sd;d+=6){const k=RL.k[1][(i0+d)%n];if(Math.abs(k)>0.002)sd=k>0?2:0;}
@@ -639,7 +648,7 @@ function stepCar(c,dt){
     if(!racing){c.v=0;c.thr=0;}
     else if(c.done){c.v+=(VMAX*0.45-c.v)*(1-Math.exp(-3*dt));c.thr=0.3;}
     else{const v0=c.v;special(c,dt);drive(c,dt,c.ai||!!window.__auto);c.braking=c.v<v0-100*dt;}
-    const i=idxAt(center,c.s)[0],k=center.k[i],kl=RL?RL.k[c.lane][i]:k/(1-k*c.lat*0.5),oil=(OIL.length?oilF(c.s,c.lat):1)*(RL&&c.lane!==1?0.955:1),load=c.v*c.v*Math.abs(kl)/(AMAX*grip(c,Math.abs(kl))*oil);c.load=load;c.oil=oil;if(oil<0.95&&c===me&&!c.oilT){c.oilT=1;toast('¡Aceite! Resbala');}else if(oil>=0.95)c.oilT=0;
+    const i=idxAt(center,c.s)[0],k=center.k[i],kl=RL?rlVal(RL.k,c.lat,i):k/(1-k*c.lat*0.5),oil=(OIL.length?oilF(c.s,c.lat):1)*(RL&&c.lane!==1?0.955:1),load=c.v*c.v*Math.abs(kl)/(AMAX*grip(c,Math.abs(kl))*oil);c.load=load;c.oil=oil;if(oil<0.95&&c===me&&!c.oilT){c.oilT=1;toast('¡Aceite! Resbala');}else if(oil>=0.95)c.oilT=0;
     // zona de derrape: por encima del 100 % de agarre el coche colea y pierde velocidad; solo se sale si entra muy pasado o insiste
     if(load>1)c.sliding=true;else if(load<0.88)c.sliding=false;
     // neumáticos y gasolina: el desgaste sube con la distancia y con lo que exprimes el agarre; la gasolina, con la distancia y el mapa de motor
@@ -659,7 +668,7 @@ function stepCar(c,dt){
     if(c.want){c.wantT-=dt;const l=c.lane+c.want;if(l<0||l>=NL||c.wantT<=0)c.want=0;else if(!c.chg&&(!opt.rails||center.zone[i])&&(RL&&l===1?laneFree(c,l,CLEN*1.05,c.offT>3?CLEN*0.55:CLEN):laneFree(c,l,CLEN*1.3))){c.lane=l;c.chg=c.want;c.want=0;}}
     if(RL&&!c.chg){const tg=RL.lat[c.lane][i],st=Math.max(c.v,120)*dt*0.3;c.lat+=Math.max(-st,Math.min(st,tg-c.lat));}
     if(c.chg){const tg=RL?RL.lat[c.lane][i]:LAT[c.lane],st=Math.max(c.v,160)*dt*(RL?0.2:0.16);if(Math.abs(tg-c.lat)<=st){c.lat=tg;c.chg=0;}else c.lat+=Math.sign(tg-c.lat)*st;}
-    const sP=c.s;c.s+=c.v*dt/(RL?RL.rat[c.lane][i]:1-k*c.lat);
+    const sP=c.s;c.s+=c.v*dt/(RL?rlVal(RL.rat,c.lat,i):1-k*c.lat);
     if(racing&&!quali&&!opt.solo&&c.started&&!c.done){const P=pitInfo();if(sP<P.sE&&c.s>=P.sE&&pitCall(c)){enterPit(c);return;}}
     if(c.s>=center.len){c.s-=center.len;if(racing)onLine(c);}
     placeCar(c);
@@ -1300,7 +1309,7 @@ function trackSvg(i){const T=TRACKS[i],Q=T.pts,N=Q.length,P=[];for(let a=0;a<N;a
 const estLap=()=>center.len/(VMAX*0.86);
 // ---- Inicio y ajustes
 function renderHome(){$('hVer').textContent='Versión '+VER;{const C=$('cover');if(!C.firstChild)C.innerHTML=trackSvg(18)+[['f1-0',58,46],['f1-3',30,62],['gt-1',4,76]].map(([f,x,y])=>'<i style="left:'+x+'%;top:calc('+y+'% - 150px);background-image:url(cars/'+f+'.webp)"></i>').join('');}$('hCar').textContent=SV?'Continuar partida':'Trayectoria';{const b=$('hNew');b.style.display=SV?'':'none';b.firstChild.textContent='Nueva partida';ACT.newgame.sure=0;}$('hCarS').textContent=SV&&SV.pre&&SV.pre.start?'Continuar · tests con los equipos':SV?'Continuar · '+CATS[SV.cat].name+' · carrera '+Math.min(SV.race+1,NR)+' de '+NR:'Empieza en el karting y llega a lo más alto';}
-const VER="96";
+const VER="97";
 const SETS=[['lang','Idioma',['Español','English']],['lvl','Dificultad',['Fácil','Medio','Difícil']],['dist','Distancia de carrera',['3 v.','5 v.','25 %','50 %','100 %']],['ctrl','Control',['1 dedo','Gas + freno']],['cam','Cámara',['Girada','Fija','Completa']],['aid','Frenada',['No','Sí']],['snd','Sonido',['No','Sí']],['rails','Guías',['No','Sí']]];let setFrom='Home';
 function renderSet(){let h='<div class="top"><h2>Ajustes</h2><button class="lnk" data-a="go" data-v="'+setFrom+'">‹ Volver</button></div>';
   const one=([k,n,o])=>'<div class="pn" style="padding-block:calc(3px + 8px*var(--d,0))!important"><div class="eb" style="margin-bottom:3px">'+n+'</div><div class="ch">'+o.map((t,i)=>'<button data-a="set" data-k="'+k+'" data-v="'+i+'"'+((k==='snd'?+!muted:opt[k])===i?' class="on"':'')+(o.length>3?' style="padding-inline:2px"':'')+'>'+t+'</button>').join('')+'</div></div>';

@@ -143,3 +143,10 @@ Con las guías desactivadas (Ajustes › Guías: No), en **Circuit del Vallès**
 - Deslizar el dedo saca el coche de la trazada para atacar o defender. Fuera de ella hay un 4,5 % menos de agarre (asfalto sucio) y el coche vuelve solo en cuanto cabe.
 - Los rivales solo dejan la trazada para atacar de verdad (pegados, más rápidos, por el interior de la curva que viene); si se quedan emparejados, el de fuera levanta y se mete detrás.
 - La goma oscura de la pista se pinta solo sobre la trazada.
+
+### Versión 97: fluidez de la trazada
+
+- El cálculo de la trazada pondera cada tramo con la distancia real entre puntos; antes se pegaba al interior en las horquillas y giraba más cerrado que el propio circuito, y el coche llegaba a derrapar ahí.
+- Curvatura, avance y orientación se mezclan entre líneas según la posición real del coche (`rlMix`, `rlVal`): sin saltos al cambiar de línea.
+- El morro sigue la línea por la que va el coche y el ángulo se interpola entre puntos de la pista (también con guías): el salto de giro medio entre fotogramas baja de 0,23° a 0,03°.
+- La vuelta automática del jugador a la trazada espera 2,2 s en vez de 1,3.
