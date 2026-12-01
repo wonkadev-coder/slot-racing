@@ -164,3 +164,9 @@ La trazada se sigue calculando, sin guías y en todos los circuitos, solo para p
 ### Versión 100: sentido de giro de los circuitos
 
 Revisado el sentido de los 37 circuitos frente al real. Estaban al revés el **Kartódromo La Hoya** y el **Karting Guadalteba** (se rodaban en antihorario y el trazado real es horario): se ha invertido el orden de sus puntos manteniendo la línea de meta. El resto coincide con su sentido habitual; los antihorarios correctos son Circuito de Levante, Autódromo Paulista, Autodromo del Santerno, Blue Mountain Circuit, Monterey Hills, Florida Speedway, Hoosier Speedway (óvalo) y Karting La Sarthe. Karting Les Alzines es de diseño propio.
+
+### Versión 101: asfalto, pianos y boxes de karting
+
+- **Asfalto**: la textura se genera al doble de resolución (1024 px, 4 px por unidad) con árido visible, paños de reasfaltado de borde difuminado, grietas finas y manchas. La goma de la trazada es un degradado de cinco pasadas en vez de dos bandas, y los bordes de la pista llevan un velo de polvo.
+- **Pianos**: sombra sobre la hierba, relieve en diente de sierra (cada bloque arranca en luz y acaba en sombra), media caña central y goma en el lado que se pisa.
+- **Boxes sin edificio** (kartódromos): detrás de las carpas hay una explanada de hormigón con valla, furgonetas de equipo, remolques, coches y pilas de neumáticos. `P.pad` es el fondo disponible (76, 48, 26 o 0 u) según quepa sin pisar otro tramo de pista; los árboles que caían encima se quitan. Las carpas son a cuatro aguas, con caras en luz y en sombra.
