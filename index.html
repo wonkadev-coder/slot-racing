@@ -864,13 +864,26 @@ function buildScenery(){
   // árboles: en arboledas (según un ruido de baja frecuencia) y lejos del asfalto; siempre igual para cada circuito
   const cell=80,M=560,gw=Math.ceil((bounds.x1-bounds.x0+2*M)/cell),gh=Math.ceil((bounds.y1-bounds.y0+2*M)/cell),occ=new Uint8Array(gw*gh),ox=bounds.x0-M,oy=bounds.y0-M;
   for(let i=0;i<n;i+=12){const gx0=Math.floor((cx[i]-ox)/cell),gy0=Math.floor((cy[i]-oy)/cell),w=inSt[i]?4:2;for(let u=-w;u<=w;u++)for(let v=-w;v<=w;v++){const X=gx0+u,Y=gy0+v;if(X>=0&&Y>=0&&X<gw&&Y<gh)occ[Y*gw+X]=1;}}
+  // gradas en las curvas con público: una por escapatoria (hasta seis), detrás de la valla, si no pisan otro tramo de pista
+  const stands=[];{let i=0;while(i<n&&stands.length<6){if(!specM[i]){i++;continue;}let j=i;while(j<n&&specM[j])j++;const len=j-i,m=(i+(len>>1))%n;
+    if(len>=46){const sg=-side[m],o=sg*(K0+19+RO+GW+34),x=cx[m]+nx[m]*o,y=cy[m]+ny[m]*o,ph=Math.atan2(ny[m]*sg,nx[m]*sg),L=Math.max(90,Math.min(220,len*1.1)),D=44,mx=x+Math.cos(ph)*D/2,my=y+Math.sin(ph)*D/2;let ok=true;
+      for(let k=0;k<n&&ok;k+=5){const dd=Math.min(Math.abs(k-m),n-Math.abs(k-m));if(dd>len/2+60&&Math.hypot(cx[k]-mx,cy[k]-my)<L/2+hw+38)ok=false;}
+      if(ok)stands.push({x,y,th:ph-Math.PI/2,L,D,mx,my});}i=j;}}
+  // árboles: en arboledas (según un ruido de baja frecuencia). Cada punto guarda cuánto hay que separarse del asfalto: tras el guardarraíl,
+  // o tras la valla y el público donde hay escapatoria, y lejos de la recta de meta y de las gradas. Siempre igual para cada circuito.
+  const smpT=[];for(let i=0;i<n;i+=5)smpT.push([cx[i],cy[i],nx[i],ny[i],grav[i]?-side[i]:0,inSt[i]]);
+  const clear=(x,y,rad)=>{for(const q of smpT){const dx=x-q[0],dy=y-q[1],d2=dx*dx+dy*dy;if(d2>160000)continue;const need=q[5]?340:(q[4]&&(dx*q[2]+dy*q[3])*q[4]>0?236:72)+rad;if(d2<need*need)return false;}
+    for(const t of stands)if(Math.hypot(x-t.mx,y-t.my)<t.L/2+34+rad)return false;return true;};
   const r=rng(1234+opt.track*77),trees=[],want=Math.round(gw*gh*cell*cell/5200*TH.td);
-  for(let i=0;i<want;i++){const x=ox+r()*gw*cell,y=oy+r()*gh*cell,d=Math.max(0,0.56-macroAt(x*1.7+300,y*1.7))*5,big=r()<0.72;
-    if(r()<d*d&&!occ[Math.floor((y-oy)/cell)*gw+Math.floor((x-ox)/cell)]&&!(inField(x,y)&&r()>0.07))trees.push([x,y,big?70+r()*60:26+r()*20,TH.tt[(r()*TH.tt.length)|0]]);}
+  for(let i=0;i<want;i++){const x=ox+r()*gw*cell,y=oy+r()*gh*cell,d=Math.max(0,0.56-macroAt(x*1.7+300,y*1.7))*5,big=r()<0.72,sz=big?70+r()*60:26+r()*20,tp=TH.tt[(r()*TH.tt.length)|0];
+    if(r()<d*d&&clear(x,y,sz*0.42)&&!(inField(x,y)&&r()>0.07))trees.push([x,y,sz,tp]);}
+  // y arboledas junto al trazado, que es lo que se ve desde el coche
+  for(let i=0;i<n;i+=8)for(const sg of [-1,1]){if(r()>0.62*Math.min(1.25,TH.td+0.15))continue;if(macroAt(cx[i]*2.3+900,cy[i]*2.3)<0.44)continue;
+    const sz=r()<0.8?62+r()*56:28+r()*20,o=sg*(74+sz*0.42+r()*130),x=cx[i]+nx[i]*o+(r()-0.5)*34,y=cy[i]+ny[i]*o+(r()-0.5)*34;if(clear(x,y,sz*0.42))trees.push([x,y,sz,TH.tt[(r()*TH.tt.length)|0]]);}
   trees.sort((p,q)=>(p[0]+p[1])-(q[0]+q[1]));
   // puestos de comisarios al principio de cada escapatoria
   const posts=[];for(let i=0;i<n;i++)if(grav[i]&&!grav[(i-1+n)%n]){const j=(i+34)%n,o=-side[j]*(K0+10+RO+GW+13);posts.push([cx[j]+nx[j]*o,cy[j]+ny[j]*o,Math.atan2(ny[j],nx[j])]);}
-  scn={kerb,grav,side,bz,edges,trees,st,posts,ro:outer(K0+10+RO/2),gv:outer(K0+10+RO+GW/2),tw:outer(K0+12+RO+GW),zl:[off(-(hw-3.5)),off(hw-3.5)],zs:Array.from({length:n},(_,i)=>i).filter(i=>center.zone[i]&&!center.zone[(i-1+n)%n]),ze:Array.from({length:n},(_,i)=>i).filter(i=>center.zone[i]&&!center.zone[(i+1)%n]),fence:outer(K0+19+RO+GW),sp:outer(K0+19+RO+GW+20),specM,marks,fields};skids=[];smoke=[];
+  scn={kerb,grav,side,bz,edges,trees,stands,st,posts,ro:outer(K0+10+RO/2),gv:outer(K0+10+RO+GW/2),tw:outer(K0+12+RO+GW),zl:[off(-(hw-3.5)),off(hw-3.5)],zs:Array.from({length:n},(_,i)=>i).filter(i=>center.zone[i]&&!center.zone[(i-1+n)%n]),ze:Array.from({length:n},(_,i)=>i).filter(i=>center.zone[i]&&!center.zone[(i+1)%n]),fence:outer(K0+19+RO+GW),sp:outer(K0+19+RO+GW+20),specM,marks,fields};skids=[];smoke=[];
   if(st)buildStraight();
 }
 // recta de meta completa (tribuna, aparcamiento, boxes, paddock, parrilla) pintada una sola vez en una imagen
@@ -933,6 +946,9 @@ function drawTrack(c,V){
     maskPath(c,runs,E.bar[0],E.bar[1],E.mask);c.strokeStyle='#8e949b';c.lineWidth=2.4;c.stroke();c.strokeStyle='#d5d9de';c.lineWidth=1;c.stroke();}
   // público en los taludes de algunas curvas
   maskPath(c,runs,S.sp[0],S.sp[1],S.specM,sd);c.strokeStyle=PAT.people;c.lineWidth=26;c.stroke();
+  for(const t of S.stands){if(Math.hypot(t.mx-V.x,t.my-V.y)>V.R+t.L)continue;c.save();c.translate(t.x,t.y);c.rotate(t.th);const co=Math.cos(t.th),si=Math.sin(t.th),sx=(co*SUNX+si*SUNY)*10,sy=(-si*SUNX+co*SUNY)*10;
+    c.fillStyle='rgba(0,0,0,.3)';c.fillRect(-t.L/2+sx,sy,t.L,t.D);c.fillStyle='#8f949b';c.fillRect(-t.L/2-2,-3,t.L+4,t.D+5);c.fillStyle=PAT.crowd;c.fillRect(-t.L/2,0,t.L,t.D-4);
+    c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=0.8;c.beginPath();for(let y=4;y<t.D-4;y+=4.4){c.moveTo(-t.L/2,y);c.lineTo(t.L/2,y);}c.stroke();c.fillStyle='#b8bcc2';for(let x=-t.L/2+38;x<t.L/2-20;x+=52)c.fillRect(x,0,3.5,t.D-4);c.fillStyle=TH.ac;c.fillRect(-t.L/2-2,-3,t.L+4,2.2);c.restore();}
   // escapatorias: asfalto claro, puzolana, valla y barrera de neumáticos con su sombra
   maskPath(c,runs,S.gv[0],S.gv[1],S.grav,sd);c.strokeStyle=PAT.grav;c.lineWidth=GW;c.stroke();
   c.lineCap='butt';maskPath(c,runs,S.ro[0],S.ro[1],S.grav,sd);c.strokeStyle=PAT.runoff;c.lineWidth=RO+2;c.stroke();if(TH.rs){c.setLineDash([10,16]);c.strokeStyle=TH.rs;c.globalAlpha=0.85;c.lineWidth=RO-2;c.stroke();c.setLineDash([]);c.globalAlpha=1;}c.lineCap='round';
@@ -1033,6 +1049,13 @@ function drawOver(c,V){
     const on=phase==='lights'?Math.min(5,Math.floor(lightsT/0.68)):0,my=(p1[1]+p2[1])/2,st=8*(1+22*PK);
     for(let i=0;i<5;i++){const y=my+(i-2)*st;if(i<on){c.fillStyle='rgba(255,50,30,.35)';c.beginPath();c.arc(mx,y,5,0,7);c.fill();}c.fillStyle=i<on?'#ff3a24':'#3a1410';c.beginPath();c.arc(mx,y,2.5,0,7);c.fill();}
     c.restore();}
+  for(const t of scn.stands){if(Math.hypot(t.mx-V.x,t.my-V.y)>V.R+t.L)continue;const im=DCO['grada-top'];
+    if(!t.roof||(im&&!t.tx)){const k=document.createElement('canvas');k.width=Math.ceil(t.L*2);k.height=52;const q=k.getContext('2d');q.scale(2,2);if(im){tileImg(q,im,0,0,t.L,26);t.tx=1;}else{const g=q.createLinearGradient(0,0,0,26);g.addColorStop(0,'#bcc2ca');g.addColorStop(1,'#f4f5f7');q.fillStyle=g;q.fillRect(0,0,t.L,26);}q.fillStyle=TH.ac;q.fillRect(0,0,t.L,2);t.roof=k;}
+    c.save();c.translate(t.x,t.y);c.rotate(t.th);const co=Math.cos(t.th),si=Math.sin(t.th),dx=V.x-t.x,dy=V.y-t.y,vx=dx*co+dy*si,vy=-dx*si+dy*co,z=26,pj=(x,y)=>[vx+(x-vx)*(1+z*PK),vy+(y-vy)*(1+z*PK)];
+    const B={x:-t.L/2,y:t.D-28,w:t.L,h:26},A=[[B.x,B.y],[B.x+B.w,B.y],[B.x+B.w,B.y+B.h],[B.x,B.y+B.h]],F=A.map(p=>pj(p[0],p[1]));
+    c.strokeStyle='#59616b';c.lineWidth=1.6;c.beginPath();for(let x=B.x+4;x<=B.x+B.w;x+=52){const q=pj(x,B.y);c.moveTo(x,B.y);c.lineTo(q[0],q[1]);}c.stroke();
+    for(const e of [1,2,3]){const a=A[e],b=A[(e+1)%4],a2=F[e],b2=F[(e+1)%4];c.fillStyle=e===2?'#9aa0a8':'#b4b9c0';c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(b2[0],b2[1]);c.lineTo(a2[0],a2[1]);c.closePath();c.fill();}
+    c.drawImage(t.roof,F[0][0],F[0][1],F[1][0]-F[0][0],F[3][1]-F[0][1]);c.restore();}
   const r=V.R+120,vis=[];for(const t of scn.trees)if(Math.abs(t[0]-V.x)<r&&Math.abs(t[1]-V.y)<r)vis.push(t);
   for(const t of vis){const s=t[2],h=s*0.3;c.drawImage(blobImg,t[0]+SUNX*h-s*0.62,t[1]+SUNY*h-s*0.62,s*1.24,s*1.24);}
   c.strokeStyle='#3a2b1d';c.lineWidth=3.2;c.lineCap='round';c.beginPath();for(const t of vis){const k=t[2]*0.5*PK;c.moveTo(t[0],t[1]);c.lineTo(t[0]+(t[0]-V.x)*k,t[1]+(t[1]-V.y)*k);}c.stroke();c.lineCap='butt';
@@ -1256,7 +1279,7 @@ function trackSvg(i){const T=TRACKS[i],Q=T.pts,N=Q.length,P=[];for(let a=0;a<N;a
 const estLap=()=>center.len/(VMAX*0.86);
 // ---- Inicio y ajustes
 function renderHome(){$('hVer').textContent='Versión '+VER;{const C=$('cover');if(!C.firstChild)C.innerHTML=trackSvg(18)+[['f1-0',58,46],['f1-3',30,62],['gt-1',4,76]].map(([f,x,y])=>'<i style="left:'+x+'%;top:calc('+y+'% - 150px);background-image:url(cars/'+f+'.png)"></i>').join('');}$('hCar').textContent=SV?'Continuar partida':'Trayectoria';{const b=$('hNew');b.style.display=SV?'':'none';b.firstChild.textContent='Nueva partida';ACT.newgame.sure=0;}$('hCarS').textContent=SV&&SV.pre&&SV.pre.start?'Continuar · tests con los equipos':SV?'Continuar · '+CATS[SV.cat].name+' · carrera '+Math.min(SV.race+1,NR)+' de '+NR:'Empieza en el karting y llega a lo más alto';}
-const VER="91";
+const VER="92";
 const SETS=[['lang','Idioma',['Español','English']],['lvl','Dificultad',['Fácil','Medio','Difícil']],['dist','Distancia de carrera',['3 v.','5 v.','25 %','50 %','100 %']],['ctrl','Control',['1 dedo','Gas + freno']],['cam','Cámara',['Girada','Fija','Completa']],['aid','Marca de frenada',['No','Sí']],['snd','Sonido',['No','Sí']]];let setFrom='Home';
 function renderSet(){let h='<div class="top"><h2>Ajustes</h2><button class="lnk" data-a="go" data-v="'+setFrom+'">‹ Volver</button></div>';
   const one=([k,n,o])=>'<div class="pn" style="padding-block:calc(3px + 8px*var(--d,0))!important"><div class="eb" style="margin-bottom:3px">'+n+'</div><div class="ch">'+o.map((t,i)=>'<button data-a="set" data-k="'+k+'" data-v="'+i+'"'+((k==='snd'?+!muted:opt[k])===i?' class="on"':'')+(o.length>3?' style="padding-inline:2px"':'')+'>'+t+'</button>').join('')+'</div></div>';
