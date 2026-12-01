@@ -126,3 +126,7 @@ En Ajustes (y en el modo libre) se elige 3 vueltas, 5 vueltas o el 25, 50 o 100 
 ## Decorado a partir de modelos 3D
 
 `img/dec/` trae el decorado renderizado de modelos con textura (`herramientas/render-decorado`: `prender.html`, `prun.js` para vistas previas y `prun2.js` para las imágenes definitivas): cinco copas de árbol vistas desde arriba, la cubierta y la fachada del edificio de boxes, la cubierta y el frente de la tribuna y una pila de neumáticos. El juego las carga en `DCO`; mientras llegan, o si faltan, usa el dibujo de antes. Los modelos originales no están en el repositorio (pesan más de 1 GB).
+
+## Coches con textura real
+
+Los atlas de `cars/` son ahora `.webp` de 1536 × 1152 (celdas de 192 px) y salen de los modelos con textura (`herramientas/render-coches/mrender-textura.html`, `mrun-textura.js`): donde la textura es carrocería blanca manda la decoración del equipo con el sombreado de la textura; donde no (carbono, suspensión, ruedas, cristales, motor), se ve la textura. El safety car (`img/sc0.png`, `img/sc1.png`) sale igual, con las franjas y la barra de luces por píxel (`herramientas/render-modelos/vrender-textura.html`).
