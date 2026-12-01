@@ -137,7 +137,7 @@ Los atlas de `cars/` son ahora `.webp` de 1536 × 1152 (celdas de 192 px) y sale
 
 ## Prueba «trazada ideal» (versión 95)
 
-Con las guías desactivadas (Ajustes › Guías: No), en **Circuit del Vallès** y **Circuit des Ardennes** el coche ya no va paralelo al centro de la pista: sigue solo la trazada (se abre antes de la curva, toca el vértice y sale abierto). El resto de circuitos sigue como en la versión 94.
+Con las guías desactivadas (Ajustes › Guías: No), en **Circuit del Vallès**, **Circuit des Ardennes** y, desde la versión 96, el **Kartódromo La Hoya** (lista `RLN`, por nombre) el coche ya no va paralelo al centro de la pista: sigue solo la trazada (se abre antes de la curva, toca el vértice y sale abierto). El resto de circuitos sigue como en la versión 94.
 
 - `RLT` es la lista de circuitos de prueba y `buildRL()` calcula la línea de mínima curvatura dentro de ±14 u del eje. Las dos líneas de ataque van siempre a 17 u de ella, una a cada lado.
 - Deslizar el dedo saca el coche de la trazada para atacar o defender. Fuera de ella hay un 4,5 % menos de agarre (asfalto sucio) y el coche vuelve solo en cuanto cabe.
