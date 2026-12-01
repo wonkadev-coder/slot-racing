@@ -150,3 +150,7 @@ Con las guías desactivadas (Ajustes › Guías: No), en **Circuit del Vallès**
 - Curvatura, avance y orientación se mezclan entre líneas según la posición real del coche (`rlMix`, `rlVal`): sin saltos al cambiar de línea.
 - El morro sigue la línea por la que va el coche y el ángulo se interpola entre puntos de la pista (también con guías): el salto de giro medio entre fotogramas baja de 0,23° a 0,03°.
 - La vuelta automática del jugador a la trazada espera 2,2 s en vez de 1,3.
+
+### Versión 98: rendimiento en circuitos de karts
+
+Los kartódromos son tan compactos que en pantalla cabe mucha más pista: se dibujaban entre 13.000 y 24.000 tramos de línea por fotograma, frente a unos 3.600 en un circuito grande. `runPath` y `maskPath` pintan ahora un punto de cada cuatro (`PST`, cada 8 u en vez de cada 2), sin diferencia visible. En la prueba con la CPU frenada ×4 se pasa de unos 4 a unos 9 fotogramas por segundo en todos los circuitos.

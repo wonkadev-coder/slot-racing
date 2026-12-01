@@ -396,7 +396,7 @@ function buildTrack(){
   for(let it=0;it<T.sm;it++){const ax=new Float64Array(n),ay=new Float64Array(n);for(let i=0;i<n;i++){let sx=0,sy=0;for(let d=-8;d<=8;d++){sx+=cx[(i+d+n)%n];sy+=cy[(i+d+n)%n];}ax[i]=sx/17;ay[i]=sy/17;}cx.set(ax);cy.set(ay);}
   const nx=new Float64Array(n),ny=new Float64Array(n);
   for(let i=0;i<n;i++){const dx=cx[(i+1)%n]-cx[(i-1+n)%n],dy=cy[(i+1)%n]-cy[(i-1+n)%n],l=Math.hypot(dx,dy);nx[i]=-dy/l;ny[i]=dx/l;}
-  center={cx,cy,nx,ny,n,len:total};Object.assign(center,makeLane(0));lanes=LAT.map(makeLane);buildRL();
+  center={cx,cy,nx,ny,n,len:total};Object.assign(center,makeLane(0));lanes=LAT.map(makeLane);buildRL();if(NL===3){const e=document.querySelector('#lg [data-l="1"] b');if(e)e.textContent=RL?'TRAZADA':'CENTRO';}
   // zonas de cambio de carril: rectas de más de 260 u
   const zone=new Uint8Array(n);let run=0;
   for(let i=0;i<2*n;i++){const j=i%n;if(Math.abs(center.k[j])<1/1500)run++;else{if(run*2>=260)for(let q=1;q<=run&&q<=n;q++)zone[(i-q+2*n)%n]=1;run=0;}}
@@ -766,13 +766,15 @@ function viewInfo(){
     if(Math.hypot(cx[m]-x,cy[m]-y)<r){if(cur)cur[1]=a+CH;else runs.push(cur=[a,a+CH]);}else cur=null;}
   return {x,y,R,runs};
 }
+const PST=4;
 function runPath(c,runs,xs,ys,n){c.beginPath();
-  if(runs.length===1&&runs[0][0]===0&&runs[0][1]>=n){c.moveTo(xs[0],ys[0]);for(let i=1;i<n;i++)c.lineTo(xs[i],ys[i]);c.closePath();return;}
-  for(const [a,b] of runs){c.moveTo(xs[a],ys[a]);for(let i=a+1;i<=b+1;i++)c.lineTo(xs[i%n],ys[i%n]);}}
+  if(runs.length===1&&runs[0][0]===0&&runs[0][1]>=n){c.moveTo(xs[0],ys[0]);for(let i=PST;i<n;i+=PST)c.lineTo(xs[i],ys[i]);c.closePath();return;}
+  for(const [a,b] of runs){const a0=a-(a%PST);c.moveTo(xs[a0],ys[a0]);let i=a0+PST;for(;i<=b+1;i+=PST)c.lineTo(xs[i%n],ys[i%n]);c.lineTo(xs[i%n],ys[i%n]);}}
 // como runPath, pero solo donde la máscara vale 1 (y cortando donde cambia el lado exterior)
 function maskPath(c,runs,xs,ys,mask,sd){const n=center.n;c.beginPath();
-  for(const [a,b] of runs){let on=false;for(let i=a;i<=b+1;i++){const j=i%n;
-    if(mask[j]&&!(on&&sd&&sd[j]!==sd[(j-1+n)%n])){if(on)c.lineTo(xs[j],ys[j]);else{c.moveTo(xs[j],ys[j]);on=true;}}else on=false;}}}
+  for(const [a,b] of runs){let on=false,pd=-1;for(let i=a;i<=b+1;i++){const j=i%n;
+    if(mask[j]&&!(on&&sd&&sd[j]!==sd[(j-1+n)%n])){if(on){if(i%PST===0){c.lineTo(xs[j],ys[j]);pd=-1;}else pd=j;}else{c.moveTo(xs[j],ys[j]);on=true;pd=-1;}}else{if(on&&pd>=0)c.lineTo(xs[pd],ys[pd]);on=false;pd=-1;}}
+    if(on&&pd>=0)c.lineTo(xs[pd],ys[pd]);}}
 // ---------- Texturas ----------
 function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 // ruido fractal que encaja consigo mismo en los bordes, para texturas naturales sin costuras
@@ -1309,7 +1311,7 @@ function trackSvg(i){const T=TRACKS[i],Q=T.pts,N=Q.length,P=[];for(let a=0;a<N;a
 const estLap=()=>center.len/(VMAX*0.86);
 // ---- Inicio y ajustes
 function renderHome(){$('hVer').textContent='Versión '+VER;{const C=$('cover');if(!C.firstChild)C.innerHTML=trackSvg(18)+[['f1-0',58,46],['f1-3',30,62],['gt-1',4,76]].map(([f,x,y])=>'<i style="left:'+x+'%;top:calc('+y+'% - 150px);background-image:url(cars/'+f+'.webp)"></i>').join('');}$('hCar').textContent=SV?'Continuar partida':'Trayectoria';{const b=$('hNew');b.style.display=SV?'':'none';b.firstChild.textContent='Nueva partida';ACT.newgame.sure=0;}$('hCarS').textContent=SV&&SV.pre&&SV.pre.start?'Continuar · tests con los equipos':SV?'Continuar · '+CATS[SV.cat].name+' · carrera '+Math.min(SV.race+1,NR)+' de '+NR:'Empieza en el karting y llega a lo más alto';}
-const VER="97";
+const VER="98";
 const SETS=[['lang','Idioma',['Español','English']],['lvl','Dificultad',['Fácil','Medio','Difícil']],['dist','Distancia de carrera',['3 v.','5 v.','25 %','50 %','100 %']],['ctrl','Control',['1 dedo','Gas + freno']],['cam','Cámara',['Girada','Fija','Completa']],['aid','Frenada',['No','Sí']],['snd','Sonido',['No','Sí']],['rails','Guías',['No','Sí']]];let setFrom='Home';
 function renderSet(){let h='<div class="top"><h2>Ajustes</h2><button class="lnk" data-a="go" data-v="'+setFrom+'">‹ Volver</button></div>';
   const one=([k,n,o])=>'<div class="pn" style="padding-block:calc(3px + 8px*var(--d,0))!important"><div class="eb" style="margin-bottom:3px">'+n+'</div><div class="ch">'+o.map((t,i)=>'<button data-a="set" data-k="'+k+'" data-v="'+i+'"'+((k==='snd'?+!muted:opt[k])===i?' class="on"':'')+(o.length>3?' style="padding-inline:2px"':'')+'>'+t+'</button>').join('')+'</div></div>';
