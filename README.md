@@ -160,3 +160,7 @@ Los kartódromos son tan compactos que en pantalla cabe mucha más pista: se dib
 La prueba de trazada ideal se desactiva (las listas `RLT` y `RLN` quedan vacías, `RL` es siempre `null` y su código queda dormido por si se retoma). La conducción vuelve a ser la de la prueba «sin guías» en todos los circuitos.
 
 La trazada se sigue calculando, sin guías y en todos los circuitos, solo para pintar la marca de goma sobre el asfalto (`RUB`): es decoración y no cambia cómo se conduce. Se resuelve con un punto de cada cuatro para que la carga de la pista apenas se alargue. Se mantienen las mejoras de fluidez de las versiones 97 y 98.
+
+### Versión 100: sentido de giro de los circuitos
+
+Revisado el sentido de los 37 circuitos frente al real. Estaban al revés el **Kartódromo La Hoya** y el **Karting Guadalteba** (se rodaban en antihorario y el trazado real es horario): se ha invertido el orden de sus puntos manteniendo la línea de meta. El resto coincide con su sentido habitual; los antihorarios correctos son Circuito de Levante, Autódromo Paulista, Autodromo del Santerno, Blue Mountain Circuit, Monterey Hills, Florida Speedway, Hoosier Speedway (óvalo) y Karting La Sarthe. Karting Les Alzines es de diseño propio.
