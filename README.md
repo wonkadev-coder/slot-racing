@@ -154,3 +154,9 @@ Con las guías desactivadas (Ajustes › Guías: No), en **Circuit del Vallès**
 ### Versión 98: rendimiento en circuitos de karts
 
 Los kartódromos son tan compactos que en pantalla cabe mucha más pista: se dibujaban entre 13.000 y 24.000 tramos de línea por fotograma, frente a unos 3.600 en un circuito grande. `runPath` y `maskPath` pintan ahora un punto de cada cuatro (`PST`, cada 8 u en vez de cada 2), sin diferencia visible. En la prueba con la CPU frenada ×4 se pasa de unos 4 a unos 9 fotogramas por segundo en todos los circuitos.
+
+### Versión 99: se retira la conducción por trazada; queda la marca de goma
+
+La prueba de trazada ideal se desactiva (las listas `RLT` y `RLN` quedan vacías, `RL` es siempre `null` y su código queda dormido por si se retoma). La conducción vuelve a ser la de la prueba «sin guías» en todos los circuitos.
+
+La trazada se sigue calculando, sin guías y en todos los circuitos, solo para pintar la marca de goma sobre el asfalto (`RUB`): es decoración y no cambia cómo se conduce. Se resuelve con un punto de cada cuatro para que la carga de la pista apenas se alargue. Se mantienen las mejoras de fluidez de las versiones 97 y 98.

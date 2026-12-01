@@ -365,17 +365,20 @@ let center,lanes;
 // Trazada ideal. En los circuitos de RLT y sin guías, los tres «carriles» dejan de ir paralelos al centro: el del medio es la trazada
 // (se abre antes de la curva, toca el vértice y sale abierta) y los otros dos, las líneas de ataque a cada lado, a 17 u de ella mientras quepan.
 // RL.lat[l][i]: desplazamiento lateral de cada línea; RL.k: su curvatura real; RL.rat: lo que avanza por cada unidad de eje (más corta por dentro).
-const RLT=[1,18],RLN=['Kartódromo La Hoya'];let RL=null;
-function buildRL(){RL=null;if(opt.rails||NL!==3||!(RLT.includes(opt.track)||RLN.includes(TRACKS[opt.track].name)))return;const {cx,cy,nx,ny,n}=center,W=14,E=31,lat=new Float64Array(n);
+const RLT=[],RLN=[];let RL=null,RUB=null;
+function buildRL(){RL=null;RUB=null;if(opt.rails)return;const {cx,cy,nx,ny,n}=center,W=Math.max(6,TRACK_W/2-23),E=W+17,lat=new Float64Array(n);
   // mínima curvatura: cada punto se mueve a lo ancho hacia donde menos se dobla la línea con sus cuatro vecinos, de lejos a cerca, sin salirse del ancho útil
   // (cada término se pondera con la distancia real entre puntos: si no, la línea más corta —pegada al interior— parece siempre la mejor)
-  const X=new Float64Array(n),Y=new Float64Array(n);for(let i=0;i<n;i++){X[i]=cx[i];Y[i]=cy[i];}
-  for(const d of [80,40,20,10,5])for(let it=0;it<120;it++)for(let i=0;i<n;i++){const a=(i-d+n)%n,b=(i+d)%n,a2=(i-2*d+2*n)%n,b2=(i+2*d)%n;
+  // Se resuelve con un punto de cada cuatro y luego se interpola: cuatro veces menos trabajo al cargar la pista.
+  const Q=4,m=Math.floor(n/Q),X=new Float64Array(m),Y=new Float64Array(m),lt=new Float64Array(m);for(let i=0;i<m;i++){X[i]=cx[i*Q];Y[i]=cy[i*Q];}
+  for(const d of [20,10,5,2,1])for(let it=0;it<70;it++)for(let i=0;i<m;i++){const a=(i-d+m)%m,b=(i+d)%m,a2=(i-2*d+2*m)%m,b2=(i+2*d)%m,I=i*Q;
       const ha=Math.hypot(X[a]-X[a2],Y[a]-Y[a2]),h1=Math.hypot(X[i]-X[a],Y[i]-Y[a]),h2=Math.hypot(X[b]-X[i],Y[b]-Y[i]),hb=Math.hypot(X[b2]-X[b],Y[b2]-Y[b]);
       const wa=1/Math.pow((ha+h1)/2+1e-6,3),w0=4/Math.pow((h1+h2)/2+1e-6,3),wb=1/Math.pow((h2+hb)/2+1e-6,3),W3=wa+w0+wb;
       const mx=(wa*(2*X[a]-X[a2])+w0*(X[a]+X[b])/2+wb*(2*X[b]-X[b2]))/W3,my=(wa*(2*Y[a]-Y[a2])+w0*(Y[a]+Y[b])/2+wb*(2*Y[b]-Y[b2]))/W3;
-      const t=(mx-cx[i])*nx[i]+(my-cy[i])*ny[i],v=lat[i]+(t-lat[i])*0.5,l=v<-W?-W:v>W?W:v;lat[i]=l;X[i]=cx[i]+nx[i]*l;Y[i]=cy[i]+ny[i]*l;}
+      const t=(mx-cx[I])*nx[I]+(my-cy[I])*ny[I],v=lt[i]+(t-lt[i])*0.5,l=v<-W?-W:v>W?W:v;lt[i]=l;X[i]=cx[I]+nx[I]*l;Y[i]=cy[I]+ny[I]*l;}
+  for(let i=0;i<n;i++){const q=Math.min(m-1,Math.floor(i/Q)),f=Math.min(1,(i-q*Q)/(q===m-1?n-q*Q:Q));lat[i]=lt[q]+(lt[(q+1)%m]-lt[q])*f;}
   const sm=(a,w,q)=>{for(let p=0;p<q;p++){const b=new Float64Array(n);for(let i=0;i<n;i++){let t=0;for(let d=-w;d<=w;d++)t+=a[(i+d+n)%n];b[i]=t/(2*w+1);}a.set(b);}return a;};sm(lat,5,2);
+  if(!(NL===3&&(RLT.includes(opt.track)||RLN.includes(TRACKS[opt.track].name)))){RUB={x:Float64Array.from(lat,(v,i)=>cx[i]+nx[i]*v),y:Float64Array.from(lat,(v,i)=>cy[i]+ny[i]*v)};return;}
   const side=o=>sm(Float64Array.from(lat,v=>Math.max(-E,Math.min(E,v+o))),4,1),L=[side(-17),lat,side(17)];
   const geo=a=>{const x=new Float64Array(n),y=new Float64Array(n);for(let i=0;i<n;i++){x[i]=cx[i]+nx[i]*a[i];y[i]=cy[i]+ny[i]*a[i];}const stp=new Float64Array(n),ang=new Float64Array(n);
     for(let i=0;i<n;i++){const j=(i+1)%n;stp[i]=Math.hypot(x[j]-x[i],y[j]-y[i]);ang[i]=Math.atan2(y[j]-y[i],x[j]-x[i]);}let k=new Float64Array(n);for(let i=0;i<n;i++){const q=(i-1+n)%n;k[i]=wrapA(ang[i]-ang[q])/((stp[i]+stp[q])/2);}
@@ -1014,7 +1017,8 @@ function drawTrack(c,V){
   c.lineCap='round';for(const m of S.marks){if(Math.abs(cx[m.i0]-V.x)>V.R+120||Math.abs(cy[m.i0]-V.y)>V.R+120)continue;c.beginPath();
     for(const o of [m.o-5.5,m.o+5.5])for(let k=0;k<=m.l;k+=2){const i=(m.i0+k)%n,x=cx[i]+nx[i]*o,y=cy[i]+ny[i]*o;k?c.lineTo(x,y):c.moveTo(x,y);}c.strokeStyle=`rgba(6,6,6,${m.a})`;c.lineWidth=m.w;c.stroke();}c.lineCap='butt';
   // goma en la trazada, más marcada en las frenadas, y carriles metálicos
-  for(const L of lanes){if(RL&&!L.rl)continue;runPath(c,runs,L.x,L.y,n);c.strokeStyle=RL?'rgba(0,0,0,.13)':'rgba(0,0,0,.1)';c.lineWidth=RL?30:22;c.stroke();c.strokeStyle=RL?'rgba(0,0,0,.17)':'rgba(0,0,0,.14)';c.lineWidth=RL?17:13;c.stroke();
+  if(RUB){runPath(c,runs,RUB.x,RUB.y,n);c.strokeStyle='rgba(0,0,0,.13)';c.lineWidth=30;c.stroke();c.strokeStyle='rgba(0,0,0,.17)';c.lineWidth=17;c.stroke();maskPath(c,runs,RUB.x,RUB.y,S.bz);c.strokeStyle='rgba(0,0,0,.2)';c.lineWidth=15;c.stroke();}
+  for(const L of lanes){if(RUB||(RL&&!L.rl))continue;runPath(c,runs,L.x,L.y,n);c.strokeStyle=RL?'rgba(0,0,0,.13)':'rgba(0,0,0,.1)';c.lineWidth=RL?30:22;c.stroke();c.strokeStyle=RL?'rgba(0,0,0,.17)':'rgba(0,0,0,.14)';c.lineWidth=RL?17:13;c.stroke();
     maskPath(c,runs,L.x,L.y,S.bz);c.strokeStyle='rgba(0,0,0,.2)';c.lineWidth=15;c.stroke();
     if(opt.rails){runPath(c,runs,L.x,L.y,n);c.strokeStyle='#5d6269';c.lineWidth=6.6;c.stroke();c.strokeStyle='#9da3aa';c.lineWidth=5;c.stroke();c.strokeStyle='#787e85';c.lineWidth=3.6;c.stroke();c.strokeStyle='#060707';c.lineWidth=2.1;c.stroke();}}
   const T=S.st;
@@ -1311,7 +1315,7 @@ function trackSvg(i){const T=TRACKS[i],Q=T.pts,N=Q.length,P=[];for(let a=0;a<N;a
 const estLap=()=>center.len/(VMAX*0.86);
 // ---- Inicio y ajustes
 function renderHome(){$('hVer').textContent='Versión '+VER;{const C=$('cover');if(!C.firstChild)C.innerHTML=trackSvg(18)+[['f1-0',58,46],['f1-3',30,62],['gt-1',4,76]].map(([f,x,y])=>'<i style="left:'+x+'%;top:calc('+y+'% - 150px);background-image:url(cars/'+f+'.webp)"></i>').join('');}$('hCar').textContent=SV?'Continuar partida':'Trayectoria';{const b=$('hNew');b.style.display=SV?'':'none';b.firstChild.textContent='Nueva partida';ACT.newgame.sure=0;}$('hCarS').textContent=SV&&SV.pre&&SV.pre.start?'Continuar · tests con los equipos':SV?'Continuar · '+CATS[SV.cat].name+' · carrera '+Math.min(SV.race+1,NR)+' de '+NR:'Empieza en el karting y llega a lo más alto';}
-const VER="98";
+const VER="99";
 const SETS=[['lang','Idioma',['Español','English']],['lvl','Dificultad',['Fácil','Medio','Difícil']],['dist','Distancia de carrera',['3 v.','5 v.','25 %','50 %','100 %']],['ctrl','Control',['1 dedo','Gas + freno']],['cam','Cámara',['Girada','Fija','Completa']],['aid','Frenada',['No','Sí']],['snd','Sonido',['No','Sí']],['rails','Guías',['No','Sí']]];let setFrom='Home';
 function renderSet(){let h='<div class="top"><h2>Ajustes</h2><button class="lnk" data-a="go" data-v="'+setFrom+'">‹ Volver</button></div>';
   const one=([k,n,o])=>'<div class="pn" style="padding-block:calc(3px + 8px*var(--d,0))!important"><div class="eb" style="margin-bottom:3px">'+n+'</div><div class="ch">'+o.map((t,i)=>'<button data-a="set" data-k="'+k+'" data-v="'+i+'"'+((k==='snd'?+!muted:opt[k])===i?' class="on"':'')+(o.length>3?' style="padding-inline:2px"':'')+'>'+t+'</button>').join('')+'</div></div>';
@@ -2146,7 +2150,7 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
   // si el dispositivo no llega a ~40 fps durante un rato, se baja la resolución de dibujo
   if(phase==='race'){slow=dt>0.026?slow+dt:Math.max(0,slow-dt*2);if(slow>1.5&&dprCap>1){dprCap-=0.5;slow=0;const c0=cam;resize();cam=c0;}}
   for(let i=smoke.length-1;i>=0;i--){const q=smoke[i];q.l-=dt*1.7;q.r+=dt*16;if(q.l<=0)smoke.splice(i,1);}if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}render();hud();audio();requestAnimationFrame(loop);}
-window.__slot={rl:()=>RL,trackNames:()=>TRACKS.map(t=>t.name),clsIds:()=>CLASSES.map(k=>k.id),laneFree,wrapS,ctr:()=>center,placeCar,distInfo:()=>{const f=fullLaps(),sv=[opt.laps,RD],L=[0,1,2,3,4].map(raceLaps),o={name:TRACKS[opt.track].name,full:f,l:L,wear:trackWear().toFixed(2)};RD=4;opt.laps=f;o.life=[0,1,2].map(i=>tyLife(i).toFixed(0));RD=1;opt.laps=5;o.short=[0,1,2].map(i=>tyLife(i).toFixed(1));opt.laps=sv[0];RD=sv[1];return o;},numSvg,goT:(t,c)=>{mode='free';fr.track=t;fr.cls=c;useTrack(t);setClass(c);opt.laps=3;opt.solo=1;opt.car=0;Q=null;goRace();},scn:()=>scn,deslot,hurt,setClass,gq:()=>Q,simLap,makeRival,QS:()=>QS,RQ,hud,retire,scTick,migrate,nSeat,SPT,helmet,OIL,SC,scCall,penal,estLap,len:()=>center.len,VMAX2:()=>VMAX,setup:(t,c,o)=>{if(o)Object.assign(CLASSES[c],o);setClass(c);useTrack(t);},rankOf,strat,pitInfo,WX,retire,TEAMS,tick,input,opt,look,vlimAt,DEC,FLOOR,VMAX,order,get lanes(){return lanes;},get cars(){return cars;},get me(){return me;},get phase(){return phase;},get quali(){return quali;},get mode(){return mode;},DEFW,genWorld,qStart,simLap,makeRival,perfOf,trackProfile,get Q(){return Q;},get SV(){return SV;},set SV(v){SV=v;},ACT,show,get center(){return center;},get cam(){return cam;}};
+window.__slot={rl:()=>RL,rub:()=>RUB,trackNames:()=>TRACKS.map(t=>t.name),clsIds:()=>CLASSES.map(k=>k.id),laneFree,wrapS,ctr:()=>center,placeCar,distInfo:()=>{const f=fullLaps(),sv=[opt.laps,RD],L=[0,1,2,3,4].map(raceLaps),o={name:TRACKS[opt.track].name,full:f,l:L,wear:trackWear().toFixed(2)};RD=4;opt.laps=f;o.life=[0,1,2].map(i=>tyLife(i).toFixed(0));RD=1;opt.laps=5;o.short=[0,1,2].map(i=>tyLife(i).toFixed(1));opt.laps=sv[0];RD=sv[1];return o;},numSvg,goT:(t,c)=>{mode='free';fr.track=t;fr.cls=c;useTrack(t);setClass(c);opt.laps=3;opt.solo=1;opt.car=0;Q=null;goRace();},scn:()=>scn,deslot,hurt,setClass,gq:()=>Q,simLap,makeRival,QS:()=>QS,RQ,hud,retire,scTick,migrate,nSeat,SPT,helmet,OIL,SC,scCall,penal,estLap,len:()=>center.len,VMAX2:()=>VMAX,setup:(t,c,o)=>{if(o)Object.assign(CLASSES[c],o);setClass(c);useTrack(t);},rankOf,strat,pitInfo,WX,retire,TEAMS,tick,input,opt,look,vlimAt,DEC,FLOOR,VMAX,order,get lanes(){return lanes;},get cars(){return cars;},get me(){return me;},get phase(){return phase;},get quali(){return quali;},get mode(){return mode;},DEFW,genWorld,qStart,simLap,makeRival,perfOf,trackProfile,get Q(){return Q;},get SV(){return SV;},set SV(v){SV=v;},ACT,show,get center(){return center;},get cam(){return cam;}};
 requestAnimationFrame(loop);
 })();
 </script>
