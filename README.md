@@ -182,3 +182,9 @@ El ángulo con que el coche se cruza en curva era de rally (unos 14° al límite
 ### Versión 104: vuelve el derrape de antes
 
 Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en curva vuelve a ser el de la 102.
+
+## Versión 105 — Sonido de carrera
+
+- **Ambiente y efectos nuevos**, todos sintetizados (sin archivos): chirrido de neumáticos al ir al límite y al derrapar (más agudo en kart, apagado sobre mojado), viento que crece con la velocidad, lluvia y agua levantada, público en la recta de meta con ovación en la salida y al cruzar la meta, y el motor del rival más cercano.
+- **Semáforo con pitidos** (uno por luz y el largo de la salida), **pistolas de ruedas** al parar y antes de salir de boxes, y chasquido de radio antes de cada mensaje del ingeniero.
+- **Voz del ingeniero (opcional)**: en Ajustes, Sonido pasa a tener tres estados: No / Sí / Voz. Con «Voz» los mensajes de radio se leen en voz alta con la voz del dispositivo, en el idioma del juego.
