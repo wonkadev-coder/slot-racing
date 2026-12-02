@@ -170,3 +170,7 @@ Revisado el sentido de los 37 circuitos frente al real. Estaban al revés el **K
 - **Asfalto**: la textura se genera al doble de resolución (1024 px, 4 px por unidad) con árido visible, paños de reasfaltado de borde difuminado, grietas finas y manchas. La goma de la trazada es un degradado de cinco pasadas en vez de dos bandas, y los bordes de la pista llevan un velo de polvo.
 - **Pianos**: sombra sobre la hierba, relieve en diente de sierra (cada bloque arranca en luz y acaba en sombra), media caña central y goma en el lado que se pisa.
 - **Boxes sin edificio** (kartódromos): detrás de las carpas hay una explanada de hormigón con valla, furgonetas de equipo, remolques, coches y pilas de neumáticos. `P.pad` es el fondo disponible (76, 48, 26 o 0 u) según quepa sin pisar otro tramo de pista; los árboles que caían encima se quitan. Las carpas son a cuatro aguas, con caras en luz y en sombra.
+
+### Versión 102: asfalto que sigue a la pista
+
+Además de la textura, el asfalto lleva detalle alineado con el trazado (`scn.asf`): paños reasfaltados en distinta época (más oscuros o más claros, cada 160-800 u) con su junta transversal, las dos juntas longitudinales de la extendedora, parches de reparación que siguen la curva y, sobre la trazada, las dos rodadas de goma separadas el ancho del coche (`RUB.t`) en lugar de una sola mancha.

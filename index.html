@@ -378,7 +378,7 @@ function buildRL(){RL=null;RUB=null;if(opt.rails)return;const {cx,cy,nx,ny,n}=ce
       const t=(mx-cx[I])*nx[I]+(my-cy[I])*ny[I],v=lt[i]+(t-lt[i])*0.5,l=v<-W?-W:v>W?W:v;lt[i]=l;X[i]=cx[I]+nx[I]*l;Y[i]=cy[I]+ny[I]*l;}
   for(let i=0;i<n;i++){const q=Math.min(m-1,Math.floor(i/Q)),f=Math.min(1,(i-q*Q)/(q===m-1?n-q*Q:Q));lat[i]=lt[q]+(lt[(q+1)%m]-lt[q])*f;}
   const sm=(a,w,q)=>{for(let p=0;p<q;p++){const b=new Float64Array(n);for(let i=0;i<n;i++){let t=0;for(let d=-w;d<=w;d++)t+=a[(i+d+n)%n];b[i]=t/(2*w+1);}a.set(b);}return a;};sm(lat,5,2);
-  if(!(NL===3&&(RLT.includes(opt.track)||RLN.includes(TRACKS[opt.track].name)))){RUB={x:Float64Array.from(lat,(v,i)=>cx[i]+nx[i]*v),y:Float64Array.from(lat,(v,i)=>cy[i]+ny[i]*v)};return;}
+  if(!(NL===3&&(RLT.includes(opt.track)||RLN.includes(TRACKS[opt.track].name)))){RUB={x:Float64Array.from(lat,(v,i)=>cx[i]+nx[i]*v),y:Float64Array.from(lat,(v,i)=>cy[i]+ny[i]*v),t:[-5.6,5.6].map(o=>[Float64Array.from(lat,(v,i)=>cx[i]+nx[i]*(v+o)),Float64Array.from(lat,(v,i)=>cy[i]+ny[i]*(v+o))])};return;}
   const side=o=>sm(Float64Array.from(lat,v=>Math.max(-E,Math.min(E,v+o))),4,1),L=[side(-17),lat,side(17)];
   const geo=a=>{const x=new Float64Array(n),y=new Float64Array(n);for(let i=0;i<n;i++){x[i]=cx[i]+nx[i]*a[i];y[i]=cy[i]+ny[i]*a[i];}const stp=new Float64Array(n),ang=new Float64Array(n);
     for(let i=0;i<n;i++){const j=(i+1)%n;stp[i]=Math.hypot(x[j]-x[i],y[j]-y[i]);ang[i]=Math.atan2(y[j]-y[i],x[j]-x[i]);}let k=new Float64Array(n);for(let i=0;i<n;i++){const q=(i-1+n)%n;k[i]=wrapA(ang[i]-ang[q])/((stp[i]+stp[q])/2);}
@@ -882,6 +882,11 @@ function buildScenery(){
   const edges=[-1,1].map(sg=>({sg,d:off(sg*(hw-7)),a:off(sg*K0),b:off(sg*(K0+10)),m:off(sg*(K0+5)),p:off(sg*(K0+15)),bar:off(sg*(hw+30)),mask:new Uint8Array(n)}));
   // zonas de frenada: goma más oscura en los 170 u anteriores a cada curva
   const bz=new Uint8Array(n);for(let i=0;i<n;i++)if(kerb[i]&&!kerb[(i-1+n)%n])for(let d=1;d<=85;d++)bz[(i-d+n)%n]=1;
+  // asfalto por tramos: cada 160-800 u cambia el paño (más oscuro = más nuevo, más claro = más gastado), con junta; parches de reparación
+  const ar=rng(909+opt.track*13),secD=new Uint8Array(n),secL=new Uint8Array(n),jt=[],pat=[];
+  for(let i=0;i<n;){const len=80+(ar()*320|0),t=ar(),e=Math.min(n,i+len);if(t<0.3)secD.fill(1,i,e);else if(t<0.52)secL.fill(1,i,e);if(i)jt.push(i);i=e;}
+  for(let k=0,m=Math.round(n/230);k<m;k++){const i0=(ar()*n)|0,l=6+(ar()*24|0),w=9+ar()*24,o=(ar()-0.5)*(TRACK_W-w-8);pat.push({i0,l,a:o-w/2,b:o+w/2,d:ar()<0.7});}
+  const asf={secD,secL,jt,pat,seam:[off(-hw/3.1),off(hw/2.7)]};
   // recta de meta
   let a=0,b=0,st=null;while(a>-n/2&&Math.abs(kc[(a-1+n)%n])<1/1400)a--;while(b<n/2&&Math.abs(kc[(b+1)%n])<1/1400)b++;
   const inSt=new Uint8Array(n);
@@ -924,7 +929,7 @@ function buildScenery(){
   trees.sort((p,q)=>(p[0]+p[1])-(q[0]+q[1]));
   // puestos de comisarios al principio de cada escapatoria
   const posts=[];for(let i=0;i<n;i++)if(grav[i]&&!grav[(i-1+n)%n]){const j=(i+34)%n,o=-side[j]*(K0+10+RO+GW+13);posts.push([cx[j]+nx[j]*o,cy[j]+ny[j]*o,Math.atan2(ny[j],nx[j])]);}
-  scn={kerb,grav,side,bz,edges,trees,stands,st,posts,ro:outer(K0+10+RO/2),gv:outer(K0+10+RO+GW/2),tw:outer(K0+12+RO+GW),zl:[off(-(hw-3.5)),off(hw-3.5)],zs:Array.from({length:n},(_,i)=>i).filter(i=>center.zone[i]&&!center.zone[(i-1+n)%n]),ze:Array.from({length:n},(_,i)=>i).filter(i=>center.zone[i]&&!center.zone[(i+1)%n]),fence:outer(K0+19+RO+GW),sp:outer(K0+19+RO+GW+20),specM,marks,fields};skids=[];smoke=[];
+  scn={asf,kerb,grav,side,bz,edges,trees,stands,st,posts,ro:outer(K0+10+RO/2),gv:outer(K0+10+RO+GW/2),tw:outer(K0+12+RO+GW),zl:[off(-(hw-3.5)),off(hw-3.5)],zs:Array.from({length:n},(_,i)=>i).filter(i=>center.zone[i]&&!center.zone[(i-1+n)%n]),ze:Array.from({length:n},(_,i)=>i).filter(i=>center.zone[i]&&!center.zone[(i+1)%n]),fence:outer(K0+19+RO+GW),sp:outer(K0+19+RO+GW+20),specM,marks,fields};skids=[];smoke=[];
   if(st)buildStraight();
 }
 // recta de meta completa (tribuna, aparcamiento, boxes, paddock, parrilla) pintada una sola vez en una imagen
@@ -1007,6 +1012,17 @@ function drawTrack(c,V){
   c.strokeStyle=PAT.asph;c.lineWidth=TRACK_W;c.stroke();
   for(const E of S.zl){runPath(c,runs,E[0],E[1],n);c.strokeStyle='rgba(176,156,116,.15)';c.lineWidth=9;c.stroke();c.strokeStyle='rgba(176,156,116,.1)';c.lineWidth=4;c.stroke();}
   c.strokeStyle='rgba(0,0,0,.2)';c.lineWidth=0.9;c.stroke();
+  {const A=S.asf,vis=i=>Math.abs(cx[i]-V.x)<V.R+90&&Math.abs(cy[i]-V.y)<V.R+90;c.lineCap='butt';
+    maskPath(c,runs,cx,cy,A.secD);c.strokeStyle='rgba(0,0,0,.15)';c.lineWidth=TRACK_W;c.stroke();
+    maskPath(c,runs,cx,cy,A.secL);c.strokeStyle='rgba(236,232,220,.07)';c.lineWidth=TRACK_W;c.stroke();
+    // calles de la extendedora: dos juntas a lo largo, y la calle central un punto más clara
+    runPath(c,runs,cx,cy,n);c.strokeStyle='rgba(255,255,255,.022)';c.lineWidth=TRACK_W*0.34;c.stroke();
+    for(const E of A.seam){runPath(c,runs,E[0],E[1],n);c.strokeStyle='rgba(0,0,0,.16)';c.lineWidth=0.8;c.stroke();}
+    // juntas transversales entre paños
+    c.beginPath();for(const i of A.jt){if(!vis(i))continue;c.moveTo(cx[i]-nx[i]*hw,cy[i]-ny[i]*hw);c.lineTo(cx[i]+nx[i]*hw,cy[i]+ny[i]*hw);}c.strokeStyle='rgba(6,6,8,.4)';c.lineWidth=1;c.stroke();
+    // parches de reparación, alineados con la pista
+    for(const q of A.pat){if(!vis(q.i0))continue;c.beginPath();for(let k=0;k<=q.l;k+=2){const i=(q.i0+k)%n,x=cx[i]+nx[i]*q.a,y=cy[i]+ny[i]*q.a;k?c.lineTo(x,y):c.moveTo(x,y);}
+      for(let k=q.l;k>=0;k-=2){const i=(q.i0+k)%n;c.lineTo(cx[i]+nx[i]*q.b,cy[i]+ny[i]*q.b);}c.closePath();c.fillStyle=q.d?'rgba(0,0,0,.17)':'rgba(240,236,226,.07)';c.fill();c.strokeStyle='rgba(5,5,6,.34)';c.lineWidth=0.7;c.stroke();}}
   // zonas de cambio de carril: asfalto azulado, bordes azules y franjas de entrada y salida (sin líneas de carretera)
   const Z=center.zone;if(opt.rails){maskPath(c,runs,cx,cy,Z);c.strokeStyle='rgba(60,130,255,.24)';c.lineWidth=TRACK_W;c.stroke();
   for(const E of S.zl){maskPath(c,runs,E[0],E[1],Z);c.strokeStyle='#2f7bff';c.lineWidth=5;c.stroke();}}
@@ -1033,7 +1049,7 @@ function drawTrack(c,V){
   c.lineCap='round';for(const m of S.marks){if(Math.abs(cx[m.i0]-V.x)>V.R+120||Math.abs(cy[m.i0]-V.y)>V.R+120)continue;c.beginPath();
     for(const o of [m.o-5.5,m.o+5.5])for(let k=0;k<=m.l;k+=2){const i=(m.i0+k)%n,x=cx[i]+nx[i]*o,y=cy[i]+ny[i]*o;k?c.lineTo(x,y):c.moveTo(x,y);}c.strokeStyle=`rgba(6,6,6,${m.a})`;c.lineWidth=m.w;c.stroke();}c.lineCap='butt';
   // goma en la trazada, más marcada en las frenadas, y carriles metálicos
-  if(RUB){c.lineCap='round';runPath(c,runs,RUB.x,RUB.y,n);for(const [w,al] of [[38,.045],[30,.06],[22,.075],[15,.085],[8,.07]]){c.strokeStyle='rgba(0,0,0,'+al+')';c.lineWidth=w;c.stroke();}maskPath(c,runs,RUB.x,RUB.y,S.bz);for(const [w,al] of [[20,.07],[13,.09],[7,.08]]){c.strokeStyle='rgba(0,0,0,'+al+')';c.lineWidth=w;c.stroke();}c.lineCap='butt';}
+  if(RUB){c.lineCap='round';runPath(c,runs,RUB.x,RUB.y,n);for(const [w,al] of [[40,.04],[31,.055],[23,.065],[16,.06]]){c.strokeStyle='rgba(0,0,0,'+al+')';c.lineWidth=w;c.stroke();}for(const T of RUB.t){runPath(c,runs,T[0],T[1],n);c.strokeStyle='rgba(0,0,0,.075)';c.lineWidth=5;c.stroke();c.strokeStyle='rgba(0,0,0,.085)';c.lineWidth=2.6;c.stroke();}maskPath(c,runs,RUB.x,RUB.y,S.bz);for(const [w,al] of [[20,.07],[13,.09],[7,.08]]){c.strokeStyle='rgba(0,0,0,'+al+')';c.lineWidth=w;c.stroke();}c.lineCap='butt';}
   for(const L of lanes){if(RUB||(RL&&!L.rl))continue;runPath(c,runs,L.x,L.y,n);c.strokeStyle=RL?'rgba(0,0,0,.13)':'rgba(0,0,0,.1)';c.lineWidth=RL?30:22;c.stroke();c.strokeStyle=RL?'rgba(0,0,0,.17)':'rgba(0,0,0,.14)';c.lineWidth=RL?17:13;c.stroke();
     maskPath(c,runs,L.x,L.y,S.bz);c.strokeStyle='rgba(0,0,0,.2)';c.lineWidth=15;c.stroke();
     if(opt.rails){runPath(c,runs,L.x,L.y,n);c.strokeStyle='#5d6269';c.lineWidth=6.6;c.stroke();c.strokeStyle='#9da3aa';c.lineWidth=5;c.stroke();c.strokeStyle='#787e85';c.lineWidth=3.6;c.stroke();c.strokeStyle='#060707';c.lineWidth=2.1;c.stroke();}}
@@ -1355,7 +1371,7 @@ function trackSvg(i){const T=TRACKS[i],Q=T.pts,N=Q.length,P=[];for(let a=0;a<N;a
 const estLap=()=>center.len/(VMAX*0.86);
 // ---- Inicio y ajustes
 function renderHome(){$('hVer').textContent='Versión '+VER;{const C=$('cover');if(!C.firstChild)C.innerHTML=trackSvg(18)+[['f1-0',58,46],['f1-3',30,62],['gt-1',4,76]].map(([f,x,y])=>'<i style="left:'+x+'%;top:calc('+y+'% - 150px);background-image:url(cars/'+f+'.webp)"></i>').join('');}$('hCar').textContent=SV?'Continuar partida':'Trayectoria';{const b=$('hNew');b.style.display=SV?'':'none';b.firstChild.textContent='Nueva partida';ACT.newgame.sure=0;}$('hCarS').textContent=SV&&SV.pre&&SV.pre.start?'Continuar · tests con los equipos':SV?'Continuar · '+CATS[SV.cat].name+' · carrera '+Math.min(SV.race+1,NR)+' de '+NR:'Empieza en el karting y llega a lo más alto';}
-const VER="101";
+const VER="102";
 const SETS=[['lang','Idioma',['Español','English']],['lvl','Dificultad',['Fácil','Medio','Difícil']],['dist','Distancia de carrera',['3 v.','5 v.','25 %','50 %','100 %']],['ctrl','Control',['1 dedo','Gas + freno']],['cam','Cámara',['Girada','Fija','Completa']],['aid','Frenada',['No','Sí']],['snd','Sonido',['No','Sí']],['rails','Guías',['No','Sí']]];let setFrom='Home';
 function renderSet(){let h='<div class="top"><h2>Ajustes</h2><button class="lnk" data-a="go" data-v="'+setFrom+'">‹ Volver</button></div>';
   const one=([k,n,o])=>'<div class="pn" style="padding-block:calc(3px + 8px*var(--d,0))!important"><div class="eb" style="margin-bottom:3px">'+n+'</div><div class="ch">'+o.map((t,i)=>'<button data-a="set" data-k="'+k+'" data-v="'+i+'"'+((k==='snd'?+!muted:opt[k])===i?' class="on"':'')+(o.length>3?' style="padding-inline:2px"':'')+'>'+t+'</button>').join('')+'</div></div>';
