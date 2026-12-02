@@ -240,3 +240,7 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - **Casco con su diseño real, visto desde arriba.** Antes era un círculo de dos colores; ahora se pinta el dibujo completo elegido en el editor (patrón, franjas y visera con su reflejo), con brillo y sombra para que tenga volumen.
 - **Los rivales de karting también llevan casco propio**: colores de su equipo y un dibujo y una visera distintos para cada piloto (salen de su nombre, siempre los mismos).
 - **Más grandes que a escala**: el casco y la placa amarilla del kart crecen alrededor de un 35 % para que se lean en pantallas de móvil.
+
+## Versión 115 — Casco de los rivales en todas las categorías
+
+- Los rivales llevan ahora su casco con diseño propio (colores del equipo, dibujo y visera por piloto) también fuera del karting, en todos los coches de cabina abierta. Los GT, al ser cerrados, no lo muestran.
