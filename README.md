@@ -195,3 +195,10 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - **Situaciones**: lluvia inminente según el radar (con probabilidad, y a veces es una **falsa alarma**), pista que se seca, neutralización (parada barata), neumáticos muy gastados, daños (reparar o seguir), adelantar la parada para pasar en boxes al coche que te tapona, y gasolina justa.
 - **Balance**: dos vueltas después el ingeniero te dice si la decisión salió bien o mal (posición antes y después).
 - La parada pedida aparece en el botón BOXES, así que se puede cancelar. Con la opción «Voz» de sonido, la pregunta se oye.
+
+## Versión 107 — Un paddock que sigue vivo
+
+- **Radio paddock** (Mundo › Diario): tras cada jornada salen historias del resto del mundo: pilotos en racha, debutantes que ganan su primera carrera, luchas por el título, promesas del karting y de la promoción, y lo que se dice de ti según cómo vayas.
+- **Retiradas anunciadas**: los veteranos anuncian a mitad de año que es su última temporada, y al acabar se retiran de verdad.
+- **Mercado con rumores**: aparecen rumores de fichaje («X quiere a Y; el asiento de Z peligra») que semanas después se confirman («Oficial») o se caen («renueva»). Los fichajes confirmados se ejecutan al cerrar la temporada.
+- Las retiradas por sorpresa siguen existiendo, pero son menos frecuentes.
