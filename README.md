@@ -219,3 +219,8 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 ## Versión 110 — Kart con iluminación más natural
 
 - Las imágenes del kart se han vuelto a generar con **luz de cielo con sombra** (seis focos tenues repartidos por la bóveda): los huecos entre piezas y el contacto con el suelo quedan oscurecidos de forma suave, y la sombra del sol en el asfalto se calcula aparte para que no se ensucie.
+
+## Versión 111 — Dorsal de cada piloto
+
+- **Todos los coches llevan su número.** El tuyo es el que elegiste; el de cada rival sale de su nombre (siempre el mismo) y no se repite en la parrilla.
+- **En el kart va en el carenado frontal**, sobre placa amarilla como en karting (antes solo lo llevabas tú, y detrás del casco). En el resto de categorías sigue detrás del casco.
