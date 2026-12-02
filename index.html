@@ -160,7 +160,7 @@ body:not(.ingame) #hud,body:not(.ingame) #dash,body:not(.ingame) #radio,body:not
 .tabs{display:flex;border-top:1px solid var(--line);background:var(--panel);padding-bottom:env(safe-area-inset-bottom,0px);position:sticky;bottom:0}
 .tabs button{flex:1;border:0;background:none;font:700 13px var(--fd);text-transform:uppercase;letter-spacing:.06em;padding:14px 2px;color:var(--mute)}.tabs button.on{color:var(--ink);box-shadow:0 -3px 0 var(--acc) inset}
 .carbox{height:150px;border-radius:5px;background:radial-gradient(ellipse at center,#3a3d44,#23262d);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.carbox i{width:176px;height:176px;background-size:800% 600%;background-position:0 0;display:block}
+.carbox i{width:176px;height:176px;background-size:800% 600%;background-position:0 0;display:block}.carbox i.k2{background-size:800% 400%;transform:scale(.6)!important}.tcard .thumb.k2{background-size:1024px 512px;transform:scale(.56)}
 .up{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}.up b{font:700 17px var(--fd);text-transform:uppercase;letter-spacing:.04em}.up small{color:var(--mute);font-size:12.5px}
 .tg{font:700 10.5px var(--fd);font-style:normal;letter-spacing:.06em;text-transform:uppercase;background:var(--panel2);color:var(--mute);border-radius:3px;padding:1px 5px;margin-left:5px}.tg.rk{background:#1f5f3a;color:#bff5d2}.tg.hs{background:#6a4a12;color:#ffe2a0}
 .offer{display:flex;gap:12px;align-items:center;text-align:left;color:inherit;width:100%;font:inherit}.offer b{font:800 19px var(--fd);text-transform:uppercase;letter-spacing:.04em;display:block}.offer small{display:block;color:var(--mute);font-size:12.5px}
@@ -441,7 +441,7 @@ const LVL=[0,0.03,0.05],SKF=v=>0.84+(v-60)*0.0045,opt={lang:0,rails:0,dist:1,lvl
 // sk: eje trasero para las marcas de derrape [x, media vía]. Las prestaciones cambian la velocidad punta y el agarre.
 const CLASSES=[{id:'f1',hx:-5,sp:'drs',name:'Fórmula GP',vmax:300,amax:240,acc:1.25,brk:1.3,aero:0.10,tol:0.75,sl:2.2,sv:0.8,fl:0.3,off:13,clen:38,tail:[30.4,0],sk:[25.5,6.3]},
  {id:'gt',name:'GT',vmax:265,amax:195,acc:0.78,brk:0.78,aero:0,tol:1.6,sl:1.1,sv:1.5,fl:0.3,off:12,clen:37,tail:[28.2,5.2],sk:[20.6,6.3]},
- {id:'kart',hx:-7,name:'Kart',vmax:200,amax:190,acc:1.5,brk:0.85,aero:0,tol:1.5,sl:1.0,sv:1.6,fl:0.34,off:8,clen:27,tail:null,sk:[15.6,5.8]},
+ {id:'kart',sh:[32,256,38],zm:1.4,hx:-7,name:'Kart',vmax:200,amax:190,acc:1.5,brk:0.85,aero:0,tol:1.5,sl:1.0,sv:1.6,fl:0.34,off:8,clen:27,tail:null,sk:[15.6,5.8]},
  {id:'f4',hx:-9,name:'Promoción',vmax:258,amax:215,acc:0.9,brk:0.95,aero:0.04,tol:1.1,sl:1.5,sv:1,fl:0.3,off:11,clen:34,tail:[26.5,0],sk:[22.7,5.8]},
  {id:'indy',hx:-3,sp:'p2p',name:'América',vmax:292,amax:205,acc:1.1,brk:1.05,aero:0.06,tol:0.9,sl:1.8,sv:0.9,fl:0.3,off:13,clen:38,tail:[30.6,0],sk:[26.9,6.8]}];
 // Pilotos por equipo en cada categoría: karting y promoción 10 equipos de 3 (30), Fórmula GP 11 de 2 (22), GT 10 de 2 (20) y Fórmula América 9 de 3 (27)
@@ -739,8 +739,8 @@ function updateCam(dt){
     fol.lx+=(Math.cos(a)*90*sp-fol.lx)*k(2.5);fol.ly+=(Math.sin(a)*90*sp-fol.ly)*k(2.5);
   }
   const {top,pb}=lay;let T=full;
-  if(me&&mode===0){const ay=Math.min(H*0.7,H-pb-70),f=Math.max(0.55,Math.min(1.6,ay/520));T={x:fol.x,y:fol.y,rot:-Math.PI/2-fol.h,sc:f*(1.4-0.4*fol.z),ax:W/2,ay};}
-  else if(me&&mode===1){const f=Math.max(0.7,Math.min(1.6,Math.min(W,H-top-pb)/760));T={x:fol.x+fol.lx,y:fol.y+fol.ly,rot:0,sc:f*(1.4-0.4*fol.z),ax:W/2,ay:top+(H-top-pb)/2};}
+  if(me&&mode===0){const ay=Math.min(H*0.7,H-pb-70),f=Math.max(0.55,Math.min(1.6,ay/520));T={x:fol.x,y:fol.y,rot:-Math.PI/2-fol.h,sc:f*(1.4-0.4*fol.z)*(KL.zm||1),ax:W/2,ay};}
+  else if(me&&mode===1){const f=Math.max(0.7,Math.min(1.6,Math.min(W,H-top-pb)/760));T={x:fol.x+fol.lx,y:fol.y+fol.ly,rot:0,sc:f*(1.4-0.4*fol.z)*(KL.zm||1),ax:W/2,ay:top+(H-top-pb)/2};}
   // durante el semáforo se ve el circuito entero y la cámara baja hasta el coche
   const want=phase==='menu'?0:1;camBlend=Math.max(0,Math.min(1,camBlend+(want?dt/(phase==='lights'?2.4:0.7):-dt/0.4)));
   let C=mixCam(full,T,ease(camBlend));
@@ -1190,17 +1190,19 @@ function carSprite(col){
 // monoplazas: imágenes del modelo 3D de modelos/f1.glb fotografiado desde arriba en 64 giros con el sol del circuito (sombra incluida).
 // Se elige el giro más cercano a la dirección del coche y se corrige el resto girando la imagen unos grados.
 const F1={},F1N=48,F1C=192,F1W=56;   // celdas de 192 px: el coche sale nítido también en pantallas de mucha densidad
-function loadCar(i){const k=CARS[i],key=KL.id+k.id;if(!F1[key]){const im=new Image();im.src='cars/'+KL.id+'-'+k.id+'.webp';F1[key]=im;}}
+// el kart usa hojas nuevas (cars/kart2-*.webp): 32 giros en celdas de 256 px que abarcan 38 u, el doble de nitidez que las de 192 px / 56 u
+const carURL=(id,t)=>'cars/'+id+(id==='kart'?'2':'')+'-'+t+'.webp',k2=id=>id==='kart'?' k2':'';
+function loadCar(i){const k=CARS[i],key=KL.id+k.id;if(!F1[key]){const im=new Image();im.src=carURL(KL.id,k.id);F1[key]=im;}}
 const f1img=c=>{const im=F1[KL.id+c.liv];return im&&im.complete&&im.naturalWidth?im:null;};
 function drawShadow(c){if(f1img(c))return;ctx.save();ctx.translate(c.x+SUNX*5.5,c.y+SUNY*5.5);ctx.rotate(c.h);ctx.drawImage(shadowImg,-CAR_L-10,-CAR_W/2-14,CAR_L+28,CAR_W+28);ctx.restore();}
 function drawCar(c){
   ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.h);
   ctx.globalAlpha=c.state==='out'?0.45:c.state==='wait'?0.55+0.45*Math.sin(performance.now()/80):c.done?0.5:1;
   const im=f1img(c);
-  if(im){const st=Math.PI*2/F1N,k=((Math.round(c.h/st)%F1N)+F1N)%F1N,d=wrapA(c.h-k*st);
-    ctx.save();ctx.translate(-KL.off,0);ctx.rotate(d-c.h);ctx.drawImage(im,(k%8)*F1C,(k>>3)*F1C,F1C,F1C,-F1W/2,-F1W/2,F1W,F1W);ctx.restore();
+  if(im){const [SN,SC2,SW]=KL.sh||[F1N,F1C,F1W],st=Math.PI*2/SN,k=((Math.round(c.h/st)%SN)+SN)%SN,d=wrapA(c.h-k*st);
+    ctx.save();ctx.translate(-KL.off,0);ctx.rotate(d-c.h);ctx.drawImage(im,(k%8)*SC2,(k>>3)*SC2,SC2,SC2,-SW/2,-SW/2,SW,SW);ctx.restore();
     if(c.braking&&c.state==='slot'&&KL.tail){const [tx,tz]=KL.tail;for(const z of tz?[-tz,tz]:[0]){ctx.fillStyle='rgba(255,40,20,.45)';ctx.beginPath();ctx.arc(-tx,z,3.6,0,7);ctx.fill();ctx.fillStyle='#ff5a3c';ctx.fillRect(-tx-0.6,z-0.9,1.2,1.8);}}
-    if(c===me&&KL.hx!=null&&SV&&(mode==='career'||mode==='test')){const h=myHelm(),x=-KL.off+KL.hx*F1W/128;ctx.fillStyle=h.a;ctx.beginPath();ctx.arc(x,0,1.9,0,7);ctx.fill();if(h.p){ctx.fillStyle=h.b;if(h.p===2){ctx.beginPath();ctx.arc(x,0,1.9,Math.PI/2,Math.PI*1.5);ctx.fill();}else ctx.fillRect(x-1.9,-0.55,3.8,1.1);}ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=0.4;ctx.beginPath();ctx.arc(x,0,1.9,0,7);ctx.stroke();
+    if(c===me&&KL.hx!=null&&SV&&(mode==='career'||mode==='test')){const h=myHelm(),x=-KL.off+KL.hx*56/128;ctx.fillStyle=h.a;ctx.beginPath();ctx.arc(x,0,1.9,0,7);ctx.fill();if(h.p){ctx.fillStyle=h.b;if(h.p===2){ctx.beginPath();ctx.arc(x,0,1.9,Math.PI/2,Math.PI*1.5);ctx.fill();}else ctx.fillRect(x-1.9,-0.55,3.8,1.1);}ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=0.4;ctx.beginPath();ctx.arc(x,0,1.9,0,7);ctx.stroke();
       {const q=myNs(),nx=x-6.2;ctx.fillStyle=q.b;ctx.beginPath();ctx.arc(nx,0,3,0,7);ctx.fill();ctx.save();ctx.translate(nx,0);ctx.rotate(Math.PI/2);ctx.fillStyle=q.a;ctx.font='800 4.6px "Barlow Condensed","Arial Narrow",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(SV.num),0,0.3,5);ctx.restore();}}
     ctx.restore();return;}
   ctx.drawImage(carSprite(c.color),-(CAR_L+2),-(CAR_W+12)/2,CAR_L+12,CAR_W+12);
@@ -1421,7 +1423,7 @@ function trackSvg(i){const T=TRACKS[i],Q=T.pts,N=Q.length,P=[];for(let a=0;a<N;a
 const estLap=()=>center.len/(VMAX*0.86);
 // ---- Inicio y ajustes
 function renderHome(){$('hVer').textContent='Versión '+VER;{const C=$('cover');if(!C.firstChild)C.innerHTML=trackSvg(18)+[['f1-0',58,46],['f1-3',30,62],['gt-1',4,76]].map(([f,x,y])=>'<i style="left:'+x+'%;top:calc('+y+'% - 150px);background-image:url(cars/'+f+'.webp)"></i>').join('');}$('hCar').textContent=SV?'Continuar partida':'Trayectoria';{const b=$('hNew');b.style.display=SV?'':'none';b.firstChild.textContent='Nueva partida';ACT.newgame.sure=0;}$('hCarS').textContent=SV&&SV.pre&&SV.pre.start?'Continuar · tests con los equipos':SV?'Continuar · '+CATS[SV.cat].name+' · carrera '+Math.min(SV.race+1,NR)+' de '+NR:'Empieza en el karting y llega a lo más alto';}
-const VER="107";
+const VER="108";
 const SETS=[['lang','Idioma',['Español','English']],['lvl','Dificultad',['Fácil','Medio','Difícil']],['dist','Distancia de carrera',['3 v.','5 v.','25 %','50 %','100 %']],['ctrl','Control',['1 dedo','Gas + freno']],['cam','Cámara',['Girada','Fija','Completa']],['aid','Frenada',['No','Sí']],['snd','Sonido',['No','Sí','Voz']],['rails','Guías',['No','Sí']]];let setFrom='Home';
 function renderSet(){let h='<div class="top"><h2>Ajustes</h2><button class="lnk" data-a="go" data-v="'+setFrom+'">‹ Volver</button></div>';
   const one=([k,n,o])=>'<div class="pn" style="padding-block:calc(3px + 8px*var(--d,0))!important"><div class="eb" style="margin-bottom:3px">'+n+'</div><div class="ch">'+o.map((t,i)=>'<button data-a="set" data-k="'+k+'" data-v="'+i+'"'+((k==='snd'?(muted?0:voice?2:1):opt[k])===i?' class="on"':'')+(o.length>3?' style="padding-inline:2px"':'')+'>'+t+'</button>').join('')+'</div></div>';
@@ -1758,7 +1760,7 @@ function preCands(){const P=SV.pre,out=[];
   return out;}
 function renderPre(){const P=SV.pre,C=preCands();mode='career';
   const card=(cat,i,free)=>{const T=TEAMS[CATCLS[cat]],t=T[i],rk=rankOf(cat).indexOf(i)+1,m=SV.w[cat][i*SPT[cat]+1],r=P.res[cat+':'+i],brk=clause()?' Romper tu contrato actual te cuesta '+eur(clause())+'.':'';
-    return '<div class="pn tcard" style="border-left-color:'+t.col+'"><i class="thumb" style="background-image:url(cars/'+CATCLS[cat]+'-'+t.id+'.webp)"></i><div class="offer">'+logo(t,52)+'<div><b>'+esc(t.name)+'</b><small>'+catName(cat)+'</small><div class="lvl" title="Nivel del equipo">'+[0,1,2,3,4].map(k=>'<i'+(k<Math.round((11-rk)/2)?' class="on"':'')+'></i>').join('')+'</div><small>Compañero: '+(m?esc(m[0])+', '+m[1]+' años, media '+dAvg(m):'por decidir')+'</small></div></div>'+
+    return '<div class="pn tcard" style="border-left-color:'+t.col+'"><i class="thumb'+k2(CATCLS[cat])+'" style="background-image:url('+carURL(CATCLS[cat],t.id)+')"></i><div class="offer">'+logo(t,52)+'<div><b>'+esc(t.name)+'</b><small>'+catName(cat)+'</small><div class="lvl" title="Nivel del equipo">'+[0,1,2,3,4].map(k=>'<i'+(k<Math.round((11-rk)/2)?' class="on"':'')+'></i>').join('')+'</div><small>Compañero: '+(m?esc(m[0])+', '+m[1]+' años, media '+dAvg(m):'por decidir')+'</small></div></div>'+
      (free?'<p class="note" style="margin:8px 0">Te ofrecen un asiento de piloto n.º 2 sin necesidad de test. Contrato: '+ctTxt(offerOf(cat,i,2))+'.'+brk+'</p><button class="btn sec" data-a="ctv" data-k="'+cat+'" data-v="'+i+'">Ver contrato</button>'
       :r?'<p class="note" style="margin:8px 0;color:'+(r.role?'var(--ok)':'#ff6b60')+'">Test: '+r.t.toFixed(2)+' s · objetivo '+r.target.toFixed(2)+' s ('+(r.gap>0?'+':'')+r.gap.toFixed(2)+' %). '+(r.role===1?'Te quieren como piloto n.º 1.':r.role===2?'Te ofrecen el asiento de n.º 2.':r.role===3?'Te ofrecen ser su piloto probador.':'No hay oferta.')+(r.role?' Contrato: '+ctTxt(offerOf(cat,i,r.role))+'.'+brk:'')+'</p>'+(r.role?'<button class="btn" data-a="ctv" data-k="'+cat+'" data-v="'+i+'">Ver contrato</button>':'')
       :'<button class="btn sec" data-a="test" data-k="'+cat+'" data-v="'+i+'"'+(P.left<1?' disabled':'')+' style="margin-top:9px">Hacer el test</button>')+'</div>';};
@@ -1768,7 +1770,7 @@ function renderPre(){const P=SV.pre,C=preCands();mode='career';
        '<div class="pn hero"><div class="eb">Jornada de pruebas</div>'+trackSvg(opt.track)+'<div class="kv" style="border:0"><span style="color:var(--ink);font-weight:600;font-size:17px">'+esc(TRACKS[opt.track].name)+'</span><b>3 vueltas</b></div></div>'+
        '<p class="note">Antes de empezar la temporada, los equipos de karting te ven rodar. Sales con el mismo kart para todos y cuenta tu mejor vuelta de las tres. Según dónde quedes entre los pilotos de la parrilla, te llegarán ofertas.</p><div class="sp"></div><button class="btn" data-a="stest">Salir a pista</button>';show('Offer');return;}
     $('offBody').innerHTML='<div class="drv">'+helmet(myHelm(),46)+'<div><h3>Ofertas</h3><p>Has quedado P'+P.pos+' de '+P.n+' en las pruebas</p></div></div>'+
-     P.offers.map(i=>{const t=T[i],rk=rankOf('kart').indexOf(i)+1,role=P.res['kart:'+i].role,o=offerOf('kart',i,role);return '<div class="pn tcard" style="border-left-color:'+t.col+'"><i class="thumb" style="background-image:url(cars/kart-'+t.id+'.webp)"></i><div class="offer">'+logo(t,48)+'<div><b>'+esc(t.name)+'</b><div class="lvl">'+[0,1,2,3,4].map(k=>'<i'+(k<Math.round((11-rk)/2)?' class="on"':'')+'></i>').join('')+'</div><small>Piloto n.º '+role+' · '+eur(o.sal)+' por temporada</small></div></div><button class="btn'+(role===1?'':' sec')+'" data-a="ctv" data-k="kart" data-v="'+i+'" style="margin-top:8px;padding-block:10px">Ver contrato</button></div>';}).join('');show('Offer');return;}
+     P.offers.map(i=>{const t=T[i],rk=rankOf('kart').indexOf(i)+1,role=P.res['kart:'+i].role,o=offerOf('kart',i,role);return '<div class="pn tcard" style="border-left-color:'+t.col+'"><i class="thumb k2" style="background-image:url('+carURL('kart',t.id)+')"></i><div class="offer">'+logo(t,48)+'<div><b>'+esc(t.name)+'</b><div class="lvl">'+[0,1,2,3,4].map(k=>'<i'+(k<Math.round((11-rk)/2)?' class="on"':'')+'></i>').join('')+'</div><small>Piloto n.º '+role+' · '+eur(o.sal)+' por temporada</small></div></div><button class="btn'+(role===1?'':' sec')+'" data-a="ctv" data-k="kart" data-v="'+i+'" style="margin-top:8px;padding-block:10px">Ver contrato</button></div>';}).join('');show('Offer');return;}
   const own=P.start?'':(()=>{const t=catTeams()[SV.liv],ok=renewOK(),role=stayRole(),o=inCt()&&!SV.tp?{sal:SV.ct.sal,yrs:SV.ct.end-SV.season}:offerOf(SV.cat,SV.liv,role);
      const txt=SV.tp?(role===2?'Has batido el objetivo en '+SV.tp.won+' de 3 sesiones: te suben a titular (n.º 2)':'Te ofrecen seguir un año más como probador'):!ok?'Tu contrato ha terminado y el equipo no te renueva':inCt()?'Contrato en vigor · '+(role===1?'serás el n.º 1':'seguirás como n.º 2'):'Te ofrecen renovar como n.º '+role;
      return '<div class="pn tcard" style="border-left-color:'+t.col+'"><div class="offer">'+logo(t,46)+'<div><b>'+esc(t.name)+'</b><small>Tu equipo · '+txt+'</small>'+(ok?'<small>'+ctTxt(o)+'</small>':'')+'</div></div>'+(ok?'<button class="btn sec" data-a="promo" style="margin-top:9px">'+(SV.tp?(role===2?'Firmar como titular':'Seguir como probador'):inCt()?'Seguir':'Renovar')+'</button>':'')+'</div>';})();
@@ -2006,7 +2008,7 @@ function renderCareer(){const c=CATS[SV.cat],B=$('carBody');
       :'<div class="pn" style="padding-block:7px!important">'+pager(st.map(stRow),8,{table:1,me:1})+'</div>');}
   else if(tab===1){const TU=teamUps(),rows=CARS.map((t,i)=>({t,i,n:i===SV.liv?upSum(SV.up):upSum(TU[i]),u:i===SV.liv?SV.up:TU[i]})).sort((a,b)=>b.n-a.n),pg=SG.c1||0;
     B.innerHTML=top('Coche',tag(SV.dev+' puntos','var(--ok)'))+seg('c1',['Mejoras','Equipos','Ayuda'],{0:renderCareer.N[1]})+
-     (pg===0?'<div class="carbox"><i style="background-image:url(cars/'+CLASSES[c.cls].id+'-'+tm.id+'.webp)"></i></div>'+(isLead()?'':'<p class="note" style="color:#ffd43a">'+(SV.tp?'Eres probador: las mejoras las deciden los titulares.':'Las mejoras las decide '+esc(mate())+', el n.º 1. Acaba por delante de él y la próxima temporada decidirás tú.')+'</p>')+
+     (pg===0?'<div class="carbox"><i class="'+k2(CLASSES[c.cls].id)+'" style="background-image:url('+carURL(CLASSES[c.cls].id,tm.id)+')"></i></div>'+(isLead()?'':'<p class="note" style="color:#ffd43a">'+(SV.tp?'Eres probador: las mejoras las deciden los titulares.':'Las mejoras las decide '+esc(mate())+', el n.º 1. Acaba por delante de él y la próxima temporada decidirás tú.')+'</p>')+
         '<div class="pn" style="padding-block:8px!important">'+UPS.map(([k,n])=>{const l=upL(k),cost=l+1;return '<div class="row2" style="padding:5px 0"><b>'+n+'</b><button class="plus" style="grid-row:span 2;height:40px" data-a="up" data-v="'+k+'"'+(l>=5||SV.dev<cost||!isLead()?' disabled':'')+'>'+(l>=5?'MÁX':'+ '+cost)+'</button><div class="lv">'+[0,1,2,3,4].map(i=>'<i'+(i<l?' class="on"':'')+'></i>').join('')+'</div></div>';}).join('')+'</div>'
       :pg===1?'<div class="pn" style="padding-block:7px!important"><div class="eb" style="margin-bottom:3px">Nivel de cada coche · motor, aero, chasis, tracción</div><table class="tb">'+rows.map((r,k)=>'<tr'+(r.i===SV.liv?' class="me"':'')+'><td>'+(k+1)+'</td><td><i style="background:'+r.t.col+';border-color:'+r.t.c2+'"></i>'+esc(r.t.name)+'</td><td>'+[r.u.m||0,r.u.a||0,r.u.c||0,r.u.t||0].join(' ')+'</td></tr>').join('')+'</table></div>'
       :hp(UPS.map(([k,n,d])=>'<p class="note" style="margin-bottom:6px"><b style="color:var(--ink)">'+n+'.</b> '+d+'.</p>').join('')+'<p class="note">Cada carrera da puntos de desarrollo según tu resultado; subir un nivel cuesta tantos puntos como el nivel al que llegas. Los rivales también mejoran. Cada temporada todos estrenan coche.</p>'));}

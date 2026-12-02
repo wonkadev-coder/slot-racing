@@ -202,3 +202,10 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - **Retiradas anunciadas**: los veteranos anuncian a mitad de año que es su última temporada, y al acabar se retiran de verdad.
 - **Mercado con rumores**: aparecen rumores de fichaje («X quiere a Y; el asiento de Z peligra») que semanas después se confirman («Oficial») o se caen («renueva»). Los fichajes confirmados se ejecutan al cerrar la temporada.
 - Las retiradas por sorpresa siguen existiendo, pero son menos frecuentes.
+
+## Versión 108 — Karts con más detalle
+
+- **Imágenes nuevas del kart** (`cars/kart2-*.webp`): el mismo modelo 3D fotografiado al doble de nitidez (celdas de 256 px que abarcan 38 u, 32 giros), con luz más contrastada y sombras más marcadas.
+- **Piloto detallado**: mono mate con mangas del color del equipo y franja blanca, botas y guantes oscuros, casco con franjas.
+- **Cámara más cerca en karting** (×1,4): el kart ocupa más pantalla y se aprecia el detalle. Como va más despacio que los demás coches, se sigue viendo pista de sobra por delante.
+- Herramienta: `herramientas/render-coches/mrender-hq.html` y `mrun-hq.js` (`MODEL=kart N=32 Q='&fr=38&cell=256&hq=1'`).
