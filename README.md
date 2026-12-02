@@ -209,3 +209,9 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - **Piloto detallado**: mono mate con mangas del color del equipo y franja blanca, botas y guantes oscuros, casco con franjas.
 - **Cámara más cerca en karting** (×1,4): el kart ocupa más pantalla y se aprecia el detalle. Como va más despacio que los demás coches, se sigue viendo pista de sobra por delante.
 - Herramienta: `herramientas/render-coches/mrender-hq.html` y `mrun-hq.js` (`MODEL=kart N=32 Q='&fr=38&cell=256&hq=1'`).
+
+## Versión 109 — Más nitidez en toda la pantalla
+
+- **Nitidez adaptativa mejorada**: el juego pintaba como mucho a 2 píxeles por punto y, si detectaba un tirón, bajaba la nitidez (hasta 1) y ya no la recuperaba. Ahora empieza en 2,5, le cuesta más bajar cuanto más baja está y al empezar cada carrera vuelve a probar medio punto más arriba.
+- **Coches reescalados con filtro de alta calidad**, para que no pierdan detalle al reducirse.
+- **Kart más grande en la pestaña Coche.**
