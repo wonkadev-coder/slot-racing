@@ -98,13 +98,15 @@ const LIV={
   orange:{body:0xf07a10,acc:0x15171a,helmet:0x1b6fd0},black:{body:0x16181c,acc:0xc8a24a,helmet:0xc8102e},white:{body:0xe9eaec,acc:0xc8102e,helmet:0x15171a},
   yellow:{body:0xf2c40f,acc:0x15171a,helmet:0xf2f2f2},cyan:{body:0x12b5c9,acc:0xff5a00,helmet:0x15171a},purple:{body:0x8e44d6,acc:0xf2f2f2,helmet:0xf2c230}};
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(CELL*SS,CELL*SS);renderer.setClearColor(0,0);
-renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.LinearToneMapping;renderer.toneMappingExposure=HQ?1.0:0.9;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.LinearToneMapping;renderer.toneMappingExposure=HQ?1.12:0.9;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.OrthographicCamera(-FR/2,FR/2,FR/2,-FR/2,1,300);cam.position.set(0,120,0);cam.up.set(0,0,-1);cam.lookAt(0,0,0);
 {const face=k=>{const t=document.createElement('canvas');t.width=t.height=128;const c=t.getContext('2d');let g;if(k===2){g=c.createRadialGradient(64,64,4,64,64,90);g.addColorStop(0,'#e6edf5');g.addColorStop(1,'#8fa9c8');c.fillStyle=g;}else if(k===3)c.fillStyle='#3a3c40';else{g=c.createLinearGradient(0,0,0,128);g.addColorStop(0,'#8fa9c8');g.addColorStop(.42,'#b9cbdc');g.addColorStop(.5,'#d3dde4');g.addColorStop(.56,'#55584f');g.addColorStop(1,'#3a3c40');c.fillStyle=g;}c.fillRect(0,0,128,128);return t;};
  const ct=new THREE.CubeTexture([0,1,2,3,4,5].map(face));ct.encoding=THREE.sRGBEncoding;ct.needsUpdate=true;const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromCubemap(ct).texture;}
-scene.add(new THREE.HemisphereLight(0xffffff,0x606060,HQ?0.3:0.38));
-const sun=new THREE.DirectionalLight(0xfff6ea,HQ?1.25:0.95);sun.position.set(-0.57*70,74,-0.82*70);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);{const s=sun.shadow.camera;s.left=s.bottom=-(HQ?22:34);s.right=s.top=HQ?22:34;s.near=10;s.far=260;sun.shadow.bias=-0.0004;sun.shadow.normalBias=.05;sun.shadow.radius=5;}scene.add(sun);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({opacity:HQ?.58:.46}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+scene.add(new THREE.HemisphereLight(0xffffff,0x606060,HQ?0.1:0.38));
+// luz de cielo con sombra: seis focos tenues repartidos por la bóveda oscurecen los huecos y el contacto con el suelo (oclusión ambiental)
+const SKY=[];if(HQ)for(let i=0;i<6;i++){const a=i/6*Math.PI*2+0.5,l=new THREE.DirectionalLight(0xdfe9ff,0.085);l.position.set(Math.cos(a)*52,i%2?62:88,Math.sin(a)*52);l.castShadow=true;l.shadow.mapSize.set(2048,2048);const c=l.shadow.camera;c.left=c.bottom=-22;c.right=c.top=22;c.near=10;c.far=260;l.shadow.bias=-0.0006;l.shadow.normalBias=.06;l.shadow.radius=6;scene.add(l);SKY.push(l);}
+const sun=new THREE.DirectionalLight(0xfff6ea,HQ?1.2:0.95);sun.position.set(-0.57*70,74,-0.82*70);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);{const s=sun.shadow.camera;s.left=s.bottom=-(HQ?22:34);s.right=s.top=HQ?22:34;s.near=10;s.far=260;sun.shadow.bias=-0.0004;sun.shadow.normalBias=.05;sun.shadow.radius=5;}scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({opacity:HQ?.55:.46}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 const pivot=new THREE.Group();scene.add(pivot);let mesh=null,mats=null;
 window.ready=new Promise(res=>new THREE.GLTFLoader().load('tx/'+QM+'.glb',g=>{let geo=null,map=null;g.scene.traverse(o=>{if(o.isMesh){geo=o.geometry;map=o.material&&o.material.map;}});
   mats=carMaterial();if(map){map.anisotropy=renderer.capabilities.getMaxAnisotropy();mats.map=map;mats.needsUpdate=true;}mesh=new THREE.Mesh(geo,mats);mesh.castShadow=mesh.receiveShadow=true;geo.computeBoundingBox();mesh.scale.setScalar(MD.sc);mesh.rotation.y=Math.PI;mesh.position.y=-geo.boundingBox.min.y*MD.sc;pivot.add(mesh);
@@ -159,8 +161,12 @@ function setTeam(i){const T=TEAMS[QM][i],u=mats.userData.u;if(livTex)livTex.disp
 function setLiv(n){if(/^\d+$/.test(String(n)))return setTeam(+n);const L=LIV[n],u=mats.userData.u,p=L.P||[.1,.5,.16,.4];u.uBody.value=lin(L.body);u.uAcc.value=lin(L.acc);u.uHelm.value=lin(L.helmet);u.uAccE.value=lin(L.accE||0);u.uBodyP.value.set(p[0],p[1],p[2],p[3]);}
 function half(src,w){const t=document.createElement('canvas');t.width=t.height=w;const c=t.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(src,0,0,w,w);return t;}
 window.livery=i=>liveryCanvas(TEAMS[QM][i]).toDataURL('image/png');
+const comp=document.createElement('canvas');comp.width=comp.height=CELL*SS;
+function shot(){if(!HQ){renderer.render(scene,cam);return renderer.domElement;}const c=comp.getContext('2d');c.clearRect(0,0,comp.width,comp.height);
+  for(const l of SKY){l.castShadow=false;l.visible=false;}mesh.material.colorWrite=false;ground.visible=true;renderer.render(scene,cam);c.drawImage(renderer.domElement,0,0);
+  for(const l of SKY){l.castShadow=true;l.visible=true;}mesh.material.colorWrite=true;ground.visible=false;renderer.render(scene,cam);c.drawImage(renderer.domElement,0,0);return comp;}
 window.atlas=(name,n)=>{setLiv(name);const cols=8,A=document.createElement('canvas');A.width=cols*CELL;A.height=Math.ceil(n/cols)*CELL;const c=A.getContext('2d');
-  for(let k=0;k<n;k++){pivot.rotation.y=-k/n*Math.PI*2;renderer.render(scene,cam);c.drawImage(half(half(renderer.domElement,CELL*2),CELL),(k%cols)*CELL,Math.floor(k/cols)*CELL);}return A.toDataURL('image/png');};
-window.preview=(name,ang,zoom)=>{setLiv(name);pivot.rotation.y=-ang;const z=zoom||1;cam.left=cam.bottom=-FR/2/z;cam.right=cam.top=FR/2/z;cam.updateProjectionMatrix();renderer.render(scene,cam);cam.left=cam.bottom=-FR/2;cam.right=cam.top=FR/2;cam.updateProjectionMatrix();return renderer.domElement.toDataURL('image/png');};
+  for(let k=0;k<n;k++){pivot.rotation.y=-k/n*Math.PI*2;c.drawImage(half(half(shot(),CELL*2),CELL),(k%cols)*CELL,Math.floor(k/cols)*CELL);}return A.toDataURL('image/png');};
+window.preview=(name,ang,zoom)=>{setLiv(name);pivot.rotation.y=-ang;const z=zoom||1;cam.left=cam.bottom=-FR/2/z;cam.right=cam.top=FR/2/z;cam.updateProjectionMatrix();const o=shot();cam.left=cam.bottom=-FR/2;cam.right=cam.top=FR/2;cam.updateProjectionMatrix();return o.toDataURL('image/png');};
 document.body.appendChild(renderer.domElement);
 </script>

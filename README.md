@@ -215,3 +215,7 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - **Nitidez adaptativa mejorada**: el juego pintaba como mucho a 2 píxeles por punto y, si detectaba un tirón, bajaba la nitidez (hasta 1) y ya no la recuperaba. Ahora empieza en 2,5, le cuesta más bajar cuanto más baja está y al empezar cada carrera vuelve a probar medio punto más arriba.
 - **Coches reescalados con filtro de alta calidad**, para que no pierdan detalle al reducirse.
 - **Kart más grande en la pestaña Coche.**
+
+## Versión 110 — Kart con iluminación más natural
+
+- Las imágenes del kart se han vuelto a generar con **luz de cielo con sombra** (seis focos tenues repartidos por la bóveda): los huecos entre piezas y el contacto con el suelo quedan oscurecidos de forma suave, y la sombra del sol en el asfalto se calcula aparte para que no se ensucie.
