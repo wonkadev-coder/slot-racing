@@ -174,3 +174,7 @@ Revisado el sentido de los 37 circuitos frente al real. Estaban al revés el **K
 ### Versión 102: asfalto que sigue a la pista
 
 Además de la textura, el asfalto lleva detalle alineado con el trazado (`scn.asf`): paños reasfaltados en distinta época (más oscuros o más claros, cada 160-800 u) con su junta transversal, las dos juntas longitudinales de la extendedora, parches de reparación que siguen la curva y, sobre la trazada, las dos rodadas de goma separadas el ancho del coche (`RUB.t`) en lugar de una sola mancha.
+
+### Versión 103: menos derrape a la vista
+
+El ángulo con que el coche se cruza en curva era de rally (unos 14° al límite del agarre y hasta 34° al colear, por la clase). Ahora es de circuito: 3-5° al límite y 8-17° solo cuando se pasa del agarre. Es solo lo que se ve: velocidades de paso por curva, pérdida de tiempo al colear, salidas de pista y tiempos por vuelta no cambian.

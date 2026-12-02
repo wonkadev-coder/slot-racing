@@ -665,7 +665,7 @@ function stepCar(c,dt){
     if(load>1.12)c.over+=dt;else c.over=Math.max(0,c.over-dt*1.5);
     const tf=c.ai?1:(1-0.55*Math.max(0,Math.min(1,((c.tw||0)-0.45)/0.55)))*(1-0.35*(quali||opt.solo?0:WX.w));c.tf=tf;
     if(load>1.12+(0.38+0.15*KL.tol)*tf||c.over>0.85*KL.tol*(c.tol||1)*tf){deslot(c,kl);return;}
-    const slipT=Math.sign(kl)*(Math.max(0,(load-0.6)/0.4)*0.25+(c.sliding?0.35:0))*KL.sv;
+    const slipT=Math.sign(kl)*(Math.max(0,(load-0.8)/0.2)*0.06+(c.sliding?0.13:0))*KL.sv;
     c.slip+=(slipT-c.slip)*(1-Math.exp(-9*dt));
     // cambio de carril: solo en zona y con hueco; si no, la petición espera unos segundos y caduca
     if(c.want){c.wantT-=dt;const l=c.lane+c.want;if(l<0||l>=NL||c.wantT<=0)c.want=0;else if(!c.chg&&(!opt.rails||center.zone[i])&&(RL&&l===1?laneFree(c,l,CLEN*1.05,c.offT>3?CLEN*0.55:CLEN):laneFree(c,l,CLEN*1.3))){c.lane=l;c.chg=c.want;c.want=0;}}
@@ -1371,7 +1371,7 @@ function trackSvg(i){const T=TRACKS[i],Q=T.pts,N=Q.length,P=[];for(let a=0;a<N;a
 const estLap=()=>center.len/(VMAX*0.86);
 // ---- Inicio y ajustes
 function renderHome(){$('hVer').textContent='Versión '+VER;{const C=$('cover');if(!C.firstChild)C.innerHTML=trackSvg(18)+[['f1-0',58,46],['f1-3',30,62],['gt-1',4,76]].map(([f,x,y])=>'<i style="left:'+x+'%;top:calc('+y+'% - 150px);background-image:url(cars/'+f+'.webp)"></i>').join('');}$('hCar').textContent=SV?'Continuar partida':'Trayectoria';{const b=$('hNew');b.style.display=SV?'':'none';b.firstChild.textContent='Nueva partida';ACT.newgame.sure=0;}$('hCarS').textContent=SV&&SV.pre&&SV.pre.start?'Continuar · tests con los equipos':SV?'Continuar · '+CATS[SV.cat].name+' · carrera '+Math.min(SV.race+1,NR)+' de '+NR:'Empieza en el karting y llega a lo más alto';}
-const VER="102";
+const VER="103";
 const SETS=[['lang','Idioma',['Español','English']],['lvl','Dificultad',['Fácil','Medio','Difícil']],['dist','Distancia de carrera',['3 v.','5 v.','25 %','50 %','100 %']],['ctrl','Control',['1 dedo','Gas + freno']],['cam','Cámara',['Girada','Fija','Completa']],['aid','Frenada',['No','Sí']],['snd','Sonido',['No','Sí']],['rails','Guías',['No','Sí']]];let setFrom='Home';
 function renderSet(){let h='<div class="top"><h2>Ajustes</h2><button class="lnk" data-a="go" data-v="'+setFrom+'">‹ Volver</button></div>';
   const one=([k,n,o])=>'<div class="pn" style="padding-block:calc(3px + 8px*var(--d,0))!important"><div class="eb" style="margin-bottom:3px">'+n+'</div><div class="ch">'+o.map((t,i)=>'<button data-a="set" data-k="'+k+'" data-v="'+i+'"'+((k==='snd'?+!muted:opt[k])===i?' class="on"':'')+(o.length>3?' style="padding-inline:2px"':'')+'>'+t+'</button>').join('')+'</div></div>';
