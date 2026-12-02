@@ -178,3 +178,7 @@ Además de la textura, el asfalto lleva detalle alineado con el trazado (`scn.as
 ### Versión 103: menos derrape a la vista
 
 El ángulo con que el coche se cruza en curva era de rally (unos 14° al límite del agarre y hasta 34° al colear, por la clase). Ahora es de circuito: 3-5° al límite y 8-17° solo cuando se pasa del agarre. Es solo lo que se ve: velocidades de paso por curva, pérdida de tiempo al colear, salidas de pista y tiempos por vuelta no cambian.
+
+### Versión 104: vuelve el derrape de antes
+
+Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en curva vuelve a ser el de la 102.
