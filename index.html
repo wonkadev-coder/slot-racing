@@ -1196,6 +1196,22 @@ function loadCar(i){const k=CARS[i],key=KL.id+k.id;if(!F1[key]){const im=new Ima
 const f1img=c=>{const im=F1[KL.id+c.liv];return im&&im.complete&&im.naturalWidth?im:null;};
 function drawShadow(c){if(f1img(c))return;ctx.save();ctx.translate(c.x+SUNX*5.5,c.y+SUNY*5.5);ctx.rotate(c.h);ctx.drawImage(shadowImg,-CAR_L-10,-CAR_W/2-14,CAR_L+28,CAR_W+28);ctx.restore();}
 // dorsales: el tuyo es el que elegiste; el de cada rival sale de su nombre (siempre el mismo) y no se repite en la parrilla
+// casco cenital: el dibujo del casco (pensado de perfil) se proyecta sobre la cúpula: la coronilla en el eje y los lados hacia fuera, igual en las dos mitades
+const HTOP={};
+function helmTop(h){const key=[h.a,h.b,h.c||'',h.p||0,h.v||0].join(',');if(HTOP[key])return HTOP[key];
+  const pc=document.createElement('canvas');pc.width=128;pc.height=108;const px=pc.getContext('2d');px.setTransform(2,0,0,2,0,0);px.fillStyle=h.a;px.fillRect(0,0,64,54);
+  for(const [d,f] of helmPat(h)){if(d==='GRAD'){const g=px.createLinearGradient(0,0,64,54);g.addColorStop(0.15,h.a);g.addColorStop(0.85,h.b);px.fillStyle=g;px.fillRect(0,0,64,54);}else{px.fillStyle=f;px.fill(new Path2D(d));}}
+  const S=96,R=S/2,t=document.createElement('canvas');t.width=t.height=S;const c=t.getContext('2d'),V=HVIS[h.v||0],shell=()=>{c.beginPath();c.ellipse(R,R,R*0.95,R*0.86,0,0,7);};
+  c.save();shell();c.clip();for(const m of [1,-1]){c.save();c.translate(0,R);c.scale(1,m);c.drawImage(pc,16,12,102,58,0,0,S,R);c.restore();}
+  // visera: media luna delante, con su reflejo
+  c.beginPath();c.ellipse(R,R,R*0.95,R*0.86,0,-1.02,1.02);c.ellipse(R-R*0.34,R,R*0.95,R*0.98,0,0.74,-0.74,true);c.closePath();c.fillStyle='#0b0d11';c.fill();
+  c.beginPath();c.ellipse(R,R,R*0.9,R*0.8,0,-0.9,0.9);c.ellipse(R-R*0.27,R,R*0.95,R*0.95,0,0.68,-0.68,true);c.closePath();const vg=c.createLinearGradient(R,R*0.3,R,R*1.7);vg.addColorStop(0,V[2]);vg.addColorStop(0.5,V[1]);vg.addColorStop(1,V[1]);c.fillStyle=vg;c.fill();
+  // volumen: brillo arriba a un lado y borde oscurecido
+  let g=c.createRadialGradient(R*0.78,R*0.72,R*0.05,R,R,R);g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(0.35,'rgba(255,255,255,.06)');g.addColorStop(0.75,'rgba(0,0,0,.08)');g.addColorStop(1,'rgba(0,0,0,.5)');c.fillStyle=g;c.fillRect(0,0,S,S);c.restore();
+  shell();c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=3;c.stroke();
+  const ks=Object.keys(HTOP);if(ks.length>90)for(const k of ks)delete HTOP[k];return HTOP[key]=t;}
+function rivHelm(c){const t=CARS[c.liv]||{};let hh=11;for(const ch of String(c.name))hh=(hh*33+ch.charCodeAt(0))%100003;const a=t.c3==='#ffffff'||t.c3==='#16181c'||!t.c3?(t.c2||'#ffd400'):t.c3;
+  return {a,b:hh%3?(t.col||'#e10600'):'#f3f4f6',c:hh%2?'#f3f4f6':'#16181c',p:1+hh%(HPAT.length-1),v:(hh>>3)%HVIS.length};}
 function numAssign(){const used=new Set(),my=SV&&(mode==='career'||mode==='test')?String(SV.num):'1';if(me){me.num=my;used.add(my);}for(const c of cars){if(c===me)continue;let h=7;for(const ch of String(c.name))h=(h*31+ch.charCodeAt(0))%9973;let n=h%98+2;while(used.has(String(n)))n=n%99+1;c.num=String(n);used.add(c.num);}}
 // placa de cada rival a juego con su equipo: fondo del color de acento (o del principal si el acento es casi igual al del carenado) y cifra en blanco o negro según contraste
 function numStyle(c){const t=CARS[c.liv]||{},lum=h=>{const n=parseInt(String(h||'#888888').slice(1),16);return (0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255))/255;},b=t.c2||'#f4f4f4';return {b,a:lum(b)>0.55?'#101114':'#ffffff'};}
@@ -1206,16 +1222,18 @@ function drawCar(c){
   if(im){ctx.imageSmoothingQuality='high';const [SN,SC2,SW]=KL.sh||[F1N,F1C,F1W],st=Math.PI*2/SN,k=((Math.round(c.h/st)%SN)+SN)%SN,d=wrapA(c.h-k*st);
     ctx.save();ctx.translate(-KL.off,0);ctx.rotate(d-c.h);ctx.drawImage(im,(k%8)*SC2,(k>>3)*SC2,SC2,SC2,-SW/2,-SW/2,SW,SW);ctx.restore();
     if(c.braking&&c.state==='slot'&&KL.tail){const [tx,tz]=KL.tail;for(const z of tz?[-tz,tz]:[0]){ctx.fillStyle='rgba(255,40,20,.45)';ctx.beginPath();ctx.arc(-tx,z,3.6,0,7);ctx.fill();ctx.fillStyle='#ff5a3c';ctx.fillRect(-tx-0.6,z-0.9,1.2,1.8);}}
-    if(c===me&&KL.hx!=null&&SV&&(mode==='career'||mode==='test')){const h=myHelm(),x=-KL.off+KL.hx*56/128;ctx.fillStyle=h.a;ctx.beginPath();ctx.arc(x,0,1.9,0,7);ctx.fill();if(h.p){ctx.fillStyle=h.b;if(h.p===2){ctx.beginPath();ctx.arc(x,0,1.9,Math.PI/2,Math.PI*1.5);ctx.fill();}else ctx.fillRect(x-1.9,-0.55,3.8,1.1);}ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=0.4;ctx.beginPath();ctx.arc(x,0,1.9,0,7);ctx.stroke();
-}
+    // casco visto desde arriba con su diseño completo (dibujo, visera, brillo), algo mayor que a escala para que se distinga. El tuyo es el del editor;
+    // en karting cada rival lleva el suyo: colores de su equipo y un dibujo y una visera que salen de su nombre. En el resto de categorías, de momento solo el tuyo.
+    {const pl=c===me&&SV&&(mode==='career'||mode==='test');if(KL.hx!=null&&(pl||KL.id==='kart')){const h=pl?myHelm():(c.hm||(c.hm=rivHelm(c))),x=-KL.off+KL.hx*56/128,r=KL.id==='kart'?2.6:2.3,co=Math.cos(c.h),si=Math.sin(c.h),ox=(co*SUNX+si*SUNY)*0.9,oy=(-si*SUNX+co*SUNY)*0.9;
+      ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.arc(x+ox,oy,r*0.98,0,7);ctx.fill();try{ctx.drawImage(helmTop(h),x-r,-r,2*r,2*r);}catch(e){}}}
     // dorsal de cada piloto: en el kart va en el carenado frontal y se lee desde delante, como en uno real (visto desde arriba queda invertido); en el resto, detrás del casco.
     // El tuyo usa tus colores; el de los rivales, los de su equipo.
     {if(c.num==null)numAssign();const kt=KL.id==='kart';
       if(kt){   // placa reglamentaria de karting: amarilla con cifra negra para todos, con la forma del carenado frontal (más ancha atrás), borde y un poco de volumen
-        const x0=-KL.off+4.5,x1=-KL.off+7.7,w0=1.85,w1=1.3,r=0.55;ctx.beginPath();ctx.moveTo(x0+r,-w0);ctx.lineTo(x1-r,-w1);ctx.quadraticCurveTo(x1,-w1,x1,-w1+r);ctx.lineTo(x1,w1-r);ctx.quadraticCurveTo(x1,w1,x1-r,w1);ctx.lineTo(x0+r,w0);ctx.quadraticCurveTo(x0,w0,x0,w0-r);ctx.lineTo(x0,-w0+r);ctx.quadraticCurveTo(x0,-w0,x0+r,-w0);ctx.closePath();
+        const x0=-KL.off+4.0,x1=-KL.off+8.3,w0=2.5,w1=1.75,r=0.7;ctx.beginPath();ctx.moveTo(x0+r,-w0);ctx.lineTo(x1-r,-w1);ctx.quadraticCurveTo(x1,-w1,x1,-w1+r);ctx.lineTo(x1,w1-r);ctx.quadraticCurveTo(x1,w1,x1-r,w1);ctx.lineTo(x0+r,w0);ctx.quadraticCurveTo(x0,w0,x0,w0-r);ctx.lineTo(x0,-w0+r);ctx.quadraticCurveTo(x0,-w0,x0+r,-w0);ctx.closePath();
         const g=ctx.createLinearGradient(x0,0,x1,0);g.addColorStop(0,'#ffe23a');g.addColorStop(0.55,'#f5cc12');g.addColorStop(1,'#c99f06');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='rgba(20,16,0,.6)';ctx.lineWidth=0.28;ctx.stroke();
         ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=0.18;ctx.beginPath();ctx.moveTo(x0+0.35,-w0+0.7);ctx.lineTo(x0+0.35,w0-0.7);ctx.stroke();
-        ctx.save();ctx.translate((x0+x1)/2-0.1,0);ctx.rotate(-Math.PI/2);ctx.fillStyle='#0c0c0e';ctx.font='800 3.1px "Barlow Condensed","Arial Narrow",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(c.num),0,0.15,2.5);ctx.restore();}
+        ctx.save();ctx.translate((x0+x1)/2-0.1,0);ctx.rotate(-Math.PI/2);ctx.fillStyle='#0c0c0e';ctx.font='800 4.2px "Barlow Condensed","Arial Narrow",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(c.num),0,0.2,3.5);ctx.restore();}
       else{const pl=c===me&&SV&&(mode==='career'||mode==='test'),q=pl?myNs():(c.nsq||(c.nsq=numStyle(c))),nx=KL.nx!=null?-KL.off+KL.nx:KL.hx!=null?-KL.off+KL.hx*56/128-6.2:-KL.off-3.8,r=3;
         ctx.fillStyle=q.b;ctx.beginPath();ctx.arc(nx,0,r,0,7);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=0.3;ctx.stroke();ctx.save();ctx.translate(nx,0);ctx.rotate(Math.PI/2);ctx.fillStyle=q.a;ctx.font='800 4.6px "Barlow Condensed","Arial Narrow",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(c.num),0,0.3,r*1.7);ctx.restore();}}
     ctx.restore();return;}
@@ -1437,7 +1455,7 @@ function trackSvg(i){const T=TRACKS[i],Q=T.pts,N=Q.length,P=[];for(let a=0;a<N;a
 const estLap=()=>center.len/(VMAX*0.86);
 // ---- Inicio y ajustes
 function renderHome(){$('hVer').textContent='Versión '+VER;{const C=$('cover');if(!C.firstChild)C.innerHTML=trackSvg(18)+[['f1-0',58,46],['f1-3',30,62],['gt-1',4,76]].map(([f,x,y])=>'<i style="left:'+x+'%;top:calc('+y+'% - 150px);background-image:url(cars/'+f+'.webp)"></i>').join('');}$('hCar').textContent=SV?'Continuar partida':'Trayectoria';{const b=$('hNew');b.style.display=SV?'':'none';b.firstChild.textContent='Nueva partida';ACT.newgame.sure=0;}$('hCarS').textContent=SV&&SV.pre&&SV.pre.start?'Continuar · tests con los equipos':SV?'Continuar · '+CATS[SV.cat].name+' · carrera '+Math.min(SV.race+1,NR)+' de '+NR:'Empieza en el karting y llega a lo más alto';}
-const VER="113";
+const VER="114";
 const SETS=[['lang','Idioma',['Español','English']],['lvl','Dificultad',['Fácil','Medio','Difícil']],['dist','Distancia de carrera',['3 v.','5 v.','25 %','50 %','100 %']],['ctrl','Control',['1 dedo','Gas + freno']],['cam','Cámara',['Girada','Fija','Completa']],['aid','Frenada',['No','Sí']],['snd','Sonido',['No','Sí','Voz']],['rails','Guías',['No','Sí']]];let setFrom='Home';
 function renderSet(){let h='<div class="top"><h2>Ajustes</h2><button class="lnk" data-a="go" data-v="'+setFrom+'">‹ Volver</button></div>';
   const one=([k,n,o])=>'<div class="pn" style="padding-block:calc(3px + 8px*var(--d,0))!important"><div class="eb" style="margin-bottom:3px">'+n+'</div><div class="ch">'+o.map((t,i)=>'<button data-a="set" data-k="'+k+'" data-v="'+i+'"'+((k==='snd'?(muted?0:voice?2:1):opt[k])===i?' class="on"':'')+(o.length>3?' style="padding-inline:2px"':'')+'>'+t+'</button>').join('')+'</div></div>';

@@ -234,3 +234,9 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 
 - **En karting todos llevan placa amarilla con número negro**, tú incluido (es lo reglamentario). En las categorías siguientes el dorsal vuelve a ser personalizable: el tuyo con tus colores y el de los rivales a juego con su equipo.
 - **La placa ya forma parte del kart**: tiene la forma del carenado frontal (más ancha atrás), con borde y algo de volumen, en vez de un círculo superpuesto.
+
+## Versión 114 — Casco y dorsal más visibles
+
+- **Casco con su diseño real, visto desde arriba.** Antes era un círculo de dos colores; ahora se pinta el dibujo completo elegido en el editor (patrón, franjas y visera con su reflejo), con brillo y sombra para que tenga volumen.
+- **Los rivales de karting también llevan casco propio**: colores de su equipo y un dibujo y una visera distintos para cada piloto (salen de su nombre, siempre los mismos).
+- **Más grandes que a escala**: el casco y la placa amarilla del kart crecen alrededor de un 35 % para que se lean en pantallas de móvil.
