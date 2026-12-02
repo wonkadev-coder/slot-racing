@@ -188,3 +188,10 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - **Ambiente y efectos nuevos**, todos sintetizados (sin archivos): chirrido de neumáticos al ir al límite y al derrapar (más agudo en kart, apagado sobre mojado), viento que crece con la velocidad, lluvia y agua levantada, público en la recta de meta con ovación en la salida y al cruzar la meta, y el motor del rival más cercano.
 - **Semáforo con pitidos** (uno por luz y el largo de la salida), **pistolas de ruedas** al parar y antes de salir de boxes, y chasquido de radio antes de cada mensaje del ingeniero.
 - **Voz del ingeniero (opcional)**: en Ajustes, Sonido pasa a tener tres estados: No / Sí / Voz. Con «Voz» los mensajes de radio se leen en voz alta con la voz del dispositivo, en el idioma del juego.
+
+## Versión 106 — El ingeniero te pide decisiones
+
+- **Dilemas por radio en plena carrera**: el ingeniero plantea una pregunta con dos botones y 10 segundos de cuenta atrás. Lo que eliges se ejecuta de verdad (pide la parada con el neumático adecuado, cambia el mapa de motor); si no contestas, se sigue en pista.
+- **Situaciones**: lluvia inminente según el radar (con probabilidad, y a veces es una **falsa alarma**), pista que se seca, neutralización (parada barata), neumáticos muy gastados, daños (reparar o seguir), adelantar la parada para pasar en boxes al coche que te tapona, y gasolina justa.
+- **Balance**: dos vueltas después el ingeniero te dice si la decisión salió bien o mal (posición antes y después).
+- La parada pedida aparece en el botón BOXES, así que se puede cancelar. Con la opción «Voz» de sonido, la pregunta se oye.
