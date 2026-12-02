@@ -1197,6 +1197,8 @@ const f1img=c=>{const im=F1[KL.id+c.liv];return im&&im.complete&&im.naturalWidth
 function drawShadow(c){if(f1img(c))return;ctx.save();ctx.translate(c.x+SUNX*5.5,c.y+SUNY*5.5);ctx.rotate(c.h);ctx.drawImage(shadowImg,-CAR_L-10,-CAR_W/2-14,CAR_L+28,CAR_W+28);ctx.restore();}
 // dorsales: el tuyo es el que elegiste; el de cada rival sale de su nombre (siempre el mismo) y no se repite en la parrilla
 function numAssign(){const used=new Set(),my=SV&&(mode==='career'||mode==='test')?String(SV.num):'1';if(me){me.num=my;used.add(my);}for(const c of cars){if(c===me)continue;let h=7;for(const ch of String(c.name))h=(h*31+ch.charCodeAt(0))%9973;let n=h%98+2;while(used.has(String(n)))n=n%99+1;c.num=String(n);used.add(c.num);}}
+// placa de cada rival a juego con su equipo: fondo del color de acento (o del principal si el acento es casi igual al del carenado) y cifra en blanco o negro según contraste
+function numStyle(c){const t=CARS[c.liv]||{},lum=h=>{const n=parseInt(String(h||'#888888').slice(1),16);return (0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255))/255;},b=t.c2||'#f4f4f4';return {b,a:lum(b)>0.55?'#101114':'#ffffff'};}
 function drawCar(c){
   ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.h);
   ctx.globalAlpha=c.state==='out'?0.45:c.state==='wait'?0.55+0.45*Math.sin(performance.now()/80):c.done?0.5:1;
@@ -1206,9 +1208,10 @@ function drawCar(c){
     if(c.braking&&c.state==='slot'&&KL.tail){const [tx,tz]=KL.tail;for(const z of tz?[-tz,tz]:[0]){ctx.fillStyle='rgba(255,40,20,.45)';ctx.beginPath();ctx.arc(-tx,z,3.6,0,7);ctx.fill();ctx.fillStyle='#ff5a3c';ctx.fillRect(-tx-0.6,z-0.9,1.2,1.8);}}
     if(c===me&&KL.hx!=null&&SV&&(mode==='career'||mode==='test')){const h=myHelm(),x=-KL.off+KL.hx*56/128;ctx.fillStyle=h.a;ctx.beginPath();ctx.arc(x,0,1.9,0,7);ctx.fill();if(h.p){ctx.fillStyle=h.b;if(h.p===2){ctx.beginPath();ctx.arc(x,0,1.9,Math.PI/2,Math.PI*1.5);ctx.fill();}else ctx.fillRect(x-1.9,-0.55,3.8,1.1);}ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=0.4;ctx.beginPath();ctx.arc(x,0,1.9,0,7);ctx.stroke();
 }
-    // dorsal de cada piloto: en el kart va en el carenado frontal (placa amarilla, como en karting); en el resto, detrás del casco. El tuyo usa tus colores.
-    {if(c.num==null)numAssign();const pl=c===me&&SV&&(mode==='career'||mode==='test'),kt=KL.id==='kart',q=pl?myNs():{a:'#101114',b:kt?'#ffd400':'#f4f4f4'},nx=KL.nx!=null?-KL.off+KL.nx:KL.hx!=null?-KL.off+KL.hx*56/128-6.2:-KL.off-3.8,r=kt?2.5:3;
-      ctx.fillStyle=q.b;ctx.beginPath();ctx.arc(nx,0,r,0,7);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=0.3;ctx.stroke();ctx.save();ctx.translate(nx,0);ctx.rotate(Math.PI/2);ctx.fillStyle=q.a;ctx.font='800 '+(kt?3.9:4.6)+'px "Barlow Condensed","Arial Narrow",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(c.num),0,0.3,r*1.7);ctx.restore();}
+    // dorsal de cada piloto: en el kart va en el carenado frontal y se lee desde delante, como en uno real (visto desde arriba queda invertido); en el resto, detrás del casco.
+    // El tuyo usa tus colores; el de los rivales, los de su equipo.
+    {if(c.num==null)numAssign();const pl=c===me&&SV&&(mode==='career'||mode==='test'),kt=KL.id==='kart',q=pl?myNs():(c.nsq||(c.nsq=numStyle(c))),nx=KL.nx!=null?-KL.off+KL.nx:KL.hx!=null?-KL.off+KL.hx*56/128-6.2:-KL.off-3.8,r=kt?2.5:3;
+      ctx.fillStyle=q.b;ctx.beginPath();ctx.arc(nx,0,r,0,7);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=0.3;ctx.stroke();ctx.save();ctx.translate(nx,0);ctx.rotate(kt?-Math.PI/2:Math.PI/2);ctx.fillStyle=q.a;ctx.font='800 '+(kt?3.9:4.6)+'px "Barlow Condensed","Arial Narrow",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(c.num),0,0.3,r*1.7);ctx.restore();}
     ctx.restore();return;}
   ctx.drawImage(carSprite(c.color),-(CAR_L+2),-(CAR_W+12)/2,CAR_L+12,CAR_W+12);
   if(c.braking&&c.state==='slot'){ctx.fillStyle='rgba(255,40,20,.4)';ctx.beginPath();ctx.arc(-31,-5.2,4.6,0,7);ctx.arc(-31,5.2,4.6,0,7);ctx.fill();ctx.fillStyle='#ff4a2e';ctx.fillRect(-31.3,-7,1.2,3.6);ctx.fillRect(-31.3,3.4,1.2,3.6);}
@@ -1428,7 +1431,7 @@ function trackSvg(i){const T=TRACKS[i],Q=T.pts,N=Q.length,P=[];for(let a=0;a<N;a
 const estLap=()=>center.len/(VMAX*0.86);
 // ---- Inicio y ajustes
 function renderHome(){$('hVer').textContent='Versión '+VER;{const C=$('cover');if(!C.firstChild)C.innerHTML=trackSvg(18)+[['f1-0',58,46],['f1-3',30,62],['gt-1',4,76]].map(([f,x,y])=>'<i style="left:'+x+'%;top:calc('+y+'% - 150px);background-image:url(cars/'+f+'.webp)"></i>').join('');}$('hCar').textContent=SV?'Continuar partida':'Trayectoria';{const b=$('hNew');b.style.display=SV?'':'none';b.firstChild.textContent='Nueva partida';ACT.newgame.sure=0;}$('hCarS').textContent=SV&&SV.pre&&SV.pre.start?'Continuar · tests con los equipos':SV?'Continuar · '+CATS[SV.cat].name+' · carrera '+Math.min(SV.race+1,NR)+' de '+NR:'Empieza en el karting y llega a lo más alto';}
-const VER="111";
+const VER="112";
 const SETS=[['lang','Idioma',['Español','English']],['lvl','Dificultad',['Fácil','Medio','Difícil']],['dist','Distancia de carrera',['3 v.','5 v.','25 %','50 %','100 %']],['ctrl','Control',['1 dedo','Gas + freno']],['cam','Cámara',['Girada','Fija','Completa']],['aid','Frenada',['No','Sí']],['snd','Sonido',['No','Sí','Voz']],['rails','Guías',['No','Sí']]];let setFrom='Home';
 function renderSet(){let h='<div class="top"><h2>Ajustes</h2><button class="lnk" data-a="go" data-v="'+setFrom+'">‹ Volver</button></div>';
   const one=([k,n,o])=>'<div class="pn" style="padding-block:calc(3px + 8px*var(--d,0))!important"><div class="eb" style="margin-bottom:3px">'+n+'</div><div class="ch">'+o.map((t,i)=>'<button data-a="set" data-k="'+k+'" data-v="'+i+'"'+((k==='snd'?(muted?0:voice?2:1):opt[k])===i?' class="on"':'')+(o.length>3?' style="padding-inline:2px"':'')+'>'+t+'</button>').join('')+'</div></div>';

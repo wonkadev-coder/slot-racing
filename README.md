@@ -224,3 +224,8 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 
 - **Todos los coches llevan su número.** El tuyo es el que elegiste; el de cada rival sale de su nombre (siempre el mismo) y no se repite en la parrilla.
 - **En el kart va en el carenado frontal**, sobre placa amarilla como en karting (antes solo lo llevabas tú, y detrás del casco). En el resto de categorías sigue detrás del casco.
+
+## Versión 112 — Dorsal del kart como en uno real
+
+- **El número del kart se lee desde delante**, como en la placa frontal de un kart de verdad (visto desde arriba queda invertido respecto a la marcha).
+- **La placa de cada rival va a juego con su equipo** (color de acento del equipo y cifra en blanco o negro según contraste), en vez de la placa amarilla igual para todos. La tuya sigue usando los colores que elegiste.
