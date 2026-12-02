@@ -229,3 +229,8 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 
 - **El número del kart se lee desde delante**, como en la placa frontal de un kart de verdad (visto desde arriba queda invertido respecto a la marcha).
 - **La placa de cada rival va a juego con su equipo** (color de acento del equipo y cifra en blanco o negro según contraste), en vez de la placa amarilla igual para todos. La tuya sigue usando los colores que elegiste.
+
+## Versión 113 — Placa reglamentaria en karting
+
+- **En karting todos llevan placa amarilla con número negro**, tú incluido (es lo reglamentario). En las categorías siguientes el dorsal vuelve a ser personalizable: el tuyo con tus colores y el de los rivales a juego con su equipo.
+- **La placa ya forma parte del kart**: tiene la forma del carenado frontal (más ancha atrás), con borde y algo de volumen, en vez de un círculo superpuesto.
