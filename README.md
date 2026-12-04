@@ -244,3 +244,13 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 ## Versión 115 — Casco de los rivales en todas las categorías
 
 - Los rivales llevan ahora su casco con diseño propio (colores del equipo, dibujo y visera por piloto) también fuera del karting, en todos los coches de cabina abierta. Los GT, al ser cerrados, no lo muestran.
+
+## Versión 116 — Pulido general de menús y pantallas
+
+- **Ambiente de fondo** en todas las pantallas: resplandor rojo, textura diagonal tipo fibra y franja de marca arriba, en lugar del fondo plano.
+- **Tarjetas con relieve** (degradado, brillo superior y sombra) y paneles de circuito con rejilla de telemetría y trazado iluminado.
+- **Botones** con degradado y destello que los recorre, respuesta al pulsar (se hunden y brillan) y botones secundarios con filo rojo.
+- **Títulos** con marca roja inclinada, pestañas seleccionadas con volumen, barra inferior translúcida con resplandor en la pestaña activa y tu fila resaltada en las clasificaciones.
+- **Transiciones**: al cambiar de pantalla el contenido entra escalonado; en la portada el logotipo entra deslizándose y la banda de cuadros se mueve.
+- **Sonido de menú**: un toque corto en cada botón y dos notas en los botones principales (respeta el ajuste de sonido).
+- Se respeta la preferencia del sistema de reducir animaciones.
