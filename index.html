@@ -1239,6 +1239,8 @@ function drawShadow(c){if(f1img(c))return;ctx.save();ctx.translate(c.x+SUNX*5.5,
 // casco cenital: el dibujo del casco (pensado de perfil) se proyecta sobre la cúpula: la coronilla en el eje y los lados hacia fuera, igual en las dos mitades
 const HTOP={};
 function helmTop(h){const key=[h.a,h.b,h.c||'',h.p||0,h.v||0].join(',');if(HTOP[key])return HTOP[key];
+  if(HM.tl&&HM.tps){try{const ks=Object.keys(HTOP);if(ks.length>90)for(const k of ks)delete HTOP[k];return HTOP[key]=shadeHelm(h,HM.tl,HM.tps,HTS,1);}catch(_){}}
+  // sin los mapas aún cargados: dibujo plano proyectado (no se guarda, para cambiarlo por el 3D en cuanto lleguen)
   const pc=document.createElement('canvas');pc.width=128;pc.height=108;const px=pc.getContext('2d');px.setTransform(2,0,0,2,0,0);px.fillStyle=h.a;px.fillRect(0,0,64,54);
   for(const [d,f] of helmPat(h)){if(d==='GRAD'){const g=px.createLinearGradient(0,0,64,54);g.addColorStop(0.15,h.a);g.addColorStop(0.85,h.b);px.fillStyle=g;px.fillRect(0,0,64,54);}else{px.fillStyle=f;px.fill(new Path2D(d));}}
   const S=96,R=S/2,t=document.createElement('canvas');t.width=t.height=S;const c=t.getContext('2d'),V=HVIS[h.v||0],shell=()=>{c.beginPath();c.ellipse(R,R,R*0.95,R*0.86,0,0,7);};
@@ -1249,7 +1251,7 @@ function helmTop(h){const key=[h.a,h.b,h.c||'',h.p||0,h.v||0].join(',');if(HTOP[
   // volumen: brillo arriba a un lado y borde oscurecido
   let g=c.createRadialGradient(R*0.78,R*0.72,R*0.05,R,R,R);g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(0.35,'rgba(255,255,255,.06)');g.addColorStop(0.75,'rgba(0,0,0,.08)');g.addColorStop(1,'rgba(0,0,0,.5)');c.fillStyle=g;c.fillRect(0,0,S,S);c.restore();
   shell();c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=3;c.stroke();
-  const ks=Object.keys(HTOP);if(ks.length>90)for(const k of ks)delete HTOP[k];return HTOP[key]=t;}
+  return t;}
 function rivHelm(c){const t=CARS[c.liv]||{};let hh=11;for(const ch of String(c.name))hh=(hh*33+ch.charCodeAt(0))%100003;const a=t.c3==='#ffffff'||t.c3==='#16181c'||!t.c3?(t.c2||'#ffd400'):t.c3;
   return {a,b:hh%3?(t.col||'#e10600'):'#f3f4f6',c:hh%2?'#f3f4f6':'#16181c',p:1+hh%(HPAT.length-1),v:(hh>>3)%HVIS.length};}
 function numAssign(){const used=new Set(),my=SV&&(mode==='career'||mode==='test')?String(SV.num):'1';if(me){me.num=my;used.add(my);}for(const c of cars){if(c===me)continue;let h=7;for(const ch of String(c.name))h=(h*31+ch.charCodeAt(0))%9973;let n=h%98+2;while(used.has(String(n)))n=n%99+1;c.num=String(n);used.add(c.num);}}
@@ -1497,7 +1499,7 @@ function trackSvg(i){const T=TRACKS[i],Q=T.pts,N=Q.length,P=[];for(let a=0;a<N;a
 const estLap=()=>center.len/(VMAX*0.86);
 // ---- Inicio y ajustes
 function renderHome(){$('hVer').textContent='Versión '+VER;{const C=$('cover');if(!C.firstChild)C.innerHTML=trackSvg(18)+[['f1-0',58,46],['f1-3',30,62],['gt-1',4,76]].map(([f,x,y])=>'<i style="left:'+x+'%;top:calc('+y+'% - 150px);background-image:url(cars/'+f+'.webp)"></i>').join('');}$('hCar').textContent=SV?'Continuar partida':'Trayectoria';{const b=$('hNew');b.style.display=SV?'':'none';b.firstChild.textContent='Nueva partida';ACT.newgame.sure=0;}$('hCarS').textContent=SV&&SV.pre&&SV.pre.start?'Continuar · tests con los equipos':SV?'Continuar · '+CATS[SV.cat].name+' · carrera '+Math.min(SV.race+1,NR)+' de '+NR:'Empieza en el karting y llega a lo más alto';}
-const VER="120";
+const VER="121";
 const SETS=[['lang','Idioma',['Español','English']],['lvl','Dificultad',['Fácil','Medio','Difícil']],['dist','Distancia de carrera',['3 v.','5 v.','25 %','50 %','100 %']],['ctrl','Control',['1 dedo','Gas + freno']],['cam','Cámara',['Girada','Fija','Completa']],['aid','Frenada',['No','Sí']],['snd','Sonido',['No','Sí','Voz']],['rails','Guías',['No','Sí']]];let setFrom='Home';
 function renderSet(){let h='<div class="top"><h2>Ajustes</h2><button class="lnk" data-a="go" data-v="'+setFrom+'">‹ Volver</button></div>';
   const one=([k,n,o])=>'<div class="pn" style="padding-block:calc(3px + 8px*var(--d,0))!important"><div class="eb" style="margin-bottom:3px">'+n+'</div><div class="ch">'+o.map((t,i)=>'<button data-a="set" data-k="'+k+'" data-v="'+i+'"'+((k==='snd'?(muted?0:voice?2:1):opt[k])===i?' class="on"':'')+(o.length>3?' style="padding-inline:2px"':'')+'>'+t+'</button>').join('')+'</div></div>';
@@ -2006,31 +2008,32 @@ function helmetSvg(h,sz){const id='hm'+(helmet.n=(helmet.n||0)+1),a=h.a,b=h.b,V=
    '<path d="'+sh+'" fill="none" stroke="rgba(0,0,0,.6)" stroke-width="1.400"/><path d="M10 40c3 6 8 9 15 9h27" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="2.200"/></svg>';}
 // Casco en 3D: dos imágenes renderizadas del modelo (luz y posición de cada punto). El juego pinta tu dibujo en un lienzo, lo proyecta sobre el modelo,
 // tiñe la visera y aplica la luz. Se hace en el momento, así al cambiar algo ves ya el casco nuevo. Solo si las imágenes no han cargado se usa el dibujo plano.
-const HM={lit:null,pos:null,cache:{},keys:[]},HMS=480;
-{const ld=(k,f)=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=HMS;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,HMS,HMS);HM[k]=x.getImageData(0,0,HMS,HMS).data;if(k==='pos')posSmooth();
-    if(HM.lit&&HM.pos)thumbRun(),document.querySelectorAll('img[data-hk]:not([data-hk$="@2"])').forEach(e=>{try{const u=bake3(JSON.parse(e.dataset.hj),e.dataset.hk);if(u)e.src=u;}catch(_){}});}catch(_){}};im.src='casco/'+f+'.png';};ld('lit','luz');ld('pos','pos');}
+const HM={lit:null,pos:null,cache:{},keys:[]},HMS=480,HTS=192;
+{const ld=(k,f,N)=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,N,N);HM[k]=x.getImageData(0,0,N,N).data;if(k==='pos')HM.ps=posSmooth(HM.pos,N);if(k==='tp')HM.tps=posSmooth(HM.tp,N);if(k==='tl'||k==='tp'){for(const q in HTOP)delete HTOP[q];}
+    if(HM.lit&&HM.pos)thumbRun(),document.querySelectorAll('img[data-hk]:not([data-hk$="@2"])').forEach(e=>{try{const u=bake3(JSON.parse(e.dataset.hj),e.dataset.hk);if(u)e.src=u;}catch(_){}});}catch(_){}};im.src='casco/'+f+'.png';};ld('lit','luz3',HMS);ld('pos','pos3',HMS);ld('tl','luzT',HTS);ld('tp','posT',HTS);}
 // tablas de color: sRGB→lineal, y lineal→sRGB con un hombro suave para que los brillos no se quemen
 const S2L=new Float32Array(256).map((_,i)=>{const c=i/255;return c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4);}),L2S=new Uint8ClampedArray(2048).map((_,i)=>{let x=i/1400;if(x>0.78)x=0.78+0.22*(1-Math.exp(-(x-0.78)/0.22));return Math.round(255*(x<=0.0031308?x*12.92:1.055*Math.pow(x,1/2.4)-0.055));});
 // zonas del casco vistas de lado (z hacia delante, y hacia arriba), sacadas del contorno real del modelo: visera con su pestaña hasta la bisagra, y tornillos
 const HVP=[[0.90,0.35],[0.171,0.32],[0.06,0.39],[-0.06,0.43],[-0.17,0.41],[-0.21,0.33],[-0.15,0.21],[-0.08,0.09],[-0.05,0],[-0.10,-0.12],[-0.07,-0.19],[0,-0.195],[0.09,-0.17],[0.90,-0.355]],
   HSC=[[0.03,0.28,0.035],[-0.048,0.233,0.028],[-0.126,0.342,0.05],[0.068,-0.048,0.035],[-0.205,-0.11,0.035]];
 // la posición viene en 8 bits y deja escalones; se suaviza (media 5×5 dentro de la silueta) para que el dibujo no salga dentado
-function posSmooth(){const Q=HM.pos,N=HMS,A=new Float32Array(N*N*3);for(let ch=1;ch<3;ch++){const t=new Float32Array(N*N),u=new Float32Array(N*N),w=new Float32Array(N*N),w2=new Float32Array(N*N);
+function posSmooth(Q,N){const A=new Float32Array(N*N*3);for(let ch=1;ch<3;ch++){const t=new Float32Array(N*N),u=new Float32Array(N*N),w=new Float32Array(N*N),w2=new Float32Array(N*N);
   for(let i=0;i<N*N;i++){const a=Q[i*4+3]>200?1:0;t[i]=Q[i*4+ch]*a;w[i]=a;}
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0,c=0;for(let d=-2;d<=2;d++){const xx=x+d;if(xx<0||xx>=N)continue;s+=t[y*N+xx];c+=w[y*N+xx];}u[y*N+x]=s;w2[y*N+x]=c;}
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0,c=0;for(let d=-2;d<=2;d++){const yy=y+d;if(yy<0||yy>=N)continue;s+=u[yy*N+x];c+=w2[yy*N+x];}const i=y*N+x;A[i*3+ch]=c>0?s/c:Q[i*4+ch];}}
-  HM.ps=A;}
-function bake3(h,key){if(HM.cache[key])return HM.cache[key];if(!HM.lit||!HM.pos)return null;
+  return A;}
+// pinta el casco sobre unos mapas (luz, posición suavizada) de N píxeles, con paso st; sirve para la vista del menú y para la cenital de carrera
+function shadeHelm(h,L,PS,N,st){
   const pc=document.createElement('canvas');pc.width=256;pc.height=216;const px=pc.getContext('2d',{willReadFrequently:true}),sp=h.sp||[];px.setTransform(4,0,0,4,0,0);px.fillStyle=h.a;px.fillRect(0,0,64,54);
   for(const [d,f] of helmPat(h)){if(d==='GRAD'){const g=px.createLinearGradient(0,0,64,54);g.addColorStop(0.15,h.a);g.addColorStop(0.85,h.b);px.fillStyle=g;px.fillRect(0,0,64,54);}else{px.fillStyle=f;px.fill(new Path2D(d));}}
   const tx=(t,x,y,z,fg,bg,w)=>{if(!t)return;px.fillStyle=bg;px.fillRect(x-w/2,y-z*0.9,w,z*1.25);px.fillStyle=fg;px.font='800 '+z+'px "Barlow Condensed","Arial Narrow",sans-serif';px.textAlign='center';px.fillText(t.toUpperCase(),x,y,w-2);};
   tx(sp[0],27,21,5,'#fff','#11141a',21);tx(sp[1],33,41,4.6,'#111','#f3f4f6',19);tx(sp[2],50,43.5,3.8,'#fff','#11141a',15);const P=px.getImageData(0,0,256,216).data;
-  const st=h.st||1,W=HMS/st,oc=document.createElement('canvas');oc.width=oc.height=W;const ox=oc.getContext('2d'),o=ox.createImageData(W,W),D=o.data,L=HM.lit,Q=HM.pos,hx=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)],V=HVIS[h.v||0],vt=hx(V[1]).map(c=>S2L[c]),vh=hx(V[2]).map(c=>S2L[c]);
+  const W=N/st|0,oc=document.createElement('canvas');oc.width=oc.height=W;const ox=oc.getContext('2d'),o=ox.createImageData(W,W),D=o.data,hx=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)],V=HVIS[h.v||0],vt=hx(V[1]).map(c=>S2L[c]),vh=hx(V[2]).map(c=>S2L[c]);
   const vis=(z,y)=>{let r=false;for(let i=0,j=HVP.length-1;i<HVP.length;j=i++){const a=HVP[i],b=HVP[j];if((a[1]>y)!==(b[1]>y)&&z<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])r=!r;}return r;},scr=(z,y)=>HSC.some(([a,b,r])=>(z-a)*(z-a)+(y-b)*(y-b)<r*r);
   // visera: su tinte iluminado por dentro, el reflejo del espejo con su color y un poco de brillo blanco
   const out=(r,g,b,j,al)=>{D[j]=L2S[Math.min(2047,r*1400|0)];D[j+1]=L2S[Math.min(2047,g*1400|0)];D[j+2]=L2S[Math.min(2047,b*1400|0)];D[j+3]=al;};
-  for(let j=0;j<W*W*4;j+=4){const pp=j>>2,i=(((pp/W|0)*HMS+pp%W)*st)*4,al=L[i+3];if(!al)continue;
-    const dl=L[i]/255,dif=dl*dl*1.6,rl=L[i+1]/255,ref=rl*rl*2.2,ao=L[i+2]/255,y=HM.ps[(i>>2)*3+1]/255*1.871-0.936,z=HM.ps[(i>>2)*3+2]/255*1.899-0.95,yl=y*0.9664+z*0.2571,zl=z*0.9664-y*0.2571;
+  for(let j=0;j<W*W*4;j+=4){const pp=j>>2,i=(((pp/W|0)*N+pp%W)*st)*4,al=L[i+3];if(!al)continue;
+    const dl=L[i]/255,dif=dl*dl*1.6,rl=L[i+1]/255,ref=rl*rl*2.2,ao=L[i+2]/255,y=PS[(i>>2)*3+1]/255*1.871-0.936,z=PS[(i>>2)*3+2]/255*1.899-0.95,yl=y*0.9664+z*0.2571,zl=z*0.9664-y*0.2571;
     if(scr(z,y)){const m=0.05*dif+ref*1.6+0.06*ao;out(m,m,m*1.03,j,al);}
     else if(vis(z,y)){// visera tintada: dentro se ve oscuro, delante el reflejo del estudio
       const gb=Math.max(0.45,Math.min(1,(0.33-y)/0.18)),k=(0.07+0.2*dif)*gb,m=ref*1.7+0.015,w=ref*0.22;out(vt[0]*k+vh[0]*m+w,vt[1]*k+vh[1]*m+w,vt[2]*k+vh[2]*m+w,j,al);}
@@ -2041,7 +2044,9 @@ function bake3(h,key){if(HM.cache[key])return HM.cache[key];if(!HM.lit||!HM.pos)
         sm=o2=>S2L[P[q00+o2]]*w00+S2L[P[q01+o2]]*w01+S2L[P[q10+o2]]*w10+S2L[P[q11+o2]]*w11;
       // pintura con barniz: color por la luz difusa y, encima, el reflejo blanco del barniz
       out(sm(0)*k+c,sm(1)*k+c,sm(2)*k+c,j,al);}}
-  ox.putImageData(o,0,0);const f=HMS/360,cc=document.createElement('canvas');cc.width=400/st|0;cc.height=336/st|0;const cx=cc.getContext('2d');cx.imageSmoothingQuality='high';cx.drawImage(oc,18*f/st,40*f/st,324*f/st,272*f/st,0,0,cc.width,cc.height);const url=cc.toDataURL('image/png');
+  ox.putImageData(o,0,0);return oc;}
+function bake3(h,key){if(HM.cache[key])return HM.cache[key];if(!HM.lit||!HM.ps)return null;const st=h.st||1,oc=shadeHelm(h,HM.lit,HM.ps,HMS,st);
+  const f=HMS/360,cc=document.createElement('canvas');cc.width=400/st|0;cc.height=336/st|0;const cx=cc.getContext('2d');cx.imageSmoothingQuality='high';cx.drawImage(oc,18*f/st,40*f/st,324*f/st,272*f/st,0,0,cc.width,cc.height);const url=cc.toDataURL('image/png');
   HM.cache[key]=url;const KS=st>1?(HM.tk=HM.tk||[]):HM.keys;KS.push(key);if(KS.length>(st>1?160:14))delete HM.cache[KS.shift()];return url;}
 // miniaturas 3D del editor: primero las que se ven (de una vez, para que no aparezcan a saltos) y las de otras páginas por detrás, a ratos cortos
 function thumbRun(){HM.tq=0;if(!HM.lit||!HM.pos)return;const L=[...document.querySelectorAll('img[data-hk$="@2"]:not([data-ok])')].sort((a,b)=>(b.offsetParent?1:0)-(a.offsetParent?1:0)),t0=performance.now();

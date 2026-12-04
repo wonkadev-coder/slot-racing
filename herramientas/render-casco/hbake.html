@@ -2,11 +2,12 @@
 // Horneado del casco para el juego: dos mapas a SZ píxeles con la misma vista que el menú
 //  luz.png  R = luz difusa (llave con sombra + relleno + cielo) · G = reflejo de barniz (estudio + brillo) · B = oclusión ambiental · A = silueta
 //  pos.png  RGB = posición en el modelo (para proyectar el dibujo y saber qué zona es visera, bisagra, ranuras)
-const Q=new URLSearchParams(location.search),SZ=+(Q.get('sz')||480),NAO=+(Q.get('ao')||24),YAW=-1.02,PITCH=0.16,ROT=[-0.26,0,0];
+// view=top: vista cenital para la carrera, con la parte delantera del casco hacia la derecha de la imagen
+const Q=new URLSearchParams(location.search),SZ=+(Q.get('sz')||480),NAO=+(Q.get('ao')||24),TOP=Q.get('view')==='top',YAW=-1.02,PITCH=0.16,ROT=TOP?[0,0,0]:[-0.26,0,0],HW=TOP?1.0:1.25;
 const renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(SZ,SZ);renderer.setClearColor(0,0);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.LinearEncoding;document.body.appendChild(renderer.domElement);
-const scene=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1.25,1.25,1.25,-1.25,0.1,50),pivot=new THREE.Group();scene.add(pivot);
-{const r=10,cy=Math.cos(PITCH),d=new THREE.Vector3(Math.sin(YAW)*cy,Math.sin(PITCH),Math.cos(YAW)*cy);cam.position.copy(d.multiplyScalar(r));cam.up.set(0,1,0);cam.lookAt(0,0,0);cam.updateMatrixWorld();}
+const scene=new THREE.Scene(),cam=new THREE.OrthographicCamera(-HW,HW,HW,-HW,0.1,50),pivot=new THREE.Group();scene.add(pivot);
+if(TOP){cam.position.set(0,10,0);cam.up.set(1,0,0);cam.lookAt(0,0,0);cam.updateMatrixWorld();}else{const r=10,cy=Math.cos(PITCH),d=new THREE.Vector3(Math.sin(YAW)*cy,Math.sin(PITCH),Math.cos(YAW)*cy);cam.position.copy(d.multiplyScalar(r));cam.up.set(0,1,0);cam.lookAt(0,0,0);cam.updateMatrixWorld();}
 pivot.rotation.set(...ROT);
 const RT=new THREE.WebGLRenderTarget(SZ*2,SZ*2,{type:THREE.FloatType,format:THREE.RGBAFormat,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});
 // luces en espacio de cámara: llave arriba-izquierda-delante, relleno frío a la derecha, contraluz arriba-detrás
