@@ -270,3 +270,11 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 
 - Las miniaturas de la pestaña Diseño del casco usan ahora el mismo casco 3D que la vista grande (con luz, brillo y visera), no el dibujo plano.
 - Se pintan a media resolución y primero las que se ven; las de las otras páginas se preparan por detrás, para que cambiar de color no se note lento en el móvil.
+
+## Versión 120 — Casco más realista
+
+- **Nuevo horneado del modelo 3D** (a 480 px en lugar de 360): luz difusa con sombras propias, reflejos de barniz de un estudio fotográfico (caja de luz arriba, tiras laterales) y oclusión ambiental que oscurece ranuras, juntas y la bisagra. Herramienta en `herramientas/render-casco/hbake.html` + `hbake.js`.
+- **Pintura con barniz**: los colores se calculan en luz real (lineal) y llevan encima el brillo blanco del barniz, como un casco de carreras.
+- **Visera con su forma real** (trazada del contorno del modelo, con la pestaña hasta la bisagra), franja superior más oscura y reflejo del color de cada visera: las de espejo, iridio o color se distinguen de la oscura.
+- **Tornillos de la bisagra** cromados, goma negra en el borde inferior.
+- Dibujo del casco sin bordes dentados (posición del modelo suavizada y muestreo con suavizado).
