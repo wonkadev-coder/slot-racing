@@ -284,3 +284,7 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - **Casco en blanco arreglado**: la aplicación guarda las imágenes en caché y, tras la versión 120, en el móvil podía mezclar los mapas antiguos del casco con el código nuevo, y el casco salía lavado en blanco. Los mapas tienen ahora nombres nuevos (`casco/luz3.png`, `casco/pos3.png`), así que no pueden mezclarse.
 - **Casco 3D también en carrera**: el casco visto desde arriba usa un horneado cenital del mismo modelo (`casco/luzT.png`, `casco/posT.png`, 192 px) con el mismo sombreado que el menú: barniz, brillo, visera tintada delante y tu dibujo. Lo llevan tú y los rivales.
 - La herramienta `herramientas/render-casco/hbake.js` acepta `top` como quinto argumento para generar la vista cenital.
+
+## Versión 122 — El color de detalle se nota
+
+- El color de detalle solo pintaba filetes finos del dibujo (en la mayoría de diseños, menos del 5 % del casco; en «Liso», nada). Ahora pinta también la **placa de la bisagra de la visera**, que siempre se ve, como en los cascos reales.
