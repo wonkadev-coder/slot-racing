@@ -254,3 +254,7 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - **Transiciones**: al cambiar de pantalla el contenido entra escalonado; en la portada el logotipo entra deslizándose y la banda de cuadros se mueve.
 - **Sonido de menú**: un toque corto en cada botón y dos notas en los botones principales (respeta el ajuste de sonido).
 - Se respeta la preferencia del sistema de reducir animaciones.
+
+## Versión 117 — Crear piloto paso a paso
+
+- Al crear el piloto, el botón de abajo ahora dice **Siguiente** y te lleva de Piloto a Dorsal y de Dorsal a Casco. Solo en la última pestaña pasa a ser **Empezar trayectoria**, para que no empieces por error sin haber visto el número ni el casco.
