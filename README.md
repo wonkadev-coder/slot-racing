@@ -265,3 +265,8 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - **Colores**: tres zonas (Base, Dibujo, Detalle) que muestran el color actual y una carta de pintura con muestras grandes y brillo. Cinco colores nuevos: granate, oro, verde oscuro, azul marino y gris.
 - **Visera**: cada opción se ve como una lente tintada con su reflejo.
 - **Dorsal**: los estilos se eligen viendo tu número en cada uno, y las muestras de color pasan a ser pastillas con brillo.
+
+## Versión 119 — Miniaturas de casco en 3D
+
+- Las miniaturas de la pestaña Diseño del casco usan ahora el mismo casco 3D que la vista grande (con luz, brillo y visera), no el dibujo plano.
+- Se pintan a media resolución y primero las que se ven; las de las otras páginas se preparan por detrás, para que cambiar de color no se note lento en el móvil.
