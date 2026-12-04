@@ -258,3 +258,10 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 ## Versión 117 — Crear piloto paso a paso
 
 - Al crear el piloto, el botón de abajo ahora dice **Siguiente** y te lleva de Piloto a Dorsal y de Dorsal a Casco. Solo en la última pestaña pasa a ser **Empezar trayectoria**, para que no empieces por error sin haber visto el número ni el casco.
+
+## Versión 118 — Editor de casco y dorsal más visual
+
+- **Diseño del casco**: en lugar de una lista de nombres, miniaturas del casco con cada dibujo pintado en tus colores, por páginas, con el elegido resaltado en rojo.
+- **Colores**: tres zonas (Base, Dibujo, Detalle) que muestran el color actual y una carta de pintura con muestras grandes y brillo. Cinco colores nuevos: granate, oro, verde oscuro, azul marino y gris.
+- **Visera**: cada opción se ve como una lente tintada con su reflejo.
+- **Dorsal**: los estilos se eligen viendo tu número en cada uno, y las muestras de color pasan a ser pastillas con brillo.
