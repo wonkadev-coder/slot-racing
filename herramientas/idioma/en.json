@@ -1416,5 +1416,12 @@
  "Mismo kart para todos: solo cuenta tu pilotaje": "Same kart for everyone: only your driving counts",
  "Media parrilla": "Midfield",
  "Cuenta la": "Counts:",
- "mejor": "best lap"
+ "mejor": "best lap",
+ "CRONO": "TIMED",
+ "SALIDA": "OUT LAP",
+ "QUALY": "QUALI",
+ "TESTS": "TESTS",
+ "SOLO": "SOLO",
+ "LÍDER": "LEADER",
+ "Tanda de tests": "Test run"
 }

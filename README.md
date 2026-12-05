@@ -293,3 +293,10 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 
 - Rediseñada la pantalla que aparece al empezar la trayectoria, antes del test: cartel de evento (Pretemporada · Karting · Temporada 1, «Jornada de pruebas»), ficha del piloto con casco y la placa amarilla de karting con tu dorsal, el circuito destacado con el kart del test, y datos de la sesión (3 vueltas, cuenta la mejor, número de pilotos).
 - Nuevo bloque **«Lo que te juegas»**: qué equipos te ofrecerán contrato según el puesto (punteros, media parrilla, modestos) con sus logotipos. Los tramos de puestos se calculan con la misma regla que reparte las ofertas al acabar el test.
+
+## Versión 124 — Kart en la recta de meta, desgaste en el test y marcador en mayúsculas
+
+- **Mapa de la jornada de pruebas**: el kart, más pequeño, va sobre la trazada justo pasada la línea de meta (marcada en rojo) y mirando en el sentido de la carrera; se elige el dibujo del kart que corresponde a ese rumbo, como en pista.
+- **Desgaste en el test**: el neumático blando se gasta de verdad (en torno a un 6 % por vuelta, más si derrapas) y el marcador muestra el porcentaje que queda.
+- **Marcador**: durante el test pone «TESTS» en lugar de «qualy», y todo va en mayúsculas («CRONO», «SALIDA», «QUALY», «SOLO», «LÍDER», neumático).
+- En la pantalla previa, «Sesión de clasificación» pasa a ser «Tanda de tests».
