@@ -316,3 +316,9 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 
 - **Dirección real en el cambio de carril**: se sustituye la curva en S de la versión 126, que movía el kart de lado y giraba el morro con retraso, así que parecía arrastrado. Ahora el morro gira primero, el kart avanza hacia donde apunta, contravolantea al llegar y se asienta con un mínimo pasarse de línea. Es un pequeño modelo de dirección: el ángulo del morro respecto a la línea se acerca al que pide el piloto, y la posición lateral sale de avanzar con ese ángulo. Ajustes en `LK` (lo rápido que busca su línea) y `LA` (lo rápido que mueve el volante).
 - **Trazada visible dentro del carril**: los karts ya no van clavados en paralelo al centro de la pista. Cada uno abre antes de la curva, pisa el vértice y vuelve a abrir siguiendo la trazada de goma, unos ±7 px dentro de su carril. Los rivales añaden además un vaivén suave propio, y el morro sigue esa línea. Es solo visual: la física, los adelantamientos y los choques siguen usando el carril, así que el rendimiento y el reglaje no cambian. Con la opción de raíles activada no se aplica.
+
+## Versión 128 — Cambio de carril suave y realista
+
+- El cambio de carril es ahora **una sola maniobra suave de tirón mínimo**: el volante entra poco a poco, el kart cruza y se endereza sin rebotes. Sustituye al controlador de la versión 127, que dejaba pequeños vaivenes al final.
+- La maniobra se mide en **distancia**, no en tiempo: si frenas a mitad del cambio, la curva que dibuja el kart no cambia. Dura alrededor de 0,9 s a ritmo de carrera (`LT`).
+- El **morro apunta siempre hacia donde avanza el kart**, en la tangente del camino, así que nunca se ve deslizar de lado. El ángulo máximo baja a unos 8–10°.
