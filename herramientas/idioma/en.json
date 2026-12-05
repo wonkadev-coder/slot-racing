@@ -1423,5 +1423,15 @@
  "TESTS": "TESTS",
  "SOLO": "SOLO",
  "LÍDER": "LEADER",
- "Tanda de tests": "Test run"
+ "Tanda de tests": "Test run",
+ "Pilotos ahora": "Current drivers",
+ "La tuya": "Yours",
+ "Su mejor vuelta en el test": "Their best test lap",
+ "Kart de serie, sin mejoras de partida: todo dependerá de ti.": "Stock kart with no starting upgrades: it's all down to you.",
+ "Su punto fuerte: ": "Its strong point: ",
+ "Es el ": "It's the ",
+ ".º mejor de ": " best of ",
+ " de la parrilla.": " on the grid.",
+ " equipos": " teams",
+ ".º de ": " of "
 }

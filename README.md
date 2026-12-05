@@ -322,3 +322,11 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - El cambio de carril es ahora **una sola maniobra suave de tirón mínimo**: el volante entra poco a poco, el kart cruza y se endereza sin rebotes. Sustituye al controlador de la versión 127, que dejaba pequeños vaivenes al final.
 - La maniobra se mide en **distancia**, no en tiempo: si frenas a mitad del cambio, la curva que dibuja el kart no cambia. Dura alrededor de 0,9 s a ritmo de carrera (`LT`).
 - El **morro apunta siempre hacia donde avanza el kart**, en la tangente del camino, así que nunca se ve deslizar de lado. El ángulo máximo baja a unos 8–10°.
+
+## Versión 129 — Ofertas sin solapes y fichas de equipo y kart antes de firmar
+
+- **Ofertas tras el test**: la imagen del kart ya no se monta sobre el sueldo. El texto de cada tarjeta deja sitio a la miniatura, y esto vale para todas las tarjetas de equipo.
+- **Contrato con tres pestañas**: Contrato, Equipo y Kart (o Coche).
+  - **Equipo**: cabecera con los colores, el logo, el puesto en el ranking y el nivel. Debajo, los pilotos actuales, tu compañero (edad y media), su mejor vuelta en el test comparada con la tuya y los patrocinadores.
+  - **Kart / Coche**: la imagen del kart y su nivel en motor, aerodinámica, chasis y tracción (de 0 a 5). Indica su punto fuerte y en qué puesto está su kart frente al resto de la parrilla. En tu categoría muestra el desarrollo actual de cada equipo.
+- El botón «Firmar el contrato» sigue abajo en las tres pestañas.
