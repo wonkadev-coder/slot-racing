@@ -300,3 +300,8 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - **Desgaste en el test**: el neumático blando se gasta de verdad (en torno a un 6 % por vuelta, más si derrapas) y el marcador muestra el porcentaje que queda.
 - **Marcador**: durante el test pone «TESTS» en lugar de «qualy», y todo va en mayúsculas («CRONO», «SALIDA», «QUALY», «SOLO», «LÍDER», neumático).
 - En la pantalla previa, «Sesión de clasificación» pasa a ser «Tanda de tests».
+
+## Versión 125 — Mismo desgaste para rivales y jugador en el test
+
+- El desgaste del test ya no depende del estilo de conducción: todos gastan lo mismo, un 6 % por vuelta, solo según la distancia recorrida. Antes la vuelta simulada de los rivales gastaba 3–5 veces más por sus derrapes.
+- Los rivales también dan sus 3 vueltas y cuenta la mejor, igual que tú. Antes se tomaba su tercera vuelta, con la goma más gastada.
