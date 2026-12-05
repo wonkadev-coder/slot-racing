@@ -305,3 +305,9 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 
 - El desgaste del test ya no depende del estilo de conducción: todos gastan lo mismo, un 6 % por vuelta, solo según la distancia recorrida. Antes la vuelta simulada de los rivales gastaba 3–5 veces más por sus derrapes.
 - Los rivales también dan sus 3 vueltas y cuenta la mejor, igual que tú. Antes se tomaba su tercera vuelta, con la goma más gastada.
+
+## Versión 126 — Cambio de carril más fluido y natural
+
+- **Trayectoria en S**: al cambiar de carril el kart ya no se mueve de lado a velocidad constante. Sale suave de su línea, cruza más rápido por el medio y entra suave en la nueva, sin tirones al empezar ni al acabar. El movimiento sigue una curva de tirón mínimo, que va mezclando la línea de origen y la de destino en cada punto de la pista, así que funciona igual en curva.
+- **Giro del kart realista**: antes el kart giraba de golpe un ángulo fijo y volvía recto de golpe al acabar. Ahora apunta hacia donde se mueve según su velocidad lateral: gira progresivamente, como mucho unos 12° a mitad del cambio, y se endereza solo, con un leve retraso como el de un volante.
+- El cambio dura un poco más que antes, alrededor de medio segundo a ritmo de carrera. Vale igual para ti y para los rivales.
