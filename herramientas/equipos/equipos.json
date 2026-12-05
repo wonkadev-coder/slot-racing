@@ -1,0 +1,2072 @@
+{
+ "kart": [
+  {
+   "id": "0",
+   "name": "Rayo Kart",
+   "tag": "RAY",
+   "col": "#e10600",
+   "c2": "#ffd400",
+   "c3": "#ffffff",
+   "ds": 0,
+   "g": 0,
+   "drv": [
+    "Arlandis",
+    "Bertrán"
+   ],
+   "car": [
+    2,
+    1,
+    0,
+    0
+   ],
+   "st": [
+    [
+     15,
+     86,
+     84,
+     80,
+     82
+    ],
+    [
+     14,
+     78,
+     80,
+     74,
+     76
+    ]
+   ],
+   "sp": [
+    [
+     "Astrapay",
+     "pagos"
+    ],
+    [
+     "Velmotor",
+     "recambios"
+    ],
+    [
+     "Rubifuel",
+     "combustibles"
+    ],
+    [
+     "Briogo",
+     "bebida energética"
+    ]
+   ]
+  },
+  {
+   "id": "1",
+   "name": "Volta Junior",
+   "tag": "VLT",
+   "col": "#1f6bff",
+   "c2": "#ffffff",
+   "c3": "#ffd400",
+   "ds": 1,
+   "g": 1,
+   "drv": [
+    "Colomer",
+    "Dorval"
+   ],
+   "car": [
+    1,
+    2,
+    1,
+    0
+   ],
+   "st": [
+    [
+     14,
+     80,
+     78,
+     82,
+     74
+    ],
+    [
+     15,
+     84,
+     88,
+     76,
+     78
+    ]
+   ],
+   "sp": [
+    [
+     "Aqualog",
+     "logística"
+    ],
+    [
+     "Indibank",
+     "banca"
+    ],
+    [
+     "Halolab",
+     "tecnología"
+    ],
+    [
+     "Lumcloud",
+     "servicios en la nube"
+    ]
+   ]
+  },
+  {
+   "id": "2",
+   "name": "Tramontana KT",
+   "tag": "TRM",
+   "col": "#0d8a5f",
+   "c2": "#ffffff",
+   "c3": "#0b2e24",
+   "ds": 2,
+   "g": 2,
+   "drv": [
+    "Esquivel",
+    "Ferriol"
+   ],
+   "car": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "st": [
+    [
+     15,
+     76,
+     74,
+     80,
+     78
+    ],
+    [
+     13,
+     72,
+     76,
+     66,
+     70
+    ]
+   ],
+   "sp": [
+    [
+     "Halocell",
+     "telefonía"
+    ],
+    [
+     "Velpay",
+     "pagos"
+    ],
+    [
+     "Jadepay",
+     "pagos"
+    ],
+    [
+     "Aquasur",
+     "seguros"
+    ]
+   ]
+  },
+  {
+   "id": "3",
+   "name": "Garbí Racing",
+   "tag": "GRB",
+   "col": "#f07a10",
+   "c2": "#16181c",
+   "c3": "#ffffff",
+   "ds": 3,
+   "g": 3,
+   "drv": [
+    "Garmendia",
+    "Hask"
+   ],
+   "car": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "st": [
+    [
+     16,
+     70,
+     68,
+     78,
+     72
+    ],
+    [
+     14,
+     68,
+     72,
+     62,
+     74
+    ]
+   ],
+   "sp": [
+    [
+     "Zenlab",
+     "tecnología"
+    ],
+    [
+     "Orbicloud",
+     "servicios en la nube"
+    ],
+    [
+     "Aerocola",
+     "refrescos"
+    ],
+    [
+     "Altigo",
+     "bebida energética"
+    ]
+   ]
+  },
+  {
+   "id": "4",
+   "name": "Cierzo Kart",
+   "tag": "CRZ",
+   "col": "#16181c",
+   "c2": "#00d1c7",
+   "c3": "#ffffff",
+   "ds": 4,
+   "g": 4,
+   "drv": [
+    "Ibarrola",
+    "Jorba"
+   ],
+   "car": [
+    2,
+    1,
+    0,
+    1
+   ],
+   "st": [
+    [
+     15,
+     82,
+     80,
+     84,
+     80
+    ],
+    [
+     14,
+     79,
+     82,
+     70,
+     77
+    ]
+   ],
+   "sp": [
+    [
+     "Kinebank",
+     "banca"
+    ],
+    [
+     "Briolab",
+     "tecnología"
+    ],
+    [
+     "Karusur",
+     "seguros"
+    ],
+    [
+     "Teramotor",
+     "recambios"
+    ]
+   ]
+  },
+  {
+   "id": "5",
+   "name": "Lince Motorsport",
+   "tag": "LNC",
+   "col": "#e9eaec",
+   "c2": "#c8102e",
+   "c3": "#16181c",
+   "ds": 5,
+   "g": 0,
+   "drv": [
+    "Kessel",
+    "Lindqvist"
+   ],
+   "car": [
+    0,
+    1,
+    1,
+    0
+   ],
+   "st": [
+    [
+     15,
+     81,
+     83,
+     72,
+     75
+    ],
+    [
+     14,
+     74,
+     72,
+     78,
+     70
+    ]
+   ],
+   "sp": [
+    [
+     "Ondafuel",
+     "combustibles"
+    ],
+    [
+     "Briomax",
+     "herramientas"
+    ],
+    [
+     "Fernet",
+     "internet"
+    ],
+    [
+     "Piratyres",
+     "neumáticos"
+    ]
+   ]
+  },
+  {
+   "id": "6",
+   "name": "Aneto Kart Team",
+   "tag": "ANT",
+   "col": "#f2c40f",
+   "c2": "#16181c",
+   "c3": "#e10600",
+   "ds": 6,
+   "g": 1,
+   "drv": [
+    "Moraga",
+    "Novak"
+   ],
+   "car": [
+    0,
+    0,
+    2,
+    0
+   ],
+   "st": [
+    [
+     16,
+     75,
+     73,
+     82,
+     76
+    ],
+    [
+     14,
+     77,
+     79,
+     68,
+     80
+    ]
+   ],
+   "sp": [
+    [
+     "Indigo",
+     "bebida energética"
+    ],
+    [
+     "Fenixair",
+     "aerolínea"
+    ],
+    [
+     "Halogo",
+     "bebida energética"
+    ],
+    [
+     "Fermotor",
+     "recambios"
+    ]
+   ]
+  },
+  {
+   "id": "7",
+   "name": "Brisa Competición",
+   "tag": "BRS",
+   "col": "#12b5c9",
+   "c2": "#ffffff",
+   "c3": "#0c3a5a",
+   "ds": 7,
+   "g": 2,
+   "drv": [
+    "Orriols",
+    "Pallarés"
+   ],
+   "car": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "st": [
+    [
+     15,
+     69,
+     66,
+     76,
+     71
+    ],
+    [
+     13,
+     66,
+     70,
+     60,
+     68
+    ]
+   ],
+   "sp": [
+    [
+     "Fermax",
+     "herramientas"
+    ],
+    [
+     "Tekcell",
+     "telefonía"
+    ],
+    [
+     "Rubiwear",
+     "ropa deportiva"
+    ],
+    [
+     "Glacibyte",
+     "software"
+    ]
+   ]
+  },
+  {
+   "id": "8",
+   "name": "Halcón KT",
+   "tag": "HLC",
+   "col": "#8e44d6",
+   "c2": "#ffd400",
+   "c3": "#ffffff",
+   "ds": 8,
+   "g": 3,
+   "drv": [
+    "Quintero",
+    "Rasmus"
+   ],
+   "car": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "st": [
+    [
+     15,
+     76,
+     75,
+     74,
+     82
+    ],
+    [
+     14,
+     73,
+     77,
+     69,
+     73
+    ]
+   ],
+   "sp": [
+    [
+     "Aerobyte",
+     "software"
+    ],
+    [
+     "Aerocell",
+     "telefonía"
+    ],
+    [
+     "Quancola",
+     "refrescos"
+    ],
+    [
+     "Astratyres",
+     "neumáticos"
+    ]
+   ]
+  },
+  {
+   "id": "9",
+   "name": "Nord Kart",
+   "tag": "NRD",
+   "col": "#c3c8cf",
+   "c2": "#1f6bff",
+   "c3": "#e10600",
+   "ds": 9,
+   "g": 4,
+   "drv": [
+    "Soler",
+    "Tárrega"
+   ],
+   "car": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "st": [
+    [
+     16,
+     67,
+     65,
+     79,
+     69
+    ],
+    [
+     13,
+     71,
+     74,
+     61,
+     72
+    ]
+   ],
+   "sp": [
+    [
+     "Astralux",
+     "relojes"
+    ],
+    [
+     "Orbinet",
+     "internet"
+    ],
+    [
+     "Voltlog",
+     "logística"
+    ],
+    [
+     "Rubiair",
+     "aerolínea"
+    ]
+   ]
+  }
+ ],
+ "f4": [
+  {
+   "id": "0",
+   "name": "Academia Levante",
+   "tag": "LEV",
+   "col": "#f07a10",
+   "c2": "#1b2a4a",
+   "c3": "#ffffff",
+   "ds": 2,
+   "g": 1,
+   "drv": [
+    "Albrecht",
+    "Bianchini"
+   ],
+   "car": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "sp": [
+    [
+     "Novaoil",
+     "lubricantes"
+    ],
+    [
+     "Lyratron",
+     "electrónica"
+    ],
+    [
+     "Marwear",
+     "ropa deportiva"
+    ],
+    [
+     "Nordbank",
+     "banca"
+    ]
+   ]
+  },
+  {
+   "id": "1",
+   "name": "Volta Racing",
+   "tag": "VLT",
+   "col": "#1f6bff",
+   "c2": "#ffd400",
+   "c3": "#ffffff",
+   "ds": 5,
+   "g": 0,
+   "drv": [
+    "Castell",
+    "Delacroix"
+   ],
+   "car": [
+    0,
+    2,
+    1,
+    1
+   ],
+   "sp": [
+    [
+     "Mirawear",
+     "ropa deportiva"
+    ],
+    [
+     "Piracloud",
+     "servicios en la nube"
+    ],
+    [
+     "Voltgo",
+     "bebida energética"
+    ],
+    [
+     "Cobalbyte",
+     "software"
+    ]
+   ]
+  },
+  {
+   "id": "2",
+   "name": "Scuderia Aurora",
+   "tag": "AUR",
+   "col": "#c8102e",
+   "c2": "#ffffff",
+   "c3": "#f2c40f",
+   "ds": 9,
+   "g": 2,
+   "drv": [
+    "Eriksen",
+    "Fontana"
+   ],
+   "car": [
+    1,
+    0,
+    2,
+    1
+   ],
+   "sp": [
+    [
+     "Voltwear",
+     "ropa deportiva"
+    ],
+    [
+     "Teralux",
+     "relojes"
+    ],
+    [
+     "Ferwear",
+     "ropa deportiva"
+    ],
+    [
+     "Jadebank",
+     "banca"
+    ]
+   ]
+  },
+  {
+   "id": "3",
+   "name": "Team Kessler",
+   "tag": "KSL",
+   "col": "#e9eaec",
+   "c2": "#0d8a5f",
+   "c3": "#16181c",
+   "ds": 1,
+   "g": 3,
+   "drv": [
+    "Gallagher",
+    "Hartmann"
+   ],
+   "car": [
+    1,
+    0,
+    0,
+    1
+   ],
+   "sp": [
+    [
+     "Jadefuel",
+     "combustibles"
+    ],
+    [
+     "Zenbyte",
+     "software"
+    ],
+    [
+     "Quanlux",
+     "relojes"
+    ],
+    [
+     "Glacinet",
+     "internet"
+    ]
+   ]
+  },
+  {
+   "id": "4",
+   "name": "Écurie Mistral",
+   "tag": "MIS",
+   "col": "#1b3fa8",
+   "c2": "#e10600",
+   "c3": "#ffffff",
+   "ds": 6,
+   "g": 4,
+   "drv": [
+    "Ivanov",
+    "Jansen"
+   ],
+   "car": [
+    2,
+    1,
+    1,
+    0
+   ],
+   "sp": [
+    [
+     "Hexcell",
+     "telefonía"
+    ],
+    [
+     "Lyratyres",
+     "neumáticos"
+    ],
+    [
+     "Lumbank",
+     "banca"
+    ],
+    [
+     "Altilog",
+     "logística"
+    ]
+   ]
+  },
+  {
+   "id": "5",
+   "name": "Nordwind Junior",
+   "tag": "NWD",
+   "col": "#16181c",
+   "c2": "#ffd400",
+   "c3": "#c3c8cf",
+   "ds": 3,
+   "g": 0,
+   "drv": [
+    "Kovacs",
+    "Lemaire"
+   ],
+   "car": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "sp": [
+    [
+     "Glacipay",
+     "pagos"
+    ],
+    [
+     "Voltlux",
+     "relojes"
+    ],
+    [
+     "Brionet",
+     "internet"
+    ],
+    [
+     "Lumsur",
+     "seguros"
+    ]
+   ]
+  },
+  {
+   "id": "6",
+   "name": "Atlas Racing",
+   "tag": "ATL",
+   "col": "#0d8a5f",
+   "c2": "#f2c40f",
+   "c3": "#ffffff",
+   "ds": 0,
+   "g": 2,
+   "drv": [
+    "Montoro",
+    "Nyberg"
+   ],
+   "car": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "sp": [
+    [
+     "Martron",
+     "electrónica"
+    ],
+    [
+     "Glacicola",
+     "refrescos"
+    ],
+    [
+     "Quanbank",
+     "banca"
+    ],
+    [
+     "Hexgo",
+     "bebida energética"
+    ]
+   ]
+  },
+  {
+   "id": "7",
+   "name": "Corsa Verde",
+   "tag": "CVD",
+   "col": "#3fae2a",
+   "c2": "#16181c",
+   "c3": "#ffffff",
+   "ds": 7,
+   "g": 1,
+   "drv": [
+    "Oliveira",
+    "Petrov"
+   ],
+   "car": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "sp": [
+    [
+     "Marlab",
+     "tecnología"
+    ],
+    [
+     "Opalpay",
+     "pagos"
+    ],
+    [
+     "Ibeair",
+     "aerolínea"
+    ],
+    [
+     "Lumair",
+     "aerolínea"
+    ]
+   ]
+  },
+  {
+   "id": "8",
+   "name": "Blue Harbour",
+   "tag": "BHB",
+   "col": "#12b5c9",
+   "c2": "#1b2a4a",
+   "c3": "#ffffff",
+   "ds": 4,
+   "g": 3,
+   "drv": [
+    "Quiroga",
+    "Rossetti"
+   ],
+   "car": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "sp": [
+    [
+     "Nexonet",
+     "internet"
+    ],
+    [
+     "Marbank",
+     "banca"
+    ],
+    [
+     "Fenixlab",
+     "tecnología"
+    ],
+    [
+     "Dynwear",
+     "ropa deportiva"
+    ]
+   ]
+  },
+  {
+   "id": "9",
+   "name": "Sierra Motorsport",
+   "tag": "SRA",
+   "col": "#8e44d6",
+   "c2": "#ffffff",
+   "c3": "#f07a10",
+   "ds": 8,
+   "g": 4,
+   "drv": [
+    "Svensson",
+    "Thackeray"
+   ],
+   "car": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "sp": [
+    [
+     "Petrotyres",
+     "neumáticos"
+    ],
+    [
+     "Fertron",
+     "electrónica"
+    ],
+    [
+     "Lyracloud",
+     "servicios en la nube"
+    ],
+    [
+     "Fenixfuel",
+     "combustibles"
+    ]
+   ]
+  }
+ ],
+ "f1": [
+  {
+   "id": "0",
+   "name": "Scuderia Vulcano",
+   "tag": "VUL",
+   "col": "#d40f0f",
+   "c2": "#16181c",
+   "c3": "#ffd400",
+   "ds": 9,
+   "g": 2,
+   "drv": [
+    "Adler",
+    "Beaumont"
+   ],
+   "car": [
+    2,
+    1,
+    1,
+    0
+   ],
+   "sp": [
+    [
+     "Ibebyte",
+     "software"
+    ],
+    [
+     "Marcell",
+     "telefonía"
+    ],
+    [
+     "Orbigo",
+     "bebida energética"
+    ],
+    [
+     "Altimax",
+     "herramientas"
+    ]
+   ]
+  },
+  {
+   "id": "1",
+   "name": "Kestrel Grand Prix",
+   "tag": "KES",
+   "col": "#1b2a4a",
+   "c2": "#e10600",
+   "c3": "#ffd400",
+   "ds": 1,
+   "g": 0,
+   "drv": [
+    "Cordero",
+    "Dragovic"
+   ],
+   "car": [
+    0,
+    2,
+    1,
+    1
+   ],
+   "sp": [
+    [
+     "Rubimotor",
+     "recambios"
+    ],
+    [
+     "Caspay",
+     "pagos"
+    ],
+    [
+     "Velbyte",
+     "software"
+    ],
+    [
+     "Krosur",
+     "seguros"
+    ]
+   ]
+  },
+  {
+   "id": "2",
+   "name": "Silberwerk",
+   "tag": "SIL",
+   "col": "#c3c8cf",
+   "c2": "#16181c",
+   "c3": "#00d1c7",
+   "ds": 4,
+   "g": 4,
+   "drv": [
+    "Ekstrom",
+    "Falcone"
+   ],
+   "car": [
+    1,
+    0,
+    2,
+    1
+   ],
+   "sp": [
+    [
+     "Glacityres",
+     "neumáticos"
+    ],
+    [
+     "Ondalab",
+     "tecnología"
+    ],
+    [
+     "Ibepay",
+     "pagos"
+    ],
+    [
+     "Briowear",
+     "ropa deportiva"
+    ]
+   ]
+  },
+  {
+   "id": "3",
+   "name": "Aurora Racing",
+   "tag": "AUR",
+   "col": "#f07a10",
+   "c2": "#1f6bff",
+   "c3": "#ffffff",
+   "ds": 2,
+   "g": 1,
+   "drv": [
+    "Greaves",
+    "Hoshino"
+   ],
+   "car": [
+    1,
+    0,
+    0,
+    1
+   ],
+   "sp": [
+    [
+     "Aerolux",
+     "relojes"
+    ],
+    [
+     "Terabyte",
+     "software"
+    ],
+    [
+     "Marmax",
+     "herramientas"
+    ],
+    [
+     "Karulux",
+     "relojes"
+    ]
+   ]
+  },
+  {
+   "id": "4",
+   "name": "Team Meridian",
+   "tag": "MER",
+   "col": "#0d6b4b",
+   "c2": "#d9e021",
+   "c3": "#ffffff",
+   "ds": 6,
+   "g": 3,
+   "drv": [
+    "Imai",
+    "Juarez"
+   ],
+   "car": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "sp": [
+    [
+     "Aquacola",
+     "refrescos"
+    ],
+    [
+     "Tekcola",
+     "refrescos"
+    ],
+    [
+     "Cobalpay",
+     "pagos"
+    ],
+    [
+     "Brioair",
+     "aerolínea"
+    ]
+   ]
+  },
+  {
+   "id": "5",
+   "name": "Écurie Lumière",
+   "tag": "LUM",
+   "col": "#1f6bff",
+   "c2": "#ffffff",
+   "c3": "#e10600",
+   "ds": 5,
+   "g": 2,
+   "drv": [
+    "Keller",
+    "Lazzari"
+   ],
+   "car": [
+    0,
+    1,
+    1,
+    0
+   ],
+   "sp": [
+    [
+     "Tekpay",
+     "pagos"
+    ],
+    [
+     "Marlux",
+     "relojes"
+    ],
+    [
+     "Aeropay",
+     "pagos"
+    ],
+    [
+     "Briocloud",
+     "servicios en la nube"
+    ]
+   ]
+  },
+  {
+   "id": "6",
+   "name": "Nippon Kaze",
+   "tag": "KAZ",
+   "col": "#e9eaec",
+   "c2": "#c8102e",
+   "c3": "#16181c",
+   "ds": 7,
+   "g": 0,
+   "drv": [
+    "Morel",
+    "Nakamoto"
+   ],
+   "car": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "sp": [
+    [
+     "Opalbyte",
+     "software"
+    ],
+    [
+     "Velwear",
+     "ropa deportiva"
+    ],
+    [
+     "Ondapay",
+     "pagos"
+    ],
+    [
+     "Lyrago",
+     "bebida energética"
+    ]
+   ]
+  },
+  {
+   "id": "7",
+   "name": "Orion GP",
+   "tag": "ORI",
+   "col": "#16181c",
+   "c2": "#c8a24a",
+   "c3": "#ffffff",
+   "ds": 3,
+   "g": 4,
+   "drv": [
+    "Okafor",
+    "Prescott"
+   ],
+   "car": [
+    1,
+    0,
+    0,
+    1
+   ],
+   "sp": [
+    [
+     "Karuoil",
+     "lubricantes"
+    ],
+    [
+     "Nexocola",
+     "refrescos"
+    ],
+    [
+     "Jadecola",
+     "refrescos"
+    ],
+    [
+     "Tekoil",
+     "lubricantes"
+    ]
+   ]
+  },
+  {
+   "id": "8",
+   "name": "Atlas-Sable",
+   "tag": "SAB",
+   "col": "#ff4fa3",
+   "c2": "#1b2a4a",
+   "c3": "#ffffff",
+   "ds": 8,
+   "g": 1,
+   "drv": [
+    "Rinaldi",
+    "Santoro"
+   ],
+   "car": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "sp": [
+    [
+     "Lumcola",
+     "refrescos"
+    ],
+    [
+     "Petromax",
+     "herramientas"
+    ],
+    [
+     "Casgo",
+     "bebida energética"
+    ],
+    [
+     "Cobalmax",
+     "herramientas"
+    ]
+   ]
+  },
+  {
+   "id": "9",
+   "name": "Volta F",
+   "tag": "VLT",
+   "col": "#12b5c9",
+   "c2": "#16181c",
+   "c3": "#ffd400",
+   "ds": 0,
+   "g": 3,
+   "drv": [
+    "Tanaka",
+    "Voss"
+   ],
+   "car": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "sp": [
+    [
+     "Cobalcell",
+     "telefonía"
+    ],
+    [
+     "Fenixbank",
+     "banca"
+    ],
+    [
+     "Fenixcola",
+     "refrescos"
+    ],
+    [
+     "Altisur",
+     "seguros"
+    ]
+   ]
+  },
+  {
+   "id": "10",
+   "name": "Columbia GP",
+   "tag": "COL",
+   "col": "#0b1f3a",
+   "c2": "#c8a25a",
+   "c3": "#ffffff",
+   "ds": 1,
+   "g": 2,
+   "drv": [
+    "Whitaker",
+    "Okafor"
+   ],
+   "car": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "sp": [
+    [
+     "Halobank",
+     "banca"
+    ],
+    [
+     "Voltmotor",
+     "recambios"
+    ],
+    [
+     "Astranet",
+     "internet"
+    ],
+    [
+     "Kinetyres",
+     "neumáticos"
+    ]
+   ]
+  }
+ ],
+ "gt": [
+  {
+   "id": "0",
+   "name": "Tormenta GT",
+   "tag": "TOR",
+   "col": "#f2c40f",
+   "c2": "#16181c",
+   "c3": "#e10600",
+   "ds": 3,
+   "g": 3,
+   "drv": [
+    "Ashcroft",
+    "Baumann"
+   ],
+   "car": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "sp": [
+    [
+     "Indinet",
+     "internet"
+    ],
+    [
+     "Indisur",
+     "seguros"
+    ],
+    [
+     "Ibelab",
+     "tecnología"
+    ],
+    [
+     "Tekgo",
+     "bebida energética"
+    ]
+   ]
+  },
+  {
+   "id": "1",
+   "name": "Ironwood Racing",
+   "tag": "IRW",
+   "col": "#0d6b4b",
+   "c2": "#f07a10",
+   "c3": "#ffffff",
+   "ds": 0,
+   "g": 0,
+   "drv": [
+    "Carvalho",
+    "Duval"
+   ],
+   "car": [
+    0,
+    1,
+    1,
+    0
+   ],
+   "sp": [
+    [
+     "Nexomax",
+     "herramientas"
+    ],
+    [
+     "Velgo",
+     "bebida energética"
+    ],
+    [
+     "Opalair",
+     "aerolínea"
+    ],
+    [
+     "Rubicell",
+     "telefonía"
+    ]
+   ]
+  },
+  {
+   "id": "2",
+   "name": "Scuderia Notte",
+   "tag": "NOT",
+   "col": "#16181c",
+   "c2": "#e10600",
+   "c3": "#c3c8cf",
+   "ds": 9,
+   "g": 2,
+   "drv": [
+    "Engel",
+    "Ferreira"
+   ],
+   "car": [
+    1,
+    0,
+    2,
+    1
+   ],
+   "sp": [
+    [
+     "Aquago",
+     "bebida energética"
+    ],
+    [
+     "Karupay",
+     "pagos"
+    ],
+    [
+     "Nexolab",
+     "tecnología"
+    ],
+    [
+     "Karumax",
+     "herramientas"
+    ]
+   ]
+  },
+  {
+   "id": "3",
+   "name": "Polar Motorsport",
+   "tag": "POL",
+   "col": "#e9eaec",
+   "c2": "#12b5c9",
+   "c3": "#1b2a4a",
+   "ds": 2,
+   "g": 4,
+   "drv": [
+    "Gruber",
+    "Holloway"
+   ],
+   "car": [
+    1,
+    0,
+    0,
+    1
+   ],
+   "sp": [
+    [
+     "Nordair",
+     "aerolínea"
+    ],
+    [
+     "Karubyte",
+     "software"
+    ],
+    [
+     "Lyraoil",
+     "lubricantes"
+    ],
+    [
+     "Orbilux",
+     "relojes"
+    ]
+   ]
+  },
+  {
+   "id": "4",
+   "name": "Team Hanami",
+   "tag": "HAN",
+   "col": "#ff4fa3",
+   "c2": "#ffffff",
+   "c3": "#16181c",
+   "ds": 6,
+   "g": 1,
+   "drv": [
+    "Ishikawa",
+    "Jacobs"
+   ],
+   "car": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "sp": [
+    [
+     "Glacilux",
+     "relojes"
+    ],
+    [
+     "Miracola",
+     "refrescos"
+    ],
+    [
+     "Dynfuel",
+     "combustibles"
+    ],
+    [
+     "Karutron",
+     "electrónica"
+    ]
+   ]
+  },
+  {
+   "id": "5",
+   "name": "Écurie Rouge",
+   "tag": "ROU",
+   "col": "#c8102e",
+   "c2": "#ffffff",
+   "c3": "#1b2a4a",
+   "ds": 5,
+   "g": 2,
+   "drv": [
+    "Kramer",
+    "Leclair"
+   ],
+   "car": [
+    0,
+    2,
+    1,
+    1
+   ],
+   "sp": [
+    [
+     "Lyracell",
+     "telefonía"
+    ],
+    [
+     "Orbicola",
+     "refrescos"
+    ],
+    [
+     "Petropay",
+     "pagos"
+    ],
+    [
+     "Teratron",
+     "electrónica"
+    ]
+   ]
+  },
+  {
+   "id": "6",
+   "name": "Eifel Werk",
+   "tag": "EIF",
+   "col": "#c3c8cf",
+   "c2": "#3fae2a",
+   "c3": "#16181c",
+   "ds": 1,
+   "g": 3,
+   "drv": [
+    "Mackenzie",
+    "Nolan"
+   ],
+   "car": [
+    1,
+    0,
+    2,
+    1
+   ],
+   "sp": [
+    [
+     "Vantasur",
+     "seguros"
+    ],
+    [
+     "Nordcloud",
+     "servicios en la nube"
+    ],
+    [
+     "Castron",
+     "electrónica"
+    ],
+    [
+     "Kinecloud",
+     "servicios en la nube"
+    ]
+   ]
+  },
+  {
+   "id": "7",
+   "name": "Southern Cross",
+   "tag": "SCX",
+   "col": "#1b3fa8",
+   "c2": "#ffd400",
+   "c3": "#ffffff",
+   "ds": 7,
+   "g": 0,
+   "drv": [
+    "Ortega",
+    "Pereira"
+   ],
+   "car": [
+    1,
+    0,
+    0,
+    1
+   ],
+   "sp": [
+    [
+     "Briocell",
+     "telefonía"
+    ],
+    [
+     "Aerotyres",
+     "neumáticos"
+    ],
+    [
+     "Nordcola",
+     "refrescos"
+    ],
+    [
+     "Zenbank",
+     "banca"
+    ]
+   ]
+  },
+  {
+   "id": "8",
+   "name": "Desert Fox Racing",
+   "tag": "FOX",
+   "col": "#f07a10",
+   "c2": "#ffffff",
+   "c3": "#16181c",
+   "ds": 8,
+   "g": 4,
+   "drv": [
+    "Reinhardt",
+    "Stroud"
+   ],
+   "car": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "sp": [
+    [
+     "Piranet",
+     "internet"
+    ],
+    [
+     "Cobalnet",
+     "internet"
+    ],
+    [
+     "Mirabank",
+     "banca"
+    ],
+    [
+     "Kinenet",
+     "internet"
+    ]
+   ]
+  },
+  {
+   "id": "9",
+   "name": "Bravo Endurance",
+   "tag": "BRV",
+   "col": "#8e44d6",
+   "c2": "#d9e021",
+   "c3": "#16181c",
+   "ds": 4,
+   "g": 1,
+   "drv": [
+    "Tavares",
+    "Whitlock"
+   ],
+   "car": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "sp": [
+    [
+     "Caswear",
+     "ropa deportiva"
+    ],
+    [
+     "Zenmotor",
+     "recambios"
+    ],
+    [
+     "Ibemax",
+     "herramientas"
+    ],
+    [
+     "Cobalcola",
+     "refrescos"
+    ]
+   ]
+  }
+ ],
+ "indy": [
+  {
+   "id": "0",
+   "name": "Lakeshore Racing",
+   "tag": "LKS",
+   "col": "#1f6bff",
+   "c2": "#ffffff",
+   "c3": "#e10600",
+   "ds": 5,
+   "g": 0,
+   "drv": [
+    "Abbott",
+    "Brennan"
+   ],
+   "car": [
+    2,
+    1,
+    1,
+    0
+   ],
+   "sp": [
+    [
+     "Solmax",
+     "herramientas"
+    ],
+    [
+     "Teklab",
+     "tecnología"
+    ],
+    [
+     "Indiwear",
+     "ropa deportiva"
+    ],
+    [
+     "Jadego",
+     "bebida energética"
+    ]
+   ]
+  },
+  {
+   "id": "1",
+   "name": "Thunder Road",
+   "tag": "THR",
+   "col": "#16181c",
+   "c2": "#ffd400",
+   "c3": "#e10600",
+   "ds": 3,
+   "g": 3,
+   "drv": [
+    "Calloway",
+    "Dawson"
+   ],
+   "car": [
+    0,
+    2,
+    1,
+    1
+   ],
+   "sp": [
+    [
+     "Opaloil",
+     "lubricantes"
+    ],
+    [
+     "Marpay",
+     "pagos"
+    ],
+    [
+     "Vantabyte",
+     "software"
+    ],
+    [
+     "Aeromotor",
+     "recambios"
+    ]
+   ]
+  },
+  {
+   "id": "2",
+   "name": "Bayou Motorsports",
+   "tag": "BYU",
+   "col": "#0d8a5f",
+   "c2": "#ffd400",
+   "c3": "#ffffff",
+   "ds": 8,
+   "g": 1,
+   "drv": [
+    "Ellis",
+    "Foster"
+   ],
+   "car": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "sp": [
+    [
+     "Fenixgo",
+     "bebida energética"
+    ],
+    [
+     "Astrabyte",
+     "software"
+    ],
+    [
+     "Margo",
+     "bebida energética"
+    ],
+    [
+     "Velmax",
+     "herramientas"
+    ]
+   ]
+  },
+  {
+   "id": "3",
+   "name": "Red Rock Racing",
+   "tag": "RRK",
+   "col": "#d40f0f",
+   "c2": "#ffffff",
+   "c3": "#16181c",
+   "ds": 1,
+   "g": 2,
+   "drv": [
+    "Grayson",
+    "Hayes"
+   ],
+   "car": [
+    1,
+    0,
+    0,
+    1
+   ],
+   "sp": [
+    [
+     "Lyrafuel",
+     "combustibles"
+    ],
+    [
+     "Astrago",
+     "bebida energética"
+    ],
+    [
+     "Novanet",
+     "internet"
+    ],
+    [
+     "Fenixcell",
+     "telefonía"
+    ]
+   ]
+  },
+  {
+   "id": "4",
+   "name": "Liberty Autosport",
+   "tag": "LIB",
+   "col": "#e9eaec",
+   "c2": "#1b3fa8",
+   "c3": "#c8102e",
+   "ds": 9,
+   "g": 4,
+   "drv": [
+    "Irving",
+    "Jennings"
+   ],
+   "car": [
+    2,
+    1,
+    1,
+    0
+   ],
+   "sp": [
+    [
+     "Altifuel",
+     "combustibles"
+    ],
+    [
+     "Piraoil",
+     "lubricantes"
+    ],
+    [
+     "Inditron",
+     "electrónica"
+    ],
+    [
+     "Krolab",
+     "tecnología"
+    ]
+   ]
+  },
+  {
+   "id": "5",
+   "name": "Prairie Wind",
+   "tag": "PRW",
+   "col": "#f2c40f",
+   "c2": "#1b3fa8",
+   "c3": "#ffffff",
+   "ds": 6,
+   "g": 0,
+   "drv": [
+    "Kowalski",
+    "Lawson"
+   ],
+   "car": [
+    0,
+    1,
+    1,
+    0
+   ],
+   "sp": [
+    [
+     "Terawear",
+     "ropa deportiva"
+    ],
+    [
+     "Caslog",
+     "logística"
+    ],
+    [
+     "Briolog",
+     "logística"
+    ],
+    [
+     "Halolux",
+     "relojes"
+    ]
+   ]
+  },
+  {
+   "id": "6",
+   "name": "Motor City GP",
+   "tag": "MCG",
+   "col": "#c3c8cf",
+   "c2": "#e10600",
+   "c3": "#16181c",
+   "ds": 4,
+   "g": 3,
+   "drv": [
+    "Mercer",
+    "Navarro"
+   ],
+   "car": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "sp": [
+    [
+     "Jadewear",
+     "ropa deportiva"
+    ],
+    [
+     "Alticell",
+     "telefonía"
+    ],
+    [
+     "Teranet",
+     "internet"
+    ],
+    [
+     "Dyngo",
+     "bebida energética"
+    ]
+   ]
+  },
+  {
+   "id": "7",
+   "name": "Copperhead Racing",
+   "tag": "CPH",
+   "col": "#f07a10",
+   "c2": "#16181c",
+   "c3": "#ffffff",
+   "ds": 2,
+   "g": 2,
+   "drv": [
+    "Odell",
+    "Parker"
+   ],
+   "car": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "sp": [
+    [
+     "Zenoil",
+     "lubricantes"
+    ],
+    [
+     "Vantalab",
+     "tecnología"
+    ],
+    [
+     "Karunet",
+     "internet"
+    ],
+    [
+     "Astralab",
+     "tecnología"
+    ]
+   ]
+  },
+  {
+   "id": "8",
+   "name": "Sunset Speed",
+   "tag": "SUN",
+   "col": "#ff4fa3",
+   "c2": "#f2c40f",
+   "c3": "#1b2a4a",
+   "ds": 7,
+   "g": 1,
+   "drv": [
+    "Ramsey",
+    "Sutton"
+   ],
+   "car": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "sp": [
+    [
+     "Orbitron",
+     "electrónica"
+    ],
+    [
+     "Glacigo",
+     "bebida energética"
+    ],
+    [
+     "Tekbyte",
+     "software"
+    ],
+    [
+     "Altipay",
+     "pagos"
+    ]
+   ]
+  }
+ ]
+}

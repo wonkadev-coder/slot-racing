@@ -1,1 +1,332 @@
-# slot-racing
+# Motorsport Driver
+
+Juego de Scalextric para navegador (HTML + JavaScript, sin dependencias). Abre `index.html` para jugar.
+
+- `index.html` — versión actual: carrera de 20 coches en cuatro carriles con zonas de cambio de carril, tráfico y rebufo; 38 circuitos (ocho de Gran Premio, siete clásicos de GT, siete americanos con óvalo y dos urbanos, siete europeos para las fórmulas de ascenso, ocho de karting y la pista de prueba), dos controles (1 dedo, gas + freno), cámara que sigue al coche, minimapa y torre de posiciones.
+- `cars/` — imágenes de los coches (48 giros por equipo): cinco categorías con diez equipos cada una, generadas a partir de los modelos 3D.
+- `herramientas/equipos/` — define los 50 equipos (nombre, siglas, colores, diseño, logo, nivel del coche y pilotos iniciales).
+- `modelos/` — modelos 3D de los dos monoplazas. Los del GT, el kart y el Fórmula América pesan demasiado para el repositorio y están en Google Drive.
+- `herramientas/render-coches/` — genera las imágenes de `cars/` a partir del modelo.
+- `versiones/scalextric-realista.html` — versión anterior: gatillo analógico (ruleta, barra, deslizar, escalones, pulsar) e imanes.
+- `3d.html` — prototipo en 3D (Three.js): misma física y controles, con coches en volumen, luz, sombras, desnivel y cámara trasera.
+- `herramientas/circuitos/` — convierte trazados de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL) en circuitos del juego.
+
+## Contratos, sueldos y probador
+
+Cada fichaje es un contrato con sueldo y duración (`SV.ct`, `SV.money`). El sueldo se cobra al acabar la temporada; irse con contrato en vigor cuesta una cláusula. Un test que se queda cerca del objetivo da una oferta de piloto probador (`SV.tp`): sin carreras, tres sesiones de vuelta lanzada y asiento de titular si se baten dos objetivos. El dinero compra entrenamientos (experiencia) y tests extra.
+
+Especialidad por categoría: DRS en Fórmula GP, botón PUSH en Fórmula América, nada en karting, promoción y GT.
+
+## Conducción, neumáticos y gasolina
+
+Cada categoría tiene su carácter (`CLASSES`: empuje `acc`, frenos `brk`, agarre aerodinámico `aero`, tolerancia al derrape `tol`/`sl`). Antes de la carrera se elige neumático (`TY`: blando, medio, duro) con desgaste según distancia y carga. Salvo en karting hay mapa de motor (ahorro, normal, ataque) y gasolina justa para la carrera.
+
+## Reputación, entrevistas y estilo de vida
+
+Tras algunas carreras hay una entrevista: las respuestas mueven afición y equipo (`SV.rep`), la personalidad (`SV.per`) y los rivales (`SV.riv`). La experiencia y las primas dependen del resultado; los equipos cambian de nivel cada temporada según su campeonato (`SV.tc`). El dinero se gasta en estilo de vida (`LIFE`).
+
+## Boxes, clima y abandonos
+
+Parada en boxes al pasar por meta (botón BOXES, elige neumático). El desgaste depende del compuesto, del circuito (`trackWear`) y del coche (`c.wr`). Clima `WX` con lluvia que puede llegar o irse a mitad de carrera y neumático de lluvia. Los rivales cometen errores, y cualquier coche (también el tuyo) puede abandonar por accidente o rotura de motor (`retire`). Un accidente puede lesionarte y hacerte perder carreras, que se simulan (`simRace`).
+
+## Calle de boxes, patrocinadores y partida
+
+Cada pista tiene calle de boxes (`pitInfo`): en las que tienen edificio coincide con lo pintado en la recta; en las demás se dibuja el carril con una carpa por equipo (`drawPit`). El coche entra, frena en su box, los mecánicos cambian ruedas y vuelve a pista. Cada equipo tiene cuatro patrocinadores inventados (`sp` en `equipos.json`), que van en la decoración del coche, y un logo con emblema propio. Botones de Guardar (en la trayectoria) y Nueva partida (en el inicio).
+
+## Safety car y sanciones
+
+Cuando un coche abandona en pista puede salir el safety car (`SC`, `scCall`): rueda delante del líder, el pelotón se agrupa en fila y la velocidad queda limitada, así que no se puede adelantar. Sanciones de tiempo (`penal`) por salida anticipada, por causar colisiones y por salirse de la pista tres veces; se suman al tiempo final.
+
+## Casco
+
+El casco del piloto sale de un modelo 3D (`herramientas/render-casco`): se renderizan dos imágenes, luz (`casco/luz.png`) y posición de cada punto (`casco/pos.png`), y el juego proyecta encima el diseño elegido, la visera y los patrocinadores personales (`bake3`). Diez diseños, tres colores y cinco viseras. Los patrocinadores personales (`PSP`) pagan por carrera y piden un mínimo de afición.
+
+## Clasificación, puntos y sonido por categoría
+
+Formatos de clasificación (`qFmt`, `showQuali`): una vuelta en karting, promoción y GT; Q1, Q2 y Q3 en Fórmula GP; grupos, Fast 12 y Fast 6 en Fórmula América, y cuatro vueltas a la media en el óvalo. Puntos por campeonato en `PTSC`. El motor se sintetiza con parámetros por categoría (`SND`): cilindros, régimen, marchas, armónicos y silbido de turbo.
+
+## Mundo y carrera de casa
+
+Las categorías que no corres disputan una jornada por cada carrera tuya (`simRound`, `SV.wr`). La pestaña Mundo abre con un diario con el último resultado de las cinco categorías y permite ver clasificación, resultados y pilotos de cualquiera. Cuando el circuito está en tu país (`TRKNAT`) puedes pagar un casco especial con los colores de tu bandera para esa carrera.
+
+## Tamaño de las parrillas
+
+Pilotos por equipo según la categoría (`SPT`): karting y promoción 10 equipos de 3 (30 coches), Fórmula GP 11 de 2 (22), GT 10 de 2 (20) y Fórmula América 9 de 3 (27). Los asientos del mundo son `equipo*SPT+puesto`. Las partidas con parrillas de 20 se convierten al cargar (`migrate`).
+
+## Aplicación instalable
+
+El juego es una aplicación web instalable (`manifest.webmanifest`, `sw.js`, iconos en `app/`). Publicada con GitHub Pages desde esta rama, se añade a la pantalla de inicio y se abre a pantalla completa. El service worker pide siempre la última versión, así que cada cambio subido a la rama llega solo; sin conexión usa la última copia guardada.
+
+## Safety car y reportero
+
+Salen de modelos 3D sin textura, pintados por zonas y renderizados con `herramientas/render-modelos` (`vrender.html`, `vrun.js`): `img/sc0.png` y `img/sc1.png` (safety car desde arriba, con la luz a cada lado) e `img/reportero.png` (medio cuerpo, para las entrevistas).
+
+## Neutralizaciones
+
+Según lo que tarde en retirarse el coche parado sale virtual safety car o safety car (`scCall`, `scTick`). En virtual, y en safety car hasta alcanzar la fila, hay que respetar un delta (ritmo máximo) que se muestra en verde o rojo; pasarse un segundo es sanción. El safety car sale de boxes delante del líder, rueda al menos una vuelta, avisa de que entra, se mete en boxes y la carrera se relanza sin adelantar hasta la meta. Nadie gana posiciones mientras dura.
+
+## Idioma, lluvia y abandono
+
+- **Idioma** (Ajustes): español o inglés. El juego está escrito en español; en inglés, cada texto que llega a la pantalla pasa por el diccionario `herramientas/idioma/en.json` (incrustado en `index.html`). `herramientas/idioma/extraer-textos.js` saca los textos del juego para ver cuáles faltan por traducir.
+- **Dificultad** (Ajustes): nivel de los rivales en la trayectoria. A los ajustes se llega desde el inicio y desde la trayectoria (⚙).
+- **Neumático gastado**: además de agarrar menos, por debajo de la mitad de vida el coche perdona cada vez menos y trompea antes.
+- **Lluvia**: mucho menos agarre y tracción incluso con neumático de agua (vuelta ~14 % más lenta) y menos margen antes de trompear; con liso es casi imposible.
+- **Abandono**: si te retiras por accidente o avería aparece un cartel fijo con el motivo y un botón para saltar al resultado.
+
+## Pantalla de carrera, ingeniero, clasificación en sesión y trofeos
+
+- **Pantalla de carrera**: barra superior (posición, vuelta, última y mejor), torre con el logo de cada equipo a la izquierda, mapa a la derecha y panel del coche abajo a la derecha (agarre, distancia al de delante y al de detrás, neumático y gasolina). El safety car y el delta se muestran entre la torre y el mapa.
+- **Ingeniero** (`radio`, `engStart`, `engLap`): al apagarse el semáforo da el parte del radar (lluvia entre qué vueltas) y, al acabar cada vuelta, lo más relevante: si el de detrás recorta, si alcanzas al de delante, vuelta rápida o ritmo frente a la vuelta anterior.
+- **Delta (VSC y safety car)**: la referencia sigue el trazado (más lenta en las curvas), al soltar el dedo el coche ya no clava los frenos, la sanción llega a 1,5 s por encima y los rivales se mantienen cerca de cero.
+- **Clasificación en sesión** (`qRun`, `renderGar`, `qOut`): cinco minutos y un solo intento. En el garaje se ve la tabla en directo (cada rival marca su tiempo en un momento distinto) y el reloj corre a ×4; la pista mejora con los minutos. Si se acaba el tiempo sin salir, no hay tiempo.
+- **Ritmo de los rivales** (`pace`): la ficha del piloto y la dificultad se traducen en agarre, tracción y punta; antes solo cambiaban la trazada y apenas se notaba.
+- **Podio, trofeos y logros** (`renderPodium`, `renderChamp`, `vitrina`, `achAll`, `achCheck`): escena de podio al acabar entre los tres primeros; celebración con trofeo y primas al ganar el campeonato de pilotos o el de equipos; vitrina y lista de 29 logros con premio en Piloto.
+
+## Trofeos 3D
+
+`img/copa.png` (campeón) e `img/trofeo-g|s|b.png` (oro, plata y bronce) salen de dos modelos 3D con `herramientas/render-trofeos` (`trender.html`, `trun.js`): el modelo no trae textura, el metal se pinta con un material «matcap» y la peana se oscurece por altura. Se usan en el podio, la celebración de campeón, la vitrina y los logros (`cup`).
+
+## Historia del mundo y muro de los campeones
+
+El mundo ya existía antes de la partida (`hof`, `SV.hof`): se generan 30 años de campeones de Fórmula GP, GT y Fórmula América, coherentes con los títulos de los pilotos en activo, y las leyendas retiradas con sus títulos, carreras, victorias y podios. A los pilotos en activo se les reparte un historial acorde con su trayectoria. Después la historia sigue sola: cada temporada añade su campeón (`hofCh`) y cada piloto que se retira pasa al muro (`hofLeg`). Se ve en Mundo › Leyendas: «Muro de campeones» (retirados, en activo y tú) y «Por año».
+
+Las leyendas y los pilotos en activo tienen además su paso por el karting y la promoción (`hofJr`, `SV.hof.jr`), y esas dos categorías tienen también 30 años de campeones: casi siempre alguien que luego llegó arriba. En Mundo › Leyendas se ven las cinco categorías y, al tocar un piloto del muro, su ficha con el camino completo (`renderLeg`).
+
+## Ajustes de pantalla de carrera y clasificación con tráfico
+
+- El panel del coche (agarre, distancias, neumático y gasolina) es una franja bajo la barra superior, lejos del dedo.
+- Las listas paginadas (`pager`, `xRows`) muestran más filas cuanto más alto es el móvil.
+- La parrilla se guarda al acabar la clasificación (`SV.qres`, `qKept`): si sales, al volver vas directo a la estrategia.
+- Clasificación: en el garaje hay mapa con los coches en pista, contadores y botones para avanzar 30 s o 1 min. Al salir hay tráfico real (`qPhase`, `qTraffic`, `qGhost`): los rivales que están rodando en ese momento; los que no van en vuelta rápida circulan despacio por el carril izquierdo.
+
+## Menús a pantalla completa y versión
+
+Los menús están dibujados para 360 × 620. `fitUI` los amplía en pantallas mayores (`--z`, zoom de `.scr`) y, si sobra altura, da más aire a paneles y filas (`--d`), hace crecer el circuito, el coche y la vitrina, y las listas muestran más filas (`xRows`). La versión (`VER`) se ve en el inicio y en Ajustes, donde «Actualizar» borra la copia guardada de la app y recarga.
+
+## Estado del coche y accidentes
+
+`c.dmg` (0 a 1) son los daños: restan agarre (hasta un 20 %) y punta (hasta un 7 %). Llegan por toques (`pairs`) y por salidas de pista a baja velocidad (`deslot`, `hurt`); en boxes se reparan a cambio de hasta 5 s. Una salida a más del 60 % de la velocidad punta es accidente: en carrera, abandono; en clasificación, se acaba el intento. El panel muestra agarre, neumático y coche con barra.
+
+## Después de cada carrera
+
+Siempre, en este orden: resultado → entrega de trofeos a los tres primeros (`renderPodium`) → logros nuevos → rueda de prensa de los tres primeros (`renderPress`; si estás entre ellos, eliges tu respuesta) → si no estás en el podio, entrevista en la zona mixta (`renderInt`) → titulares. Las rivalidades nacen de tus declaraciones, de los toques en pista y de acabar varias carreras pegado al mismo piloto (`rivAdd`, `SV.h2h` lleva el marcador); el ingeniero avisa de dónde sale tu rival.
+
+## Aspecto propio de cada circuito
+
+`THEMES` define 14 ambientes (verde, mediterráneo, bosque, británico, japonés, tropical, desierto, dorado, americano, arcilla, cemento, urbano, óvalo y el de franjas azules) y `TH_OF` asigna uno a cada circuito; los ocho de karting combinan pianos y césped distintos (`KTH`). `useTheme` cambia el césped o suelo, la grava, los pianos (dos o tres colores), la pintura tras el piano, las franjas de las escapatorias, el color de tribunas y boxes, la barrera de neumáticos, el tipo y la cantidad de árboles, los cultivos y el público en los taludes.
+
+## Creación del piloto: países, dorsal y cascos
+
+38 países en una lista paginada; 28 diseños de casco (`helmPat`, `HPAT`), elegidos por páginas; y dorsal con diez estilos y dos colores (`numSvg`, `numCtl`, `SV.ns`), que se ve en la tarjeta del piloto, en Casco › Dorsal y sobre tu coche en pista.
+
+## Distancia de carrera
+
+En Ajustes (y en el modo libre) se elige 3 vueltas, 5 vueltas o el 25, 50 o 100 % de la distancia real (`opt.dist`, `raceLaps`, `fullLaps`). Las vueltas de la carrera completa son las reales de cada circuito en Fórmula GP y Fórmula América (`FULLT`: 66 en el Vallès, 78 en el Rocher, 200 en el óvalo…) y, en karting, promoción y GT, las de una final de unos 20 min, media hora y una hora según lo larga que sea la pista. Con porcentajes, el desgaste (`wearK`) está calibrado para que a distancia completa salgan una o dos paradas (en el Vallès: blando ~20 vueltas, medio ~34, duro ~55 de 66); con 3 o 5 vueltas el neumático aguanta la carrera. Los rivales eligen compuesto según las vueltas que quedan.
+
+## Decorado a partir de modelos 3D
+
+`img/dec/` trae el decorado renderizado de modelos con textura (`herramientas/render-decorado`: `prender.html`, `prun.js` para vistas previas y `prun2.js` para las imágenes definitivas): cinco copas de árbol vistas desde arriba, la cubierta y la fachada del edificio de boxes, la cubierta y el frente de la tribuna y una pila de neumáticos. El juego las carga en `DCO`; mientras llegan, o si faltan, usa el dibujo de antes. Los modelos originales no están en el repositorio (pesan más de 1 GB).
+
+## Coches con textura real
+
+Los atlas de `cars/` son ahora `.webp` de 1536 × 1152 (celdas de 192 px) y salen de los modelos con textura (`herramientas/render-coches/mrender-textura.html`, `mrun-textura.js`): donde la textura es carrocería blanca manda la decoración del equipo con el sombreado de la textura; donde no (carbono, suspensión, ruedas, cristales, motor), se ve la textura. El safety car (`img/sc0.png`, `img/sc1.png`) sale igual, con las franjas y la barra de luces por píxel (`herramientas/render-modelos/vrender-textura.html`).
+
+## Prueba «sin guías»
+
+`opt.rails` (Ajustes › Guías, por defecto No): sin guías no se pintan los carriles metálicos ni las zonas azules, y el cambio de lado se puede pedir en cualquier punto con hueco. La conducción por dentro es la misma; con «Sí» todo vuelve a verse y a funcionar como antes.
+
+## Prueba «trazada ideal» (versión 95)
+
+Con las guías desactivadas (Ajustes › Guías: No), en **Circuit del Vallès**, **Circuit des Ardennes** y, desde la versión 96, el **Kartódromo La Hoya** (lista `RLN`, por nombre) el coche ya no va paralelo al centro de la pista: sigue solo la trazada (se abre antes de la curva, toca el vértice y sale abierto). El resto de circuitos sigue como en la versión 94.
+
+- `RLT` es la lista de circuitos de prueba y `buildRL()` calcula la línea de mínima curvatura dentro de ±14 u del eje. Las dos líneas de ataque van siempre a 17 u de ella, una a cada lado.
+- Deslizar el dedo saca el coche de la trazada para atacar o defender. Fuera de ella hay un 4,5 % menos de agarre (asfalto sucio) y el coche vuelve solo en cuanto cabe.
+- Los rivales solo dejan la trazada para atacar de verdad (pegados, más rápidos, por el interior de la curva que viene); si se quedan emparejados, el de fuera levanta y se mete detrás.
+- La goma oscura de la pista se pinta solo sobre la trazada.
+
+### Versión 97: fluidez de la trazada
+
+- El cálculo de la trazada pondera cada tramo con la distancia real entre puntos; antes se pegaba al interior en las horquillas y giraba más cerrado que el propio circuito, y el coche llegaba a derrapar ahí.
+- Curvatura, avance y orientación se mezclan entre líneas según la posición real del coche (`rlMix`, `rlVal`): sin saltos al cambiar de línea.
+- El morro sigue la línea por la que va el coche y el ángulo se interpola entre puntos de la pista (también con guías): el salto de giro medio entre fotogramas baja de 0,23° a 0,03°.
+- La vuelta automática del jugador a la trazada espera 2,2 s en vez de 1,3.
+
+### Versión 98: rendimiento en circuitos de karts
+
+Los kartódromos son tan compactos que en pantalla cabe mucha más pista: se dibujaban entre 13.000 y 24.000 tramos de línea por fotograma, frente a unos 3.600 en un circuito grande. `runPath` y `maskPath` pintan ahora un punto de cada cuatro (`PST`, cada 8 u en vez de cada 2), sin diferencia visible. En la prueba con la CPU frenada ×4 se pasa de unos 4 a unos 9 fotogramas por segundo en todos los circuitos.
+
+### Versión 99: se retira la conducción por trazada; queda la marca de goma
+
+La prueba de trazada ideal se desactiva (las listas `RLT` y `RLN` quedan vacías, `RL` es siempre `null` y su código queda dormido por si se retoma). La conducción vuelve a ser la de la prueba «sin guías» en todos los circuitos.
+
+La trazada se sigue calculando, sin guías y en todos los circuitos, solo para pintar la marca de goma sobre el asfalto (`RUB`): es decoración y no cambia cómo se conduce. Se resuelve con un punto de cada cuatro para que la carga de la pista apenas se alargue. Se mantienen las mejoras de fluidez de las versiones 97 y 98.
+
+### Versión 100: sentido de giro de los circuitos
+
+Revisado el sentido de los 37 circuitos frente al real. Estaban al revés el **Kartódromo La Hoya** y el **Karting Guadalteba** (se rodaban en antihorario y el trazado real es horario): se ha invertido el orden de sus puntos manteniendo la línea de meta. El resto coincide con su sentido habitual; los antihorarios correctos son Circuito de Levante, Autódromo Paulista, Autodromo del Santerno, Blue Mountain Circuit, Monterey Hills, Florida Speedway, Hoosier Speedway (óvalo) y Karting La Sarthe. Karting Les Alzines es de diseño propio.
+
+### Versión 101: asfalto, pianos y boxes de karting
+
+- **Asfalto**: la textura se genera al doble de resolución (1024 px, 4 px por unidad) con árido visible, paños de reasfaltado de borde difuminado, grietas finas y manchas. La goma de la trazada es un degradado de cinco pasadas en vez de dos bandas, y los bordes de la pista llevan un velo de polvo.
+- **Pianos**: sombra sobre la hierba, relieve en diente de sierra (cada bloque arranca en luz y acaba en sombra), media caña central y goma en el lado que se pisa.
+- **Boxes sin edificio** (kartódromos): detrás de las carpas hay una explanada de hormigón con valla, furgonetas de equipo, remolques, coches y pilas de neumáticos. `P.pad` es el fondo disponible (76, 48, 26 o 0 u) según quepa sin pisar otro tramo de pista; los árboles que caían encima se quitan. Las carpas son a cuatro aguas, con caras en luz y en sombra.
+
+### Versión 102: asfalto que sigue a la pista
+
+Además de la textura, el asfalto lleva detalle alineado con el trazado (`scn.asf`): paños reasfaltados en distinta época (más oscuros o más claros, cada 160-800 u) con su junta transversal, las dos juntas longitudinales de la extendedora, parches de reparación que siguen la curva y, sobre la trazada, las dos rodadas de goma separadas el ancho del coche (`RUB.t`) en lugar de una sola mancha.
+
+### Versión 103: menos derrape a la vista
+
+El ángulo con que el coche se cruza en curva era de rally (unos 14° al límite del agarre y hasta 34° al colear, por la clase). Ahora es de circuito: 3-5° al límite y 8-17° solo cuando se pasa del agarre. Es solo lo que se ve: velocidades de paso por curva, pérdida de tiempo al colear, salidas de pista y tiempos por vuelta no cambian.
+
+### Versión 104: vuelve el derrape de antes
+
+Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en curva vuelve a ser el de la 102.
+
+## Versión 105 — Sonido de carrera
+
+- **Ambiente y efectos nuevos**, todos sintetizados (sin archivos): chirrido de neumáticos al ir al límite y al derrapar (más agudo en kart, apagado sobre mojado), viento que crece con la velocidad, lluvia y agua levantada, público en la recta de meta con ovación en la salida y al cruzar la meta, y el motor del rival más cercano.
+- **Semáforo con pitidos** (uno por luz y el largo de la salida), **pistolas de ruedas** al parar y antes de salir de boxes, y chasquido de radio antes de cada mensaje del ingeniero.
+- **Voz del ingeniero (opcional)**: en Ajustes, Sonido pasa a tener tres estados: No / Sí / Voz. Con «Voz» los mensajes de radio se leen en voz alta con la voz del dispositivo, en el idioma del juego.
+
+## Versión 106 — El ingeniero te pide decisiones
+
+- **Dilemas por radio en plena carrera**: el ingeniero plantea una pregunta con dos botones y 10 segundos de cuenta atrás. Lo que eliges se ejecuta de verdad (pide la parada con el neumático adecuado, cambia el mapa de motor); si no contestas, se sigue en pista.
+- **Situaciones**: lluvia inminente según el radar (con probabilidad, y a veces es una **falsa alarma**), pista que se seca, neutralización (parada barata), neumáticos muy gastados, daños (reparar o seguir), adelantar la parada para pasar en boxes al coche que te tapona, y gasolina justa.
+- **Balance**: dos vueltas después el ingeniero te dice si la decisión salió bien o mal (posición antes y después).
+- La parada pedida aparece en el botón BOXES, así que se puede cancelar. Con la opción «Voz» de sonido, la pregunta se oye.
+
+## Versión 107 — Un paddock que sigue vivo
+
+- **Radio paddock** (Mundo › Diario): tras cada jornada salen historias del resto del mundo: pilotos en racha, debutantes que ganan su primera carrera, luchas por el título, promesas del karting y de la promoción, y lo que se dice de ti según cómo vayas.
+- **Retiradas anunciadas**: los veteranos anuncian a mitad de año que es su última temporada, y al acabar se retiran de verdad.
+- **Mercado con rumores**: aparecen rumores de fichaje («X quiere a Y; el asiento de Z peligra») que semanas después se confirman («Oficial») o se caen («renueva»). Los fichajes confirmados se ejecutan al cerrar la temporada.
+- Las retiradas por sorpresa siguen existiendo, pero son menos frecuentes.
+
+## Versión 108 — Karts con más detalle
+
+- **Imágenes nuevas del kart** (`cars/kart2-*.webp`): el mismo modelo 3D fotografiado al doble de nitidez (celdas de 256 px que abarcan 38 u, 32 giros), con luz más contrastada y sombras más marcadas.
+- **Piloto detallado**: mono mate con mangas del color del equipo y franja blanca, botas y guantes oscuros, casco con franjas.
+- **Cámara más cerca en karting** (×1,4): el kart ocupa más pantalla y se aprecia el detalle. Como va más despacio que los demás coches, se sigue viendo pista de sobra por delante.
+- Herramienta: `herramientas/render-coches/mrender-hq.html` y `mrun-hq.js` (`MODEL=kart N=32 Q='&fr=38&cell=256&hq=1'`).
+
+## Versión 109 — Más nitidez en toda la pantalla
+
+- **Nitidez adaptativa mejorada**: el juego pintaba como mucho a 2 píxeles por punto y, si detectaba un tirón, bajaba la nitidez (hasta 1) y ya no la recuperaba. Ahora empieza en 2,5, le cuesta más bajar cuanto más baja está y al empezar cada carrera vuelve a probar medio punto más arriba.
+- **Coches reescalados con filtro de alta calidad**, para que no pierdan detalle al reducirse.
+- **Kart más grande en la pestaña Coche.**
+
+## Versión 110 — Kart con iluminación más natural
+
+- Las imágenes del kart se han vuelto a generar con **luz de cielo con sombra** (seis focos tenues repartidos por la bóveda): los huecos entre piezas y el contacto con el suelo quedan oscurecidos de forma suave, y la sombra del sol en el asfalto se calcula aparte para que no se ensucie.
+
+## Versión 111 — Dorsal de cada piloto
+
+- **Todos los coches llevan su número.** El tuyo es el que elegiste; el de cada rival sale de su nombre (siempre el mismo) y no se repite en la parrilla.
+- **En el kart va en el carenado frontal**, sobre placa amarilla como en karting (antes solo lo llevabas tú, y detrás del casco). En el resto de categorías sigue detrás del casco.
+
+## Versión 112 — Dorsal del kart como en uno real
+
+- **El número del kart se lee desde delante**, como en la placa frontal de un kart de verdad (visto desde arriba queda invertido respecto a la marcha).
+- **La placa de cada rival va a juego con su equipo** (color de acento del equipo y cifra en blanco o negro según contraste), en vez de la placa amarilla igual para todos. La tuya sigue usando los colores que elegiste.
+
+## Versión 113 — Placa reglamentaria en karting
+
+- **En karting todos llevan placa amarilla con número negro**, tú incluido (es lo reglamentario). En las categorías siguientes el dorsal vuelve a ser personalizable: el tuyo con tus colores y el de los rivales a juego con su equipo.
+- **La placa ya forma parte del kart**: tiene la forma del carenado frontal (más ancha atrás), con borde y algo de volumen, en vez de un círculo superpuesto.
+
+## Versión 114 — Casco y dorsal más visibles
+
+- **Casco con su diseño real, visto desde arriba.** Antes era un círculo de dos colores; ahora se pinta el dibujo completo elegido en el editor (patrón, franjas y visera con su reflejo), con brillo y sombra para que tenga volumen.
+- **Los rivales de karting también llevan casco propio**: colores de su equipo y un dibujo y una visera distintos para cada piloto (salen de su nombre, siempre los mismos).
+- **Más grandes que a escala**: el casco y la placa amarilla del kart crecen alrededor de un 35 % para que se lean en pantallas de móvil.
+
+## Versión 115 — Casco de los rivales en todas las categorías
+
+- Los rivales llevan ahora su casco con diseño propio (colores del equipo, dibujo y visera por piloto) también fuera del karting, en todos los coches de cabina abierta. Los GT, al ser cerrados, no lo muestran.
+
+## Versión 116 — Pulido general de menús y pantallas
+
+- **Ambiente de fondo** en todas las pantallas: resplandor rojo, textura diagonal tipo fibra y franja de marca arriba, en lugar del fondo plano.
+- **Tarjetas con relieve** (degradado, brillo superior y sombra) y paneles de circuito con rejilla de telemetría y trazado iluminado.
+- **Botones** con degradado y destello que los recorre, respuesta al pulsar (se hunden y brillan) y botones secundarios con filo rojo.
+- **Títulos** con marca roja inclinada, pestañas seleccionadas con volumen, barra inferior translúcida con resplandor en la pestaña activa y tu fila resaltada en las clasificaciones.
+- **Transiciones**: al cambiar de pantalla el contenido entra escalonado; en la portada el logotipo entra deslizándose y la banda de cuadros se mueve.
+- **Sonido de menú**: un toque corto en cada botón y dos notas en los botones principales (respeta el ajuste de sonido).
+- Se respeta la preferencia del sistema de reducir animaciones.
+
+## Versión 117 — Crear piloto paso a paso
+
+- Al crear el piloto, el botón de abajo ahora dice **Siguiente** y te lleva de Piloto a Dorsal y de Dorsal a Casco. Solo en la última pestaña pasa a ser **Empezar trayectoria**, para que no empieces por error sin haber visto el número ni el casco.
+
+## Versión 118 — Editor de casco y dorsal más visual
+
+- **Diseño del casco**: en lugar de una lista de nombres, miniaturas del casco con cada dibujo pintado en tus colores, por páginas, con el elegido resaltado en rojo.
+- **Colores**: tres zonas (Base, Dibujo, Detalle) que muestran el color actual y una carta de pintura con muestras grandes y brillo. Cinco colores nuevos: granate, oro, verde oscuro, azul marino y gris.
+- **Visera**: cada opción se ve como una lente tintada con su reflejo.
+- **Dorsal**: los estilos se eligen viendo tu número en cada uno, y las muestras de color pasan a ser pastillas con brillo.
+
+## Versión 119 — Miniaturas de casco en 3D
+
+- Las miniaturas de la pestaña Diseño del casco usan ahora el mismo casco 3D que la vista grande (con luz, brillo y visera), no el dibujo plano.
+- Se pintan a media resolución y primero las que se ven; las de las otras páginas se preparan por detrás, para que cambiar de color no se note lento en el móvil.
+
+## Versión 120 — Casco más realista
+
+- **Nuevo horneado del modelo 3D** (a 480 px en lugar de 360): luz difusa con sombras propias, reflejos de barniz de un estudio fotográfico (caja de luz arriba, tiras laterales) y oclusión ambiental que oscurece ranuras, juntas y la bisagra. Herramienta en `herramientas/render-casco/hbake.html` + `hbake.js`.
+- **Pintura con barniz**: los colores se calculan en luz real (lineal) y llevan encima el brillo blanco del barniz, como un casco de carreras.
+- **Visera con su forma real** (trazada del contorno del modelo, con la pestaña hasta la bisagra), franja superior más oscura y reflejo del color de cada visera: las de espejo, iridio o color se distinguen de la oscura.
+- **Tornillos de la bisagra** cromados, goma negra en el borde inferior.
+- Dibujo del casco sin bordes dentados (posición del modelo suavizada y muestreo con suavizado).
+
+## Versión 121 — Casco 3D en carrera y arreglo del casco blanco
+
+- **Casco en blanco arreglado**: la aplicación guarda las imágenes en caché y, tras la versión 120, en el móvil podía mezclar los mapas antiguos del casco con el código nuevo, y el casco salía lavado en blanco. Los mapas tienen ahora nombres nuevos (`casco/luz3.png`, `casco/pos3.png`), así que no pueden mezclarse.
+- **Casco 3D también en carrera**: el casco visto desde arriba usa un horneado cenital del mismo modelo (`casco/luzT.png`, `casco/posT.png`, 192 px) con el mismo sombreado que el menú: barniz, brillo, visera tintada delante y tu dibujo. Lo llevan tú y los rivales.
+- La herramienta `herramientas/render-casco/hbake.js` acepta `top` como quinto argumento para generar la vista cenital.
+
+## Versión 122 — El color de detalle se nota
+
+- El color de detalle solo pintaba filetes finos del dibujo (en la mayoría de diseños, menos del 5 % del casco; en «Liso», nada). Ahora pinta también la **placa de la bisagra de la visera**, que siempre se ve, como en los cascos reales.
+
+## Versión 123 — Pantalla de la jornada de pruebas
+
+- Rediseñada la pantalla que aparece al empezar la trayectoria, antes del test: cartel de evento (Pretemporada · Karting · Temporada 1, «Jornada de pruebas»), ficha del piloto con casco y la placa amarilla de karting con tu dorsal, el circuito destacado con el kart del test, y datos de la sesión (3 vueltas, cuenta la mejor, número de pilotos).
+- Nuevo bloque **«Lo que te juegas»**: qué equipos te ofrecerán contrato según el puesto (punteros, media parrilla, modestos) con sus logotipos. Los tramos de puestos se calculan con la misma regla que reparte las ofertas al acabar el test.
+
+## Versión 124 — Kart en la recta de meta, desgaste en el test y marcador en mayúsculas
+
+- **Mapa de la jornada de pruebas**: el kart, más pequeño, va sobre la trazada justo pasada la línea de meta (marcada en rojo) y mirando en el sentido de la carrera; se elige el dibujo del kart que corresponde a ese rumbo, como en pista.
+- **Desgaste en el test**: el neumático blando se gasta de verdad (en torno a un 6 % por vuelta, más si derrapas) y el marcador muestra el porcentaje que queda.
+- **Marcador**: durante el test pone «TESTS» en lugar de «qualy», y todo va en mayúsculas («CRONO», «SALIDA», «QUALY», «SOLO», «LÍDER», neumático).
+- En la pantalla previa, «Sesión de clasificación» pasa a ser «Tanda de tests».
+
+## Versión 125 — Mismo desgaste para rivales y jugador en el test
+
+- El desgaste del test ya no depende del estilo de conducción: todos gastan lo mismo, un 6 % por vuelta, solo según la distancia recorrida. Antes la vuelta simulada de los rivales gastaba 3–5 veces más por sus derrapes.
+- Los rivales también dan sus 3 vueltas y cuenta la mejor, igual que tú. Antes se tomaba su tercera vuelta, con la goma más gastada.
+
+## Versión 126 — Cambio de carril más fluido y natural
+
+- **Trayectoria en S**: al cambiar de carril el kart ya no se mueve de lado a velocidad constante. Sale suave de su línea, cruza más rápido por el medio y entra suave en la nueva, sin tirones al empezar ni al acabar. El movimiento sigue una curva de tirón mínimo, que va mezclando la línea de origen y la de destino en cada punto de la pista, así que funciona igual en curva.
+- **Giro del kart realista**: antes el kart giraba de golpe un ángulo fijo y volvía recto de golpe al acabar. Ahora apunta hacia donde se mueve según su velocidad lateral: gira progresivamente, como mucho unos 12° a mitad del cambio, y se endereza solo, con un leve retraso como el de un volante.
+- El cambio dura un poco más que antes, alrededor de medio segundo a ritmo de carrera. Vale igual para ti y para los rivales.
+
+## Versión 127 — Conducción sin «guías»: el kart va adonde apunta
+
+- **Dirección real en el cambio de carril**: se sustituye la curva en S de la versión 126, que movía el kart de lado y giraba el morro con retraso, así que parecía arrastrado. Ahora el morro gira primero, el kart avanza hacia donde apunta, contravolantea al llegar y se asienta con un mínimo pasarse de línea. Es un pequeño modelo de dirección: el ángulo del morro respecto a la línea se acerca al que pide el piloto, y la posición lateral sale de avanzar con ese ángulo. Ajustes en `LK` (lo rápido que busca su línea) y `LA` (lo rápido que mueve el volante).
+- **Trazada visible dentro del carril**: los karts ya no van clavados en paralelo al centro de la pista. Cada uno abre antes de la curva, pisa el vértice y vuelve a abrir siguiendo la trazada de goma, unos ±7 px dentro de su carril. Los rivales añaden además un vaivén suave propio, y el morro sigue esa línea. Es solo visual: la física, los adelantamientos y los choques siguen usando el carril, así que el rendimiento y el reglaje no cambian. Con la opción de raíles activada no se aplica.
+
+## Versión 128 — Cambio de carril suave y realista
+
+- El cambio de carril es ahora **una sola maniobra suave de tirón mínimo**: el volante entra poco a poco, el kart cruza y se endereza sin rebotes. Sustituye al controlador de la versión 127, que dejaba pequeños vaivenes al final.
+- La maniobra se mide en **distancia**, no en tiempo: si frenas a mitad del cambio, la curva que dibuja el kart no cambia. Dura alrededor de 0,9 s a ritmo de carrera (`LT`).
+- El **morro apunta siempre hacia donde avanza el kart**, en la tangente del camino, así que nunca se ve deslizar de lado. El ángulo máximo baja a unos 8–10°.
+
+## Versión 129 — Ofertas sin solapes y fichas de equipo y kart antes de firmar
+
+- **Ofertas tras el test**: la imagen del kart ya no se monta sobre el sueldo. El texto de cada tarjeta deja sitio a la miniatura, y esto vale para todas las tarjetas de equipo.
+- **Contrato con tres pestañas**: Contrato, Equipo y Kart (o Coche).
+  - **Equipo**: cabecera con los colores, el logo, el puesto en el ranking y el nivel. Debajo, los pilotos actuales, tu compañero (edad y media), su mejor vuelta en el test comparada con la tuya y los patrocinadores.
+  - **Kart / Coche**: la imagen del kart y su nivel en motor, aerodinámica, chasis y tracción (de 0 a 5). Indica su punto fuerte y en qué puesto está su kart frente al resto de la parrilla. En tu categoría muestra el desarrollo actual de cada equipo.
+- El botón «Firmar el contrato» sigue abajo en las tres pestañas.
