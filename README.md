@@ -330,3 +330,10 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
   - **Equipo**: cabecera con los colores, el logo, el puesto en el ranking y el nivel. Debajo, los pilotos actuales, tu compañero (edad y media), su mejor vuelta en el test comparada con la tuya y los patrocinadores.
   - **Kart / Coche**: la imagen del kart y su nivel en motor, aerodinámica, chasis y tracción (de 0 a 5). Indica su punto fuerte y en qué puesto está su kart frente al resto de la parrilla. En tu categoría muestra el desarrollo actual de cada equipo.
 - El botón «Firmar el contrato» sigue abajo en las tres pestañas.
+
+## Versión 130 — Pestañas de la trayectoria con tus iconos reales
+
+- **Coche**: la pestaña muestra el coche de tu equipo en tu categoría, visto desde arriba y con el morro hacia arriba, usando el mismo dibujo que en pista (kart, F4, F1, GT, Indy). Cambia solo cuando cambias de equipo o de categoría.
+- **Casco**: tu casco 3D, el mismo modelado del editor, con tu diseño, colores y visera.
+- **Equipo**: el escudo del equipo en el que estás.
+- Las pestañas que no están activas se ven algo más apagadas; la activa, a todo color y con brillo. Las demás pestañas mantienen su icono.
