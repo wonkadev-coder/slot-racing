@@ -337,3 +337,8 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - **Casco**: tu casco 3D, el mismo modelado del editor, con tu diseño, colores y visera.
 - **Equipo**: el escudo del equipo en el que estás.
 - Las pestañas que no están activas se ven algo más apagadas; la activa, a todo color y con brillo. Las demás pestañas mantienen su icono.
+
+## Versión 131 — Tu casco 3D en el marcador de carrera
+
+- El marcador superior de carreras, clasificaciones y tests lleva a la izquierda tu casco 3D, el mismo del editor, con un halo suave del color de tu equipo. Solo sale en Trayectoria y en los tests, no en Modo libre.
+- En pantallas estrechas (400 px o menos) el casco y las cifras se reducen un poco, y las columnas se reparten según su contenido. Así caben «CRONO», «SALIDA» y tiempos de más de un minuto sin cortarse; antes, en 360 px, los tiempos largos ya se cortaban.
