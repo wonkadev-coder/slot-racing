@@ -376,3 +376,10 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - **Equipos**: logo de cada equipo y los cuatro niveles en casillas de color con cabecera (MOT, AER, CHA, TRA), más el total. Antes eran cuatro números sueltos.
 - **Ayuda**: los nombres de las partes en su color.
 - En móviles bajos (700 px o menos) se ocultan las descripciones y el tercer dato para que todo quepa sin desplazarse.
+
+## Versión 137 — El coche muestra sus mejoras
+
+- En Coche › Mejoras, la imagen del coche lleva cuatro **zonas que brillan según su nivel**: motor detrás, aerodinámica en el morro, chasis en el centro y tracción en las ruedas traseras, cada una en su color. A nivel 0 la zona queda apagada.
+- Cuatro **etiquetas** en las esquinas señalan cada zona con una línea y dicen su nivel. Tocar una etiqueta resalta su mejora en la lista; al comprar un nivel, la zona da un destello.
+- Debajo del coche van tu dorsal y tu nombre, sobre un marco de box.
+- Las posiciones se adaptan a cada tipo de coche (kart, monoplaza, GT). En pantallas muy bajas se ocultan las etiquetas y quedan solo los brillos (`carZones`).
