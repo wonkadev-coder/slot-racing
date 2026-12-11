@@ -383,3 +383,12 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - Cuatro **etiquetas** en las esquinas señalan cada zona con una línea y dicen su nivel. Tocar una etiqueta resalta su mejora en la lista; al comprar un nivel, la zona da un destello.
 - Debajo del coche van tu dorsal y tu nombre, sobre un marco de box.
 - Las posiciones se adaptan a cada tipo de coche (kart, monoplaza, GT). En pantallas muy bajas se ocultan las etiquetas y quedan solo los brillos (`carZones`).
+
+## Versión 138 — Pretemporada: filosofía del coche y tests
+
+- Al empezar cada temporada en F4, Fórmula GP, GT e Indy (no en karting ni de probador) la pestaña Carrera abre con la **pretemporada**.
+- **Filosofía del coche**: se elige hacia dónde va el coche nuevo. Motor, aerodinámica, chasis o tracción dan +2 niveles en esa parte y −1 en su contraria (motor↔aerodinámica, chasis↔tracción); «Equilibrado» da +1 en la más floja. Arriba se ve qué parte manda en cada carrera del calendario y cada opción enseña cómo quedaría el coche.
+- Decide el piloto n.º 1. Si eres n.º 2, elige tu compañero (lo que más pide el calendario) y tú solo confirmas.
+- Los equipos rivales también orientan su coche hacia su punto fuerte (`teamUps` con `SV.psd`).
+- **Tests**: dos en F1, GT e Indy y uno en F4, en los primeros circuitos del calendario, a una vuelta lanzada con el coche nuevo. Batir el tiempo objetivo del equipo da 2 puntos de desarrollo; al acabar sale la tabla de tiempos con un coche por equipo. Se pueden saltar (+1 punto por test).
+- Estado en `SV.ps` (`st` 0 filosofía, 1 tests); funciones `psHTML`, `psCal`, `applyDir` y acciones `psdir`, `pstest`, `psskip`, `psnext`.
