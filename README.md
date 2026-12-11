@@ -357,3 +357,8 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - **Pestaña Circuito**: fuera las barras y los números. Ahora dice qué tipo de circuito es («Circuito de curvas rápidas») y ordena las cuatro partes del coche de más a menos importante, cada una con su etiqueta (Clave, Importante, Ayuda, Cuenta poco) y el tiempo que da por vuelta al máximo nivel. Debajo, un consejo: qué mejorar primero y cuánto puedes ganar aún (`circKeys`).
 - **Pestaña Campeonato**: cada fila lleva el logo del equipo, y hay un selector Pilotos / Equipos. La clasificación de equipos suma los puntos de sus pilotos y resalta el tuyo.
 - Arreglado un desborde de 4 px en la pantalla de contrato en móviles de 640 px de alto.
+
+## Versión 134 — Campeonato a pantalla completa y franja amarilla sin tapar el puesto
+
+- La lista del campeonato (pilotos y equipos) se estira hasta ocupar todo el hueco libre: se mide la pantalla una vez y se añaden las filas que quepan, así que en móviles altos salen más pilotos por página.
+- El número de puesto se separa de la franja amarilla que marca tu fila; antes quedaba pegado y medio tapado. Vale para todas las tablas del juego.
