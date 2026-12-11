@@ -342,3 +342,12 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 
 - El marcador superior de carreras, clasificaciones y tests lleva a la izquierda tu casco 3D, el mismo del editor, con un halo suave del color de tu equipo. Solo sale en Trayectoria y en los tests, no en Modo libre.
 - En pantallas estrechas (400 px o menos) el casco y las cifras se reducen un poco, y las columnas se reparten según su contenido. Así caben «CRONO», «SALIDA» y tiempos de más de un minuto sin cortarse; antes, en 360 px, los tiempos largos ya se cortaban.
+
+## Versión 132 — Menú de carrera tipo «briefing» y mapa de circuito profesional
+
+- **Mapa de circuito nuevo** (`trackMap`): asfalto con borde, los tres sectores en su color (S1 rojo, S2 azul, S3 amarillo) con sus cortes, línea de meta a cuadros, flecha del sentido de marcha y curvas numeradas. Las curvas se detectan solas a partir del trazado (tramos que giran más de 28° hacia el mismo lado). Se usa en la pestaña Carrera, en Circuito, en el programa de probador y en Modo libre.
+- **Pestaña Carrera rediseñada**: cartel «Ronda X de N», bandera del país y nombre del circuito en grande, vueltas destacadas, y junto al mapa una columna con número de curvas, vuelta aproximada y desgaste.
+- **Tira de la temporada**: una casilla por carrera con tu resultado (oro, plata y bronce para el podio, «AB» si abandonaste) y la de hoy resaltada. Para esto se guarda tu puesto de cada carrera (`SV.rp`); las partidas anteriores muestran «—» en las carreras ya corridas.
+- **Lucha del campeonato**: el piloto que tienes justo delante y el de detrás en la general, con los puntos de diferencia. En la primera carrera indica pilotos y carreras de la temporada.
+- **Cabecera más compacta**: el nombre cabe en una línea, Guardar y Salir van apilados, y campeonato, puntos y dinero pasan a una tira fina. Así el mapa gana casi el doble de altura.
+- La pestaña Circuito añade el mapa encima de las barras de rendimiento.

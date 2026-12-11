@@ -1433,5 +1433,11 @@
  ".º mejor de ": " best of ",
  " de la parrilla.": " on the grid.",
  " equipos": " teams",
- ".º de ": " of "
+ ".º de ": " of ",
+ "Ronda": "Round",
+ "curvas": "corners",
+ "vuelta aprox.": "approx. lap",
+ "Empieza la temporada": "Season start",
+ "Líder del campeonato": "Championship leader",
+ "general": "overall"
 }
