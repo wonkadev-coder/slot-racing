@@ -351,3 +351,9 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - **Lucha del campeonato**: el piloto que tienes justo delante y el de detrás en la general, con los puntos de diferencia. En la primera carrera indica pilotos y carreras de la temporada.
 - **Cabecera más compacta**: el nombre cabe en una línea, Guardar y Salir van apilados, y campeonato, puntos y dinero pasan a una tira fina. Así el mapa gana casi el doble de altura.
 - La pestaña Circuito añade el mapa encima de las barras de rendimiento.
+
+## Versión 133 — Claves del circuito en palabras y campeonato con logos, pilotos y equipos
+
+- **Pestaña Circuito**: fuera las barras y los números. Ahora dice qué tipo de circuito es («Circuito de curvas rápidas») y ordena las cuatro partes del coche de más a menos importante, cada una con su etiqueta (Clave, Importante, Ayuda, Cuenta poco) y el tiempo que da por vuelta al máximo nivel. Debajo, un consejo: qué mejorar primero y cuánto puedes ganar aún (`circKeys`).
+- **Pestaña Campeonato**: cada fila lleva el logo del equipo, y hay un selector Pilotos / Equipos. La clasificación de equipos suma los puntos de sus pilotos y resalta el tuyo.
+- Arreglado un desborde de 4 px en la pantalla de contrato en móviles de 640 px de alto.
