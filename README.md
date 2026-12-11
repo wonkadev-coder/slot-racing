@@ -362,3 +362,9 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 
 - La lista del campeonato (pilotos y equipos) se estira hasta ocupar todo el hueco libre: se mide la pantalla una vez y se añaden las filas que quepan, así que en móviles altos salen más pilotos por página.
 - El número de puesto se separa de la franja amarilla que marca tu fila; antes quedaba pegado y medio tapado. Vale para todas las tablas del juego.
+
+## Versión 135 — Mapa del circuito por zonas del coche
+
+- En la pestaña **Circuito** el mapa ya no repite los sectores (siguen en Carrera): cada tramo se pinta según la parte del coche que trabaja ahí. Rojo, motor (rectas a fondo); azul, aerodinámica (curvas rápidas); amarillo, chasis (curvas lentas); verde, tracción (salida de las curvas lentas).
+- La lista de claves usa esos mismos colores en el número y el nombre, así que hace de leyenda del mapa. La importancia va en la etiqueta («Clave» resaltada en blanco).
+- Las zonas se calculan con la curvatura real de la pista y la velocidad del coche de tu categoría (`trackMap(i,1)`), así que el mismo circuito cambia de un kart a un F1.
