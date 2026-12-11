@@ -368,3 +368,11 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - En la pestaña **Circuito** el mapa ya no repite los sectores (siguen en Carrera): cada tramo se pinta según la parte del coche que trabaja ahí. Rojo, motor (rectas a fondo); azul, aerodinámica (curvas rápidas); amarillo, chasis (curvas lentas); verde, tracción (salida de las curvas lentas).
 - La lista de claves usa esos mismos colores en el número y el nombre, así que hace de leyenda del mapa. La importancia va en la etiqueta («Clave» resaltada en blanco).
 - Las zonas se calculan con la curvatura real de la pista y la velocidad del coche de tu categoría (`trackMap(i,1)`), así que el mismo circuito cambia de un kart a un F1.
+
+## Versión 136 — Pestaña Coche rediseñada
+
+- **Cabecera del coche**: categoría y equipo en grande, tus puntos de desarrollo, la imagen del coche con un halo del color del equipo y, al lado, tres datos: su puesto entre los coches de la parrilla, el nivel total (de 20) y la diferencia con el mejor.
+- **Mejoras**: cada parte lleva su color (los mismos del mapa de Circuito), para qué sirve y lo que pesa en la próxima carrera («Clave aquí», «Importante aquí»…). La mejora más rentable para ese circuito va marcada con una estrella cuando decides tú.
+- **Equipos**: logo de cada equipo y los cuatro niveles en casillas de color con cabecera (MOT, AER, CHA, TRA), más el total. Antes eran cuatro números sueltos.
+- **Ayuda**: los nombres de las partes en su color.
+- En móviles bajos (700 px o menos) se ocultan las descripciones y el tercer dato para que todo quepa sin desplazarse.
