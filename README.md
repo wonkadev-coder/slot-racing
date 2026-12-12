@@ -422,3 +422,8 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - **Equipo** sigue el diseño de Coche: cabecera con logo, categoría y nombre, y el puesto en el campeonato de equipos. Dentro, el **duelo con tu compañero** (cascos, rol, valoración, puntos, diferencia y barra de reparto) y a la derecha los puntos del equipo, su nivel en la parrilla y tu relación con él.
 - Debajo: dinero, sueldo y fin de contrato; patrocinadores con las primas por victoria y podio; y el entrenamiento.
 - De probador se muestra el titular en lugar del duelo de puntos.
+
+## Versión 144 — Volante 3D de tu categoría en el icono de Piloto
+
+- El icono de Piloto de la barra inferior es ahora el **volante de la categoría en la que corres**, modelado en 3D: aro redondo de kart con radios de aluminio y cuentavueltas; volante de F4 con empuñaduras cerradas; el de Fórmula GP con pantalla grande, botones de colores y mandos giratorios; el de GT con base plana; y el de Fórmula América con empuñaduras abiertas. Cambia solo al subir de categoría.
+- Imágenes en `volantes/*.webp` (320 px, fondo transparente). Se generan con `herramientas/volantes/` (`wheel.html` modela con three.js y `mkwheel.js` lo renderiza con Playwright).
