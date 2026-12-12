@@ -467,3 +467,11 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 ## v150 — Coches de Chip Ganazzi y Team VRT corregidos
 
 - Chip Ganazzi Racing pasa a ser rojo con morro blanco y Team VRT blanco con franja azul, como el color de su equipo (antes dominaba el color secundario). Hojas nuevas `cars/indy-0t.webp` y `cars/gt-0t.webp`; sus escudos cambian de color secundario en consecuencia.
+
+## v151 — Vuelta a equipos, pilotos e historia inventados
+
+- Se retira la parrilla inspirada en la realidad (v147-v150): vuelven los equipos y pilotos inventados de la v146 en las cinco categorías, con sus coches, y el palmarés vuelve a ser inventado.
+- Se conservan los nombres de categoría «Fórmula 1» e «IndyCar» y el sistema de escudos nuevo: cada equipo inventado tiene ahora su propio `lg` (forma, composición, emblema, texto y bandera) en `TEAMS`.
+- Las partidas que se abrieron con la parrilla realista (`SV.gv===2`) se convierten al abrirlas: sus pilotos profesionales pasan a ser inventados y el palmarés se rehace conservando las temporadas jugadas.
+- `herramientas/equipos/parrilla.py` se elimina; queda en el historial de git.
+- La historia de cada categoría arranca el año en que nació su campeonato real (`HS`: karting 1964, Fórmula 4 2014, Fórmula 1 1950, GT 1997, IndyCar 1996), con campeones, leyendas, estadísticas y equipos de época (`OLDT`, ya desaparecidos) inventados. Las partidas existentes rehacen su palmarés al abrirse (`SV.gv=4`) conservando las temporadas jugadas.
