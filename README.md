@@ -400,3 +400,8 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 ## Versión 140 — Etiqueta legible en equipos de color claro
 
 - En la cabecera de Coche, la etiqueta de categoría va sobre el color del equipo: si ese color es claro, el texto pasa a oscuro (`inkOn`).
+
+## Versión 141 — El dorsal pasa a la pestaña Piloto
+
+- El apartado **Dorsal** (estilo y colores del número) sale de Casco y entra en Piloto, entre Stats e Imagen. Casco queda con Diseño, Colores, Visera y Patrocinadores.
+- La cabecera de Piloto muestra tu dorsal con su diseño; la experiencia para repartir va dentro de Stats.
