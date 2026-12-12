@@ -449,3 +449,10 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - Escudos y decoraciones son propios (no se copian logos ni diseños oficiales). Las 50 hojas de coches se han vuelto a renderizar con los colores nuevos (`cars/*r.webp`).
 - Todo sale de `herramientas/equipos/parrilla.py`, que reescribe los equipos en el juego y en la herramienta de render.
 - Las partidas ya empezadas conservan sus pilotos; los nombres y colores de equipo cambian al momento. La parrilla completa se ve al empezar una trayectoria nueva.
+
+## v148 — Fórmula 1, IndyCar, nombres más cercanos y escudos nuevos
+
+- Las categorías pasan a llamarse **Fórmula 1** e **IndyCar** (antes «Fórmula GP» y «Fórmula América»).
+- Nombres de equipos y pilotos de Fórmula 1, GT e IndyCar mucho más parecidos a los reales, a una o dos letras de distancia (Scuderia Ferrano, Red Bold Racing, McLauren, Verstapen, Hamilten, Noris, Team Penski, Chip Ganazzi Racing…). Siguen sin ser los nombres reales.
+- Escudos rehechos: `logo()` lee `t.lg=[forma, composición, emblema, texto, bandera]`, con 12 formas, 7 composiciones (monograma, emblema, anillo, diagonal, franjas, rótulo y mitades), 22 emblemas y bandera del país opcional. Cada equipo tiene su combinación definida en `herramientas/equipos/parrilla.py`.
+- Las hojas de coches no se han vuelto a dibujar: los colores no cambian y solo varían unas siglas minúsculas en la carrocería.

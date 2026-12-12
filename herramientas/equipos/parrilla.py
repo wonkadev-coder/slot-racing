@@ -1,67 +1,67 @@
 # Parrilla "fiel a la realidad" (temporada 2026). Reescribe nombre, siglas, colores, diseño, pilotos y nivel de coche de cada equipo
 # en index.html, equipos.json y la herramienta de render. Conserva id, patrocinadores y (en karting) las fichas de los pilotos.
 #  - Karting y F4: equipos reales, pilotos inventados.
-#  - Fórmula GP (F1), GT (GT World Challenge Europe) y Fórmula América (IndyCar): equipos y pilotos inventados pero reconocibles.
-# Equipo: nombre|siglas|color|secundario|detalle|diseño 0-9|logo 0-4|coche m,a,c,t|pilotos "Nombre:edad:media:títulos:temporadas" separados por coma
+#  - Fórmula 1, GT (GT World Challenge Europe) y IndyCar: equipos y pilotos inventados pero reconocibles.
+# Equipo: nombre|siglas|color|secundario|detalle|diseño 0-9|logo forma.composición.emblema.texto.bandera|coche m,a,c,t|pilotos "Nombre:edad:media:títulos:temporadas" separados por coma
 import json,re,sys,os
 N={
-'kart':'''Tony Kart Racing Team|TKR|#0d8a5f|#ffffff|#16181c|2|2|0011
-CRG Racing Team|CRG|#f07a10|#16181c|#ffffff|3|3|0001
-Birel ART Racing|BRL|#e10600|#ffffff|#16181c|0|0|2100
-Kart Republic|KR|#e9eaec|#1f6bff|#e10600|5|0|0110
-Parolin Motorsport|PAR|#1b3fa8|#e10600|#ffffff|1|1|1210
-Energy Corse|ENG|#12b5c9|#ffffff|#0c3a5a|7|2|0001
-Sodikart|SDK|#c3c8cf|#e10600|#16181c|9|4|0000
-Kosmic Racing|KSM|#16181c|#e10600|#ffffff|4|4|2101
-Praga Kart Racing|PRG|#8e44d6|#ffd400|#ffffff|8|3|1100
-Exprit Racing Team|EXP|#f2c40f|#16181c|#e10600|6|1|0020''',
-'f4':'''Prema Racing|PRE|#c8102e|#ffffff|#16181c|9|2|2110
-Campos Racing|CAM|#e9eaec|#c8102e|#f2c40f|1|3|1101
-MP Motorsport|MPM|#f07a10|#1b2a4a|#ffffff|2|1|0110
-Van Amersfoort Racing|VAR|#16181c|#f07a10|#ffffff|3|0|1011
-US Racing|USR|#c3c8cf|#1b3fa8|#e10600|4|4|1110
-R-ace GP|RAC|#1b3fa8|#e10600|#ffffff|6|4|0101
-Rodin Motorsport|ROD|#0b1f3a|#c8a25a|#ffffff|5|2|0010
-Jenzer Motorsport|JNZ|#12b5c9|#ffffff|#e10600|0|3|0100
-Drivex|DRX|#3fae2a|#16181c|#ffffff|7|1|0001
-Monlau Motorsport|MON|#1f6bff|#f07a10|#ffffff|8|0|0000''',
-'f1':'''Scuderia Rossa|ROS|#dc0000|#9b0000|#ffffff|9|2|1111|Leclair:28:93:0:8,Hampton:41:91:7:19
-Taurus Racing|TAU|#1b2a4a|#24365e|#e10600|5|0|1011|Verstraeten:28:96:4:11,Hadjal:21:85:0:1
-Silberpfeil|SIL|#c3c8cf|#16181c|#00d1c7|0|4|2110|Rossell:28:92:0:7,Antonini:19:88:0:1
-Papaya Racing|PAP|#ff8000|#e06c00|#16181c|2|1|1200|Norwood:26:94:1:7,Pastrini:25:93:0:3
-Ashton Green|ASH|#0d6b4b|#095038|#d9e021|8|3|0100|Alonzo:44:90:2:22,Strohl:27:82:0:9
-Écurie Alpes|ALP|#1f6bff|#ff4fa3|#ffffff|1|2|1001|Gasley:30:87:0:9,Colapietro:23:83:0:1
-Grove Racing|GRV|#1f4fd8|#0b1f3a|#12b5c9|6|0|1000|Sáenz:31:89:0:11,Albion:30:87:0:6
-Taurus Junior|TJR|#e9eaec|#1b3fa8|#e10600|8|4|0101|Larson:24:84:0:2,Lindblom:18:82:0:0
-Hawke Racing|HWK|#f2f2f2|#16181c|#e10600|9|1|0110|Okon:29:85:0:9,Bearmont:20:85:0:1
-Vierring Werk|VRW|#8a8e94|#e10600|#16181c|3|3|0010|Hülsenberg:38:86:0:14,Bortolato:21:83:0:1
-Detroit Crest GP|DET|#16181c|#f2f2f2|#c8a25a|4|2|0000|Peres:36:86:0:14,Bottaz:36:86:0:12''',
-'gt':'''Team WRB|WRB|#e9eaec|#1f6bff|#e10600|2|4|1111|Marcello:31:91:1:8,Rosso:47:86:0:4
-Eifel Grello|EIF|#3fae2a|#d9e021|#16181c|1|3|1021|Estrée:37:91:1:12,Vanthuyne:35:90:1:11
-AF Corsa|AFC|#c8102e|#9b0000|#f2c40f|5|2|0211|Pierguido:42:89:2:15,Riviera:30:88:0:6
-Boutin VDS|BVD|#12b5c9|#16181c|#ffffff|0|0|1100|Engels:40:89:1:14,Goetze:39:88:1:13
-Garage 95|G95|#f07a10|#16181c|#ffffff|8|4|0110|Kirchner:30:87:0:7,Gothe:23:84:0:3
-Comtoyo Racing|CMT|#0d6b4b|#d9e021|#ffffff|6|1|1001|Thimm:37:88:1:12,Sorenson:36:88:1:11
-GRT Toro|GRT|#f2c40f|#16181c|#3fae2a|3|3|1010|Bortolucci:36:90:1:11,Engstrom:26:85:0:4
-Tentativo Racing|TEN|#c3c8cf|#e10600|#16181c|9|2|0101|Fellner:26:89:0:5,Hase:38:88:1:14
-Iron Ladies|IRL|#ff4fa3|#16181c|#ffffff|4|1|1000|Pinot:22:85:0:2,Gattung:32:84:0:8
-Hauptmann Racing|HRT|#1b3fa8|#ffffff|#e10600|7|0|0000|Stolze:30:87:0:7,Maine:28:84:0:5''',
-'indy':'''Gianelli Racing|GNR|#d40f0f|#ffffff|#16181c|1|2|2110|Palau:29:95:4:7,Dickson:46:90:6:25,Simmons:21:80:0:2
-Team Penrose|PNR|#e9eaec|#e10600|#16181c|9|4|1111|Newgarten:35:91:2:14,McLachlan:33:91:0:5,Malukos:24:85:0:4
-Arrow Papaya|ARP|#ff8000|#16181c|#12b5c9|8|0|0211|O'Warden:27:92:0:7,Lundgren:25:88:0:5,Siegler:21:80:0:2
-Andrada Global|AND|#f2c40f|#16181c|#ffffff|3|3|1101|Kirkland:27:90:0:6,Powers:45:89:2:18,Eriksson:36:86:0:7
-Mayer Shanks Racing|MSR|#ff4fa3|#16181c|#ffffff|7|1|0110|Rosenkvist:34:87:0:7,Armitage:26:86:0:3,Castronovo:51:83:0:24
-Rayhall Racing|RHL|#c3c8cf|#1b3fa8|#e10600|4|3|0010|Rayhall:37:84:0:18,Schumann:27:83:0:0,Forster:22:82:0:1
-Carpentier Racing|CPR|#16181c|#3fae2a|#ffffff|2|2|0101|Rossini:34:87:0:10,Rasmusson:26:85:0:3,Carpentier:45:78:0:20
-Foyle Racing|FOY|#1b3fa8|#e10600|#ffffff|8|1|1100|Ferruccio:28:86:0:6,Colette:24:82:0:0,Abell:25:79:0:1
-Dale Coin Racing|DCR|#0d8a5f|#ffffff|#f2c40f|6|0|0000|Granjean:40:85:0:5,Haugen:23:83:0:0,Ilcott:27:84:0:3'''}
+'kart':'''Tony Kart Racing Team|TKR|#0d8a5f|#ffffff|#16181c|2|6.w.15.TK.it|0011
+CRG Racing Team|CRG|#f07a10|#16181c|#ffffff|3|4.d.22.CRG.it|0001
+Birel ART Racing|BRL|#e10600|#ffffff|#16181c|0|1.e.0..it|2100
+Kart Republic|KR|#e9eaec|#1f6bff|#e10600|5|0.r.2..it|0110
+Parolin Motorsport|PAR|#1b3fa8|#e10600|#ffffff|1|9.w.3.PAROLIN.|1210
+Energy Corse|ENG|#12b5c9|#ffffff|#0c3a5a|7|3.e.1..|0001
+Sodikart|SDK|#c3c8cf|#e10600|#16181c|9|5.s.22.SODI.fr|0000
+Kosmic Racing|KSM|#16181c|#e10600|#ffffff|4|8.e.11..|2101
+Praga Kart Racing|PRG|#8e44d6|#ffd400|#ffffff|8|10.h.9.PRAGA.|1100
+Exprit Racing Team|EXP|#f2c40f|#16181c|#e10600|6|2.s.22.EX.|0020''',
+'f4':'''Prema Racing|PRE|#c8102e|#ffffff|#16181c|9|1.h.9.PREMA.|2110
+Campos Racing|CAM|#e9eaec|#c8102e|#f2c40f|1|7.s.22.C.es|1101
+MP Motorsport|MPM|#f07a10|#1b2a4a|#ffffff|2|4.d.22.MP.nl|0110
+Van Amersfoort Racing|VAR|#16181c|#f07a10|#ffffff|3|6.w.14.VAR.|1011
+US Racing|USR|#c3c8cf|#1b3fa8|#e10600|4|0.r.21..de|1110
+R-ace GP|RAC|#1b3fa8|#e10600|#ffffff|6|5.w.15.R-ACE.|0101
+Rodin Motorsport|ROD|#0b1f3a|#c8a25a|#ffffff|5|3.e.16..|0010
+Jenzer Motorsport|JNZ|#12b5c9|#ffffff|#e10600|0|10.e.17..|0100
+Drivex|DRX|#3fae2a|#16181c|#ffffff|7|8.d.22.DX.es|0001
+Monlau Motorsport|MON|#1f6bff|#f07a10|#ffffff|8|2.h.6.MONLAU.|0000''',
+'f1':'''Scuderia Ferrano|FER|#dc0000|#9b0000|#ffffff|9|11.h.2.SF.it|1111|Leclerk:28:93:0:8,Hamilten:41:91:7:19
+Red Bold Racing|RBR|#1b2a4a|#24365e|#e10600|5|5.e.8..|1011|Verstapen:28:96:4:11,Hadjal:21:85:0:1
+Merzedes|MER|#c3c8cf|#16181c|#00d1c7|0|0.r.11..|2110|Rusell:28:92:0:7,Antonelly:19:88:0:1
+McLauren|MCL|#ff8000|#e06c00|#16181c|2|6.e.14..|1200|Noris:26:94:1:7,Piastro:25:93:0:3
+Ashton Marten|AMR|#0d6b4b|#095038|#d9e021|8|9.e.0..|0100|Alonzo:44:90:2:22,Strol:27:82:0:9
+Alpyne|ALP|#1f6bff|#ff4fa3|#ffffff|1|10.e.4..fr|1001|Gasley:30:87:0:9,Colapinta:23:83:0:1
+Willians|WIL|#1f4fd8|#0b1f3a|#12b5c9|6|4.d.22.W.|1000|Sains:31:89:0:11,Albone:30:87:0:6
+Racing Bolds|RCB|#e9eaec|#1b3fa8|#e10600|8|2.w.8.RB.|0101|Lowson:24:84:0:2,Lindblat:18:82:0:0
+Haaz|HAA|#f2f2f2|#16181c|#e10600|9|3.s.22.H.|0110|Okon:29:85:0:9,Beerman:20:85:0:1
+Audy|AUD|#8a8e94|#e10600|#16181c|3|8.e.12..|0010|Hulkenburg:38:86:0:14,Bortoletto:21:83:0:1
+Cadillak|CAD|#16181c|#f2f2f2|#c8a25a|4|1.h.9.CDK.|0000|Peres:36:86:0:14,Botas:36:86:0:12''',
+'gt':'''Team VRT|VRT|#e9eaec|#1f6bff|#e10600|2|6.s.22.VRT.be|1111|Marcielo:31:91:1:8,Rosi:47:86:0:4
+Manthay Grello|MTH|#3fae2a|#d9e021|#16181c|1|0.d.22.M.de|1021|Estré:37:91:1:12,Vanthor:35:90:1:11
+AF Corsa|AFC|#c8102e|#9b0000|#f2c40f|5|11.e.2..it|0211|Pierguido:42:89:2:15,Rovero:30:88:0:6
+Boutsin VDS|BVD|#12b5c9|#16181c|#ffffff|0|2.e.5..|1100|Engels:40:89:1:14,Goetz:39:88:1:13
+Garage 95|G95|#f07a10|#16181c|#ffffff|8|0.r.22.95.|0110|Kirchofer:30:87:0:7,Gothe:23:84:0:3
+Comtoyo Racing|CMT|#0d6b4b|#d9e021|#ffffff|6|4.w.3.CTY.|1001|Thim:37:88:1:12,Sorenson:36:88:1:11
+GRT Grazer|GRT|#f2c40f|#16181c|#3fae2a|3|10.e.8..at|1010|Bortoloti:36:90:1:11,Engsler:26:85:0:4
+Atempto Racing|ATP|#c3c8cf|#e10600|#16181c|9|3.e.10..|0101|Feler:26:89:0:5,Hase:38:88:1:14
+Iron Damas|IRD|#ff4fa3|#16181c|#ffffff|4|1.e.19..|1000|Pinn:22:85:0:2,Gattin:32:84:0:8
+Haubt Racing|HRT|#1b3fa8|#ffffff|#e10600|7|9.w.15.HRT.de|0000|Stoltz:30:87:0:7,Mainy:28:84:0:5''',
+'indy':'''Chip Ganazzi Racing|CGR|#d40f0f|#ffffff|#16181c|1|5.w.2.CGR.|2110|Palau:29:95:4:7,Dixen:46:90:6:25,Simson:21:80:0:2
+Team Penski|PNK|#e9eaec|#e10600|#16181c|9|9.s.22.PENSKI.|1111|Newgarten:35:91:2:14,McLauglin:33:91:0:5,Malukos:24:85:0:4
+Arrow McLauren|AMC|#ff8000|#16181c|#12b5c9|8|3.e.10..|0211|O'Warde:27:92:0:7,Lundgard:25:88:0:5,Siegl:21:80:0:2
+Andreti Global|AND|#f2c40f|#16181c|#ffffff|3|1.d.22.A.us|1101|Kirkwod:27:90:0:6,Powers:45:89:2:18,Eriksson:36:86:0:7
+Mayer Shenk Racing|MSR|#ff4fa3|#16181c|#ffffff|7|8.w.1.MSR.|0110|Rosenkvist:34:87:0:7,Armstrang:26:86:0:3,Castronevas:51:83:0:24
+Rahall Letterson|RLL|#c3c8cf|#1b3fa8|#e10600|4|0.s.22.RLL.|0010|Rahall:37:84:0:18,Schumaker:27:83:0:0,Forster:22:82:0:1
+Ed Carpinter Racing|ECR|#16181c|#3fae2a|#ffffff|2|2.e.13..|0101|Rossy:34:87:0:10,Rasmusen:26:85:0:3,Carpinter:45:78:0:20
+A. J. Foyd Racing|AJF|#1b3fa8|#e10600|#ffffff|8|10.h.2.AJF.us|1100|Ferruchi:28:86:0:6,Colet:24:82:0:0,Abell:25:79:0:1
+Dale Coin Racing|DCR|#0d8a5f|#ffffff|#f2c40f|6|0.r.20..|0000|Grosjan:40:85:0:5,Haugen:23:83:0:0,Ilot:27:84:0:3'''}
 def build(T):
     for cat,rows in N.items():
         rows=rows.split('\n');assert len(rows)==len(T[cat]),(cat,len(rows),len(T[cat]))
         tags=set()
         for i,r in enumerate(rows):
             f=r.split('|');t=T[cat][i];assert f[1] not in tags;tags.add(f[1])
-            t.update(name=f[0],tag=f[1],col=f[2],c2=f[3],c3=f[4],ds=int(f[5]),g=int(f[6]),car=[int(x) for x in f[7]])
+            l=f[6].split('.');t.update(name=f[0],tag=f[1],col=f[2],c2=f[3],c3=f[4],ds=int(f[5]),lg=[int(l[0]),l[1],int(l[2]),l[3],l[4]],car=[int(x) for x in f[7]])
             if len(f)>8:
                 d=[x.split(':') for x in f[8].split(',')];t['drv']=[x[0] for x in d];t['dv']=[[int(v) for v in x[1:]] for x in d]
     return T
