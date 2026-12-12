@@ -463,3 +463,7 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - El palmarés de las tres categorías profesionales hasta 2025 ya no es aleatorio: sigue a los campeones reales año a año con nombres parecidos (`HIST`), y las leyendas tienen su etapa (`HLEG`). A partir de 2026 la historia la escribe la partida.
 - Las partidas empezadas antes se convierten solas al abrirlas (`regrid()`, marca `SV.gv=2`): los pilotos de las categorías profesionales pasan a ser los nuevos y el palmarés se rehace conservando los campeones de las temporadas ya jugadas.
 - Hojas de coches de Fórmula 1, GT e IndyCar redibujadas con las siglas nuevas (`cars/*s.webp`).
+
+## v150 — Coches de Chip Ganazzi y Team VRT corregidos
+
+- Chip Ganazzi Racing pasa a ser rojo con morro blanco y Team VRT blanco con franja azul, como el color de su equipo (antes dominaba el color secundario). Hojas nuevas `cars/indy-0t.webp` y `cars/gt-0t.webp`; sus escudos cambian de color secundario en consecuencia.

@@ -36,7 +36,7 @@ Racing Bolds|RCB|#e9eaec|#1b3fa8|#e10600|8|2.w.8.RB.|0101|L. Lowson:24:84:0:2,A.
 Haaz|HAA|#f2f2f2|#16181c|#e10600|9|3.s.22.H.|0110|E. Okon:29:85:0:9,O. Beerman:20:85:0:1
 Audy|AUD|#8a8e94|#e10600|#16181c|3|8.e.12..|0010|N. Hulkenburg:38:86:0:14,G. Bortoletto:21:83:0:1
 Cadillak|CAD|#16181c|#f2f2f2|#c8a25a|4|1.h.9.CDK.|0000|S. Peres:36:86:0:14,V. Botas:36:86:0:12''',
-'gt':'''Team VRT|VRT|#e9eaec|#1f6bff|#e10600|2|6.s.22.VRT.be|1111|R. Marcielo:31:92:3:8,V. Rosi:47:86:0:4
+'gt':'''Team VRT|VRT|#e9eaec|#c9ccd2|#1f6bff|2|6.s.22.VRT.be|1111|R. Marcielo:31:92:3:8,V. Rosi:47:86:0:4
 Manthay Grello|MTH|#3fae2a|#d9e021|#16181c|1|0.d.22.M.de|1021|K. Estré:37:91:0:12,L. Vanthor:35:90:1:11
 AF Corsa|AFC|#c8102e|#9b0000|#f2c40f|5|11.e.2..it|0211|A. Pierguido:42:89:1:15,A. Rovero:30:88:0:6
 Boutsin VDS|BVD|#12b5c9|#16181c|#ffffff|0|2.e.5..|1100|M. Engels:40:89:0:14,M. Goetz:39:88:0:13
@@ -46,7 +46,7 @@ GRT Grazer|GRT|#f2c40f|#16181c|#3fae2a|3|10.e.8..at|1010|M. Bortoloti:36:90:1:11
 Atempto Racing|ATP|#c3c8cf|#e10600|#16181c|9|3.e.10..|0101|R. Feler:26:89:0:5,C. Hase:38:88:0:14
 Iron Damas|IRD|#ff4fa3|#16181c|#ffffff|4|1.e.19..|1000|D. Pinn:22:85:0:2,M. Gattin:32:84:0:8
 Haubt Racing|HRT|#1b3fa8|#ffffff|#e10600|7|9.w.15.HRT.de|0000|L. Stoltz:30:87:0:7,A. Mainy:28:84:0:5''',
-'indy':'''Chip Ganazzi Racing|CGR|#d40f0f|#ffffff|#16181c|1|5.w.2.CGR.|2110|A. Palau:29:95:4:7,S. Dixen:46:90:6:25,K. Simson:21:80:0:2
+'indy':'''Chip Ganazzi Racing|CGR|#d40f0f|#a00a0a|#ffffff|5|5.w.2.CGR.|2110|A. Palau:29:95:4:7,S. Dixen:46:90:6:25,K. Simson:21:80:0:2
 Team Penski|PNK|#e9eaec|#e10600|#16181c|9|9.s.22.PENSKI.|1111|J. Newgarten:35:91:2:14,S. McLauglin:33:91:0:5,D. Malukos:24:85:0:4
 Arrow McLauren|AMC|#ff8000|#16181c|#12b5c9|8|3.e.10..|0211|P. O'Warde:27:92:0:7,C. Lundgard:25:88:0:5,N. Siegl:21:80:0:2
 Andreti Global|AND|#f2c40f|#16181c|#ffffff|3|1.d.22.A.us|1101|K. Kirkwod:27:90:0:6,W. Powers:45:89:2:18,M. Eriksson:36:86:0:7
