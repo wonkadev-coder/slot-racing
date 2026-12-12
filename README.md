@@ -396,3 +396,7 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 ## Versión 139 — Logo del equipo en la pestaña Coche
 
 - La cabecera de Coche › Mejoras lleva el logo del equipo a la izquierda del nombre.
+
+## Versión 140 — Etiqueta legible en equipos de color claro
+
+- En la cabecera de Coche, la etiqueta de categoría va sobre el color del equipo: si ese color es claro, el texto pasa a oscuro (`inkOn`).
