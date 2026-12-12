@@ -405,3 +405,13 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 
 - El apartado **Dorsal** (estilo y colores del número) sale de Casco y entra en Piloto, entre Stats e Imagen. Casco queda con Diseño, Colores, Visera y Patrocinadores.
 - La cabecera de Piloto muestra tu dorsal con su diseño; la experiencia para repartir va dentro de Stats.
+
+## Versión 142 — Valoración automática en lugar de stats
+
+- Desaparecen las cuatro stats del piloto (ritmo, qualy, regularidad, adelantamiento) y la experiencia para repartir. Tu coche ya no recibe agarre, margen ni rebufo extra por ellas: en la trayectoria se conduce igual que en carrera libre y el tiempo depende de ti y de las mejoras.
+- En su lugar hay una **valoración** (50–99) que se mueve sola (`myVal`, `addVal`): ganar +0,9, podio +0,6, entre los diez primeros +0,25, peor −0,2, abandono −0,4; ±0,2 según acabes delante o detrás de tu compañero. También suman los tests de pretemporada batidos (+0,3), las sesiones de probador, el entrenamiento (+0,3) y el simulador (+0,5 por temporada).
+- Cada categoría tiene techo (su exigencia + 8): las subidas se frenan al acercarse, así que para seguir creciendo hay que ascender. La edad suma un punto por temporada hasta los 25 y lo resta desde los 34.
+- La valoración sigue contando para ofertas y sueldos, como antes la media. Las partidas guardadas se convierten solas: media de las stats más un cuarto de punto por experiencia sin gastar.
+- **Piloto** abre con la **Ficha**: valoración, nivel (Novato… Leyenda), tendencia de la temporada, lo que piden en la categoría siguiente, resultados del año, afición, equipo, personalidad, rivales y trayectoria. Quedan seis apartados (Ficha, Dorsal, Camino, Vitrina, Logros, Ayuda).
+- Tras cada carrera el resumen muestra cuánto ha subido o bajado la valoración.
+- **Inglés mucho más rápido al arrancar**: el traductor recorría también el código de la página (medio millón de caracteres) y tardaba unos 30 s en abrir el juego en inglés; ahora se salta `<script>` y `<style>` y abre en torno a un segundo.
