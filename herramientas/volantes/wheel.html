@@ -8,7 +8,7 @@ const SZ=1024,cv=document.getElementById('c');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});R.setSize(SZ,SZ);R.setPixelRatio(1);
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(),pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),0.03).texture;
-const cam=new THREE.PerspectiveCamera(22,1,1,400);
+const cam=new THREE.PerspectiveCamera(9,1,1,900);
 const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(-18,30,40);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
 Object.assign(key.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:120});key.shadow.bias=-0.0006;key.shadow.radius=5;scene.add(key);
 const rim=new THREE.DirectionalLight(0xbfd6ff,3.2);rim.position.set(30,14,-14);const rim2=new THREE.DirectionalLight(0xffffff,2.2);rim2.position.set(-30,24,-10);scene.add(rim2);scene.add(rim);
@@ -68,7 +68,7 @@ W.kart=()=>{const G=new THREE.Group(),r=15.5;
   // cuentavueltas tipo kart sobre el buje
   const D=new THREE.Group();D.add(ext(rrect(9.6,5.4,1.1),1.4,.25,M.black,0));screen(D,0,-.35,.55,7.6,3,(g,w,h)=>{g.fillStyle='#c9d3b4';g.fillRect(0,0,w,h);g.fillStyle='#14180f';g.textBaseline='middle';g.textAlign='left';g.font='900 '+h*.55+'px Arial';g.fillText('48.73',w*.05,h*.42);g.font='700 '+h*.24+'px Arial';g.fillText('LAP 7',w*.06,h*.84);g.textAlign='right';g.fillText('13.8k',w*.95,h*.84);g.font='900 '+h*.34+'px Arial';g.fillText('P2',w*.95,h*.36);});
   leds(D,-3.6,3.6,1.95,.95,9,[0x27d36b,0x27d36b,0xffcf24,0xff3b30]);for(const x of [-3.9,3.9]){}
-  D.position.set(0,7.6,1.6);D.rotation.x=-.12;G.add(D);return G;};
+  D.position.set(0,7.6,1.6);G.add(D);return G;};
 
 function formula(o){const G=new THREE.Group(),w=o.w,h=o.h;
   G.add(ext(o.plate||rrect(w,h,o.r||2),1.5,.3,o.pm||M.carbon,0));
@@ -123,8 +123,8 @@ W.gt=()=>{const G=new THREE.Group(),r=16;
   for(const s of [-1,1])G.add(ext(poly([[s*8,2.4],[s*17.6,3],[s*18,-1.6],[s*8,-1.2]],.3),.35,.08,M.alu,-2.2));
   G.add(cyl(0,0,-3,3,2.2,M.dark));G.add(cyl(0,0,-3.6,3.5,.7,anod(0xe10600)));return G;};
 
-window.render=(id)=>{for(const o of scene.children.filter(o=>o.isGroup))scene.remove(o);const G=W[id]();G.rotation.set(-.2,-.24,.0);
+window.render=(id)=>{for(const o of scene.children.filter(o=>o.isGroup))scene.remove(o);const G=W[id]();G.rotation.set(0,0,0);
   const piv=new THREE.Group();piv.add(G);scene.add(piv);const bx=new THREE.Box3().setFromObject(piv),c=bx.getCenter(new THREE.Vector3()),s=bx.getSize(new THREE.Vector3());
-  const d=Math.max(s.x,s.y)*.5/Math.tan(11*Math.PI/180)*1.06+s.z;cam.position.set(c.x,c.y+d*.02,c.z+d);cam.lookAt(c);R.render(scene,cam);return cv.toDataURL('image/png');};
+  const d=Math.max(s.x,s.y)*.5/Math.tan(4.5*Math.PI/180)*1.06+s.z;cam.position.set(c.x,c.y,c.z+d);cam.lookAt(c);R.render(scene,cam);return cv.toDataURL('image/png');};
 window.ready=true;
 </script>

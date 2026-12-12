@@ -427,3 +427,7 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 
 - El icono de Piloto de la barra inferior es ahora el **volante de la categoría en la que corres**, modelado en 3D: aro redondo de kart con radios de aluminio y cuentavueltas; volante de F4 con empuñaduras cerradas; el de Fórmula GP con pantalla grande, botones de colores y mandos giratorios; el de GT con base plana; y el de Fórmula América con empuñaduras abiertas. Cambia solo al subir de categoría.
 - Imágenes en `volantes/*.webp` (320 px, fondo transparente). Se generan con `herramientas/volantes/` (`wheel.html` modela con three.js y `mkwheel.js` lo renderiza con Playwright).
+
+## Versión 145 — Volantes de frente
+
+- Los volantes del icono de Piloto se ven ahora totalmente rectos y planos, de frente, sin inclinación (`volantes/*-f.webp`; los archivos cambian de nombre para que la copia guardada en el móvil no enseñe los antiguos).
