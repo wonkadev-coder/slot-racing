@@ -491,3 +491,10 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 ## v154 — Listas de pilotos y leyendas sin retardo
 
 - Los cascos de las listas (Pilotos, muro de campeones y campeones por año) usan la versión vectorial ligera (`helmetSvg`) en lugar del casco 3D, que se generaba para todas las filas de todas las páginas y dejaba la pantalla bloqueada varios segundos. El casco 3D queda para las fichas.
+
+## v155 — Gráficos «Baja» y carrera más ligera
+
+- Ajustes › Gráficos: «Alta» (como hasta ahora, con nitidez adaptativa) o «Baja», que dibuja la carrera a 1,25 px por punto como máximo y sin la textura grande del césped ni el brillo y la viñeta.
+- En «Alta», el brillo y la viñeta se pintan con una sola imagen pequeña en lugar de dos degradados a pantalla completa, y se quitan solos (junto con la textura grande) cuando la nitidez adaptativa baja a 1,5 o menos.
+- La nitidez adaptativa reacciona antes (por debajo de ~43 fps) y, si ha tenido que bajar en una carrera, la siguiente ya no vuelve a probar más arriba.
+- Medido en carrera: la versión actual rinde igual que la v146, así que los cambios recientes no han empeorado la conducción.
