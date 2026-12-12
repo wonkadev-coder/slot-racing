@@ -1310,7 +1310,7 @@ function carSprite(col){
 // Se elige el giro más cercano a la dirección del coche y se corrige el resto girando la imagen unos grados.
 const F1={},F1N=48,F1C=192,F1W=56;   // celdas de 192 px: el coche sale nítido también en pantallas de mucha densidad
 // el kart usa hojas nuevas (cars/kart-*r.webp): 32 giros en celdas de 256 px que abarcan 38 u, el doble de nitidez que las de 192 px / 56 u
-const carURL=(id,t)=>'cars/'+id+(id==='kart'?'2':'')+'-'+t+'.webp',k2=id=>id==='kart'?' k2':'';
+const carURL=(id,t)=>'cars/'+id+'-'+t+'r.webp',k2=id=>id==='kart'?' k2':'';
 function loadCar(i){const k=CARS[i],key=KL.id+k.id;if(!F1[key]){const im=new Image();im.src=carURL(KL.id,k.id);F1[key]=im;}}
 const f1img=c=>{const im=F1[KL.id+c.liv];return im&&im.complete&&im.naturalWidth?im:null;};
 function drawShadow(c){if(f1img(c))return;ctx.save();ctx.translate(c.x+SUNX*5.5,c.y+SUNY*5.5);ctx.rotate(c.h);ctx.drawImage(shadowImg,-CAR_L-10,-CAR_W/2-14,CAR_L+28,CAR_W+28);ctx.restore();}
@@ -1613,7 +1613,7 @@ function trackMap(i,zn){const T=TRACKS[i],Q=T.pts,N=Q.length,P0=[];let Z=null;
    '<path transform="translate('+f(ar[0])+' '+f(ar[1])+') rotate('+f(aa)+')" d="M'+f(-as)+' '+f(-as*0.75)+'L'+f(as)+' 0L'+f(-as)+' '+f(as*0.75)+'Z" style="fill:#fff;stroke:none;filter:drop-shadow(0 0 '+f(w/120)+'px rgba(0,0,0,.8))"/>'+
    '<g class="tn">'+lab+'</g></svg>';}
 // ---- Inicio y ajustes
-function renderHome(){$('hVer').textContent='Versión '+VER;{const C=$('cover');if(!C.firstChild)C.innerHTML=trackSvg(18)+[['f1-0',58,46],['f1-3',30,62],['gt-1',4,76]].map(([f,x,y])=>'<i style="left:'+x+'%;top:calc('+y+'% - 150px);background-image:url(cars/'+f+'.webp)"></i>').join('');}$('hCar').textContent=SV?'Continuar partida':'Trayectoria';{const b=$('hNew');b.style.display=SV?'':'none';b.firstChild.textContent='Nueva partida';ACT.newgame.sure=0;}$('hCarS').textContent=SV&&SV.pre&&SV.pre.start?'Continuar · tests con los equipos':SV?'Continuar · '+CATS[SV.cat].name+' · carrera '+Math.min(SV.race+1,NR)+' de '+NR:'Empieza en el karting y llega a lo más alto';}
+function renderHome(){$('hVer').textContent='Versión '+VER;{const C=$('cover');if(!C.firstChild)C.innerHTML=trackSvg(18)+[['f1-0',58,46],['f1-3',30,62],['gt-1',4,76]].map(([f,x,y])=>'<i style="left:'+x+'%;top:calc('+y+'% - 150px);background-image:url(cars/'+f+'r.webp)"></i>').join('');}$('hCar').textContent=SV?'Continuar partida':'Trayectoria';{const b=$('hNew');b.style.display=SV?'':'none';b.firstChild.textContent='Nueva partida';ACT.newgame.sure=0;}$('hCarS').textContent=SV&&SV.pre&&SV.pre.start?'Continuar · tests con los equipos':SV?'Continuar · '+CATS[SV.cat].name+' · carrera '+Math.min(SV.race+1,NR)+' de '+NR:'Empieza en el karting y llega a lo más alto';}
 const VER="147";
 const SETS=[['lang','Idioma',['Español','English']],['lvl','Dificultad',['Fácil','Medio','Difícil']],['dist','Distancia de carrera',['3 v.','5 v.','25 %','50 %','100 %']],['ctrl','Control',['1 dedo','Gas + freno']],['cam','Cámara',['Girada','Fija','Completa']],['aid','Frenada',['No','Sí']],['snd','Sonido',['No','Sí','Voz']],['rails','Guías',['No','Sí']]];let setFrom='Home';
 function renderSet(){let h='<div class="top"><h2>Ajustes</h2><button class="lnk" data-a="go" data-v="'+setFrom+'">‹ Volver</button></div>';
