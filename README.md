@@ -487,3 +487,7 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 
 - Cada piloto aparece con su puntuación (`vch(rateAny(cat,nombre))`): la actual si corre y la media de su carrera si es leyenda (`l.v`). Se ve en Mundo › Clasif., Pilotos, muro de campeones, campeones por año, fichas y en las tablas de clasificación y resultado de tus carreras.
 - Cada piloto tiene su propio casco (`drvHelm(nombre)`, fijo para su nombre), que conserva cuando se retira y pasa a leyenda. Sustituye al casco genérico con los colores del equipo en listas, fichas, podio, rueda de prensa y en el duelo con tu compañero.
+
+## v154 — Listas de pilotos y leyendas sin retardo
+
+- Los cascos de las listas (Pilotos, muro de campeones y campeones por año) usan la versión vectorial ligera (`helmetSvg`) en lugar del casco 3D, que se generaba para todas las filas de todas las páginas y dejaba la pantalla bloqueada varios segundos. El casco 3D queda para las fichas.
