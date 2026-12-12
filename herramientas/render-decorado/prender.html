@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#888"><script src="three.min.js"></script><script src="GLTFLoader.js"></script><script>
+// Render de decorado (gradas, boxes, árboles, barreras) con la textura del propio modelo, visto desde arriba o en tres cuartos.
+// ?m=<modelo>&w=&h=   shot(vista, mitadAncho, cx, cy, cz, yaw)  vista: 'top' (cenital, norte = -Z), '34' o 'side'
+const Q=new URLSearchParams(location.search),MODEL=Q.get('m'),W=+(Q.get('w')||512),H=+(Q.get('h')||512);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(W,H);renderer.setClearColor(0,0);document.body.appendChild(renderer.domElement);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+const scene=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,0.1,80);
+const hemi=new THREE.HemisphereLight(0xffffff,0x4a5048,0.7),sun=new THREE.DirectionalLight(0xfff2de,1.7),fill=new THREE.DirectionalLight(0xcfe0ff,0.35);scene.add(hemi,sun,fill);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.004;{const c=sun.shadow.camera;c.left=c.bottom=-2.2;c.right=c.top=2.2;c.near=1;c.far=80;}
+const pivot=new THREE.Group();scene.add(pivot);let box=null;
+window.ready=new Promise((res,rej)=>new THREE.GLTFLoader().load(MODEL+'.glb',g=>{g.scene.traverse(o=>{if(o.isMesh){const m=o.material;if(m){m.metalness=Math.min(m.metalness||0,0.15);m.roughness=Math.max(m.roughness||0.6,0.55);m.side=THREE.DoubleSide;if(m.map)m.map.anisotropy=8;}o.castShadow=o.receiveShadow=true;}});
+  pivot.add(g.scene);box=new THREE.Box3().setFromObject(g.scene);res({min:box.min.toArray().map(v=>+v.toFixed(3)),max:box.max.toArray().map(v=>+v.toFixed(3))});},undefined,e=>rej(String(e&&e.message||e))));
+window.shot=(view,half,cx,cy,cz,yaw)=>{pivot.rotation.set(0,yaw||0,0);const a=W/H;cam.left=-half*a;cam.right=half*a;cam.top=half;cam.bottom=-half;cam.updateProjectionMatrix();
+  // sol arriba a la izquierda, como en el juego
+  if(view==='top'){cam.position.set(cx,30,cz);cam.up.set(0,0,-1);cam.lookAt(cx,0,cz);sun.position.set(-9,20,-7);fill.position.set(8,12,7);}
+  else if(view==='34'){cam.position.set(cx+12,cy+14,cz+16);cam.up.set(0,1,0);cam.lookAt(cx,cy,cz);sun.position.set(-8,16,10);fill.position.set(10,6,-4);}
+  else{cam.position.set(cx,cy+2,cz+20);cam.up.set(0,1,0);cam.lookAt(cx,cy,cz);sun.position.set(-8,14,10);fill.position.set(10,6,4);}
+  renderer.render(scene,cam);return renderer.domElement.toDataURL('image/png');};
+</script>
