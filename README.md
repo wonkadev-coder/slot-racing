@@ -431,3 +431,11 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 ## Versión 145 — Volantes de frente
 
 - Los volantes del icono de Piloto se ven ahora totalmente rectos y planos, de frente, sin inclinación (`volantes/*-f.webp`; los archivos cambian de nombre para que la copia guardada en el móvil no enseñe los antiguos).
+
+## Versión 146 — Pestaña Mundo rediseñada
+
+- **Cabecera por categoría** (en Clasif., Result., Pilotos y Leyendas): logo y color del equipo líder, jornada en curso, nombre del campeonato, número de pilotos, el líder (o el favorito si aún no ha empezado) y, dentro, el selector de categoría.
+- **Clasificación**: logo de cada equipo en lugar del punto de color y la diferencia de puntos con el líder.
+- **Resultados**: cada carrera con su número, la bandera del circuito, el podio y el ganador con el logo de su equipo; la próxima carrera va marcada y las pendientes atenuadas.
+- **Pilotos**: puesto, logo del equipo y valoración en una casilla de color según el nivel.
+- **Diario**: debajo del periódico, una tarjeta de Radio paddock con las dos últimas historias; al tocarla se abre la lista completa.

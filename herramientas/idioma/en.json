@@ -1517,5 +1517,16 @@
  " podio": " podium",
  "Titular · val. ": "Race driver · rtg ",
  "N.º 1 · val. ": "No. 1 · rtg ",
- "N.º 2 · val. ": "No. 2 · rtg "
+ "N.º 2 · val. ": "No. 2 · rtg ",
+ "Temporada terminada": "Season over",
+ "Por empezar": "Not started",
+ "Jornada ": "Round ",
+ "Líder": "Leader",
+ "Favorito: ": "Favourite: ",
+ "Próxima carrera": "Next race",
+ "Por disputar": "To be run",
+ "Ver todo ›": "See all ›",
+ "Radio paddock": "Paddock radio",
+ " novedades": " new",
+ " novedad": " new"
 }
