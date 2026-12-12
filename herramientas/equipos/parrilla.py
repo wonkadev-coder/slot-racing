@@ -25,36 +25,36 @@ Rodin Motorsport|ROD|#0b1f3a|#c8a25a|#ffffff|5|3.e.16..|0010
 Jenzer Motorsport|JNZ|#12b5c9|#ffffff|#e10600|0|10.e.17..|0100
 Drivex|DRX|#3fae2a|#16181c|#ffffff|7|8.d.22.DX.es|0001
 Monlau Motorsport|MON|#1f6bff|#f07a10|#ffffff|8|2.h.6.MONLAU.|0000''',
-'f1':'''Scuderia Ferrano|FER|#dc0000|#9b0000|#ffffff|9|11.h.2.SF.it|1111|Leclerk:28:93:0:8,Hamilten:41:91:7:19
-Red Bold Racing|RBR|#1b2a4a|#24365e|#e10600|5|5.e.8..|1011|Verstapen:28:96:4:11,Hadjal:21:85:0:1
-Merzedes|MER|#c3c8cf|#16181c|#00d1c7|0|0.r.11..|2110|Rusell:28:92:0:7,Antonelly:19:88:0:1
-McLauren|MCL|#ff8000|#e06c00|#16181c|2|6.e.14..|1200|Noris:26:94:1:7,Piastro:25:93:0:3
-Ashton Marten|AMR|#0d6b4b|#095038|#d9e021|8|9.e.0..|0100|Alonzo:44:90:2:22,Strol:27:82:0:9
-Alpyne|ALP|#1f6bff|#ff4fa3|#ffffff|1|10.e.4..fr|1001|Gasley:30:87:0:9,Colapinta:23:83:0:1
-Willians|WIL|#1f4fd8|#0b1f3a|#12b5c9|6|4.d.22.W.|1000|Sains:31:89:0:11,Albone:30:87:0:6
-Racing Bolds|RCB|#e9eaec|#1b3fa8|#e10600|8|2.w.8.RB.|0101|Lowson:24:84:0:2,Lindblat:18:82:0:0
-Haaz|HAA|#f2f2f2|#16181c|#e10600|9|3.s.22.H.|0110|Okon:29:85:0:9,Beerman:20:85:0:1
-Audy|AUD|#8a8e94|#e10600|#16181c|3|8.e.12..|0010|Hulkenburg:38:86:0:14,Bortoletto:21:83:0:1
-Cadillak|CAD|#16181c|#f2f2f2|#c8a25a|4|1.h.9.CDK.|0000|Peres:36:86:0:14,Botas:36:86:0:12''',
-'gt':'''Team VRT|VRT|#e9eaec|#1f6bff|#e10600|2|6.s.22.VRT.be|1111|Marcielo:31:91:1:8,Rosi:47:86:0:4
-Manthay Grello|MTH|#3fae2a|#d9e021|#16181c|1|0.d.22.M.de|1021|Estré:37:91:1:12,Vanthor:35:90:1:11
-AF Corsa|AFC|#c8102e|#9b0000|#f2c40f|5|11.e.2..it|0211|Pierguido:42:89:2:15,Rovero:30:88:0:6
-Boutsin VDS|BVD|#12b5c9|#16181c|#ffffff|0|2.e.5..|1100|Engels:40:89:1:14,Goetz:39:88:1:13
-Garage 95|G95|#f07a10|#16181c|#ffffff|8|0.r.22.95.|0110|Kirchofer:30:87:0:7,Gothe:23:84:0:3
-Comtoyo Racing|CMT|#0d6b4b|#d9e021|#ffffff|6|4.w.3.CTY.|1001|Thim:37:88:1:12,Sorenson:36:88:1:11
-GRT Grazer|GRT|#f2c40f|#16181c|#3fae2a|3|10.e.8..at|1010|Bortoloti:36:90:1:11,Engsler:26:85:0:4
-Atempto Racing|ATP|#c3c8cf|#e10600|#16181c|9|3.e.10..|0101|Feler:26:89:0:5,Hase:38:88:1:14
-Iron Damas|IRD|#ff4fa3|#16181c|#ffffff|4|1.e.19..|1000|Pinn:22:85:0:2,Gattin:32:84:0:8
-Haubt Racing|HRT|#1b3fa8|#ffffff|#e10600|7|9.w.15.HRT.de|0000|Stoltz:30:87:0:7,Mainy:28:84:0:5''',
-'indy':'''Chip Ganazzi Racing|CGR|#d40f0f|#ffffff|#16181c|1|5.w.2.CGR.|2110|Palau:29:95:4:7,Dixen:46:90:6:25,Simson:21:80:0:2
-Team Penski|PNK|#e9eaec|#e10600|#16181c|9|9.s.22.PENSKI.|1111|Newgarten:35:91:2:14,McLauglin:33:91:0:5,Malukos:24:85:0:4
-Arrow McLauren|AMC|#ff8000|#16181c|#12b5c9|8|3.e.10..|0211|O'Warde:27:92:0:7,Lundgard:25:88:0:5,Siegl:21:80:0:2
-Andreti Global|AND|#f2c40f|#16181c|#ffffff|3|1.d.22.A.us|1101|Kirkwod:27:90:0:6,Powers:45:89:2:18,Eriksson:36:86:0:7
-Mayer Shenk Racing|MSR|#ff4fa3|#16181c|#ffffff|7|8.w.1.MSR.|0110|Rosenkvist:34:87:0:7,Armstrang:26:86:0:3,Castronevas:51:83:0:24
-Rahall Letterson|RLL|#c3c8cf|#1b3fa8|#e10600|4|0.s.22.RLL.|0010|Rahall:37:84:0:18,Schumaker:27:83:0:0,Forster:22:82:0:1
-Ed Carpinter Racing|ECR|#16181c|#3fae2a|#ffffff|2|2.e.13..|0101|Rossy:34:87:0:10,Rasmusen:26:85:0:3,Carpinter:45:78:0:20
-A. J. Foyd Racing|AJF|#1b3fa8|#e10600|#ffffff|8|10.h.2.AJF.us|1100|Ferruchi:28:86:0:6,Colet:24:82:0:0,Abell:25:79:0:1
-Dale Coin Racing|DCR|#0d8a5f|#ffffff|#f2c40f|6|0.r.20..|0000|Grosjan:40:85:0:5,Haugen:23:83:0:0,Ilot:27:84:0:3'''}
+'f1':'''Scuderia Ferrano|FER|#dc0000|#9b0000|#ffffff|9|11.h.2.SF.it|1111|C. Leclerk:28:93:0:8,L. Hamilten:41:91:7:19
+Red Bold Racing|RBR|#1b2a4a|#24365e|#e10600|5|5.e.8..|1011|M. Verstapen:28:96:4:11,I. Hadjal:21:85:0:1
+Merzedes|MER|#c3c8cf|#16181c|#00d1c7|0|0.r.11..|2110|G. Rusell:28:92:0:7,K. Antonelly:19:88:0:1
+McLauren|MCL|#ff8000|#e06c00|#16181c|2|6.e.14..|1200|L. Noris:26:94:1:7,O. Piastro:25:93:0:3
+Ashton Marten|AMR|#0d6b4b|#095038|#d9e021|8|9.e.0..|0100|F. Alonzo:44:90:2:22,L. Strol:27:82:0:9
+Alpyne|ALP|#1f6bff|#ff4fa3|#ffffff|1|10.e.4..fr|1001|P. Gasley:30:87:0:9,F. Colapinta:23:83:0:1
+Willians|WIL|#1f4fd8|#0b1f3a|#12b5c9|6|4.d.22.W.|1000|C. Sains:31:89:0:11,A. Albone:30:87:0:6
+Racing Bolds|RCB|#e9eaec|#1b3fa8|#e10600|8|2.w.8.RB.|0101|L. Lowson:24:84:0:2,A. Lindblat:18:82:0:0
+Haaz|HAA|#f2f2f2|#16181c|#e10600|9|3.s.22.H.|0110|E. Okon:29:85:0:9,O. Beerman:20:85:0:1
+Audy|AUD|#8a8e94|#e10600|#16181c|3|8.e.12..|0010|N. Hulkenburg:38:86:0:14,G. Bortoletto:21:83:0:1
+Cadillak|CAD|#16181c|#f2f2f2|#c8a25a|4|1.h.9.CDK.|0000|S. Peres:36:86:0:14,V. Botas:36:86:0:12''',
+'gt':'''Team VRT|VRT|#e9eaec|#1f6bff|#e10600|2|6.s.22.VRT.be|1111|R. Marcielo:31:92:3:8,V. Rosi:47:86:0:4
+Manthay Grello|MTH|#3fae2a|#d9e021|#16181c|1|0.d.22.M.de|1021|K. Estré:37:91:0:12,L. Vanthor:35:90:1:11
+AF Corsa|AFC|#c8102e|#9b0000|#f2c40f|5|11.e.2..it|0211|A. Pierguido:42:89:1:15,A. Rovero:30:88:0:6
+Boutsin VDS|BVD|#12b5c9|#16181c|#ffffff|0|2.e.5..|1100|M. Engels:40:89:0:14,M. Goetz:39:88:0:13
+Garage 95|G95|#f07a10|#16181c|#ffffff|8|0.r.22.95.|0110|M. Kirchofer:30:87:0:7,B. Gothe:23:84:0:3
+Comtoyo Racing|CMT|#0d6b4b|#d9e021|#ffffff|6|4.w.3.CTY.|1001|N. Thim:37:88:0:12,M. Sorenson:36:88:0:11
+GRT Grazer|GRT|#f2c40f|#16181c|#3fae2a|3|10.e.8..at|1010|M. Bortoloti:36:90:1:11,L. Engsler:26:85:0:4
+Atempto Racing|ATP|#c3c8cf|#e10600|#16181c|9|3.e.10..|0101|R. Feler:26:89:0:5,C. Hase:38:88:0:14
+Iron Damas|IRD|#ff4fa3|#16181c|#ffffff|4|1.e.19..|1000|D. Pinn:22:85:0:2,M. Gattin:32:84:0:8
+Haubt Racing|HRT|#1b3fa8|#ffffff|#e10600|7|9.w.15.HRT.de|0000|L. Stoltz:30:87:0:7,A. Mainy:28:84:0:5''',
+'indy':'''Chip Ganazzi Racing|CGR|#d40f0f|#ffffff|#16181c|1|5.w.2.CGR.|2110|A. Palau:29:95:4:7,S. Dixen:46:90:6:25,K. Simson:21:80:0:2
+Team Penski|PNK|#e9eaec|#e10600|#16181c|9|9.s.22.PENSKI.|1111|J. Newgarten:35:91:2:14,S. McLauglin:33:91:0:5,D. Malukos:24:85:0:4
+Arrow McLauren|AMC|#ff8000|#16181c|#12b5c9|8|3.e.10..|0211|P. O'Warde:27:92:0:7,C. Lundgard:25:88:0:5,N. Siegl:21:80:0:2
+Andreti Global|AND|#f2c40f|#16181c|#ffffff|3|1.d.22.A.us|1101|K. Kirkwod:27:90:0:6,W. Powers:45:89:2:18,M. Eriksson:36:86:0:7
+Mayer Shenk Racing|MSR|#ff4fa3|#16181c|#ffffff|7|8.w.1.MSR.|0110|F. Rosenkvist:34:87:0:7,M. Armstrang:26:86:0:3,H. Castronevas:51:83:0:24
+Rahall Letterson|RLL|#c3c8cf|#1b3fa8|#e10600|4|0.s.22.RLL.|0010|G. Rahall:37:84:0:18,Mick Schumaker:27:83:0:0,L. Forster:22:82:0:1
+Ed Carpinter Racing|ECR|#16181c|#3fae2a|#ffffff|2|2.e.13..|0101|A. Rossy:34:87:0:10,C. Rasmusen:26:85:0:3,E. Carpinter:45:78:0:20
+A. J. Foyd Racing|AJF|#1b3fa8|#e10600|#ffffff|8|10.h.2.AJF.us|1100|S. Ferruchi:28:86:0:6,C. Colet:24:82:0:0,J. Abell:25:79:0:1
+Dale Coin Racing|DCR|#0d8a5f|#ffffff|#f2c40f|6|0.r.20..|0000|R. Grosjan:40:85:0:5,D. Haugen:23:83:0:0,C. Ilot:27:84:0:3'''}
 def build(T):
     for cat,rows in N.items():
         rows=rows.split('\n');assert len(rows)==len(T[cat]),(cat,len(rows),len(T[cat]))

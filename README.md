@@ -456,3 +456,10 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - Nombres de equipos y pilotos de Fórmula 1, GT e IndyCar mucho más parecidos a los reales, a una o dos letras de distancia (Scuderia Ferrano, Red Bold Racing, McLauren, Verstapen, Hamilten, Noris, Team Penski, Chip Ganazzi Racing…). Siguen sin ser los nombres reales.
 - Escudos rehechos: `logo()` lee `t.lg=[forma, composición, emblema, texto, bandera]`, con 12 formas, 7 composiciones (monograma, emblema, anillo, diagonal, franjas, rótulo y mitades), 22 emblemas y bandera del país opcional. Cada equipo tiene su combinación definida en `herramientas/equipos/parrilla.py`.
 - Las hojas de coches no se han vuelto a dibujar: los colores no cambian y solo varían unas siglas minúsculas en la carrocería.
+
+## v149 — Pilotos con inicial, palmarés inspirado en el real y coches con las siglas nuevas
+
+- Los pilotos de Fórmula 1, GT e IndyCar llevan inicial y apellido (M. Verstapen, L. Hamilten, A. Palau, R. Marcielo…), como en las pantallas de tiempos.
+- El palmarés de las tres categorías profesionales hasta 2025 ya no es aleatorio: sigue a los campeones reales año a año con nombres parecidos (`HIST`), y las leyendas tienen su etapa (`HLEG`). A partir de 2026 la historia la escribe la partida.
+- Las partidas empezadas antes se convierten solas al abrirlas (`regrid()`, marca `SV.gv=2`): los pilotos de las categorías profesionales pasan a ser los nuevos y el palmarés se rehace conservando los campeones de las temporadas ya jugadas.
+- Hojas de coches de Fórmula 1, GT e IndyCar redibujadas con las siglas nuevas (`cars/*s.webp`).
