@@ -482,3 +482,8 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - Fichas de piloto en activo y de leyenda con las estadísticas completas (`statG`): títulos, temporadas, carreras, victorias, podios, poles y vueltas rápidas.
 - Poles y vueltas rápidas nuevas: `d[15]` y `d[16]` en los pilotos del mundo, `q` y `f` en las leyendas y `cnt('fl')` para ti. Se suman en cada carrera (jugada o simulada) y, para lo anterior, se estiman a partir de las victorias (`dPF`, `lPF`).
 - Tu fila del muro de campeones también abre tu ficha.
+
+## v153 — Puntuación y casco propio de cada piloto en todas partes
+
+- Cada piloto aparece con su puntuación (`vch(rateAny(cat,nombre))`): la actual si corre y la media de su carrera si es leyenda (`l.v`). Se ve en Mundo › Clasif., Pilotos, muro de campeones, campeones por año, fichas y en las tablas de clasificación y resultado de tus carreras.
+- Cada piloto tiene su propio casco (`drvHelm(nombre)`, fijo para su nombre), que conserva cuando se retira y pasa a leyenda. Sustituye al casco genérico con los colores del equipo en listas, fichas, podio, rueda de prensa y en el duelo con tu compañero.
