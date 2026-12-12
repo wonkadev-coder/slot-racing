@@ -475,3 +475,10 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - Las partidas que se abrieron con la parrilla realista (`SV.gv===2`) se convierten al abrirlas: sus pilotos profesionales pasan a ser inventados y el palmarés se rehace conservando las temporadas jugadas.
 - `herramientas/equipos/parrilla.py` se elimina; queda en el historial de git.
 - La historia de cada categoría arranca el año en que nació su campeonato real (`HS`: karting 1964, Fórmula 4 2014, Fórmula 1 1950, GT 1997, IndyCar 1996), con campeones, leyendas, estadísticas y equipos de época (`OLDT`, ya desaparecidos) inventados. Las partidas existentes rehacen su palmarés al abrirse (`SV.gv=4`) conservando las temporadas jugadas.
+
+## v152 — Nacionalidad y estadísticas completas de los pilotos
+
+- Cada piloto del mundo tiene nacionalidad (`natOf(nombre)`: la marca el apellido cuando es claro; si no, un país hispanohablante fijo para ese nombre) y se ve con su bandera en Mundo › Pilotos, en el muro de campeones y en las fichas.
+- Fichas de piloto en activo y de leyenda con las estadísticas completas (`statG`): títulos, temporadas, carreras, victorias, podios, poles y vueltas rápidas.
+- Poles y vueltas rápidas nuevas: `d[15]` y `d[16]` en los pilotos del mundo, `q` y `f` en las leyendas y `cnt('fl')` para ti. Se suman en cada carrera (jugada o simulada) y, para lo anterior, se estiman a partir de las victorias (`dPF`, `lPF`).
+- Tu fila del muro de campeones también abre tu ficha.
