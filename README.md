@@ -439,3 +439,13 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - **Resultados**: cada carrera con su número, la bandera del circuito, el podio y el ganador con el logo de su equipo; la próxima carrera va marcada y las pendientes atenuadas.
 - **Pilotos**: puesto, logo del equipo y valoración en una casilla de color según el nivel.
 - **Diario**: debajo del periódico, una tarjeta de Radio paddock con las dos últimas historias; al tocarla se abre la lista completa.
+
+## Versión 147 — Parrillas inspiradas en la realidad (temporada 2026)
+
+- **Fórmula GP** sigue la parrilla de F1: once equipos y sus dos pilotos, con nombres inventados pero reconocibles (Scuderia Rossa, Taurus Racing, Silberpfeil, Papaya Racing, Ashton Green, Écurie Alpes, Grove Racing, Taurus Junior, Hawke Racing, Vierring Werk, Detroit Crest GP), colores de cada equipo y nivel de coche según el orden real.
+- **GT** se basa en el GT World Challenge Europe (Team WRB, Eifel Grello, AF Corsa, Boutin VDS, Garage 95, Comtoyo Racing, GRT Toro, Tentativo Racing, Iron Ladies, Hauptmann Racing) y **Fórmula América** en la IndyCar (Gianelli Racing, Team Penrose, Arrow Papaya, Andrada Global, Mayer Shanks Racing, Rayhall Racing, Carpentier Racing, Foyle Racing, Dale Coin Racing), con tres pilotos por equipo.
+- En esas tres categorías cada piloto tiene **ficha propia** (edad, nivel, títulos y temporadas) y corre en su equipo, en lugar de repartirse al azar (`dv` en cada equipo; `genWorld`).
+- **Karting y F4** usan nombres de equipos reales (Tony Kart, CRG, Birel ART, Kart Republic, Parolin, Energy Corse, Sodikart, Kosmic, Praga, Exprit; Prema, Campos, MP Motorsport, Van Amersfoort, US Racing, R-ace GP, Rodin, Jenzer, Drivex, Monlau) con pilotos inventados, porque los reales son menores.
+- Escudos y decoraciones son propios (no se copian logos ni diseños oficiales). Las 50 hojas de coches se han vuelto a renderizar con los colores nuevos (`cars/*r.webp`).
+- Todo sale de `herramientas/equipos/parrilla.py`, que reescribe los equipos en el juego y en la herramienta de render.
+- Las partidas ya empezadas conservan sus pilotos; los nombres y colores de equipo cambian al momento. La parrilla completa se ve al empezar una trayectoria nueva.
