@@ -415,3 +415,10 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - **Piloto** abre con la **Ficha**: valoración, nivel (Novato… Leyenda), tendencia de la temporada, lo que piden en la categoría siguiente, resultados del año, afición, equipo, personalidad, rivales y trayectoria. Quedan seis apartados (Ficha, Dorsal, Camino, Vitrina, Logros, Ayuda).
 - Tras cada carrera el resumen muestra cuánto ha subido o bajado la valoración.
 - **Inglés mucho más rápido al arrancar**: el traductor recorría también el código de la página (medio millón de caracteres) y tardaba unos 30 s en abrir el juego en inglés; ahora se salta `<script>` y `<style>` y abre en torno a un segundo.
+
+## Versión 143 — Icono de Piloto y pestaña Equipo rediseñada
+
+- **Icono de Piloto** en la barra inferior: un busto con el mono en los colores de tu equipo y tu casco puesto, en lugar del volante plano (`tabIco`).
+- **Equipo** sigue el diseño de Coche: cabecera con logo, categoría y nombre, y el puesto en el campeonato de equipos. Dentro, el **duelo con tu compañero** (cascos, rol, valoración, puntos, diferencia y barra de reparto) y a la derecha los puntos del equipo, su nivel en la parrilla y tu relación con él.
+- Debajo: dinero, sueldo y fin de contrato; patrocinadores con las primas por victoria y podio; y el entrenamiento.
+- De probador se muestra el titular en lugar del duelo de puntos.

@@ -1508,5 +1508,14 @@
  "No cambia cómo va el coche: eso depende de ti y de las mejoras. Cuenta para las ofertas de los equipos y el sueldo.": "It does not change how the car drives: that is down to you and the upgrades. It counts for team offers and salary.",
  "Cada categoría tiene un techo: para seguir subiendo hay que ascender. Hasta los 25 años ganas un punto por temporada; desde los 34 lo pierdes, y a los ": "Each category has a ceiling: to keep rising you must move up. Until 25 you gain a point per season; from 34 you lose one, and at ",
  "vict. · podios": "wins · podiums",
- "mejor puesto": "best finish"
+ "mejor puesto": "best finish",
+ "Entrenar · +0,3 valoración · ": "Train · +0.3 rating · ",
+ "nivel de equipo": "team level",
+ "relación": "relations",
+ "Primas": "Bonuses",
+ " victoria · ": " win · ",
+ " podio": " podium",
+ "Titular · val. ": "Race driver · rtg ",
+ "N.º 1 · val. ": "No. 1 · rtg ",
+ "N.º 2 · val. ": "No. 2 · rtg "
 }
