@@ -392,3 +392,7 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - Los equipos rivales también orientan su coche hacia su punto fuerte (`teamUps` con `SV.psd`).
 - **Tests**: dos en F1, GT e Indy y uno en F4, en los primeros circuitos del calendario, a una vuelta lanzada con el coche nuevo. Batir el tiempo objetivo del equipo da 2 puntos de desarrollo; al acabar sale la tabla de tiempos con un coche por equipo. Se pueden saltar (+1 punto por test).
 - Estado en `SV.ps` (`st` 0 filosofía, 1 tests); funciones `psHTML`, `psCal`, `applyDir` y acciones `psdir`, `pstest`, `psskip`, `psnext`.
+
+## Versión 139 — Logo del equipo en la pestaña Coche
+
+- La cabecera de Coche › Mejoras lleva el logo del equipo a la izquierda del nombre.
