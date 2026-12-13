@@ -608,3 +608,13 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
   - Las líneas ▲ (el de delante) y ▼ (el de detrás) muestran su compuesto y la **vida que le queda** a su neumático, o «BOX» si está parando.
   - La diferencia se pinta en **verde** si la tendencia te favorece (recortas al de delante o te alejas del de detrás) y en **rojo** si no.
 - Los textos de la pantalla solo se reescriben cuando cambian (menos trabajo por fotograma).
+
+## v170 · Mensaje del ingeniero sin tapar BOXES y menos trabajo durante la carrera
+
+- **Mensaje del ingeniero**: en pantallas bajas (menos de 740 px de alto en vertical) el mensaje y el aviso de debajo se colocan a la derecha de los botones BOXES / MAPA / DRS en lugar de encima.
+- **Menos lag en carrera**. Midiendo se vio que el suelo no llegaba nunca a estar «ya preparado»: se pintaban entre 20 y 30 trozos nuevos por segundo durante toda la carrera, y en cada uno se trazaba la pista entera de alrededor.
+  - Los trozos de suelo vuelven a ser grandes (512 px) pero se siguen preparando por etapas: la pista se traza unas 4,5 veces menos (de ~450 a ~100 trozos en 15 s de carrera).
+  - Solo se prepara por adelantado la franja que de verdad va a verse, y como mucho dos etapas por fotograma.
+  - Se guardan menos trozos en memoria (los de pantalla y los de los próximos metros), porque guardar más no evitaba repintar.
+  - El lienzo del juego es opaco, lo que ahorra mezcla al componer la pantalla.
+  - Fotograma más lento medido en 15 s (navegador sin tarjeta gráfica): de 56 a 34 ms en el circuito mediterráneo. La nitidez no cambia.
