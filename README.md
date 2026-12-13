@@ -510,3 +510,9 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 ## v157 — Casco 3D en las tablas
 
 - Las tablas de Pilotos, el muro de campeones y los campeones por año vuelven a mostrar el casco 3D de cada piloto (`helmT`). Se genera en miniatura y por detrás, primero la página visible y luego el resto a ratos cortos; mientras tanto se ve el dibujo plano, así que la lista se abre sin espera. Se guardan hasta 420 miniaturas.
+
+## v158 — Garaje de clasificación
+
+- La tabla de tiempos del garaje muestra el logo de cada equipo en lugar del punto de color.
+- El número de filas se calcula con el hueco real que queda hasta los botones y las filas se reparten para llenarlo justo, sin espacio muerto ni desplazamiento.
+- El minimapa se mueve en cada fotograma (antes daba un salto cada cuarto de segundo): el reloj del garaje avanza de forma continua y la tabla se repinta una vez por segundo.
