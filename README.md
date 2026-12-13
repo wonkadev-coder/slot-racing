@@ -531,3 +531,11 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - Gradas: pasillos con escalones, vomitorios y barandilla en la tribuna de meta; en las de curva, andén de hormigón delante, vallas publicitarias y la sombra de la cubierta sobre las últimas filas.
 - Pianos con la pintura gastada y sucia (`PAT.wear`), puzolana con las marcas del rastrillo y césped con las calvas secas mucho más suaves.
 - Sin coste en carrera: todo esto va en las baldosas del suelo, que se pintan una sola vez.
+
+## v161 — Personas, árboles y bosque con mucho más detalle
+
+- Personas: cada espectador se dibuja desde arriba con piernas, torso, brazos (manga o piel) y cabeza (pelo, gorra con visera o calva), con ropa de colores corrientes y su sombra. En la grada van sentados en asientos de plástico (los vacíos se ven); en los taludes están de pie en corrillos, con sombrillas y alguna bandera. Van algo más grandes que a escala real para que se distingan.
+- Árboles: ya no son imágenes planas. Cada especie se genera con volumen (ramas en cúpula y cientos de racimos de hojas ordenados por altura, iluminados según hacia dónde miran y con sombra propia): chopo, roble, fresno, abeto en pisos de ramas, pino/encina, palmera con foliolos, olivo/eucalipto y arbusto. Los ejemplares pequeños pasan a ser arbustos.
+- La sombra de cada árbol es su propia silueta, difuminada y alargada hacia donde cae el sol.
+- El suelo de los bosques, los frutales, los olivares y los jardines se pinta con esos mismos árboles en lugar de círculos.
+- Las imágenes `img/dec/arbol-*.png` ya no se cargan.
