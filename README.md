@@ -516,3 +516,11 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - La tabla de tiempos del garaje muestra el logo de cada equipo en lugar del punto de color.
 - El número de filas se calcula con el hueco real que queda hasta los botones y las filas se reparten para llenarlo justo, sin espacio muerto ni desplazamiento.
 - El minimapa se mueve en cada fotograma (antes daba un salto cada cuarto de segundo): el reloj del garaje avanza de forma continua y la tabla se repinta una vez por segundo.
+
+## v159 — Carrera más fluida: el suelo en baldosas
+
+- Todo lo que no cambia de un fotograma a otro (césped, parcelas, agua, pista, pianos, escapatorias, público y sombras de árboles) se pinta una sola vez en baldosas de 512 px (`GT`, `gtTile`, `drawGround`) y después solo se pegan. Antes se repintaba entero 60 veces por segundo y era más de la mitad del coste de cada fotograma.
+- Las baldosas de alrededor se preparan por adelantado (dos por fotograma como mucho) y, durante el semáforo, las de la zona de salida. Se guardan hasta 64 y se reciclan. Con la cámara lejos (vista completa) se pinta directo, como antes.
+- Las marcas de derrape y la calle de boxes se siguen pintando en vivo encima.
+- Las sombras de nubes se quitan en gráficos «Baja» o cuando la nitidez adaptativa ha bajado a 1,5 o menos.
+- Medido en el banco de pruebas (sin tarjeta gráfica, 30 coches): de 54–70 ms por fotograma a 38–40 ms.
