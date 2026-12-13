@@ -524,3 +524,10 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - Las marcas de derrape y la calle de boxes se siguen pintando en vivo encima.
 - Las sombras de nubes se quitan en gráficos «Baja» o cuando la nitidez adaptativa ha bajado a 1,5 o menos.
 - Medido en el banco de pruebas (sin tarjeta gráfica, 30 coches): de 54–70 ms por fotograma a 38–40 ms.
+
+## v160 — Asfalto, gradas y público más realistas
+
+- Público: ya no son cuadraditos de colores. Cada espectador se dibuja con hombros, cabeza (pelo o gorra) y sombra; en las gradas van sentados fila a fila sobre el graderío de hormigón (huella, contrahuella en sombra y asientos), y en los taludes de las curvas están de pie en grupos sobre tierra pisada.
+- Gradas: pasillos con escalones, vomitorios y barandilla en la tribuna de meta; en las de curva, andén de hormigón delante, vallas publicitarias y la sombra de la cubierta sobre las últimas filas.
+- Pianos con la pintura gastada y sucia (`PAT.wear`), puzolana con las marcas del rastrillo y césped con las calvas secas mucho más suaves.
+- Sin coste en carrera: todo esto va en las baldosas del suelo, que se pintan una sola vez.
