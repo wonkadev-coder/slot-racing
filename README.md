@@ -583,3 +583,10 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
 **Entrega de trofeos**
 - El podio ocupa toda la pantalla: cascos y trofeos más grandes, bandera del país de cada piloto, logo del equipo y tiempo o diferencia en cada cajón, con un foco de luz detrás.
 - Si estás en el podio, tu cajón va resaltado y debajo aparecen tus puntos, desarrollo y primas.
+
+## v167 — Medias alineadas en las tablas y textos nuevos en inglés
+
+- En todas las tablas con la media del piloto (parrilla de clasificación, resultado de clasificación, resultado de carrera, clasificación del campeonato, muro de campeones y palmarés) la media va ahora en su propia columna, alineada en todas las filas, y el equipo empieza siempre en el mismo punto.
+- El resultado de clasificación muestra el logo del equipo en lugar del punto de color, igual que el de carrera.
+- La marca de vuelta rápida pasa a la columna del tiempo (y en inglés pone «FL»).
+- Traducidos al inglés los textos nuevos de resultados y entrega de trofeos («Carrera terminada», «Salías P…», «primas», «Puntos extra», etc.). La diferencia con el ganador se escribe ahora «+1,87 s respecto a …».

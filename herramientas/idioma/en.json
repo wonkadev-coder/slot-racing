@@ -1541,5 +1541,16 @@
  "Gráficos": "Graphics",
  "Alta": "High",
  "Fluida": "Smooth",
- "Baja": "Low"
+ "Baja": "Low",
+ "Carrera terminada": "Race finished",
+ "Salías": "Started",
+ "· ganas": "· gained",
+ "· pierdes": "· lost",
+ "mantienes el puesto": "position held",
+ "respecto a": "behind",
+ "primas": "bonuses",
+ "Puntos extra": "Bonus points",
+ "recoge el trofeo de ganador": "collects the winner's trophy",
+ "Tú has terminado": "You finished",
+ "tras acabar": "after finishing"
 }
