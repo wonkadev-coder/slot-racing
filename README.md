@@ -498,3 +498,11 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - En «Alta», el brillo y la viñeta se pintan con una sola imagen pequeña en lugar de dos degradados a pantalla completa, y se quitan solos (junto con la textura grande) cuando la nitidez adaptativa baja a 1,5 o menos.
 - La nitidez adaptativa reacciona antes (por debajo de ~43 fps) y, si ha tenido que bajar en una carrera, la siguiente ya no vuelve a probar más arriba.
 - Medido en carrera: la versión actual rinde igual que la v146, así que los cambios recientes no han empeorado la conducción.
+
+## v156 — Cada circuito con su paisaje
+
+- Cada trazado tiene ahora el entorno del sitio real en el que se inspira (tabla `ENV`): usos del suelo por parcelas (cultivos, bosque, ciudad, urbanizaciones, polígonos, aparcamientos, viñas, frutales/olivos, golf), agua (mar con puerto, río, lagos) y aeródromos.
+- Ejemplos: el urbano del Rocher con ciudad de tejados y puerto con yates; Pacific Shoreline y Bayfront con bahía, centro urbano y palmeras; Florida Speedway y Paulista con lago interior; Santerno con el río y la ciudad al otro lado; Parco dentro de un bosque con la ciudad alrededor; Hoosier con campo de golf dentro del óvalo; Ardennes, Eifelring, Badenring y Kempen rodeados de bosque; Toscano con viñas y olivos; Guadalteba entre olivares; Levante entre naranjos y polígonos; Highlands, Mistral y Towcester junto a una pista de aviación.
+- La ciudad, el bosque, los polígonos y los aparcamientos llegan hasta el guardarraíl (las parcelas se parten en trozos pequeños junto a la pista); los cultivos siguen quedando lejos.
+- Dos árboles nuevos dibujados a mano: palmera y olivo/eucalipto.
+- Es una recreación del tipo de paisaje, no una copia de la foto aérea. En gráficos «Baja» el agua se pinta sin el degradado de orilla.
