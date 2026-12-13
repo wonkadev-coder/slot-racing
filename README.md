@@ -569,3 +569,17 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
 - Las texturas (césped, asfalto, público, árboles y sus sombras) y el decorado del circuito ya no se generan antes de mostrar el menú, donde no se usan. Se preparan a ratos con el menú ya en pantalla; si se entra a pista antes de que acaben, se terminan en ese momento.
 - Al cambiar de circuito en los menús solo se calcula el trazado; el decorado se prepara después, en un rato libre, o al entrar a pista.
 - La tipografía de Google ya no bloquea el primer pintado: la página sale con la letra del sistema y cambia a la suya al llegar.
+
+## v166 — Pantalla de resultados y entrega de trofeos rediseñadas
+
+**Resultados**
+- Cabecera con tu puesto en una placa grande (oro, plata o bronce si es podio) y una línea con lo esencial: desde dónde salías, puestos ganados o perdidos y a cuánto del ganador.
+- Los cuatro datos de la carrera (puntos, desarrollo, valoración y primas) van en una sola fila compacta.
+- En trayectoria se quita el cajón de podio, que se repetía en la pantalla siguiente.
+- La tabla lleva el logo de cada equipo en lugar de un punto de color, marca con «VR» al autor de la vuelta rápida y ocupa todo el alto libre: caben tantas filas como permita la pantalla (9 en un móvil de 412×892, antes 5).
+- Los pilotos que aún rodaban al salir la pantalla ya no ponen «en pista»: se estima su diferencia con lo que les falta de vuelta.
+- En modo libre el podio muestra el casco 3D de cada piloto; en pantallas pequeñas se quita si no deja sitio para cinco filas.
+
+**Entrega de trofeos**
+- El podio ocupa toda la pantalla: cascos y trofeos más grandes, bandera del país de cada piloto, logo del equipo y tiempo o diferencia en cada cajón, con un foco de luz detrás.
+- Si estás en el podio, tu cajón va resaltado y debajo aparecen tus puntos, desarrollo y primas.
