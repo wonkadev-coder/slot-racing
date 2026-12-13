@@ -550,3 +550,14 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - Junto a la pista hay franjas de siega paralelas al trazado, como en los circuitos reales. Se quita el rayado vertical fijo que tenía antes todo el césped.
 - Asfalto: se ve el árido (piedras claras de varios tamaños con su sombra y poros), y a lo largo de la pista hay vetas de rodadas pulidas y franjas más claras que siguen las curvas. Los bordes quedan algo más polvorientos.
 - Se quitan de la textura los rectángulos de reasfaltado que se repetían sin seguir la pista; quedan los parches y juntas que sí van alineados con ella.
+
+## v164 — Conducción más fluida: menos tirones y menos trabajo por fotograma
+
+Medido en una carrera de 15 s (navegador sin tarjeta gráfica, antes → después): circuito de bosque 23 → 45 fotogramas por segundo y 63 → 8 tirones de más de 50 ms; circuito mediterráneo 43 → 50 y 30 → 2.
+
+- Los árboles que no pueden asomar sobre la pista (más del 90 %) se pintan una sola vez en el suelo en lugar de en cada fotograma. Los de bosque denso ya no llevan sombra propia y hay algo menos de ellos (el suelo del bosque ya dibuja arbolado).
+- El suelo se prepara por baldosas: ahora como mucho una nueva por fotograma, y se adelantan las de la pista que tiene el coche por delante, así rara vez falta alguna al llegar. Solo si la cámara salta de golpe se hacen todas a la vez.
+- La viñeta y la luz cálida de la pantalla las pone el navegador encima del lienzo; antes se repintaban a pantalla completa en cada fotograma.
+- Las sombras de nubes quedan pintadas en el suelo (ya no se mueven).
+- La nitidez máxima de dibujo baja de 2,5 a 2 puntos por píxel (un 36 % menos de píxeles en móviles de mucha densidad) y la bajada automática salta antes: cuando no se llega a unos 49 fotogramas por segundo.
+- El paso de tiempo entre fotogramas se suaviza, para que pequeñas variaciones no se noten en el movimiento del coche y la cámara.
