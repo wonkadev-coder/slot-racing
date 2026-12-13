@@ -561,3 +561,11 @@ Medido en una carrera de 15 s (navegador sin tarjeta gráfica, antes → despué
 - Las sombras de nubes quedan pintadas en el suelo (ya no se mueven).
 - La nitidez máxima de dibujo baja de 2,5 a 2 puntos por píxel (un 36 % menos de píxeles en móviles de mucha densidad) y la bajada automática salta antes: cuando no se llega a unos 49 fotogramas por segundo.
 - El paso de tiempo entre fotogramas se suaviza, para que pequeñas variaciones no se noten en el movimiento del coche y la cámara.
+
+## v165 — Arranque mucho más rápido
+
+Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda listo en 1,1 s en vez de 4,5 s.
+
+- Las texturas (césped, asfalto, público, árboles y sus sombras) y el decorado del circuito ya no se generan antes de mostrar el menú, donde no se usan. Se preparan a ratos con el menú ya en pantalla; si se entra a pista antes de que acaben, se terminan en ese momento.
+- Al cambiar de circuito en los menús solo se calcula el trazado; el decorado se prepara después, en un rato libre, o al entrar a pista.
+- La tipografía de Google ya no bloquea el primer pintado: la página sale con la letra del sistema y cambia a la suya al llegar.
