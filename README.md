@@ -539,3 +539,7 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - La sombra de cada árbol es su propia silueta, difuminada y alargada hacia donde cae el sol.
 - El suelo de los bosques, los frutales, los olivares y los jardines se pinta con esos mismos árboles en lugar de círculos.
 - Las imágenes `img/dec/arbol-*.png` ya no se cargan.
+
+## v162 — La bandera del público es la del país del circuito
+
+- Las banderas que lleva el público de pie ya no son siempre la española: se dibuja la del país de cada circuito (España, Italia, Bélgica, Francia, Reino Unido, Portugal, Alemania, Mónaco, Japón, Brasil, Estados Unidos y Australia). El circuito sin país asignado lleva bandera de cuadros.
