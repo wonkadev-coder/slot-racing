@@ -506,3 +506,7 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 - La ciudad, el bosque, los polígonos y los aparcamientos llegan hasta el guardarraíl (las parcelas se parten en trozos pequeños junto a la pista); los cultivos siguen quedando lejos.
 - Dos árboles nuevos dibujados a mano: palmera y olivo/eucalipto.
 - Es una recreación del tipo de paisaje, no una copia de la foto aérea. En gráficos «Baja» el agua se pinta sin el degradado de orilla.
+
+## v157 — Casco 3D en las tablas
+
+- Las tablas de Pilotos, el muro de campeones y los campeones por año vuelven a mostrar el casco 3D de cada piloto (`helmT`). Se genera en miniatura y por detrás, primero la página visible y luego el resto a ratos cortos; mientras tanto se ve el dibujo plano, así que la lista se abre sin espera. Se guardan hasta 420 miniaturas.
