@@ -597,3 +597,14 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
 - El suelo se prepara en baldosas más pequeñas (256 px en vez de 512) y cada una en tres etapas repartidas entre fotogramas, trabajando unos 3 ms por fotograma en la pista que el coche tiene por delante, hasta muy lejos si hay sitio. En la prueba, solo un 1–2 % de los fotogramas necesitó terminar una baldosa con urgencia.
 - Caben guardadas las baldosas de casi toda la vuelta, así que desde la segunda vuelta apenas hay que pintar suelo.
 - Fotograma más lento medido en 15 s de carrera (navegador sin tarjeta gráfica): de 112 a 52 ms en el circuito mediterráneo y de 172 a 64 ms en el de bosque.
+
+## v169 · Crear piloto, boxes más naturales y pantalla de carrera nueva
+
+- **Crear piloto**: la pantalla ya cabe entera en móviles de 412×892 (y en 360×640, 390×760, 393×852, 412×915 y 430×932) sin desplazamiento en ninguna de sus tres pestañas.
+- **Boxes**: el coche ya no gira en ángulo recto. Empieza a abrirse hacia el carril de boxes 150 unidades antes de la entrada, el morro sigue la trayectoria real, se endereza al llegar a su caja y vuelve a pista con una curva suave. Si no hay hueco para reincorporarse, frena progresivamente al final del carril.
+- **Pantalla de carrera**: paneles con degradado, borde fino y esquinas redondeadas; posición con corte en diagonal; barras más finas.
+- **Más información en carrera**:
+  - La torre de posiciones muestra el **neumático de cada piloto** (letra y color del compuesto) y sus paradas.
+  - Las líneas ▲ (el de delante) y ▼ (el de detrás) muestran su compuesto y la **vida que le queda** a su neumático, o «BOX» si está parando.
+  - La diferencia se pinta en **verde** si la tendencia te favorece (recortas al de delante o te alejas del de detrás) y en **rojo** si no.
+- Los textos de la pantalla solo se reescriben cuando cambian (menos trabajo por fotograma).
