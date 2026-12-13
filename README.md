@@ -590,3 +590,10 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
 - El resultado de clasificación muestra el logo del equipo en lugar del punto de color, igual que el de carrera.
 - La marca de vuelta rápida pasa a la columna del tiempo (y en inglés pone «FL»).
 - Traducidos al inglés los textos nuevos de resultados y entrega de trofeos («Carrera terminada», «Salías P…», «primas», «Puntos extra», etc.). La diferencia con el ganador se escribe ahora «+1,87 s respecto a …».
+
+## v168 — Carrera más estable: sin tirones al preparar el suelo y sin perder nitidez por un tirón
+
+- La nitidez ya no baja por tirones sueltos. Antes, un tirón hacía bajar la nitidez; bajarla obligaba a rehacer todo el suelo, eso daba más tirones y la nitidez volvía a bajar. Ahora cambiar de nitidez no rehace el suelo, los fotogramas en los que se prepara suelo no cuentan, hace falta que vaya lento de forma sostenida (3 s o más por debajo de unos 42 fotogramas por segundo) y tras una bajada hay una tregua.
+- El suelo se prepara en baldosas más pequeñas (256 px en vez de 512) y cada una en tres etapas repartidas entre fotogramas, trabajando unos 3 ms por fotograma en la pista que el coche tiene por delante, hasta muy lejos si hay sitio. En la prueba, solo un 1–2 % de los fotogramas necesitó terminar una baldosa con urgencia.
+- Caben guardadas las baldosas de casi toda la vuelta, así que desde la segunda vuelta apenas hay que pintar suelo.
+- Fotograma más lento medido en 15 s de carrera (navegador sin tarjeta gráfica): de 112 a 52 ms en el circuito mediterráneo y de 172 a 64 ms en el de bosque.
