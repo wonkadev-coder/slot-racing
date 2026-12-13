@@ -543,3 +543,10 @@ Se deshace el cambio de la versión 103: el ángulo con que el coche se cruza en
 ## v162 — La bandera del público es la del país del circuito
 
 - Las banderas que lleva el público de pie ya no son siempre la española: se dibuja la del país de cada circuito (España, Italia, Bélgica, Francia, Reino Unido, Portugal, Alemania, Mónaco, Japón, Brasil, Estados Unidos y Australia). El circuito sin país asignado lleva bandera de cuadros.
+
+## v163 — Césped y asfalto rehechos
+
+- Césped: la textura ya no es una mancha borrosa. Se pinta con miles de briznas cortas peinadas hacia un lado, matas con su sombra, calvas de tierra seca y alguna florecilla, con el color de cada circuito. Las manchas amarillas grandes se han suavizado.
+- Junto a la pista hay franjas de siega paralelas al trazado, como en los circuitos reales. Se quita el rayado vertical fijo que tenía antes todo el césped.
+- Asfalto: se ve el árido (piedras claras de varios tamaños con su sombra y poros), y a lo largo de la pista hay vetas de rodadas pulidas y franjas más claras que siguen las curvas. Los bordes quedan algo más polvorientos.
+- Se quitan de la textura los rectángulos de reasfaltado que se repetían sin seguir la pista; quedan los parches y juntas que sí van alineados con ella.
