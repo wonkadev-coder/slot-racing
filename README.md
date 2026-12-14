@@ -671,3 +671,10 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
 - **Resultados de una carrera que te pierdes**: la pantalla usa el mismo diseño que los resultados normales (podio con cascos, logo de equipo, valoración del piloto) y muestra tantas filas como caben, con toda la parrilla paginada.
 - **Nitidez adaptativa más exigente**: baja la resolución de dibujo en cuanto más o menos un tercio de los fotogramas llegan tarde (antes hacían falta dos tercios).
 - **Medidor de rendimiento** (Ajustes › «Medidor»): durante la carrera muestra fotogramas por segundo, el peor fotograma, el porcentaje de fotogramas lentos y los milisegundos que se van en simulación, dibujo y HUD, además de la resolución real del lienzo.
+
+## v178 · Resolución adaptativa rápida (menos lag)
+
+- Perfilando una carrera con el procesador frenado se ve que casi todo el coste de un fotograma es pintar píxeles (27 ms a nitidez 2, 11 ms a 1, 5,6 ms a 0,6); la simulación y el HUD apenas cuentan.
+- La nitidez adaptativa mira ahora cada 50 fotogramas (también en la parrilla): si más del 30 % llegan tarde, baja la resolución un 22 % en el acto, hasta 0,6 px por punto (antes tardaba varios segundos por escalón y no bajaba de 1).
+- El nivel encontrado se guarda (`slot.dpr`) y ya no se vuelve a subir al empezar cada carrera, que provocaba tirones en cada salida. Cambiar «Gráficos» en Ajustes lo reinicia (Alta arranca en 1,5; Baja en 1).
+- Las baldosas del suelo se generan a la resolución real de dibujo.
