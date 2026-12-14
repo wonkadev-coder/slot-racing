@@ -684,3 +684,12 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
 - La v178 bajaba la resolución hasta 0,6 px por punto y la pista se veía borrosa. Midiendo capa a capa, la viñeta y la luz cálida (`#fx`, una capa a pantalla completa sobre el lienzo) costaban un tercio de cada fotograma.
 - Ahora, si el móvil no llega, lo primero que se quita es esa capa; después la resolución baja por escalones 1,5 → 1,25 → 1 y ahí se queda en «Gráficos: Alta». Solo «Baja» sigue bajando hasta 0,6.
 - Quien tuviera guardado un nivel por debajo de 1 en «Alta» pasa a 1 sin viñeta al abrir el juego.
+
+## v180 · Pantalla de carrera más clara
+
+- **Clima en la barra superior** (en carrera): temperatura de la pista con icono de sol, nube o lluvia, y al lado la probabilidad de lluvia del radar o, si la pista está mojada, el porcentaje de agua en azul. En clasificación y pruebas esas dos casillas siguen mostrando última y mejor vuelta.
+- **Temperatura de pista** (nueva): se sortea con el clima (`strat.wx.t`, 18–46 °C), baja cuando llueve y cambia el desgaste de los neumáticos un 0,8 % por grado respecto a 32 °C (`trackT()`, `tempK()`). Se ve también en la previsión de la pantalla de estrategia, y la duración estimada de cada compuesto ya la tiene en cuenta.
+- **Tres tarjetas con icono**: agarre, neumático (con el chip del compuesto, su nombre y la vida que le queda) y estado del coche, con cifras y barras más grandes.
+- **Rivales y gasolina** en tres píldoras separadas, con flecha verde para el de delante y naranja para el de detrás.
+- **Última y mejor vuelta** pasan al pie de la torre de posiciones.
+- Los iconos son de Phosphor Icons (licencia MIT), guardados en `HI`.
