@@ -618,3 +618,13 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
   - Se guardan menos trozos en memoria (los de pantalla y los de los próximos metros), porque guardar más no evitaba repintar.
   - El lienzo del juego es opaco, lo que ahorra mezcla al componer la pantalla.
   - Fotograma más lento medido en 15 s (navegador sin tarjeta gráfica): de 56 a 34 ms en el circuito mediterráneo. La nitidez no cambia.
+
+## v171 · Estilo de vida ilustrado
+
+- La pestaña **Estilo de vida** (Equipo) deja de ser una lista de texto: cada compra es una tarjeta con su ilustración (simulador, preparador físico, mánager, deportivo, fundación benéfica, ático en la costa y yate).
+- El precio va en una etiqueta sobre la ilustración (apagada si no te llega el dinero) y lo que ya es tuyo se marca con borde verde y «✓ Tuyo».
+- Los efectos se leen de un vistazo en etiquetas de color: verde lo que suma, rojo lo que resta (el yate y el equipo), azul los efectos sobre la carrera.
+- Una tarjeta resumen muestra el mantenimiento por temporada y cuántas compras tienes de las siete.
+- Las tarjetas se adaptan a la altura: en un móvil de 412×892 caben las ocho sin pasar página; en 360×640 van seis y dos.
+- Textos nuevos traducidos al inglés.
+- Limpieza: se retiran del repositorio 62 capturas de prueba (`fit_*.png`) que se habían colado en la v147.
