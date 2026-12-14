@@ -678,3 +678,9 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
 - La nitidez adaptativa mira ahora cada 50 fotogramas (también en la parrilla): si más del 30 % llegan tarde, baja la resolución un 22 % en el acto, hasta 0,6 px por punto (antes tardaba varios segundos por escalón y no bajaba de 1).
 - El nivel encontrado se guarda (`slot.dpr`) y ya no se vuelve a subir al empezar cada carrera, que provocaba tirones en cada salida. Cambiar «Gráficos» en Ajustes lo reinicia (Alta arranca en 1,5; Baja en 1).
 - Las baldosas del suelo se generan a la resolución real de dibujo.
+
+## v179 · Menos lag sin perder tanta nitidez
+
+- La v178 bajaba la resolución hasta 0,6 px por punto y la pista se veía borrosa. Midiendo capa a capa, la viñeta y la luz cálida (`#fx`, una capa a pantalla completa sobre el lienzo) costaban un tercio de cada fotograma.
+- Ahora, si el móvil no llega, lo primero que se quita es esa capa; después la resolución baja por escalones 1,5 → 1,25 → 1 y ahí se queda en «Gráficos: Alta». Solo «Baja» sigue bajando hasta 0,6.
+- Quien tuviera guardado un nivel por debajo de 1 en «Alta» pasa a 1 sin viñeta al abrir el juego.
