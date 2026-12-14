@@ -637,3 +637,20 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
 ## v173 · Créditos de las fotos en Ayuda
 
 - La pestaña **Ayuda** de Equipo incluye los créditos de las fotografías del estilo de vida (autores y licencia CC BY 2.0). El detalle con enlaces sigue en `img/vida/CREDITOS.md`.
+
+## v174 · Patrocinadores renovados: marcas, logos y objetivos
+
+**Marcas y logos**
+- Catálogo nuevo de 42 marcas inventadas (`BRD`), cada una con su sector, sus colores, su símbolo y su rotulación; `blogo(nombre, tamaño)` dibuja la placa con el logo.
+- Tres niveles: comercios de la zona (Talleres Rueda, Pizzería Vesubio, Karting Levante…), marcas nacionales (Gripo, Tecmar, Brava…) y multinacionales (Aerolink, Solaris, Atlas Bank…).
+- Los equipos ya no llevan los nombres generados de antes: cada uno tiene un patrocinador principal y tres secundarios del nivel de su categoría (comercios locales en karting, multinacionales en F1). Se reparten al arrancar; los `sp` de `herramientas/equipos/equipos.json` ya no se usan.
+- Los logos salen en la pestaña Equipo, en la ficha de equipo de las ofertas y en la lista de patrocinadores del casco.
+
+**Patrocinadores personales (Casco › Patroc.)**
+- Pasan de 8 a 12 (nuevos: Brava, Lumen, Zenit Pay y Orbia). Los que ya tenías firmados se conservan.
+- Cada uno tiene un **objetivo de carrera** (acabar, puntuar, ganar a tu compañero, acabar entre los cinco primeros, podio o victoria) y paga una **prima** cuando lo cumples; el resultado de la carrera avisa de los objetivos cumplidos.
+- **Fidelidad**: la paga sube un 3 % por cada carrera que sigues con la marca, hasta un 30 %. Si la quitas, se pierde.
+
+**Patrocinador principal del equipo**
+- Fija un **objetivo de temporada** (acabar el campeonato de pilotos entre los N primeros, según el nivel del equipo) y paga una prima del 30 % del sueldo base de la categoría al cobrar la temporada si lo cumples.
+- La pestaña Equipo muestra además lo que pagan los patrocinadores del equipo por carrera (depende de tu afición, como antes).
