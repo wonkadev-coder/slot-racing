@@ -654,3 +654,7 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
 **Patrocinador principal del equipo**
 - Fija un **objetivo de temporada** (acabar el campeonato de pilotos entre los N primeros, según el nivel del equipo) y paga una prima del 30 % del sueldo base de la categoría al cobrar la temporada si lo cumples.
 - La pestaña Equipo muestra además lo que pagan los patrocinadores del equipo por carrera (depende de tu afición, como antes).
+
+## v175 · Pago por carrera de los patrocinadores visible en móviles pequeños
+
+- Lo que pagan los patrocinadores del equipo por carrera pasa a la cabecera del panel «Patrocinadores» de la pestaña Equipo, así que se ve también en 360×640 (antes iba en una línea que las pantallas bajas ocultan).
