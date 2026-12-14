@@ -664,3 +664,10 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
 - Cada equipo lleva ahora un emblema acorde con su nombre: brújula para Tramontana, velero para Garbí, viento para Cierzo, Mistral y Prairie Wind, ancla para Blue Harbour, llama para Vulcano, luna para Notte, copo de nieve para Polar y Nordwind, flor para Hanami, cactus para Desert Fox, palmera para Bayou, faro para Lakeshore, corona para Columbia, estrella fugaz para Orion, etc. Antes se repetían mucho el rayo, el engranaje y la estrella.
 - Los emblemas nuevos son iconos de Phosphor Icons (licencia MIT), guardados en `PHI`; `TEM` dice cuál lleva cada equipo. Los equipos que no están en `TEM` conservan su emblema o monograma de antes (Halcón, Kestrel, Aneto, Sierra, Silberwerk…).
 - Acabado más limpio: sin brillo superior, degradado más suave, contorno más fino y una sombra corta bajo el emblema para darle relieve.
+
+## v177 · Lesiones raras, resultados desde casa y medidor de rendimiento
+
+- **Lesiones**: antes, un accidente con abandono lesionaba el 35 % de las veces. Ahora el riesgo lo calcula `injRisk()` en el momento del golpe: entre el 0,3 % y el 3,8 %, según la velocidad del impacto y la zona (en rectas y curvas rápidas hay más riesgo que en una horquilla). Con preparador físico baja otro 40 %.
+- **Resultados de una carrera que te pierdes**: la pantalla usa el mismo diseño que los resultados normales (podio con cascos, logo de equipo, valoración del piloto) y muestra tantas filas como caben, con toda la parrilla paginada.
+- **Nitidez adaptativa más exigente**: baja la resolución de dibujo en cuanto más o menos un tercio de los fotogramas llegan tarde (antes hacían falta dos tercios).
+- **Medidor de rendimiento** (Ajustes › «Medidor»): durante la carrera muestra fotogramas por segundo, el peor fotograma, el porcentaje de fotogramas lentos y los milisegundos que se van en simulación, dibujo y HUD, además de la resolución real del lienzo.

@@ -1588,5 +1588,8 @@
  "por ganar a tu compañero": "for beating your teammate",
  "por acabar entre los cinco primeros": "for a top-five finish",
  "por subir al podio": "for a podium",
- "por ganar la carrera": "for winning the race"
+ "por ganar la carrera": "for winning the race",
+ "Medidor: sí": "Meter: on",
+ "Medidor: no": "Meter: off",
+ "Borrar trayectoria": "Delete career"
 }
