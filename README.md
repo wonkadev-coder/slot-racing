@@ -658,3 +658,9 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
 ## v175 · Pago por carrera de los patrocinadores visible en móviles pequeños
 
 - Lo que pagan los patrocinadores del equipo por carrera pasa a la cabecera del panel «Patrocinadores» de la pestaña Equipo, así que se ve también en 360×640 (antes iba en una línea que las pantallas bajas ocultan).
+
+## v176 · Logos de equipo mejorados
+
+- Cada equipo lleva ahora un emblema acorde con su nombre: brújula para Tramontana, velero para Garbí, viento para Cierzo, Mistral y Prairie Wind, ancla para Blue Harbour, llama para Vulcano, luna para Notte, copo de nieve para Polar y Nordwind, flor para Hanami, cactus para Desert Fox, palmera para Bayou, faro para Lakeshore, corona para Columbia, estrella fugaz para Orion, etc. Antes se repetían mucho el rayo, el engranaje y la estrella.
+- Los emblemas nuevos son iconos de Phosphor Icons (licencia MIT), guardados en `PHI`; `TEM` dice cuál lleva cada equipo. Los equipos que no están en `TEM` conservan su emblema o monograma de antes (Halcón, Kestrel, Aneto, Sierra, Silberwerk…).
+- Acabado más limpio: sin brillo superior, degradado más suave, contorno más fino y una sombra corta bajo el emblema para darle relieve.
