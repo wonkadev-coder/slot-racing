@@ -628,3 +628,8 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
 - Las tarjetas se adaptan a la altura: en un móvil de 412×892 caben las ocho sin pasar página; en 360×640 van seis y dos.
 - Textos nuevos traducidos al inglés.
 - Limpieza: se retiran del repositorio 62 capturas de prueba (`fit_*.png`) que se habían colado en la v147.
+
+## v172 · Estilo de vida con fotografías
+
+- Las tarjetas de **Estilo de vida** llevan ahora fotografías reales en lugar de dibujos: volante de competición (simulador), gimnasio (preparador físico), apretón de manos (mánager), superdeportivo, corazón en las manos (fundación), apartamentos frente al mar (ático) y yate.
+- Las fotos están en `img/vida/` (520×250, unos 25 KB cada una). Son del conjunto Open Images, con licencia Creative Commons Atribución 2.0; autores y enlaces en `img/vida/CREDITOS.md`.
