@@ -633,3 +633,7 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
 
 - Las tarjetas de **Estilo de vida** llevan ahora fotografías reales en lugar de dibujos: volante de competición (simulador), gimnasio (preparador físico), apretón de manos (mánager), superdeportivo, corazón en las manos (fundación), apartamentos frente al mar (ático) y yate.
 - Las fotos están en `img/vida/` (520×250, unos 25 KB cada una). Son del conjunto Open Images, con licencia Creative Commons Atribución 2.0; autores y enlaces en `img/vida/CREDITOS.md`.
+
+## v173 · Créditos de las fotos en Ayuda
+
+- La pestaña **Ayuda** de Equipo incluye los créditos de las fotografías del estilo de vida (autores y licencia CC BY 2.0). El detalle con enlaces sigue en `img/vida/CREDITOS.md`.
