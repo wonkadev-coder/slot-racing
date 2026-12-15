@@ -707,3 +707,8 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
 - **Por coche**: el desgaste propio de cada coche va de 0,80 a 1,25 (antes 0,90–1,12).
 - **Por conducción**: exprimir el agarre gasta más y conducir fino gasta menos que antes (`0,45 + 1,4·carga²`).
 - Resultado: hay carreras que se pueden hacer enteras con el duro, con el medio o incluso con el blando, y otras que piden dos paradas. La pantalla de estrategia propone un plan según lo que dura cada compuesto en ese circuito con tu coche (`autoPlan()`) e indica el nivel de desgaste; los rivales salen con el compuesto más blando que les aguanta o se reparten si ninguno llega.
+
+## v183 · Clasificación más exigente
+
+- Los rivales hacían su vuelta de clasificación con el mismo coche que en carrera, mientras que tú en qualy ruedas sin tráfico, sin desgaste y sin gasolina que gestionar: te resultaba más fácil clasificar bien que mantener el puesto en carrera.
+- Ahora, en la clasificación, los rivales exprimen el coche a una vuelta (`QBST`): sus tiempos bajan en torno a un 0,7 % (4–5 décimas en una vuelta de un minuto; algo más en karts y algo menos en óvalos). No afecta a las pruebas de pretemporada ni al ritmo de carrera.
