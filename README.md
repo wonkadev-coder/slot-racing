@@ -693,3 +693,9 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
 - **Rivales y gasolina** en tres píldoras separadas, con flecha verde para el de delante y naranja para el de detrás.
 - **Última y mejor vuelta** pasan al pie de la torre de posiciones.
 - Los iconos son de Phosphor Icons (licencia MIT), guardados en `HI`.
+
+## v181 · Entrevistas según lo ocurrido, delta de neutralización y boxes más realistas
+
+- **Entrevistas**: al acabar la carrera se guarda lo que ha pasado (`SV.last.ev`: motivo del abandono, abandono del compañero y su causa, rival que te gana o al que ganas, rival que abandona, puesto de salida, sanciones, salidas de pista, vuelta rápida, vueltas lideradas, lluvia, safety car, primera victoria). `intPick()` pregunta primero por eso (unas 25 preguntas nuevas: rotura de motor, accidente, lesión, compañero accidentado o con avería, rival, remontada, caída de puestos, pole perdida, sanción…) y solo de vez en cuando hace una pregunta general. No repite la de la entrevista anterior.
+- **Delta de safety car y virtual**: el indicador tiene barra con zona verde y marcador, tres estados (bien, levanta, puedes apretar) y va bajo el minimapa para que no lo tape la torre. Con el dedo pulsado el coche pasa como mucho un 15 % del ritmo de referencia (antes un 30 %). La sanción llega solo tras ir más de 1 s por delante del delta durante 2,5 s seguidos, con cuenta atrás visible (antes, al instante al pasar de 1,5 s). El virtual avisa 4 s antes de terminar.
+- **Boxes**: limitador de carril al 36 % de la velocidad punta (antes 50 %); los coches ya no se atraviesan en la calle de boxes y hacen cola detrás del compañero si comparten box; no se suelta un coche si viene otro por el carril; la parada dura entre 2,35 y 3,05 s, con un 5 % de paradas lentas por problema en una rueda; al pasar la línea de salida el coche acelera antes de reincorporarse; al salir del box se muestra el tiempo de parada.
