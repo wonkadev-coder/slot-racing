@@ -1710,5 +1710,14 @@
  "VSC · TERMINA": "VSC · ENDING",
  "PUEDES APRETAR": "YOU CAN PUSH",
  "LEVANTA · SANCIÓN EN": "LIFT · PENALTY IN",
- "Abandono": "Retired"
+ "Abandono": "Retired",
+ "Pinchazo": "Puncture",
+ "· pinchazo": "· puncture",
+ "¡Rueda mal apretada! Vuelve a boxes despacio": "Loose wheel! Come back to the pits slowly",
+ "¡Pinchazo por los restos! Vuelve a boxes despacio": "Puncture from the debris! Come back to the pits slowly",
+ "¡Pinchazo! El neumático no ha aguantado. A boxes despacio": "Puncture! The tyre gave up. Pit slowly",
+ "Restos en pista tras el accidente de": "Debris on track after the crash of",
+ ": evita ese carril, puedes pinchar": ": avoid that lane, you could get a puncture",
+ "Has pisado restos: daños en el coche": "You hit debris: car damage",
+ "¡Parada perfecta!": "Perfect stop!"
 }

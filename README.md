@@ -718,3 +718,12 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
 - **Aceite**: la mancha de un motor roto ya no son tres líneas onduladas de colores. Ahora nace como un charco oscuro con salpicaduras y se estira en un reguero irregular cada vez más fino, con un borde más claro y un brillo muy leve. La forma se calcula una vez por mancha (`o.b`, `o.sh`). El coche con el motor roto deja además humo mientras se detiene (`c.smk`).
 - **Cambio de carril más rápido**: la maniobra dura un tercio menos (`LT` 0,9 → 0,6), con la misma curva suave.
 - **Menos hueco necesario**: para cambiar basta con que no haya un coche solapado en el carril de destino (0,92 largos por delante y 0,95 por detrás; antes 1,3 y 1,5). Un rival «un poco lejos» ya no bloquea el cambio. Vale igual para los rivales.
+
+## v185 · Boxes, pinchazos y restos en pista
+
+- **Cámara en boxes**: sigue girando y con el mismo zoom que en carrera (antes se quedaba fija y se acercaba al entrar).
+- **Limitador**: ya no se frena en la boca de la entrada; el coche mantiene velocidad por el carril de entrada y frena hasta el límite justo al llegar a la calle de boxes.
+- **Mecánicos**: 10 % de paradas perfectas (1,9–2,15 s), 12 % de paradas lentas por problema en una rueda (+1 a +4,5 s) y un 2,5 % de ruedas mal apretadas, que acaban en pinchazo unos segundos después de salir.
+- **Pinchazo** (`puncture()`): por neumático muy gastado (a partir del 92 % de desgaste, cada vez más probable), por pisar restos o por rueda mal apretada. El coche queda limitado al 36 % de la punta, agarra menos, va cruzado y dejando humo y marcas hasta que para en boxes; se pide la parada sola. Vale también para los rivales.
+- **Restos de accidente** (`DEB`): un accidente deja trozos en su carril durante 75 s. Quien los pisa puede pinchar (25 % tú, 12 % los rivales) o dañar el coche (35 %). El ingeniero avisa del accidente.
+- **Cambio doble de carril**: si pides ir dos carriles más allá y ambos están libres, el coche lo hace en una sola maniobra, más corta que dos cambios seguidos.
