@@ -712,3 +712,9 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
 
 - Los rivales hacían su vuelta de clasificación con el mismo coche que en carrera, mientras que tú en qualy ruedas sin tráfico, sin desgaste y sin gasolina que gestionar: te resultaba más fácil clasificar bien que mantener el puesto en carrera.
 - Ahora, en la clasificación, los rivales exprimen el coche a una vuelta (`QBST`): sus tiempos bajan en torno a un 0,7 % (4–5 décimas en una vuelta de un minuto; algo más en karts y algo menos en óvalos). No afecta a las pruebas de pretemporada ni al ritmo de carrera.
+
+## v184 · Aceite realista y cambio de carril más ágil
+
+- **Aceite**: la mancha de un motor roto ya no son tres líneas onduladas de colores. Ahora nace como un charco oscuro con salpicaduras y se estira en un reguero irregular cada vez más fino, con un borde más claro y un brillo muy leve. La forma se calcula una vez por mancha (`o.b`, `o.sh`). El coche con el motor roto deja además humo mientras se detiene (`c.smk`).
+- **Cambio de carril más rápido**: la maniobra dura un tercio menos (`LT` 0,9 → 0,6), con la misma curva suave.
+- **Menos hueco necesario**: para cambiar basta con que no haya un coche solapado en el carril de destino (0,92 largos por delante y 0,95 por detrás; antes 1,3 y 1,5). Un rival «un poco lejos» ya no bloquea el cambio. Vale igual para los rivales.
