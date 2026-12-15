@@ -732,3 +732,8 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
 
 - Al borrar la trayectoria (desde Ajustes o con «Nueva partida») se guarda antes una copia en el navegador (`slot.bak`).
 - Mientras exista esa copia, en la portada aparece «Recuperar partida borrada», con la categoría y la carrera en la que estaba. Al recuperarla, si ya habías empezado otra partida, esa pasa a ser la copia: no se pierde ninguna de las dos.
+
+## v187 · Importar partida y guardado en la cuenta más fiable
+
+- **Importar partida**: en Ajustes, cuando no hay trayectoria, aparece «Importar partida». Se pega el código de una partida (el JSON del guardado) y se carga. Si había otra, queda como copia recuperable.
+- **Guardado en la cuenta**: si el visor todavía no ofrece la base de datos al arrancar, el juego lo reintenta varias veces (antes lo intentaba una sola vez y, si fallaba, la partida solo quedaba en el navegador). En la portada, junto a la versión, se lee «cuenta conectada» cuando la partida se está guardando también en la cuenta.

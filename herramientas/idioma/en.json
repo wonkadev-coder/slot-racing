@@ -1721,5 +1721,11 @@
  "Has pisado restos: daños en el coche": "You hit debris: car damage",
  "¡Parada perfecta!": "Perfect stop!",
  "Recuperar partida borrada": "Recover deleted career",
- " · la actual queda guardada": " · the current one is kept"
+ " · la actual queda guardada": " · the current one is kept",
+ " · cuenta conectada": " · account connected",
+ "Importar partida": "Import career",
+ "Pega aquí el código de la partida": "Paste the career code here",
+ "Cargar partida": "Load career",
+ "Cancelar": "Cancel",
+ "El código no es válido o está incompleto": "The code is invalid or incomplete"
 }
