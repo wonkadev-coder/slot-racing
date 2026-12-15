@@ -727,3 +727,8 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
 - **Pinchazo** (`puncture()`): por neumático muy gastado (a partir del 92 % de desgaste, cada vez más probable), por pisar restos o por rueda mal apretada. El coche queda limitado al 36 % de la punta, agarra menos, va cruzado y dejando humo y marcas hasta que para en boxes; se pide la parada sola. Vale también para los rivales.
 - **Restos de accidente** (`DEB`): un accidente deja trozos en su carril durante 75 s. Quien los pisa puede pinchar (25 % tú, 12 % los rivales) o dañar el coche (35 %). El ingeniero avisa del accidente.
 - **Cambio doble de carril**: si pides ir dos carriles más allá y ambos están libres, el coche lo hace en una sola maniobra, más corta que dos cambios seguidos.
+
+## v186 · Recuperar una partida borrada
+
+- Al borrar la trayectoria (desde Ajustes o con «Nueva partida») se guarda antes una copia en el navegador (`slot.bak`).
+- Mientras exista esa copia, en la portada aparece «Recuperar partida borrada», con la categoría y la carrera en la que estaba. Al recuperarla, si ya habías empezado otra partida, esa pasa a ser la copia: no se pierde ninguna de las dos.
