@@ -737,3 +737,11 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
 
 - **Importar partida**: en Ajustes, cuando no hay trayectoria, aparece «Importar partida». Se pega el código de una partida (el JSON del guardado) y se carga. Si había otra, queda como copia recuperable.
 - **Guardado en la cuenta**: si el visor todavía no ofrece la base de datos al arrancar, el juego lo reintenta varias veces (antes lo intentaba una sola vez y, si fallaba, la partida solo quedaba en el navegador). En la portada, junto a la versión, se lee «cuenta conectada» cuando la partida se está guardando también en la cuenta.
+
+## v188 · Carrera con más aspecto de juego profesional (primera tanda)
+
+- **Humo y polvo con volumen**: las nubes de humo, polvo y grava son ahora manchas difuminadas (`PUF`) en vez de círculos planos.
+- **Spray en mojado**: con la pista mojada, cada coche levanta una estela de agua proporcional a su velocidad y a cuánta agua hay (`fxSpawn()`), solo en los coches cercanos al tuyo.
+- **Chispas** (`sparks`): los monoplazas sueltan ráfagas de chispas del fondo plano a alta velocidad en seco; también saltan en un accidente y de la llanta cuando ruedas pinchado.
+- **Sacudida de cámara** (`SHK`): al salirte de pista, abandonar o cuando se accidenta un coche pegado a ti.
+- **Controles**: BOXES, mapa de motor, DRS, gas, freno, selector de carril y aviso de acelerar pasan a un acabado de cristal oscuro con degradado, borde fino y brillo de color según su estado. Los iconos de sonido y cámara son dibujos vectoriales en vez de emojis.
