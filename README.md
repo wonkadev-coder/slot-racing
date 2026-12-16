@@ -745,3 +745,13 @@ Medido con el procesador frenado 4× (simulando un móvil lento): el menú queda
 - **Chispas** (`sparks`): los monoplazas sueltan ráfagas de chispas del fondo plano a alta velocidad en seco; también saltan en un accidente y de la llanta cuando ruedas pinchado.
 - **Sacudida de cámara** (`SHK`): al salirte de pista, abandonar o cuando se accidenta un coche pegado a ti.
 - **Controles**: BOXES, mapa de motor, DRS, gas, freno, selector de carril y aviso de acelerar pasan a un acabado de cristal oscuro con degradado, borde fino y brillo de color según su estado. Los iconos de sonido y cámara son dibujos vectoriales en vez de emojis.
+
+## v189 · Rótulos de retransmisión (segunda tanda de aspecto profesional)
+
+Diseño propio, inspirado en las retransmisiones de carreras; no copia la gráfica ni las marcas de ningún juego o campeonato real.
+
+- **Avisos**: los mensajes de carrera pasan a un rótulo oscuro con franja de color según el tipo (amarillo: safety car y delta; verde: bandera verde; rojo: sanciones, toques, aceite, restos, pinchazos; ámbar: boxes y neumáticos).
+- **Rótulo de eventos** (`evb()`): «VUELTA RÁPIDA» en morado con piloto y tiempo, «ÚLTIMA VUELTA» y bandera a cuadros con tu posición o el ganador.
+- **Cartel de salida** (`#intro`): durante el semáforo se muestra la ronda, el circuito, las vueltas y el número de coches.
+- **Semáforo**: carcasa oscura con luces con volumen y resplandor.
+- **Posición**: la casilla de posición parpadea en verde al ganar un puesto y en rojo oscuro al perderlo.

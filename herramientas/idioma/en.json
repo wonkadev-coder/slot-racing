@@ -1727,5 +1727,11 @@
  "Pega aquí el código de la partida": "Paste the career code here",
  "Cargar partida": "Load career",
  "Cancelar": "Cancel",
- "El código no es válido o está incompleto": "The code is invalid or incomplete"
+ "El código no es válido o está incompleto": "The code is invalid or incomplete",
+ "VUELTA RÁPIDA": "FASTEST LAP",
+ "ÚLTIMA VUELTA": "FINAL LAP",
+ "BANDERA A CUADROS · P": "CHEQUERED FLAG · P",
+ " gana la carrera": " wins the race",
+ "Ronda ": "Round ",
+ " vueltas · ": " laps · "
 }
