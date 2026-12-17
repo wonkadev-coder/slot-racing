@@ -755,3 +755,11 @@ Diseño propio, inspirado en las retransmisiones de carreras; no copia la gráfi
 - **Cartel de salida** (`#intro`): durante el semáforo se muestra la ronda, el circuito, las vueltas y el número de coches.
 - **Semáforo**: carcasa oscura con luces con volumen y resplandor.
 - **Posición**: la casilla de posición parpadea en verde al ganar un puesto y en rojo oscuro al perderlo.
+
+## Versión Godot · fase 1 (carrera jugable)
+
+Empieza el paso a Godot en la carpeta `godot/` (instrucciones en `godot/LEEME.md`). La versión web no cambia.
+
+- Carrera de Fórmula 1 con coches y circuito en 3D, la misma vista desde arriba que gira con el coche y el mismo control de una mano.
+- Los 38 circuitos salen de los mismos puntos que la web (`godot/data/tracks.json`) y los equipos de F1, de `TEAMS` (`godot/data/teams_f1.json`).
+- El monoplaza `godot/assets/f1.glb` se prepara con Blender desde `modelos/f1.glb` (`herramientas/godot-modelos/preparar_coche.py`).
