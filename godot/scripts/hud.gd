@@ -6,8 +6,8 @@ extends CanvasLayer
 signal lane(dir: int)
 signal gas_changed(on: bool)
 signal cam_pressed
-signal next_track
 signal restart
+signal menu
 
 const ACC := Color("#e10600")
 var f_xb: FontFile = load("res://assets/fonts/BarlowCondensed-ExtraBold.ttf")
@@ -36,6 +36,9 @@ var gas_p: PanelContainer
 var gas_l: Label
 var res_p: PanelContainer
 var res_box: VBoxContainer
+var res_btns: HBoxContainer
+var pause_p: PanelContainer
+var paused := false
 var touches := {}
 
 
@@ -116,9 +119,9 @@ func _ready() -> void:
 	tp.add_child(tower)
 	root.add_child(tp)
 
-	# --- botones a la derecha arriba: cámara y circuito
+	# --- botones a la derecha arriba: cámara y pausa
 	btn_cam = _button("CÁMARA", Vector2(-96, 8), Vector2(88, 40), Control.PRESET_TOP_RIGHT)
-	btn_trk = _button("CIRCUITO ›", Vector2(-96, 54), Vector2(88, 40), Control.PRESET_TOP_RIGHT)
+	btn_trk = _button("II  PAUSA", Vector2(-96, 54), Vector2(88, 40), Control.PRESET_TOP_RIGHT)
 
 	# --- semáforo y cartel de salida
 	lights_box = HBoxContainer.new()
@@ -192,9 +195,57 @@ func _ready() -> void:
 	res_p.add_theme_stylebox_override("panel", _glass(14, 0.94))
 	res_p.set_anchors_preset(Control.PRESET_CENTER)
 	res_p.visible = false
+	var rv := VBoxContainer.new()
+	rv.add_theme_constant_override("separation", 10)
+	res_p.add_child(rv)
 	res_box = VBoxContainer.new()
-	res_p.add_child(res_box)
+	res_box.add_theme_constant_override("separation", 2)
+	rv.add_child(res_box)
+	res_btns = HBoxContainer.new()
+	res_btns.add_theme_constant_override("separation", 10)
+	res_btns.add_child(_menu_btn("REPETIR", func(): restart.emit(), false))
+	res_btns.add_child(_menu_btn("MENÚ", func(): menu.emit(), true))
+	rv.add_child(res_btns)
 	root.add_child(res_p)
+
+	# --- pausa
+	pause_p = PanelContainer.new()
+	pause_p.add_theme_stylebox_override("panel", _glass(16, 0.95))
+	pause_p.visible = false
+	var pv := VBoxContainer.new()
+	pv.add_theme_constant_override("separation", 10)
+	pause_p.add_child(pv)
+	var pt := _label("PAUSA", 34, f_xb)
+	pt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pv.add_child(pt)
+	pv.add_child(_menu_btn("SEGUIR", func(): set_paused(false), true))
+	pv.add_child(_menu_btn("REINICIAR CARRERA", func(): restart.emit(), false))
+	pv.add_child(_menu_btn("SALIR AL MENÚ", func(): menu.emit(), false))
+	root.add_child(pause_p)
+
+
+func _menu_btn(txt: String, cb: Callable, primary: bool) -> Button:
+	var b := Button.new()
+	b.text = txt
+	b.custom_minimum_size = Vector2(200, 52)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.add_theme_font_override("font", f_xb)
+	b.add_theme_font_size_override("font_size", 20)
+	for st in ["normal", "hover", "pressed", "focus"]:
+		var s := _glass(10, 1.0)
+		s.bg_color = ACC if primary else Color(1, 1, 1, 0.08 if st == "normal" else 0.16)
+		if primary and st == "pressed":
+			s.bg_color = ACC.darkened(0.2)
+		b.add_theme_stylebox_override(st, s)
+	b.pressed.connect(cb)
+	return b
+
+
+func set_paused(on: bool) -> void:
+	paused = on
+	pause_p.visible = on
+	touches.clear()
+	gas_changed.emit(false)
 
 
 func _button(txt: String, pos: Vector2, size: Vector2, preset: int) -> Panel:
@@ -230,16 +281,16 @@ func _layout() -> void:
 	intro.position = Vector2((vs.x - intro.size.x) * 0.5, vs.y * 0.36)
 	toast_p.position = Vector2((vs.x - toast_p.size.x) * 0.5, vs.y * 0.33)
 	res_p.position = (vs - res_p.size) * 0.5
+	pause_p.position = (vs - pause_p.size) * 0.5
 
 
 # --- entrada: varios dedos a la vez (acelerar con uno y cambiar de carril con otro)
 func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
 		var t: InputEventScreenTouch = e
+		if paused or res_p.visible:
+			return
 		if t.pressed:
-			if res_p.visible:
-				restart.emit()
-				return
 			var hit := ""
 			for pair in [[btn_l, "l"], [btn_r, "r"], [btn_cam, "cam"], [btn_trk, "trk"]]:
 				var p: Control = pair[0]
@@ -249,7 +300,7 @@ func _input(e: InputEvent) -> void:
 				"l": lane.emit(-1)
 				"r": lane.emit(1)
 				"cam": cam_pressed.emit()
-				"trk": next_track.emit()
+				"trk": set_paused(true)
 				_: touches[t.index] = true
 		else:
 			touches.erase(t.index)
@@ -259,8 +310,8 @@ func _input(e: InputEvent) -> void:
 			KEY_LEFT, KEY_A: lane.emit(-1)
 			KEY_RIGHT, KEY_D: lane.emit(1)
 			KEY_C: cam_pressed.emit()
-			KEY_N: next_track.emit()
 			KEY_R: restart.emit()
+			KEY_ESCAPE, KEY_P: set_paused(not paused)
 
 
 func _process(dt: float) -> void:
@@ -310,8 +361,8 @@ func update(race: Race) -> void:
 	var me: Race.Car = race.me
 	var pos := ord.find(me) + 1
 	pos_l.text = "P%d/%d" % [pos, ord.size()]
-	lap_l.text = "%d/%d" % [clampi(me.lap + 1, 1, race.laps), race.laps]
-	spd_l.text = str(int(round(me.v / Race.VMAX * 330.0)))
+	lap_l.text = str(maxi(1, me.lap + 1)) if race.solo else "%d/%d" % [clampi(me.lap + 1, 1, race.laps), race.laps]
+	spd_l.text = str(int(round(me.v / race.VMAX * float(race.cls.vmax))))
 	last_l.text = fmt(me.last)
 	gas_l.text = "SOLTANDO" if (race.gas == false and race.phase == "race" and me.v > 0.0) else "MANTÉN PULSADO PARA ACELERAR"
 	gas_p.visible = race.phase != "done"
@@ -337,7 +388,7 @@ func update(race: Race) -> void:
 		var t_l := _label(c.tag, 17, f_xb, col)
 		t_l.custom_minimum_size = Vector2(42, 0)
 		row.add_child(t_l)
-		var gap := "LÍDER" if i == 0 else "+%.1f" % ((lead.total(L) - c.total(L)) / maxf(lead.v, Race.VMAX * 0.6))
+		var gap := "LÍDER" if i == 0 else "+%.1f" % ((lead.total(L) - c.total(L)) / maxf(lead.v, race.VMAX * 0.6))
 		if c.state == "off":
 			gap = "FUERA"
 		var g_l := _label(gap, 15, f_sb, Color("#c9ced8") if not c.is_me else col)
@@ -357,5 +408,5 @@ func show_results(ord: Array, me: Race.Car) -> void:
 		var c: Race.Car = ord[i]
 		var l := _label("%2d   %s   %s" % [i + 1, c.name, fmt(c.best)], 17, f_b, Color("#ffd400") if c.is_me else Color.WHITE)
 		res_box.add_child(l)
-	res_box.add_child(_label("Toca para repetir", 14, f_sb, Color("#8e96a4")))
 	res_p.visible = true
+	touches.clear()

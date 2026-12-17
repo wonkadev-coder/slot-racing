@@ -7,18 +7,26 @@ extends Node3D
 signal finished(order: Array)
 
 const U := Track.U
-# Fórmula 1 de la versión web, pasada a metros
-const VMAX := 300.0 * U
-const AMAX := 240.0 * U
 const ACC := 2.2
-const REL := 300.0 * U          # deceleración al soltar
 const FLOOR_K := 0.3            # sin acelerar, el coche no baja de este porcentaje de la punta
-const SLIDE := 2.2              # pérdida de velocidad derrapando
-const AERO := 0.10
-const CLEN := 38.0 * U          # largo de coche para el tráfico
 const LT := 0.6                 # duración del cambio de carril, en segundos
 const DRAFT := 170.0 * U        # distancia a la que empieza el rebufo
-const CAR_LEN := 5.4            # largo del modelo en pantalla, en metros
+const LVL := {-1: [0.95, 0.97], 0: [0.9, 0.94], 1: [0.93, 0.975], 2: [0.955, 0.99]}
+# modelo de cada categoría (si falta, se usa otro parecido hasta tenerlo)
+const MODELS := {"f1": "f1", "f4": "f4", "indy": "f1", "gt": "f4", "kart": "f4"}
+
+# prestaciones de la categoría (se rellenan en setup con data/classes.json, pasadas a metros)
+var cls: Dictionary
+var VMAX := 300.0 * U
+var AMAX := 240.0 * U
+var REL := 300.0 * U            # deceleración al soltar
+var SLIDE := 2.2                # pérdida de velocidad derrapando
+var AERO := 0.10
+var TOL := 0.75                 # cuánto perdona un derrape antes de salirte
+var KACC := 1.0
+var CLEN := 38.0 * U            # largo de coche para el tráfico
+var CAR_LEN := 5.4              # largo del modelo en pantalla, en metros
+var solo := false
 
 var track: Track
 var cars: Array = []
@@ -78,44 +86,70 @@ class Car:
 		return lap * len + s
 
 
-func setup(t: Track, teams: Array, me_team: int, nlaps: int) -> void:
+## cfg: track, cls, team, laps, diff (-1 solo · 0 fácil · 1 normal · 2 difícil), grid (-1 clasificación · posición 0..)
+func setup(t: Track, cfg: Dictionary) -> void:
 	track = t
-	laps = nlaps
-	car_scene = load("res://assets/f1.glb")
+	cls = Game.cls(int(cfg.get("cls", 0)))
+	VMAX = float(cls.vmax) * U
+	AMAX = float(cls.amax) * U
+	SLIDE = float(cls.sl)
+	AERO = float(cls.aero)
+	TOL = float(cls.tol)
+	KACC = float(cls.acc) / 1.25
+	REL = 300.0 * U * float(cls.brk) / 1.3
+	CLEN = float(cls.clen) * U
+	CAR_LEN = 5.4 * float(cls.clen) / 38.0
+	var diff := int(cfg.get("diff", 1))
+	solo = diff < 0
+	laps = 9999 if solo else int(cfg.get("laps", 5))
+	car_scene = load(model_path(cls.id))
+	var ci := int(cfg.get("cls", 0))
+	var me_team := int(cfg.get("team", 0))
+	var teams: Array = Game.team_list(ci)
+	var sp: int = Game.SPT[cls.id]
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
+	var lv: Array = LVL[diff]
 	var grid: Array = []
 	for ti in teams.size():
 		var tm: Dictionary = teams[ti]
-		for d in 2:
+		var dl: Array = Game.team_drivers(ci, ti)
+		for d in sp:
+			var mine: bool = ti == me_team and d == 0
+			if solo and not mine:
+				continue
 			var c := Car.new()
 			c.team = ti
-			c.name = tm.drv[d]
-			c.tag = String(tm.drv[d]).substr(0, 3).to_upper()
+			var dv: Array = dl[d] if d < dl.size() else ["Piloto", 20, 75, 75, 75, 75]
+			c.name = String(dv[0])
+			c.tag = c.name.substr(0, 3).to_upper()
 			c.color = Color(tm.col)
 			c.color2 = Color(tm.c2)
 			var cr: Array = tm.car
 			c.kv = 0.985 + 0.006 * float(cr[0]) + rng.randf_range(-0.004, 0.004)
 			c.ka = 0.985 + 0.005 * (float(cr[1]) + float(cr[2])) * 0.5
-			c.margin = rng.randf_range(0.93, 0.975)
+			# el piloto cuenta: los mejores van más cerca del límite
+			c.margin = clampf(rng.randf_range(lv[0], lv[1]) + (Game.drv_avg(dv) - 85) * 0.0015, 0.86, 0.995)
 			c.react = rng.randf_range(0.1, 0.35)
-			if ti == me_team and d == 0:
+			if mine:
 				c.is_me = true
 				c.name = "Tú"
 				c.tag = "TÚ"
 				me = c
 			grid.append(c)
-	# parrilla: los mejores coches delante; tú sales décimo
-	grid.sort_custom(func(a: Car, b: Car): return a.kv + a.ka > b.kv + b.ka)
-	grid.erase(me)
-	grid.insert(mini(9, grid.size()), me)
+	# parrilla: los mejores coches y pilotos delante (como una clasificación rápida) o el puesto que hayas elegido
+	grid.sort_custom(func(a: Car, b: Car): return a.kv + a.ka + a.margin * 0.6 > b.kv + b.ka + b.margin * 0.6)
+	var gpos := int(cfg.get("grid", -1))
+	if gpos >= 0:
+		grid.erase(me)
+		grid.insert(mini(gpos, grid.size()), me)
 	cars = grid
 	var nlane := track.nl
 	for i in cars.size():
 		var c: Car = cars[i]
 		c.lane = 0 if i % 2 == 0 else nlane - 1
 		c.lat = track.lat[c.lane]
-		c.s = track.length - (14.0 * U * 2.0 + i * 30.0 * U * 1.6)
+		c.s = track.length - (14.0 * U * 2.0 + i * 30.0 * U * 1.6 * float(cls.clen) / 38.0)
 		c.lap = -1
 		c.node = _make_car_node(c)
 		add_child(c.node)
@@ -124,18 +158,29 @@ func setup(t: Track, teams: Array, me_team: int, nlaps: int) -> void:
 
 
 func _make_car_node(c: Car) -> Node3D:
+	return build_car(car_scene, c.color, c.color2, CAR_LEN)
+
+
+static func model_path(id: String) -> String:
+	var path := "res://assets/%s.glb" % id
+	return path if ResourceLoader.exists(path) else "res://assets/%s.glb" % MODELS[id]
+
+
+## coche con la decoración del equipo (también lo usa el menú)
+static func build_car(scene: PackedScene, col: Color, col2: Color, car_len: float) -> Node3D:
 	var root := Node3D.new()
-	var model: Node3D = car_scene.instantiate()
-	# el modelo mide 1,9 m de largo con el morro hacia -X: se escala al tamaño del juego
-	var sc := CAR_LEN / 1.9
+	var model: Node3D = scene.instantiate()
+	# el modelo va con el morro hacia -X: se escala al largo de la categoría y se apoya en el suelo
+	var box := _aabb(model, Transform3D.IDENTITY)
+	var sc := car_len / maxf(0.1, box.size.x)
 	model.scale = Vector3(sc, sc, sc)
-	model.position.y = 0.231 * sc
+	model.position.y = -box.position.y * sc
 	root.add_child(model)
 	# decoración por zonas del propio modelo (coordenadas del modelo: X largo con el morro en -X, Y alto, Z ancho)
 	var body := ShaderMaterial.new()
 	body.shader = _livery_shader()
-	body.set_shader_parameter("c1", c.color)
-	body.set_shader_parameter("c2", c.color2)
+	body.set_shader_parameter("c1", col)
+	body.set_shader_parameter("c2", col2)
 	var carbon := StandardMaterial3D.new()
 	carbon.albedo_color = Color(0.05, 0.055, 0.06)
 	carbon.roughness = 0.45
@@ -144,7 +189,7 @@ func _make_car_node(c: Car) -> Node3D:
 	tyre.albedo_color = Color(0.045, 0.045, 0.05)
 	tyre.roughness = 0.92
 	var rim := StandardMaterial3D.new()
-	rim.albedo_color = c.color2.lerp(Color(0.12, 0.12, 0.13), 0.4)
+	rim.albedo_color = col2.lerp(Color(0.12, 0.12, 0.13), 0.4)
 	rim.metallic = 0.8
 	rim.roughness = 0.3
 	var mats := {"body": body, "carbon": carbon, "tyre": tyre, "rim": rim}
@@ -153,8 +198,26 @@ func _make_car_node(c: Car) -> Node3D:
 		for si in m.mesh.get_surface_count():
 			var orig := m.mesh.surface_get_material(si)
 			var key := orig.resource_name if orig else "body"
-			m.set_surface_override_material(si, mats.get(key, body))
+			# los modelos con sus propias texturas se dejan como vienen
+			if mats.has(key) or orig == null:
+				m.set_surface_override_material(si, mats.get(key, body))
 	return root
+
+
+static func _aabb(n: Node, xf: Transform3D) -> AABB:
+	var out := AABB()
+	var first := true
+	var t: Transform3D = xf * ((n as Node3D).transform if n is Node3D else Transform3D.IDENTITY)
+	if n is MeshInstance3D:
+		out = t * (n as MeshInstance3D).mesh.get_aabb()
+		first = false
+	for ch in n.get_children():
+		var b := _aabb(ch, t)
+		if b.size == Vector3.ZERO:
+			continue
+		out = b if first else out.merge(b)
+		first = false
+	return out
 
 
 static var _liv: Shader
@@ -287,7 +350,7 @@ func _step_car(c: Car, dt: float) -> void:
 		c.over += dt
 	else:
 		c.over = maxf(0.0, c.over - dt * 1.5)
-	if c.load > 1.12 + 0.38 + 0.15 * 0.75 or c.over > 0.85 * 0.75:
+	if c.load > 1.12 + 0.38 + 0.15 * TOL or c.over > 0.85 * TOL:
 		_deslot(c, kl)
 		return
 	var slip_t := signf(kl) * (maxf(0.0, (c.load - 0.6) / 0.4) * 0.25 + (0.35 if c.sliding else 0.0)) * 0.8
@@ -303,7 +366,9 @@ func _step_car(c: Car, dt: float) -> void:
 			if c.best == 0.0 or t < c.best:
 				c.best = t
 		c.lap_t0 = race_t
-		if c.lap >= laps and not c.done:
+		if solo:
+			pass
+		elif c.lap >= laps and not c.done:
 			_finish(c)
 		elif finish_order.size() > 0 and not c.done and c.lap >= 1:
 			_finish(c)
@@ -337,7 +402,7 @@ func _drive(c: Car, dt: float) -> void:
 	if g:
 		var hi := c.v > VMAX * 0.88
 		var target := VMAX * (1.14 if hi else 1.06) * dr
-		c.v = maxf(c.v, minf(vm, c.v + (target - c.v) * (1.0 - exp(-ACC * 1.25 * (0.38 if hi else 1.0) * dt))))
+		c.v = maxf(c.v, minf(vm, c.v + (target - c.v) * (1.0 - exp(-ACC * 1.25 * KACC * (0.38 if hi else 1.0) * dt))))
 	elif c.v > floor_v:
 		c.v = maxf(floor_v, c.v - REL * 1.3 * dt)
 	else:

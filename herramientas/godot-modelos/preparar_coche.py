@@ -11,6 +11,7 @@ def axle(x0,x1):
     W=V[q];return (W[:,0].min()+W[:,0].max())/2,(W[:,2].min()+W[:,2].max())/2,(W[:,2].max()-W[:,2].min())/2
 F=axle(-0.75,-0.4);R=axle(0.45,0.9);print('ejes',F,R)
 names=['body','carbon','tyre','rim']
+me.materials.clear()  # sin el material original: los índices 0-3 son las cuatro zonas
 for nm in names:
     m=bpy.data.materials.new(nm);me.materials.append(m)
 P=len(me.polygons);c=np.zeros(P*3);me.polygons.foreach_get('center',c);C=c.reshape(-1,3)

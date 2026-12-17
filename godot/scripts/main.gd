@@ -1,8 +1,8 @@
 extends Node3D
 ## Arranque: luz, cielo, circuito, coches, cámara e interfaz.
-## Argumentos para pruebas (después de --): --track=N  --auto  --shot=ruta.png  --wait=segundos  --sim=segundos  --cam=0|1
-
-const F1_TRACKS_FROM := 10      # los diez primeros circuitos son de karting
+## La carrera la prepara el menú en Game.race_cfg (circuito, categoría, equipo, vueltas, rivales y salida).
+## Argumentos para pruebas (después de --): --track=N --cls=N --team=N --laps=N --diff=N --grid=N
+##   --auto  --shot=ruta.png  --wait=segundos  --sim=segundos  --cam=0|1
 
 var track: Track
 var race: Race
@@ -15,30 +15,35 @@ var args := {}
 var shot_done := false
 var t_alive := 0.0
 var started := false
-static var track_id := 10
+var cfg := {}
 
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
-	if args.has("track"):
-		track_id = int(args.track)
 	if args.has("cam"):
 		cam_mode = int(args.cam)
-	var tracks: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/tracks.json"))
-	var teams: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/teams_f1.json"))
-	track_id = clampi(track_id, 0, tracks.size() - 1)
-
+	else:
+		cam_mode = 1 if Game.opt.cam == 1 else 0
+	cfg = Game.race_cfg.duplicate()
+	if cfg.is_empty():
+		cfg = {"mode": "free", "track": Game.fr.track, "cls": Game.fr.cls, "team": Game.fr.car,
+			"laps": Game.race_laps(Game.fr.dist, Game.fr.track, Game.fr.cls), "diff": Game.fr.diff, "grid": Game.fr.grid}
+	for k in ["track", "cls", "team", "laps", "diff", "grid"]:
+		if args.has(k):
+			cfg[k] = int(args[k])
+	cfg.track = clampi(int(cfg.track), 0, Game.tracks.size() - 1)
+	Game.race_cfg = cfg
 	_environment()
 	track = Track.new()
 	add_child(track)
-	track.build(tracks[track_id])
+	track.build(Game.tracks[cfg.track])
 
 	race = Race.new()
 	add_child(race)
 	race.auto_me = args.has("auto")
-	race.setup(track, teams, 3, int(args.get("laps", "5")))
+	race.setup(track, cfg)
 	race.finished.connect(_on_finished)
 
 	cam = Camera3D.new()
@@ -52,9 +57,9 @@ func _ready() -> void:
 	hud.lane.connect(race.request_lane)
 	hud.gas_changed.connect(func(on: bool): race.gas = on)
 	hud.cam_pressed.connect(func(): cam_mode = 1 - cam_mode)
-	hud.next_track.connect(_next_track)
-	hud.restart.connect(func(): get_tree().reload_current_scene())
-	hud.show_intro(track.info.name, "%d vueltas · %d coches" % [race.laps, race.cars.size()], true)
+	hud.restart.connect(func(): Game.goto("res://scenes/main.tscn"))
+	hud.menu.connect(func(): Game.goto("res://scenes/menu.tscn"))
+	hud.show_intro(track.info.name, _intro_sub(), true)
 	cam_yaw = race.me.yaw
 	cam_pos = _cam_target()
 	if args.has("sim"):
@@ -129,9 +134,11 @@ func _cam_target() -> Vector3:
 
 func _process(dt: float) -> void:
 	t_alive += dt
-	if not started and t_alive > 1.2:
+	if not started and t_alive > 1.2 and not hud.paused:
 		race.start()
 		started = true
+	if hud.paused:
+		return
 	race.step(minf(dt, 1.0 / 20.0))
 	var me: Race.Car = race.me
 	# cámara: la vista del juego web, desde arriba y girando con el coche, con un poco de inclinación hacia delante
@@ -139,7 +146,7 @@ func _process(dt: float) -> void:
 	var tgt := _cam_target()
 	cam_pos = cam_pos.lerp(tgt, 1.0 - exp(-10.0 * dt))
 	var fwd := Vector3(cos(cam_yaw), 0, sin(cam_yaw))
-	var v01 := clampf(me.v / Race.VMAX, 0.0, 1.0)
+	var v01 := clampf(me.v / race.VMAX, 0.0, 1.0)
 	if cam_mode == 0:
 		var h := 40.0 + 8.0 * v01
 		var ahead := 7.0 + 5.0 * v01
@@ -149,7 +156,7 @@ func _process(dt: float) -> void:
 		cam.position = cam_pos - fwd * 15.0 + Vector3.UP * 5.5
 		cam.look_at(cam_pos + fwd * 12.0, Vector3.UP)
 	hud.set_lights(race.lights_on(), race.phase == "lights" or race.phase == "grid")
-	hud.show_intro(track.info.name, "%d vueltas · %d coches" % [race.laps, race.cars.size()], race.phase == "lights" or race.phase == "grid")
+	hud.show_intro(track.info.name, _intro_sub(), race.phase == "lights" or race.phase == "grid")
 	hud.update(race)
 	if args.has("shot") and not shot_done and t_alive > float(args.get("wait", "3")):
 		shot_done = true
@@ -163,9 +170,8 @@ func _on_finished(ord: Array) -> void:
 	hud.show_results(ord, race.me)
 
 
-func _next_track() -> void:
-	track_id += 1
-	var total: int = (JSON.parse_string(FileAccess.get_file_as_string("res://data/tracks.json")) as Array).size()
-	if track_id >= total:
-		track_id = F1_TRACKS_FROM
-	get_tree().reload_current_scene()
+func _intro_sub() -> String:
+	var cn: String = race.cls.name
+	if race.solo:
+		return "%s · rodaje libre" % cn
+	return "%s · %d vueltas · %d coches" % [cn, race.laps, race.cars.size()]

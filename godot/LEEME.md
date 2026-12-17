@@ -1,14 +1,28 @@
 # Motorsport Driver · versión Godot
 
-Fase 1 del paso a Godot: **una carrera jugable de Fórmula 1** con coches y circuito en 3D, la misma vista desde arriba que gira con tu coche y el mismo estilo de juego que la versión web (mantener pulsado para acelerar, soltar para levantar, cambiar de carril en las rectas, salirte si entras pasado en una curva).
+Paso del juego web a Godot, con el mismo juego (vista desde arriba que gira con tu coche, mantener pulsado para acelerar, cambiar de carril en las rectas, salirte si entras pasado) y mejores gráficos, interfaz y menús.
 
 La versión web (`index.html`, en la raíz del repositorio) sigue siendo el juego completo mientras esta se pone a su altura.
 
+## Qué está hecho
+
+**Fase 1** — carrera jugable en 3D: circuito con asfalto, pianos, grava, muros, árboles y tribuna; coches con la decoración de su equipo; física de carril de la web, rebufo, tráfico, salidas de pista; HUD con posición, torre, semáforo y resultados.
+
+**Fase 2** — menús y todas las categorías:
+- **Portada** con tu coche girando en un estudio 3D: Trayectoria, Modo libre y Ajustes.
+- **Modo libre** con las tres pestañas de la web: *Circuito* (mapa, longitud, vuelta aproximada, desgaste), *Coche* (Kart, Promoción, Fórmula 1, IndyCar y GT; sus 50 equipos con estadísticas del coche y pilotos con su nota) y *Carrera* (distancia 3 v. / 5 v. / 25 / 50 / 100 %, rivales Ninguno / Fácil / Normal / Difícil, salida Qualy o 1.º … 20.º).
+- Las cinco categorías corren con sus prestaciones de la web (punta, agarre, frenos, aceleración, tolerancia al derrape, largo del coche) y sus parrillas completas (30, 30, 22, 27 y 20 coches) con los mismos pilotos.
+- **Ajustes** con las mismas opciones que la web (se guardan).
+- **Trayectoria**: importar la partida de la web (el mismo texto de «Exportar partida») y ver su resumen.
+- **Pausa** en carrera (Seguir, Reiniciar, Salir al menú) y resultados con Repetir / Menú.
+
+Modelos: Fórmula 1 (`assets/f1.glb`) y Promoción (`assets/f4.glb`). Hasta tener los suyos, IndyCar usa el de F1 y Kart y GT el de Promoción. Para poner los tuyos (los de Google Drive), pásalos por `herramientas/godot-modelos/preparar_coche.py` y guárdalos como `assets/kart.glb`, `assets/gt.glb` o `assets/indy.glb`: el juego los usa solos si existen (con el morro hacia −X). Si el modelo trae sus propias texturas, se respetan.
+
 ## Cómo abrirlo
 
-1. Instala **Godot 4.8** (versión estándar, no hace falta la de .NET): <https://godotengine.org/download>.
-2. En el gestor de proyectos de Godot, pulsa **Importar** y elige `godot/project.godot` de este repositorio.
-3. La primera vez tarda un poco en importar el coche y las fuentes. Después pulsa **F5** (o el botón ▶) para jugar.
+1. Instala **Godot 4.8** (versión estándar): <https://godotengine.org/download>.
+2. En el gestor de proyectos, **Importar** → `godot/project.godot`.
+3. Pulsa **F5** para jugar.
 
 ## Controles
 
@@ -16,30 +30,30 @@ La versión web (`index.html`, en la raíz del repositorio) sigue siendo el jueg
 |---|---|---|
 | Acelerar | mantener pulsado el ratón en la pista | mantener el dedo en la pista |
 | Cambiar de carril | ← / → (o A / D), o los botones «CARRIL» | botones «CARRIL» (con otro dedo mientras aceleras) |
-| Cámara (desde arriba / detrás del coche) | C o botón «CÁMARA» | botón «CÁMARA» |
-| Siguiente circuito | N o botón «CIRCUITO ›» | botón «CIRCUITO ›» |
-| Repetir | R, o tocar en los resultados | tocar en los resultados |
+| Cámara | C o botón «CÁMARA» | botón «CÁMARA» |
+| Pausa | Esc / P o botón «PAUSA» | botón «PAUSA» |
+| Repetir | R | botón «REPETIR» en los resultados |
 
-## Qué hay
+## Archivos
 
-- `scripts/track.gd` — construye el circuito a partir de los mismos puntos que la web (`data/tracks.json`, los 38 circuitos): asfalto con grano y goma en los carriles, líneas blancas, línea de meta a cuadros y cajones de parrilla, pianos en las curvas cerradas, escapatorias de asfalto y grava, muros con paneles, césped con franjas de corte, árboles y tribuna con público.
-- `scripts/race.gd` — la carrera: física de carril de la web pasada a metros (1 unidad web = 0,15 m), rebufo, tráfico, cambios de carril, derrapes y salidas, IA que mira la velocidad segura por delante, vueltas y resultado.
-- `scripts/hud.gd` — interfaz: posición, vuelta, velocidad, última vuelta, torre de tiempos, semáforo, cartel de salida, botones y resultados. Fuentes Barlow (licencia OFL, en `assets/fonts`).
-- `scripts/main.gd` — luz del sol con sombras, cielo, tonos de imagen (AgX), oclusión ambiental, brillo, niebla de distancia y cámara.
-- `assets/f1.glb` — el monoplaza, sacado de `modelos/f1.glb` con Blender (`herramientas/godot-modelos/preparar_coche.py`): de 870.000 a 52.000 triángulos y con zonas de material (carrocería, carbono, neumático, llanta). La decoración de cada equipo se pinta por zonas con un shader.
-
-Gráficos: en ordenador usa el renderizador **Forward+** (con oclusión ambiental); en móvil, **Mobile**.
+- `scripts/game.gd` — autoload `Game`: datos (circuitos, categorías, equipos, pilotos), ajustes y Modo libre guardados en `user://ajustes.json`, partida importada en `user://partida.json`, vueltas de carrera como en la web y fundido entre pantallas.
+- `scripts/menu.gd` — portada, Modo libre, Ajustes y Trayectoria, con el estudio 3D.
+- `scripts/track.gd` — trazado y geometría del circuito.
+- `scripts/race.gd` — carrera y física, con las prestaciones de cada categoría.
+- `scripts/hud.gd` — interfaz de carrera, pausa y resultados.
+- `scripts/main.gd` — escena de carrera: luz, cielo, cámara.
+- `data/` — sacado de `index.html`: `tracks.json`, `classes.json`, `teams.json` y `drivers.json` (los pilotos de `genWorld(20260)`).
 
 ## Pruebas sin abrir el editor
 
 ```
-godot --headless --path godot -- --track=10 --auto --sim=150 --quit
+godot --headless --path godot res://scenes/main.tscn -- --cls=0 --track=12 --auto --sim=120 --quit
 ```
-simula 150 segundos de carrera con tu coche en automático y escribe la clasificación. Con `--shot=captura.png --wait=3` (sin `--headless`) guarda una captura y sale. `--cam=1` usa la cámara trasera.
+simula una carrera (`--cls` 0 F1, 1 GT, 2 Kart, 3 Promoción, 4 IndyCar; también `--team`, `--laps`, `--diff`, `--grid`). Con `--shot=captura.png --wait=3` (sin `--headless`) guarda una captura. El menú: `res://scenes/menu.tscn -- --page=free --tab=1 --shot=menu.png`.
 
-## Siguientes pasos
+## Siguientes fases
 
-1. Probarlo en tu ordenador y decidir si el salto visual compensa.
-2. Neumáticos, gasolina, boxes, clima, safety car y clasificación.
-3. Menús, trayectoria y guardado (el formato de partida de la web se puede reutilizar).
-4. Exportar a Android (APK) y ajustar el rendimiento en el móvil.
+3. Carrera completa: neumáticos y desgaste, gasolina, boxes y estrategia, clima y lluvia, DRS / push-to-pass, safety car, daños, radio, torre con huecos y minimapa.
+4. Clasificación.
+5. Trayectoria completa: calendario, clasificación del campeonato, contratos, patrocinadores, mejoras, entrevistas, lesiones, casco.
+6. Modelos propios de Kart, GT e IndyCar; exportar a Android.

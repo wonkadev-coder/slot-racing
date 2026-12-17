@@ -1,12 +1,16 @@
-; Motorsport Driver · versión Godot (fase 1: carrera jugable)
+; Motorsport Driver · versión Godot (fase 2: menús, Modo libre y todas las categorías)
 config_version=5
 
 [application]
 
 config/name="Motorsport Driver"
 config/description="Del karting a la cima. Carrera vista desde arriba con coches y pista en 3D."
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
+
+[autoload]
+
+Game="*res://scripts/game.gd"
 
 [display]
 

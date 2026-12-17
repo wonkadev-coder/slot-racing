@@ -27,6 +27,12 @@ var bounds := Rect2()
 
 
 func build(t: Dictionary) -> void:
+	build_line(t)
+	_meshes()
+
+
+## solo el trazado (para el mapa del menú y los cálculos), sin geometría 3D
+func build_line(t: Dictionary) -> void:
 	info = t
 	nl = int(t.get("nl", 3))
 	var lat_u: Array = [-9.5, 9.5] if nl == 2 else ([-19.0, 0.0, 19.0] if nl == 3 else [-28.5, -9.5, 9.5, 28.5])
@@ -37,7 +43,6 @@ func build(t: Dictionary) -> void:
 	_centerline(t)
 	_curvature()
 	_zones()
-	_meshes()
 
 
 # ---------- trazado ----------

@@ -763,3 +763,11 @@ Empieza el paso a Godot en la carpeta `godot/` (instrucciones en `godot/LEEME.md
 - Carrera de Fórmula 1 con coches y circuito en 3D, la misma vista desde arriba que gira con el coche y el mismo control de una mano.
 - Los 38 circuitos salen de los mismos puntos que la web (`godot/data/tracks.json`) y los equipos de F1, de `TEAMS` (`godot/data/teams_f1.json`).
 - El monoplaza `godot/assets/f1.glb` se prepara con Blender desde `modelos/f1.glb` (`herramientas/godot-modelos/preparar_coche.py`).
+
+## Versión Godot · fase 2: menús y todas las categorías
+
+- Portada nueva con el coche girando en un estudio 3D, y menús con el estilo del juego (cristal oscuro, Barlow Condensed, rojo).
+- Modo libre igual que en la web: Circuito (mapa, longitud, vuelta aproximada, desgaste), Coche (las 5 categorías y sus 50 equipos, con coche y pilotos) y Carrera (distancia, rivales, salida).
+- Las cinco categorías corren con sus prestaciones y parrillas completas de la web; pilotos exportados de la web (`godot/data/drivers.json`).
+- Ajustes guardados, importar la partida de la web en Trayectoria, pausa en carrera y resultados con Repetir / Menú.
+- Modelo de Promoción (F4) añadido; arreglado el script de Blender que desplazaba las zonas de material (los coches salían blancos).
