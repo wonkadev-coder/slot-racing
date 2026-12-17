@@ -24,6 +24,8 @@ var lat := PackedFloat32Array()     # desplazamiento lateral de cada carril, en 
 var half_w := 0.0
 var zone := PackedByteArray()       # rectas donde se puede cambiar de carril
 var bounds := Rect2()
+var asphalt_mat: ShaderMaterial
+var tree_count := 1400
 
 
 func build(t: Dictionary) -> void:
@@ -278,39 +280,56 @@ func _safe(off: float) -> PackedFloat32Array:
 	return _box(a, 6)
 
 
+func _tex(nm: String) -> Texture2D:
+	return load("res://assets/tex/%s.png" % nm)
+
+
 func _meshes() -> void:
 	var noise_big := _noise_tex(0.012, 7)
 	var noise_fine := _noise_tex(0.09, 11, 256)
 
-	# --- césped: franjas de corte y manchas
+	# --- césped: textura de briznas a dos escalas (para que no se note la repetición), franjas de corte y manchas
 	var grass := _shader("""
 shader_type spatial;
 render_mode diffuse_burley;
+uniform sampler2D gc : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D gn : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D nb : repeat_enable, filter_linear_mipmap;
-uniform sampler2D nf : repeat_enable, filter_linear_mipmap;
 varying vec3 wp;
 void vertex(){ wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }
 void fragment(){
-  float a=texture(nb,wp.xz*0.004).r, b=texture(nf,wp.xz*0.35).r, c=texture(nb,wp.xz*0.03).r;
-  float stripe=step(0.5,fract((wp.x*0.8+wp.z*0.6)/14.0));
-  vec3 g=mix(vec3(0.16,0.27,0.09),vec3(0.27,0.37,0.13),a);
-  g*=0.92+0.12*stripe; g*=0.85+0.3*b; g=mix(g,vec3(0.33,0.33,0.16),smoothstep(0.62,0.8,c)*0.35);
-  ALBEDO=g; ROUGHNESS=0.95; SPECULAR=0.2;
+  vec2 p=wp.xz;
+  float a=texture(nb,p*0.004).r, c=texture(nb,p*0.021+0.3).r;
+  vec3 t1=texture(gc,p/2.6).rgb, t2=texture(gc,p/7.3+0.37).rgb;
+  vec3 g=mix(t1,t2,0.4);
+  // franjas de corte que cambian de tono con la dirección del césped
+  float stripe=step(0.5,fract((p.x*0.8+p.y*0.6)/11.0));
+  g*=0.85+0.2*stripe;
+  g*=0.72+0.34*a;
+  g=mix(g,g*vec3(1.25,1.12,0.7),smoothstep(0.6,0.85,c)*0.5);
+  ALBEDO=g;
+  NORMAL_MAP=texture(gn,p/2.6).rgb;
+  NORMAL_MAP_DEPTH=0.8;
+  ROUGHNESS=0.92; SPECULAR=0.25;
 }""")
+	grass.set_shader_parameter("gc", _tex("hierba_color"))
+	grass.set_shader_parameter("gn", _tex("hierba_normal"))
 	grass.set_shader_parameter("nb", noise_big)
-	grass.set_shader_parameter("nf", noise_fine)
 	var ground := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
-	pm.size = bounds.size + Vector2(500, 500)
+	pm.size = bounds.size + Vector2(2400, 2400)
 	ground.mesh = pm
 	ground.position = Vector3(bounds.get_center().x, -0.03, bounds.get_center().y)
 	ground.material_override = grass
 	add_child(ground)
 
-	# --- asfalto: grano, goma en los carriles, líneas blancas, parrilla y línea de meta
+	# --- asfalto: árido con relieve, goma oscura y más lisa en la trazada de cada carril, líneas blancas, parrilla y meta
 	var asph := _shader("""
 shader_type spatial;
 render_mode cull_disabled;
+uniform sampler2D ac : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D an : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D ar : hint_roughness_r, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D nb : repeat_enable, filter_linear_mipmap;
 uniform sampler2D nf : repeat_enable, filter_linear_mipmap;
 uniform float hw;
@@ -320,22 +339,44 @@ uniform float len;
 uniform float grid0;
 uniform float gridsp;
 uniform int gridn;
+uniform float wet = 0.0;
+uniform sampler2D brk : filter_linear;
 varying vec3 wp;
 void vertex(){ wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }
 void fragment(){
   float s=UV.x, l=UV.y;
-  float a=texture(nb,wp.xz*0.02).r, b=texture(nf,wp.xz*0.9).r, c=texture(nf,wp.xz*0.11).r;
-  vec3 col=vec3(0.205,0.21,0.22)*(0.86+0.28*a)*(0.88+0.24*b);
+  vec2 p=wp.xz;
+  vec3 tex=mix(texture(ac,p/3.2).rgb,texture(ac,p/9.1+0.5).rgb,0.35);
+  float a=texture(nb,p*0.02).r, c=texture(nf,p*0.11).r, patch=texture(nb,p*0.006+0.2).r;
+  vec3 col=tex*0.62*(0.8+0.18*a)*(0.92+0.16*patch);
+  // marcas de frenada: rayas negras a lo largo de cada carril antes de las curvas
+  float br=texture(brk,vec2(s/len,0.5)).r;
+  float skid=0.0;
+  for(int i=0;i<4;i++){ if(i<nl){
+    float dl=l-lanes[i];
+    float tyre=max(1.0-smoothstep(0.1,0.28,abs(dl-0.8)),1.0-smoothstep(0.1,0.28,abs(dl+0.8)));
+    float streak=smoothstep(0.35,0.75,texture(nf,vec2(s*0.012,dl*2.2+float(i)*3.1)).r);
+    skid=max(skid,tyre*streak);
+  } }
+  col*=1.0-0.55*skid*br;
+  // goma: la trazada de cada carril se oscurece y se pule
   float rub=0.0;
-  for(int i=0;i<4;i++){ if(i<nl){ rub=max(rub,1.0-smoothstep(0.25,1.05,abs(l-lanes[i]))); } }
-  col*=1.0-0.33*rub*(0.55+0.45*c);
+  for(int i=0;i<4;i++){ if(i<nl){ rub=max(rub,1.0-smoothstep(0.2,1.15,abs(l-lanes[i]))); } }
+  rub*=0.6+0.4*c;
+  col*=1.0-0.42*rub;
+  float rough=texture(ar,p/3.2).r;
+  rough=mix(rough,0.55,rub*0.6);
+  // pintura blanca de los bordes, con algo de desgaste
   float ea=abs(l);
-  float edge=step(hw-0.42,ea)*step(ea,hw-0.12);
-  col=mix(col,vec3(0.86,0.86,0.84)*(0.9+0.1*b),edge);
+  float edge=smoothstep(hw-0.46,hw-0.43,ea)*(1.0-smoothstep(hw-0.15,hw-0.12,ea));
+  float worn=smoothstep(0.25,0.5,texture(nf,p*0.7).r);
+  vec3 paint=vec3(0.82,0.82,0.8);
+  col=mix(col,paint*(0.9+0.1*tex.r*3.0),edge*worn);
+  rough=mix(rough,0.5,edge*worn);
   // línea de meta a cuadros
   float d=min(s,len-s);
-  if(d<0.9){ float ch=mod(floor(s/0.45+len)+floor((l+hw)/0.45),2.0); col=mix(vec3(0.92),vec3(0.05),ch); }
-  // cajones de parrilla: una marca en «[» por coche, alternando lados
+  if(d<0.9){ float ch=mod(floor(s/0.45+len)+floor((l+hw)/0.45),2.0); col=mix(paint,vec3(0.03),ch)*(0.9+0.2*tex.r); rough=0.5; }
+  // cajones de parrilla
   float back=len-s;
   if(back>0.0 && back<grid0+float(gridn)*gridsp){
     float kk=floor((back-grid0+gridsp*0.5)/gridsp);
@@ -345,13 +386,20 @@ void fragment(){
       float y0=grid0+kk*gridsp-2.9;
       float bar=step(abs(back-y0),0.12)*step(abs(l-lc),1.25);
       float leg=step(abs(abs(l-lc)-1.25),0.12)*step(y0-0.12,back)*step(back,y0+1.1);
-      col=mix(col,vec3(0.9),max(bar,leg));
+      col=mix(col,paint,max(bar,leg)*worn);
     }
   }
+  // mojado: más oscuro y como un espejo
+  col*=1.0-0.35*wet;
   ALBEDO=col;
-  ROUGHNESS=clamp(0.86-0.22*rub+0.08*b,0.4,1.0);
-  SPECULAR=0.38;
+  NORMAL_MAP=texture(an,p/3.2).rgb;
+  NORMAL_MAP_DEPTH=mix(1.0,0.4,rub)*(1.0-0.7*wet);
+  ROUGHNESS=mix(rough,0.06,wet);
+  SPECULAR=0.5;
 }""")
+	asph.set_shader_parameter("ac", _tex("asfalto_color"))
+	asph.set_shader_parameter("an", _tex("asfalto_normal"))
+	asph.set_shader_parameter("ar", _tex("asfalto_rugosidad"))
 	asph.set_shader_parameter("nb", noise_big)
 	asph.set_shader_parameter("nf", noise_fine)
 	asph.set_shader_parameter("hw", half_w)
@@ -364,21 +412,31 @@ void fragment(){
 	asph.set_shader_parameter("grid0", 14.0 * U * 2.0)
 	asph.set_shader_parameter("gridsp", 30.0 * U * 1.6)
 	asph.set_shader_parameter("gridn", 22)
+	asph.set_shader_parameter("brk", _brake_tex())
+	asphalt_mat = asph
 	_ribbon(_const(-half_w), _const(half_w), 0.0, 0.0, asph)
 
-	# --- pianos: donde la curva es cerrada, a los dos lados, con franjas rojas y blancas
+	# --- pianos: hormigón pintado en rojo y blanco, con relieve (sube hacia fuera) y estrías
 	var kerb := _shader("""
 shader_type spatial;
 render_mode cull_disabled;
+uniform sampler2D cc : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D nf : repeat_enable, filter_linear_mipmap;
 varying vec3 wp;
 void vertex(){ wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }
 void fragment(){
-  float st=step(0.5,fract(UV.x/2.2));
-  vec3 col=mix(vec3(0.78,0.06,0.05),vec3(0.9,0.9,0.88),st);
-  col*=0.85+0.2*texture(nf,wp.xz*0.8).r;
-  ALBEDO=col; ROUGHNESS=0.55; SPECULAR=0.45;
+  float st=step(0.5,fract(UV.x/2.0));
+  vec3 col=mix(vec3(0.62,0.04,0.03),vec3(0.86,0.86,0.84),st);
+  float dirt=texture(nf,wp.xz*0.6).r;
+  vec3 conc=texture(cc,wp.xz/2.0).rgb;
+  col*=0.75+0.5*conc.r;
+  col=mix(col,col*vec3(0.55,0.52,0.5),smoothstep(0.55,0.8,dirt)*0.6);
+  // estrías transversales
+  float rib=sin(UV.x*TAU/0.25);
+  NORMAL_MAP=normalize(vec3(rib*0.35,0.0,1.0))*0.5+0.5;
+  ALBEDO=col; ROUGHNESS=0.5+0.2*dirt; SPECULAR=0.5;
 }""")
+	kerb.set_shader_parameter("cc", _tex("hormigon_color"))
 	kerb.set_shader_parameter("nf", noise_fine)
 	var km := PackedByteArray()
 	km.resize(n)
@@ -387,74 +445,135 @@ void fragment(){
 		if absf(k[i]) > KERB_K:
 			for d in range(-14, 15):
 				km[(i + d + n) % n] = 1
-	var in_a := _const(-half_w - KERB_W)
-	var in_b := _const(-half_w)
-	_ribbon(in_a, in_b, 0.035, 0.035, kerb, km)
-	_ribbon(_const(half_w), _const(half_w + KERB_W), 0.035, 0.035, kerb, km)
+	for side: float in [-1.0, 1.0]:
+		# dos tiras: de la pista sube hasta 7 cm y baja un poco por fuera
+		_ribbon(_const(side * half_w), _const(side * (half_w + KERB_W * 0.65)), 0.005, 0.07, kerb, km)
+		_ribbon(_const(side * (half_w + KERB_W * 0.65)), _const(side * (half_w + KERB_W)), 0.07, 0.03, kerb, km)
 
-	# --- escapatorias: grava por fuera de las curvas cerradas, asfalto pintado en el resto
+	# --- escapatorias: grava por fuera de las curvas cerradas, asfalto más claro en el resto
 	var grav := _shader("""
 shader_type spatial;
 render_mode cull_disabled;
-uniform sampler2D nf : repeat_enable, filter_linear_mipmap;
+uniform sampler2D gc : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D gn : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D nb : repeat_enable, filter_linear_mipmap;
 varying vec3 wp;
 void vertex(){ wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }
 void fragment(){
-  float b=texture(nf,wp.xz*2.2).r, a=texture(nb,wp.xz*0.05).r;
-  ALBEDO=vec3(0.62,0.55,0.42)*(0.78+0.35*b)*(0.9+0.15*a); ROUGHNESS=1.0; SPECULAR=0.1;
+  vec2 p=wp.xz;
+  float a=texture(nb,p*0.05).r;
+  vec3 c=mix(texture(gc,p/2.4).rgb,texture(gc,p/6.7+0.3).rgb,0.4);
+  // rastrillado: surcos paralelos a la pista
+  float rake=0.5+0.5*sin(UV.y*TAU/0.35);
+  ALBEDO=c*(0.88+0.18*a)*(0.94+0.08*rake);
+  NORMAL_MAP=texture(gn,p/2.4).rgb;
+  ROUGHNESS=0.95; SPECULAR=0.2;
 }""")
-	grav.set_shader_parameter("nf", noise_fine)
+	grav.set_shader_parameter("gc", _tex("grava_color"))
+	grav.set_shader_parameter("gn", _tex("grava_normal"))
 	grav.set_shader_parameter("nb", noise_big)
 	var run := _shader("""
 shader_type spatial;
 render_mode cull_disabled;
-uniform sampler2D nf : repeat_enable, filter_linear_mipmap;
+uniform sampler2D ac : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D an : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D nb : repeat_enable, filter_linear_mipmap;
 varying vec3 wp;
 void vertex(){ wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }
 void fragment(){
-  float b=texture(nf,wp.xz*0.9).r;
-  ALBEDO=vec3(0.25,0.26,0.28)*(0.85+0.25*b); ROUGHNESS=0.9; SPECULAR=0.3;
+  vec2 p=wp.xz;
+  vec3 c=texture(ac,p/3.0+0.21).rgb*1.18*(0.9+0.2*texture(nb,p*0.03).r);
+  // tierra y polvo que se acumulan en el borde exterior
+  float out_=smoothstep(1.6,2.6,abs(UV.y)-0.0);
+  ALBEDO=mix(c,c*vec3(1.15,1.05,0.85),out_*0.35);
+  NORMAL_MAP=texture(an,p/3.0).rgb;
+  ROUGHNESS=0.88; SPECULAR=0.4;
 }""")
-	run.set_shader_parameter("nf", noise_fine)
+	run.set_shader_parameter("ac", _tex("asfalto_color"))
+	run.set_shader_parameter("an", _tex("asfalto_normal"))
+	run.set_shader_parameter("nb", noise_big)
 	for side: float in [-1.0, 1.0]:
 		var gm := PackedByteArray()
 		gm.resize(n)
-		var rm := PackedByteArray()
-		rm.resize(n)
 		for i in n:
 			var outside: bool = signf(k[i]) == -side and absf(k[i]) > KERB_K * 0.7
 			gm[i] = 1 if outside else 0
 		gm = _dilate(gm, 22)
-		for i in n:
-			rm[i] = 0 if gm[i] == 1 else 1
 		var edge := _const(side * half_w)
 		var a1 := _safe(side * (half_w + WALL_GAP))
 		var mid := _safe(side * (half_w + 2.6))
-		# franja de asfalto de 2,6 m pegada a la pista en todas partes (los pianos van encima) y grava por fuera de las curvas
 		_ribbon(edge, mid, 0.008, 0.008, run)
 		_ribbon(mid, a1, 0.012, 0.012, grav, gm)
 
-	# --- muros con paneles de publicidad
+	# --- muro de hormigón con paneles de publicidad, y valla de seguridad encima
 	var wall := _shader("""
 shader_type spatial;
 render_mode cull_disabled;
+uniform sampler2D cc : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D nf : repeat_enable, filter_linear_mipmap;
 void fragment(){
-  float p=floor(UV.x/12.0);
+  float seg=UV.x/12.0;
+  float p=floor(seg);
   float h=fract(sin(p*12.9898)*43758.5453);
-  vec3 c1=h<0.25?vec3(0.06,0.18,0.55):h<0.5?vec3(0.85,0.12,0.08):h<0.75?vec3(0.95,0.75,0.1):vec3(0.08,0.5,0.25);
-  float band=step(0.35,fract(UV.x/12.0))*step(fract(UV.x/12.0),0.65);
-  vec3 col=mix(c1,vec3(0.95),band*0.85);
+  vec3 c1=h<0.2?vec3(0.04,0.12,0.4):h<0.4?vec3(0.7,0.06,0.04):h<0.55?vec3(0.85,0.62,0.05):h<0.7?vec3(0.03,0.35,0.16):h<0.85?vec3(0.02,0.02,0.025):vec3(0.85);
+  vec3 c2=h<0.7?vec3(0.92):vec3(0.8,0.06,0.04);
+  float f=fract(seg);
+  // logo sencillo: banda clara con un bloque, separados por juntas grises
+  float band=step(0.18,f)*step(f,0.82)*step(0.3,UV.y)*step(UV.y,0.72);
+  float blk=step(0.24,f)*step(f,0.38)*step(0.36,UV.y)*step(UV.y,0.66);
+  vec3 conc=texture(cc,UV*vec2(0.5,0.5)).rgb;
+  vec3 col=mix(c1,c2,band*0.9);
+  col=mix(col,c1,blk);
+  float joint=step(f,0.012)+step(0.988,f);
+  float panel=step(0.12,UV.y)*step(UV.y,0.9);
+  col=mix(conc*0.9,col,panel*(1.0-joint));
   col*=0.9+0.1*texture(nf,UV*0.3).r;
-  ALBEDO=col; ROUGHNESS=0.6;
+  ALBEDO=col; ROUGHNESS=mix(0.9,0.45,panel); SPECULAR=0.4;
 }""")
+	wall.set_shader_parameter("cc", _tex("hormigon_color"))
 	wall.set_shader_parameter("nf", noise_fine)
+	var fence := _shader("""
+shader_type spatial;
+render_mode cull_disabled, depth_prepass_alpha;
+void fragment(){
+  // malla de alambre: rombos de 10 cm
+  vec2 q=UV*vec2(10.0,10.0);
+  vec2 g=abs(fract(vec2(q.x+q.y,q.x-q.y)*0.5)-0.5);
+  float wire=1.0-smoothstep(0.0,0.06,min(g.x,g.y));
+  float cable=step(abs(fract(UV.y*1.0)-0.02),0.012);
+  ALBEDO=vec3(0.55,0.57,0.6);
+  METALLIC=0.8; ROUGHNESS=0.4;
+  ALPHA=max(wire*0.75,cable);
+  ALPHA_SCISSOR_THRESHOLD=0.4;
+}""")
+	var post := StandardMaterial3D.new()
+	post.albedo_color = Color(0.5, 0.52, 0.55)
+	post.metallic = 0.85
+	post.roughness = 0.35
 	for side: float in [-1.0, 1.0]:
-		_wall(_safe(side * (half_w + WALL_GAP)), 1.1, wall)
+		var off := _safe(side * (half_w + WALL_GAP))
+		_wall(off, 1.1, wall, 0.0)
+		_wall(off, 3.2, fence, 1.1, 2)
+		_posts(off, post)
 
 	_trees()
 	_stands()
+
+
+## dónde se frena: los 70 m antes de cada curva cerrada (para las marcas de neumático)
+func _brake_tex() -> ImageTexture:
+	var img := Image.create(n, 1, false, Image.FORMAT_R8)
+	var ahead := int(70.0 / ds)
+	var v := PackedFloat32Array()
+	v.resize(n)
+	for i in n:
+		if absf(k[i]) > KERB_K * 1.2:
+			for d in range(1, ahead):
+				var j := (i - d + n) % n
+				v[j] = maxf(v[j], 1.0 - float(d) / ahead)
+	for i in n:
+		img.set_pixel(i, 0, Color(v[i] * (1.0 if absf(k[i]) < KERB_K else 0.5), 0, 0))
+	return ImageTexture.create_from_image(img)
 
 
 func _dilate(m: PackedByteArray, r: int) -> PackedByteArray:
@@ -468,20 +587,19 @@ func _dilate(m: PackedByteArray, r: int) -> PackedByteArray:
 	return o
 
 
-func _wall(off: PackedFloat32Array, h: float, mat: Material) -> void:
+func _wall(off: PackedFloat32Array, h: float, mat: Material, y0 := 0.0, st := 3) -> void:
 	var verts := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var ids := PackedInt32Array()
-	var st := 3
 	var i := 0
 	while i <= n:
 		var j := i % n
-		var p := Vector3(cx[j] + nx[j] * off[j], 0.0, cy[j] + ny[j] * off[j])
+		var p := Vector3(cx[j] + nx[j] * off[j], y0, cy[j] + ny[j] * off[j])
 		var b := verts.size()
 		verts.append(p)
 		verts.append(p + Vector3(0, h, 0))
-		uvs.append(Vector2(i * ds, 0))
-		uvs.append(Vector2(i * ds, 1))
+		uvs.append(Vector2(i * ds, 0) if y0 == 0.0 else Vector2(i * ds, 0) / 1.0)
+		uvs.append(Vector2(i * ds, 1) if y0 == 0.0 else Vector2(i * ds, h))
 		if b >= 2:
 			ids.append_array([b - 2, b - 1, b, b - 1, b + 1, b])
 		i += st
@@ -511,6 +629,70 @@ func _near_track(p: Vector2, r: float, grid: Dictionary, cell: float) -> bool:
 	return false
 
 
+func _posts(off: PackedFloat32Array, mat: Material) -> void:
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.06
+	cyl.bottom_radius = 0.06
+	cyl.height = 4.3
+	cyl.radial_segments = 6
+	cyl.rings = 1
+	cyl.material = mat
+	var xs: Array[Transform3D] = []
+	var step := maxi(1, int(4.0 / ds))
+	for i in range(0, n, step):
+		xs.append(Transform3D(Basis(), Vector3(cx[i] + nx[i] * off[i], 2.15, cy[i] + ny[i] * off[i])))
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = cyl
+	mm.instance_count = xs.size()
+	for i in xs.size():
+		mm.set_instance_transform(i, xs[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	add_child(mmi)
+
+
+## copa de árbol: varias bolas deformadas juntas, con un tronco
+func _tree_mesh(rng: RandomNumberGenerator, mat: Material, trunk_mat: Material) -> ArrayMesh:
+	var stool := SurfaceTool.new()
+	stool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sph := SphereMesh.new()
+	sph.radial_segments = 10
+	sph.rings = 6
+	var base := sph.get_mesh_arrays()
+	var bv: PackedVector3Array = base[Mesh.ARRAY_VERTEX]
+	var bi: PackedInt32Array = base[Mesh.ARRAY_INDEX]
+	var fn := FastNoiseLite.new()
+	fn.seed = rng.randi()
+	fn.frequency = 0.9
+	for blob in 5:
+		var c := Vector3(rng.randf_range(-1.6, 1.6), rng.randf_range(3.2, 5.6), rng.randf_range(-1.6, 1.6))
+		var r := rng.randf_range(1.5, 2.4)
+		for q in bi:
+			var v := bv[q]
+			var d := v.normalized()
+			var w := c + d * r * (1.0 + 0.28 * fn.get_noise_3dv(c + d * 2.0))
+			stool.set_normal(d)
+			stool.set_color(Color(rng.randf(), 0, 0))
+			stool.add_vertex(w)
+	stool.generate_normals()
+	var m := stool.commit()
+	m.surface_set_material(0, mat)
+	var trunk := CylinderMesh.new()
+	trunk.top_radius = 0.18
+	trunk.bottom_radius = 0.3
+	trunk.height = 3.6
+	trunk.radial_segments = 6
+	var ta := trunk.get_mesh_arrays()
+	var tv: PackedVector3Array = ta[Mesh.ARRAY_VERTEX]
+	for i in tv.size():
+		tv[i].y += 1.8
+	ta[Mesh.ARRAY_VERTEX] = tv
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ta)
+	m.surface_set_material(1, trunk_mat)
+	return m
+
+
 func _trees() -> void:
 	var cell := 30.0
 	var grid := {}
@@ -523,48 +705,63 @@ func _trees() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(info.get("name", ""))
 	var pts: Array[Transform3D] = []
-	var area := bounds.grow(120.0)
+	var area := bounds.grow(160.0)
 	var tries := 0
-	while pts.size() < 900 and tries < 9000:
+	while pts.size() < tree_count and tries < tree_count * 12:
 		tries += 1
 		var p := Vector2(rng.randf_range(area.position.x, area.end.x), rng.randf_range(area.position.y, area.end.y))
 		# los árboles se agrupan en bosquecillos
-		if rng.randf() < 0.55 and pts.size() > 0:
+		if rng.randf() < 0.7 and pts.size() > 0:
 			var o: Transform3D = pts[rng.randi() % pts.size()]
-			p = Vector2(o.origin.x, o.origin.z) + Vector2(rng.randf_range(-9, 9), rng.randf_range(-9, 9))
-		if _near_track(p, half_w + WALL_GAP + 8.0, grid, cell):
+			p = Vector2(o.origin.x, o.origin.z) + Vector2(rng.randf_range(-7, 7), rng.randf_range(-7, 7))
+		if _near_track(p, half_w + WALL_GAP + 9.0, grid, cell):
 			continue
-		var s := rng.randf_range(0.8, 1.5)
-		var b := Basis().rotated(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.8, 1.1), s))
+		var s := rng.randf_range(0.75, 1.45)
+		var b := Basis().rotated(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.85, 1.2), s))
 		pts.append(Transform3D(b, Vector3(p.x, 0, p.y)))
-	var canopy := SphereMesh.new()
-	canopy.radius = 3.2
-	canopy.height = 5.2
-	canopy.radial_segments = 10
-	canopy.rings = 6
+	# hojas: muchos tonos dentro de cada copa (huecos más oscuros), cada árbol con su color
 	var tm := _shader("""
 shader_type spatial;
 render_mode diffuse_burley;
 uniform sampler2D nf : repeat_enable, filter_linear_mipmap;
 varying vec3 wp;
 varying float hue;
-void vertex(){ wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; hue=fract(sin(dot(MODEL_MATRIX[3].xz,vec2(12.9898,78.233)))*43758.5453); VERTEX.y+=2.8; }
+varying vec3 ln;
+void vertex(){ wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; ln=VERTEX; hue=fract(sin(dot(MODEL_MATRIX[3].xz,vec2(12.9898,78.233)))*43758.5453); }
 void fragment(){
-  float b=texture(nf,wp.xz*0.55+wp.y*0.3).r;
-  vec3 c=mix(vec3(0.08,0.2,0.06),vec3(0.2,0.33,0.1),hue);
-  ALBEDO=c*(0.55+0.7*b); ROUGHNESS=0.95; SPECULAR=0.15;
+  float leaf=texture(nf,wp.xz*1.9+wp.y*0.9).r;
+  float clump=texture(nf,wp.xz*0.35+wp.y*0.25).r;
+  vec3 c=mix(vec3(0.045,0.11,0.03),vec3(0.13,0.21,0.05),hue);
+  c=mix(c,vec3(0.16,0.17,0.06),step(0.85,hue));
+  float hgt=clamp((ln.y-2.5)/4.0,0.0,1.0);
+  ALBEDO=c*(0.35+0.9*leaf)*(0.6+0.6*clump)*(0.75+0.45*hgt);
+  // relieve de hojas
+  NORMAL_MAP=vec3(leaf,clump,1.0)*0.5+0.25;
+  NORMAL_MAP_DEPTH=2.0;
+  ROUGHNESS=0.85; SPECULAR=0.3;
+  BACKLIGHT=vec3(0.12,0.2,0.04);
 }""")
-	tm.set_shader_parameter("nf", _noise_tex(0.08, 23, 256))
-	canopy.material = tm
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = canopy
-	mm.instance_count = pts.size()
-	for i in pts.size():
-		mm.set_instance_transform(i, pts[i])
-	var mmi := MultiMeshInstance3D.new()
-	mmi.multimesh = mm
-	add_child(mmi)
+	tm.set_shader_parameter("nf", _noise_tex(0.11, 23, 512))
+	var bark := StandardMaterial3D.new()
+	bark.albedo_color = Color(0.17, 0.13, 0.1)
+	bark.roughness = 0.95
+	# tres modelos de árbol repartidos
+	var kinds: Array = []
+	for kk in 3:
+		kinds.append([])
+	for t in pts:
+		kinds[rng.randi() % 3].append(t)
+	for kk in 3:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = _tree_mesh(rng, tm, bark)
+		var lst: Array = kinds[kk]
+		mm.instance_count = lst.size()
+		for i in lst.size():
+			mm.set_instance_transform(i, lst[i])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		add_child(mmi)
 
 
 func _stands() -> void:

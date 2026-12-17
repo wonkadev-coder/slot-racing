@@ -186,8 +186,9 @@ static func build_car(scene: PackedScene, col: Color, col2: Color, car_len: floa
 	carbon.roughness = 0.45
 	carbon.metallic = 0.2
 	var tyre := StandardMaterial3D.new()
-	tyre.albedo_color = Color(0.045, 0.045, 0.05)
-	tyre.roughness = 0.92
+	tyre.albedo_color = Color(0.035, 0.035, 0.038)
+	tyre.roughness = 0.78
+	tyre.specular = 0.3
 	var rim := StandardMaterial3D.new()
 	rim.albedo_color = col2.lerp(Color(0.12, 0.12, 0.13), 0.4)
 	rim.metallic = 0.8
@@ -232,7 +233,9 @@ shader_type spatial;
 uniform vec4 c1 : source_color;
 uniform vec4 c2 : source_color;
 varying vec3 lp;
-void vertex(){ lp=VERTEX; }
+varying vec3 ln;
+float h21(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
+void vertex(){ lp=VERTEX; ln=NORMAL; }
 void fragment(){
   float h=lp.y, x=lp.x, w=abs(lp.z);
   vec3 col=c1.rgb;
@@ -242,12 +245,21 @@ void fragment(){
   float pod=step(0.13,w)*step(0.05,x)*step(x,0.42)*step(-0.105,h)*step(h,-0.02);
   col=mix(col,c2.rgb,max(stripe,pod));
   col=mix(col,mix(c2.rgb,vec3(0.05),0.35),wing);
-  col=mix(col,vec3(0.035,0.037,0.04),carbon);
-  ALBEDO=col;
-  METALLIC=mix(0.3,0.15,carbon);
-  ROUGHNESS=mix(0.28,0.5,carbon);
-  CLEARCOAT=1.0-carbon;
-  CLEARCOAT_ROUGHNESS=0.12;
+  // fibra de carbono: tejido en sarga visto según la cara (proyección triplanar sencilla)
+  vec3 an=abs(ln);
+  vec2 q=an.y>0.6?lp.xz:(an.x>an.z?lp.yz:lp.xy);
+  vec2 g=floor(q*260.0);
+  float tw=mod(g.x+g.y,4.0)<2.0?1.0:0.0;
+  vec3 cf=vec3(0.03,0.032,0.036)*(0.75+0.5*tw);
+  col=mix(col,cf,carbon);
+  // pintura metalizada: destellos finos y barniz
+  float fl=h21(floor(lp.xz*900.0)+floor(lp.y*900.0));
+  ALBEDO=col*(1.0+(fl-0.5)*0.06*(1.0-carbon));
+  METALLIC=mix(0.55,0.25,carbon);
+  ROUGHNESS=mix(0.32+0.1*fl,0.38+0.12*tw,carbon);
+  CLEARCOAT=1.0;
+  CLEARCOAT_ROUGHNESS=mix(0.04,0.15,carbon);
+  ANISOTROPY=carbon*0.4;
 }"""
 	return _liv
 

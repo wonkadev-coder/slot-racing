@@ -8,7 +8,11 @@ var track: Track
 var race: Race
 var hud: Hud
 var cam: Camera3D
-var cam_mode := 0               # 0: desde arriba girando con el coche (la vista del juego) · 1: detrás del coche
+var cam_mode := 0               # 0 desde arriba girando con el coche (la vista del juego) · 1 detrás · 2 televisión · 3 helicóptero
+var cam_attr: CameraAttributesPractical
+var post_quad: MeshInstance3D
+var tv_spots: Array = []
+var last_cam_pos := Vector3.ZERO
 var cam_yaw := 0.0
 var cam_pos := Vector3.ZERO
 var args := {}
@@ -25,7 +29,7 @@ func _ready() -> void:
 	if args.has("cam"):
 		cam_mode = int(args.cam)
 	else:
-		cam_mode = 1 if Game.opt.cam == 1 else 0
+		cam_mode = clampi(int(Game.opt.cam), 0, 3)
 	cfg = Game.race_cfg.duplicate()
 	if cfg.is_empty():
 		cfg = {"mode": "free", "track": Game.fr.track, "cls": Game.fr.cls, "team": Game.fr.car,
@@ -37,6 +41,7 @@ func _ready() -> void:
 	Game.race_cfg = cfg
 	_environment()
 	track = Track.new()
+	track.tree_count = 1400 if Game.opt.gfx == 0 else 450
 	add_child(track)
 	track.build(Game.tracks[cfg.track])
 
@@ -51,12 +56,18 @@ func _ready() -> void:
 	cam.far = 2500.0
 	add_child(cam)
 	cam.current = true
+	if Game.opt.gfx == 0:
+		_post()
 
+	_tv_spots()
 	hud = Hud.new()
+	hud.layer = 2
 	add_child(hud)
 	hud.lane.connect(race.request_lane)
 	hud.gas_changed.connect(func(on: bool): race.gas = on)
-	hud.cam_pressed.connect(func(): cam_mode = 1 - cam_mode)
+	hud.cam_pressed.connect(func():
+		cam_mode = (cam_mode + 1) % 4
+		hud.toast(["Vista desde arriba", "Detrás del coche", "Televisión", "Helicóptero"][cam_mode], 1.2))
 	hud.restart.connect(func(): Game.goto("res://scenes/main.tscn"))
 	hud.menu.connect(func(): Game.goto("res://scenes/menu.tscn"))
 	hud.show_intro(track.info.name, _intro_sub(), true)
@@ -84,47 +95,141 @@ func _ready() -> void:
 
 
 func _environment() -> void:
+	var hi: bool = Game.opt.gfx == 0
 	var env := Environment.new()
+	# cielo real (HDRI): da la luz ambiente y los reflejos de la carrocería y del asfalto
 	var sky := Sky.new()
-	var sm := ProceduralSkyMaterial.new()
-	sm.sky_top_color = Color(0.32, 0.5, 0.78)
-	sm.sky_horizon_color = Color(0.72, 0.8, 0.88)
-	sm.ground_horizon_color = Color(0.5, 0.52, 0.5)
-	sm.ground_bottom_color = Color(0.2, 0.22, 0.2)
-	sm.sun_angle_max = 20.0
-	sky.sky_material = sm
+	var pano := PanoramaSkyMaterial.new()
+	pano.panorama = load("res://assets/cielo/quarry_01_1k.hdr")
+	pano.energy_multiplier = 0.55
+	sky.sky_material = pano
+	sky.radiance_size = Sky.RADIANCE_SIZE_256
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
+	env.sky_rotation = Vector3(0, deg_to_rad(150), 0)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.9
+	env.ambient_light_energy = 0.75
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = 1.05
-	env.ssao_enabled = true
-	env.ssao_radius = 1.4
-	env.ssao_intensity = 1.6
+	env.tonemap_exposure = 1.0
+	env.tonemap_white = 6.0
+	env.ssao_enabled = hi
+	env.ssao_radius = 1.2
+	env.ssao_intensity = 2.2
+	env.ssao_power = 1.6
+	env.ssao_detail = 0.7
+	env.ssil_enabled = hi
+	env.ssil_intensity = 0.8
+	env.ssr_enabled = hi
+	env.ssr_max_steps = 48
+	env.ssr_fade_out = 1.5
 	env.glow_enabled = true
-	env.glow_intensity = 0.35
-	env.glow_bloom = 0.04
+	env.glow_intensity = 0.4
+	env.glow_strength = 0.9
+	env.glow_bloom = 0.03
+	env.glow_hdr_threshold = 1.1
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.08
-	env.adjustment_contrast = 1.05
+	env.adjustment_saturation = 1.05
+	env.adjustment_contrast = 1.06
+	# neblina de distancia con el color del cielo, que se ilumina hacia el sol
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.7, 0.78, 0.86)
-	env.fog_density = 0.0008
-	env.fog_aerial_perspective = 0.4
+	env.fog_light_color = Color(0.62, 0.7, 0.8)
+	env.fog_sun_scatter = 0.25
+	env.fog_density = 0.0011
+	env.fog_aerial_perspective = 0.7
+	env.fog_sky_affect = 0.25
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
+	cam_attr = CameraAttributesPractical.new()
+	we.camera_attributes = cam_attr
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-52, -38, 0)
-	sun.light_energy = 2.1
-	sun.light_color = Color(1.0, 0.96, 0.9)
+	sun.rotation_degrees = Vector3(-44, -38, 0)
+	sun.light_energy = 2.4
+	sun.light_color = Color(1.0, 0.95, 0.86)
+	sun.light_angular_distance = 0.6          # sombras con borde suave, como las de verdad
 	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 140.0
-	sun.shadow_blur = 1.2
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if hi else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_max_distance = 220.0
+	sun.directional_shadow_split_1 = 0.06
+	sun.directional_shadow_split_2 = 0.18
+	sun.directional_shadow_split_3 = 0.45
+	sun.shadow_blur = 1.0
+	sun.shadow_bias = 0.03
 	add_child(sun)
+
+
+## efectos de cámara de televisión, en un cuadro pegado a la cámara que lee la imagen y su profundidad:
+## desenfoque de movimiento solo en el suelo (los coches, muros y árboles quedan nítidos), aberración en las esquinas, viñeteado y grano
+func _post() -> void:
+	post_quad = MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(2, 2)
+	post_quad.mesh = q
+	post_quad.extra_cull_margin = 16384.0
+	post_quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, fog_disabled, shadows_disabled;
+uniform sampler2D scr : hint_screen_texture, filter_linear_mipmap;
+uniform sampler2D dep : hint_depth_texture, filter_nearest;
+uniform vec2 blur_dir = vec2(0.0);
+uniform float grain = 0.016;
+uniform float t = 0.0;
+void vertex(){ POSITION=vec4(VERTEX.xy,1.0,1.0); }
+float ground(vec2 uv, mat4 ip, mat4 iv){
+  float z=texture(dep,uv).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+  vec3 ndc=vec3(uv,z)*2.0-1.0;
+#else
+  vec3 ndc=vec3(uv*2.0-1.0,z);
+#endif
+  vec4 v=ip*vec4(ndc,1.0); v.xyz/=v.w;
+  vec3 w=(iv*vec4(v.xyz,1.0)).xyz;
+  return 1.0-smoothstep(0.1,0.2,w.y);
+}
+void fragment(){
+  vec2 uv=SCREEN_UV;
+  vec3 base=texture(scr,uv).rgb;
+  float gm=ground(uv,INV_PROJECTION_MATRIX,INV_VIEW_MATRIX);
+  vec3 c=base;
+  if(gm>0.0 && length(blur_dir)>0.0005){
+    vec3 acc=vec3(0.0); float wsum=0.0;
+    for(int i=0;i<10;i++){
+      vec2 u=uv+blur_dir*(float(i)/9.0-0.5);
+      float g=ground(u,INV_PROJECTION_MATRIX,INV_VIEW_MATRIX);
+      acc+=texture(scr,u).rgb*g; wsum+=g;
+    }
+    c=mix(base,acc/max(wsum,0.001),gm*step(0.5,wsum));
+  }
+  vec2 d=uv-0.5;
+  float e=dot(d,d);
+  float r=texture(scr,uv+d*e*0.014).r, b=texture(scr,uv-d*e*0.014).b;
+  c=mix(c,vec3(r,c.g,b),clamp(e*3.0,0.0,1.0));
+  c*=1.0-0.3*smoothstep(0.35,1.0,length(d*vec2(1.0,0.85))*1.55);
+  float g=fract(sin(dot(uv*(t+1.0),vec2(12.9898,78.233)))*43758.5453)-0.5;
+  ALBEDO=c+g*grain;
+}"""
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.render_priority = 100
+	post_quad.material_override = mat
+	cam.add_child(post_quad)
+
+
+## cámaras fijas de televisión a lo largo de la pista, por fuera, en alto
+func _tv_spots() -> void:
+	var step := 150.0
+	var s := 0.0
+	while s < track.length - step * 0.5:
+		var i := track.idx(s)
+		var side := -signf(track.k[track.idx(s + 30.0)]) if absf(track.k[track.idx(s + 30.0)]) > 0.002 else (1.0 if int(s / step) % 2 == 0 else -1.0)
+		var p := track.point(s, side * (track.half_w + Track.WALL_GAP + 3.5))
+		tv_spots.append({"s": s, "pos": p + Vector3.UP * 11.0})
+		s += step
+	if tv_spots.is_empty():
+		tv_spots.append({"s": 0.0, "pos": track.point(0.0, 20.0) + Vector3.UP * 7.5})
 
 
 func _cam_target() -> Vector3:
@@ -141,20 +246,7 @@ func _process(dt: float) -> void:
 		return
 	race.step(minf(dt, 1.0 / 20.0))
 	var me: Race.Car = race.me
-	# cámara: la vista del juego web, desde arriba y girando con el coche, con un poco de inclinación hacia delante
-	cam_yaw = lerp_angle(cam_yaw, me.yaw if me.state == "slot" else cam_yaw, 1.0 - exp(-3.0 * dt))
-	var tgt := _cam_target()
-	cam_pos = cam_pos.lerp(tgt, 1.0 - exp(-10.0 * dt))
-	var fwd := Vector3(cos(cam_yaw), 0, sin(cam_yaw))
-	var v01 := clampf(me.v / race.VMAX, 0.0, 1.0)
-	if cam_mode == 0:
-		var h := 40.0 + 8.0 * v01
-		var ahead := 7.0 + 5.0 * v01
-		cam.position = cam_pos + fwd * (ahead - h * 0.22) + Vector3.UP * h
-		cam.look_at(cam_pos + fwd * ahead, fwd)
-	else:
-		cam.position = cam_pos - fwd * 15.0 + Vector3.UP * 5.5
-		cam.look_at(cam_pos + fwd * 12.0, Vector3.UP)
+	_camera(dt, me)
 	hud.set_lights(race.lights_on(), race.phase == "lights" or race.phase == "grid")
 	hud.show_intro(track.info.name, _intro_sub(), race.phase == "lights" or race.phase == "grid")
 	hud.update(race)
@@ -164,6 +256,68 @@ func _process(dt: float) -> void:
 		get_viewport().get_texture().get_image().save_png(args.shot)
 		print("captura ", args.shot, " fase=", race.phase, " pos=", race.order().find(race.me) + 1)
 		get_tree().quit()
+
+
+func _camera(dt: float, me: Race.Car) -> void:
+	# la vista del juego web: desde arriba y girando con el coche, con un poco de inclinación hacia delante
+	cam_yaw = lerp_angle(cam_yaw, me.yaw if me.state == "slot" else cam_yaw, 1.0 - exp(-3.0 * dt))
+	var tgt := _cam_target()
+	cam_pos = cam_pos.lerp(tgt, 1.0 - exp(-10.0 * dt))
+	var fwd := Vector3(cos(cam_yaw), 0, sin(cam_yaw))
+	var v01 := clampf(me.v / race.VMAX, 0.0, 1.0)
+	var fov := 50.0
+	cam_attr.dof_blur_far_enabled = false
+	match cam_mode:
+		0:
+			var h := 40.0 + 8.0 * v01
+			var ahead := 7.0 + 5.0 * v01
+			cam.position = cam_pos + fwd * (ahead - h * 0.22) + Vector3.UP * h
+			cam.look_at(cam_pos + fwd * ahead, fwd)
+		1:
+			cam.position = cam_pos - fwd * 15.0 + Vector3.UP * 5.5
+			cam.look_at(cam_pos + fwd * 12.0, Vector3.UP)
+			fov = 55.0 + 10.0 * v01
+		2:
+			# televisión: la cámara fija más cercana sigue al coche y hace zoom para que ocupe lo mismo en pantalla
+			var i := int(round(fposmod(me.s, track.length) / 150.0)) % tv_spots.size()
+			var sp: Dictionary = tv_spots[i]
+			cam.position = sp.pos
+			var d := cam.position.distance_to(tgt)
+			cam.look_at(tgt + Vector3.UP * 0.6, Vector3.UP)
+			fov = clampf(2.0 * rad_to_deg(atan(9.0 / maxf(d, 1.0))), 3.0, 60.0)
+			cam_attr.dof_blur_far_enabled = true
+			cam_attr.dof_blur_far_distance = d + 25.0
+			cam_attr.dof_blur_far_transition = 60.0
+			cam_attr.dof_blur_amount = 0.06
+		3:
+			# helicóptero: alto, por detrás y un poco de lado, con teleobjetivo
+			var side := Vector3(-fwd.z, 0, fwd.x)
+			var want := cam_pos - fwd * 70.0 + side * 30.0 + Vector3.UP * 55.0
+			cam.position = last_cam_pos.lerp(want, 1.0 - exp(-1.5 * dt)) if last_cam_pos != Vector3.ZERO else want
+			cam.look_at(cam_pos + fwd * 6.0, Vector3.UP)
+			fov = 24.0
+	cam.fov = lerpf(cam.fov, fov, 1.0 - exp(-6.0 * dt)) if cam_mode == 3 or cam_mode == 1 else fov
+	last_cam_pos = cam.position
+	_post_update(me)
+
+
+func _post_update(me: Race.Car) -> void:
+	if post_quad == null:
+		return
+	var m: ShaderMaterial = post_quad.material_override
+	var vs := get_viewport().get_visible_rect().size
+	var p := me.node.position
+	m.set_shader_parameter("t", fmod(t_alive, 10.0))
+	if cam.is_position_behind(p):
+		return
+	var a := cam.unproject_position(p)
+	# lo que se mueve el suelo bajo el coche durante el obturador (1/120 s), en pantalla
+	var vel := Vector3(cos(me.yaw), 0, sin(me.yaw)) * me.v
+	var b := cam.unproject_position(p - vel / 120.0)
+	var dir := (b - a) / vs
+	if cam_mode == 2:
+		dir = -dir * 0.5
+	m.set_shader_parameter("blur_dir", dir.limit_length(0.03))
 
 
 func _on_finished(ord: Array) -> void:

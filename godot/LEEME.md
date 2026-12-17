@@ -16,6 +16,15 @@ La versión web (`index.html`, en la raíz del repositorio) sigue siendo el jueg
 - **Trayectoria**: importar la partida de la web (el mismo texto de «Exportar partida») y ver su resumen.
 - **Pausa** en carrera (Seguir, Reiniciar, Salir al menú) y resultados con Repetir / Menú.
 
+**Fase 2b — gráficos realistas**:
+- Cielo real (HDRI CC0 de Poly Haven, `assets/cielo/`) para la luz ambiente y los reflejos; sol con sombras de borde suave en 4 cortes; oclusión ambiental (SSAO + SSIL), reflejos en pantalla (SSR), brillo, neblina de distancia que se ilumina hacia el sol y tonos AgX.
+- Texturas PBR propias (color, relieve y rugosidad) generadas con `herramientas/texturas/generar.py`: asfalto con árido, hierba, grava y hormigón, mezcladas a dos escalas para que no se note la repetición.
+- Asfalto con goma oscura en la trazada, marcas de frenada antes de las curvas, pintura blanca gastada y preparado para pista mojada (`wet`); pianos de hormigón pintado con relieve y estrías; grava rastrillada; muro de hormigón con publicidad y valla de seguridad de malla con postes; árboles hechos de varias copas con tronco.
+- Coches con pintura metalizada con barniz, fibra de carbono tejida y neumáticos de goma.
+- Efectos de cámara de televisión: desenfoque de movimiento solo en el suelo (lee la profundidad: coches, muros y árboles quedan nítidos), aberración en las esquinas, viñeteado y grano.
+- Cámaras: desde arriba (la del juego), detrás, **televisión** (cámaras fijas en la pista, por encima de la valla, con zoom y desenfoque del fondo) y **helicóptero**. Se cambian con «CÁMARA» o en Ajustes.
+- Gráficos «Baja» en Ajustes: sin oclusión, sin reflejos, sin efectos de cámara y con menos árboles (para móviles).
+
 Modelos: Fórmula 1 (`assets/f1.glb`) y Promoción (`assets/f4.glb`). Hasta tener los suyos, IndyCar usa el de F1 y Kart y GT el de Promoción. Para poner los tuyos (los de Google Drive), pásalos por `herramientas/godot-modelos/preparar_coche.py` y guárdalos como `assets/kart.glb`, `assets/gt.glb` o `assets/indy.glb`: el juego los usa solos si existen (con el morro hacia −X). Si el modelo trae sus propias texturas, se respetan.
 
 ## Cómo abrirlo
@@ -30,7 +39,7 @@ Modelos: Fórmula 1 (`assets/f1.glb`) y Promoción (`assets/f4.glb`). Hasta tene
 |---|---|---|
 | Acelerar | mantener pulsado el ratón en la pista | mantener el dedo en la pista |
 | Cambiar de carril | ← / → (o A / D), o los botones «CARRIL» | botones «CARRIL» (con otro dedo mientras aceleras) |
-| Cámara | C o botón «CÁMARA» | botón «CÁMARA» |
+| Cámara (arriba · detrás · TV · helicóptero) | C o botón «CÁMARA» | botón «CÁMARA» |
 | Pausa | Esc / P o botón «PAUSA» | botón «PAUSA» |
 | Repetir | R | botón «REPETIR» en los resultados |
 

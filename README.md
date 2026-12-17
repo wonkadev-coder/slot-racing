@@ -771,3 +771,12 @@ Empieza el paso a Godot en la carpeta `godot/` (instrucciones en `godot/LEEME.md
 - Las cinco categorías corren con sus prestaciones y parrillas completas de la web; pilotos exportados de la web (`godot/data/drivers.json`).
 - Ajustes guardados, importar la partida de la web en Trayectoria, pausa en carrera y resultados con Repetir / Menú.
 - Modelo de Promoción (F4) añadido; arreglado el script de Blender que desplazaba las zonas de material (los coches salían blancos).
+
+## Versión Godot · gráficos realistas
+
+- Cielo real (HDRI CC0) para luz y reflejos, sombras suaves, oclusión ambiental, reflejos en pantalla y neblina de distancia.
+- Texturas PBR procedurales propias (`herramientas/texturas/generar.py`): asfalto con árido, hierba, grava y hormigón.
+- Goma en la trazada, marcas de frenada, pianos con relieve, grava rastrillada, valla de seguridad, árboles nuevos.
+- Pintura metalizada con barniz y fibra de carbono tejida en los coches.
+- Efectos de televisión (desenfoque de movimiento solo en el suelo, viñeteado, grano) y cámaras nuevas: televisión y helicóptero.
+- Ajuste «Gráficos: Baja» para móviles.

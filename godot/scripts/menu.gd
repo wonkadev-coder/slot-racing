@@ -14,7 +14,7 @@ const SETS := [
 	["lvl", "Dificultad", ["Fácil", "Medio", "Difícil"]],
 	["dist", "Distancia de carrera", ["3 v.", "5 v.", "25 %", "50 %", "100 %"]],
 	["ctrl", "Control", ["1 dedo", "Gas + freno"]],
-	["cam", "Cámara", ["Girada", "Detrás"]],
+	["cam", "Cámara", ["Girada", "Detrás", "TV", "Helicóptero"]],
 	["aid", "Frenada", ["No", "Sí"]],
 	["snd", "Sonido", ["No", "Sí", "Voz"]],
 	["rails", "Guías", ["No", "Sí"]],
