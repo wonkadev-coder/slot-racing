@@ -300,7 +300,9 @@ func _tv_spots() -> void:
 	while s < track.length - step * 0.5:
 		var i := track.idx(s)
 		var side := -signf(track.k[track.idx(s + 30.0)]) if absf(track.k[track.idx(s + 30.0)]) > 0.002 else (1.0 if int(s / step) % 2 == 0 else -1.0)
-		var p := track.point(s, side * (track.half_w + Track.WALL_GAP + 3.5))
+		# en la recta de meta hay tribuna y boxes detrás del muro: ahí la grúa va dentro de la escapatoria
+		var stands := s > track.length - 75.0 or s < 75.0
+		var p := track.point(s, side * (track.half_w + (5.0 if stands else Track.WALL_GAP + 3.5)))
 		tv_spots.append({"s": s, "pos": p + Vector3.UP * 11.0})
 		s += step
 	if tv_spots.is_empty():
@@ -336,7 +338,7 @@ func _process(dt: float) -> void:
 		shot_done = true
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(args.shot)
-		print("captura ", args.shot, " fase=", race.phase, " pos=", race.order().find(race.me) + 1)
+		print("captura ", args.shot, " fase=", race.phase, " pos=", race.order().find(race.me) + 1, " cam=", cam.position, " coche=", race.me.node.position, " s=", fposmod(race.me.s, track.length), "/", track.length)
 		get_tree().quit()
 
 

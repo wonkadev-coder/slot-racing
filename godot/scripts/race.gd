@@ -13,7 +13,7 @@ const LT := 0.6                 # duración del cambio de carril, en segundos
 const DRAFT := 170.0 * U        # distancia a la que empieza el rebufo
 const LVL := {-1: [0.95, 0.97], 0: [0.9, 0.94], 1: [0.93, 0.975], 2: [0.955, 0.99]}
 # modelo de cada categoría (si falta, se usa otro parecido hasta tenerlo)
-const MODELS := {"f1": "f1", "f4": "f4", "indy": "f1", "gt": "f4", "kart": "f4"}
+const MODELS := {"f1": "f1", "f4": "f4", "indy": "indy", "gt": "gt", "kart": "kart"}
 
 # prestaciones de la categoría (se rellenan en setup con data/classes.json, pasadas a metros)
 var cls: Dictionary
@@ -211,7 +211,6 @@ static func build_car(scene: PackedScene, col: Color, col2: Color, car_len: floa
 	var tyre := StandardMaterial3D.new()
 	tyre.albedo_color = Color(0.035, 0.035, 0.038)
 	tyre.roughness = 0.78
-	tyre.specular = 0.3
 	var rim := StandardMaterial3D.new()
 	rim.albedo_color = col2.lerp(Color(0.12, 0.12, 0.13), 0.4)
 	rim.metallic = 0.8
@@ -222,10 +221,65 @@ static func build_car(scene: PackedScene, col: Color, col2: Color, car_len: floa
 		for si in m.mesh.get_surface_count():
 			var orig := m.mesh.surface_get_material(si)
 			var key := orig.resource_name if orig else "body"
-			# los modelos con sus propias texturas se dejan como vienen
-			if mats.has(key) or orig == null:
+			if orig is StandardMaterial3D and (orig as StandardMaterial3D).albedo_texture:
+				# modelo con sus propias texturas: la pintura blanca toma los colores del equipo
+				m.set_surface_override_material(si, _textured(orig, col, col2, key != "carroceria"))
+			elif mats.has(key) or orig == null:
 				m.set_surface_override_material(si, mats.get(key, body))
 	return root
+
+
+static var _tex_sh: Shader
+
+
+## material de un modelo texturizado (color, metal/rugosidad y relieve originales) con la decoración del equipo
+static func _textured(src: StandardMaterial3D, col: Color, col2: Color, wheel: bool) -> ShaderMaterial:
+	if not _tex_sh:
+		_tex_sh = Shader.new()
+		_tex_sh.code = """
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D orm : hint_default_white, filter_linear_mipmap_anisotropic;
+uniform sampler2D nrm : hint_normal, filter_linear_mipmap_anisotropic;
+uniform bool has_nrm = false;
+uniform vec4 c1 : source_color;
+uniform vec4 c2 : source_color;
+uniform float paint = 1.0;
+varying vec3 lp;
+void vertex(){ lp=VERTEX; }
+void fragment(){
+  vec3 t=texture(alb,UV).rgb;
+  vec4 o=texture(orm,UV);
+  float l=dot(t,vec3(0.2126,0.7152,0.0722));
+  float sat=max(t.r,max(t.g,t.b))-min(t.r,min(t.g,t.b));
+  // zonas blancas o gris claro sin color: es la pintura que cambia con el equipo
+  float pm=paint*smoothstep(0.22,0.5,l)*(1.0-smoothstep(0.06,0.16,sat));
+  float stripe=step(abs(lp.z),0.035)*step(lp.x,0.7)*step(0.0,lp.y);
+  float wing=clamp(step(lp.x,-0.82)+step(0.82,lp.x),0.0,1.0);
+  vec3 tc=mix(c1.rgb,c2.rgb,max(stripe,wing*0.85));
+  vec3 painted=tc*clamp(l/0.75,0.35,1.15);
+  ALBEDO=mix(t,painted,pm);
+  float rough=o.g, metal=o.b;
+  ROUGHNESS=mix(rough,0.28,pm);
+  METALLIC=mix(metal,0.45,pm);
+  CLEARCOAT=pm;
+  CLEARCOAT_ROUGHNESS=0.05;
+  if(has_nrm) NORMAL_MAP=texture(nrm,UV).rgb;
+}"""
+	var m := ShaderMaterial.new()
+	m.shader = _tex_sh
+	m.set_shader_parameter("alb", src.albedo_texture)
+	var orm_t: Texture2D = src.roughness_texture if src.roughness_texture else src.metallic_texture
+	if orm_t:
+		m.set_shader_parameter("orm", orm_t)
+	if src.normal_enabled and src.normal_texture:
+		m.set_shader_parameter("nrm", src.normal_texture)
+		m.set_shader_parameter("has_nrm", true)
+	m.set_shader_parameter("c1", col)
+	m.set_shader_parameter("c2", col2)
+	m.set_shader_parameter("paint", 0.0 if wheel else 1.0)
+	return m
 
 
 static func _aabb(n: Node, xf: Transform3D) -> AABB:

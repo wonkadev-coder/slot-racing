@@ -69,6 +69,8 @@ func _ready() -> void:
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	page = args.get("page", "home")
 	tab = int(args.get("tab", "0"))
+	if args.has("cls"):
+		Game.fr.cls = int(args.cls)
 	_studio()
 	var cl := CanvasLayer.new()
 	add_child(cl)

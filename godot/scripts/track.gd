@@ -567,6 +567,8 @@ void fragment(){
 
 	_trees()
 	_stands()
+	_boards()
+	_tyre_walls()
 
 
 ## dónde se frena: los 70 m antes de cada curva cerrada (para las marcas de neumático)
@@ -669,49 +671,7 @@ func _posts(off: PackedFloat32Array, mat: Material) -> void:
 	add_child(mmi)
 
 
-## copa de árbol: varias bolas deformadas juntas, con un tronco
-func _tree_mesh(rng: RandomNumberGenerator, mat: Material, trunk_mat: Material) -> ArrayMesh:
-	var stool := SurfaceTool.new()
-	stool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var sph := SphereMesh.new()
-	sph.radial_segments = 10
-	sph.rings = 6
-	var base := sph.get_mesh_arrays()
-	var bv: PackedVector3Array = base[Mesh.ARRAY_VERTEX]
-	var bi: PackedInt32Array = base[Mesh.ARRAY_INDEX]
-	var fn := FastNoiseLite.new()
-	fn.seed = rng.randi()
-	fn.frequency = 0.9
-	for blob in 5:
-		var c := Vector3(rng.randf_range(-1.6, 1.6), rng.randf_range(3.2, 5.6), rng.randf_range(-1.6, 1.6))
-		var r := rng.randf_range(1.5, 2.4)
-		for q in bi:
-			var v := bv[q]
-			var d := v.normalized()
-			var w := c + d * r * (1.0 + 0.28 * fn.get_noise_3dv(c + d * 2.0))
-			stool.set_normal(d)
-			stool.set_color(Color(rng.randf(), 0, 0))
-			stool.add_vertex(w)
-	stool.generate_normals()
-	var m := stool.commit()
-	m.surface_set_material(0, mat)
-	var trunk := CylinderMesh.new()
-	trunk.top_radius = 0.18
-	trunk.bottom_radius = 0.3
-	trunk.height = 3.6
-	trunk.radial_segments = 6
-	var ta := trunk.get_mesh_arrays()
-	var tv: PackedVector3Array = ta[Mesh.ARRAY_VERTEX]
-	for i in tv.size():
-		tv[i].y += 1.8
-	ta[Mesh.ARRAY_VERTEX] = tv
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ta)
-	m.surface_set_material(1, trunk_mat)
-	return m
-
-
-func _trees() -> void:
-	var cell := 30.0
+func _track_grid(cell: float) -> Dictionary:
 	var grid := {}
 	for i in range(0, n, 2):
 		var p := Vector2(cx[i], cy[i])
@@ -719,6 +679,12 @@ func _trees() -> void:
 		if not grid.has(key):
 			grid[key] = []
 		grid[key].append(p)
+	return grid
+
+
+func _trees() -> void:
+	var cell := 30.0
+	var grid := _track_grid(cell)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(info.get("name", ""))
 	var pts: Array[Transform3D] = []
@@ -736,98 +702,257 @@ func _trees() -> void:
 		var s := rng.randf_range(0.75, 1.45)
 		var b := Basis().rotated(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.85, 1.2), s))
 		pts.append(Transform3D(b, Vector3(p.x, 0, p.y)))
-	# hojas: muchos tonos dentro de cada copa (huecos más oscuros), cada árbol con su color
-	var tm := _shader("""
-shader_type spatial;
-render_mode diffuse_burley;
-uniform sampler2D nf : repeat_enable, filter_linear_mipmap;
-varying vec3 wp;
-varying float hue;
-varying vec3 ln;
-void vertex(){ wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; ln=VERTEX; hue=fract(sin(dot(MODEL_MATRIX[3].xz,vec2(12.9898,78.233)))*43758.5453); }
-void fragment(){
-  float leaf=texture(nf,wp.xz*1.9+wp.y*0.9).r;
-  float clump=texture(nf,wp.xz*0.35+wp.y*0.25).r;
-  vec3 c=mix(vec3(0.045,0.11,0.03),vec3(0.13,0.21,0.05),hue);
-  c=mix(c,vec3(0.16,0.17,0.06),step(0.85,hue));
-  float hgt=clamp((ln.y-2.5)/4.0,0.0,1.0);
-  ALBEDO=c*(0.35+0.9*leaf)*(0.6+0.6*clump)*(0.75+0.45*hgt);
-  // relieve de hojas
-  NORMAL_MAP=vec3(leaf,clump,1.0)*0.5+0.25;
-  NORMAL_MAP_DEPTH=2.0;
-  ROUGHNESS=0.85; SPECULAR=0.3;
-  BACKLIGHT=vec3(0.12,0.2,0.04);
-}""")
-	tm.set_shader_parameter("nf", _noise_tex(0.11, 23, 512))
-	var bark := StandardMaterial3D.new()
-	bark.albedo_color = Color(0.17, 0.13, 0.1)
-	bark.roughness = 0.95
-	# tres modelos de árbol repartidos
-	var kinds: Array = []
-	for kk in 3:
-		kinds.append([])
+	# árboles de verdad (roble, pino y pino piñonero) renderizados desde sus modelos 3D, en tres planos cruzados
+	var kinds := [["arbol", 9.5], ["pino", 15.0], ["pinonero", 13.0]]
+	var lists: Array = [[], [], []]
 	for t in pts:
-		kinds[rng.randi() % 3].append(t)
+		var r := rng.randf()
+		lists[0 if r < 0.45 else (1 if r < 0.75 else 2)].append(t)
 	for kk in 3:
+		var tex: Texture2D = load("res://assets/entorno/%s.png" % kinds[kk][0])
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = _tree_mesh(rng, tm, bark)
-		var lst: Array = kinds[kk]
+		mm.use_colors = true
+		mm.mesh = _impostor(tex, kinds[kk][1])
+		var lst: Array = lists[kk]
 		mm.instance_count = lst.size()
 		for i in lst.size():
 			mm.set_instance_transform(i, lst[i])
+			mm.set_instance_color(i, Color.from_hsv(0.0, 0.0, rng.randf_range(0.8, 1.1)))
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		add_child(mmi)
 
 
+static var _imp_sh: Shader
+
+
+## árbol en tres planos verticales cruzados con la imagen del modelo (sombras con su silueta)
+func _impostor(tex: Texture2D, h: float) -> ArrayMesh:
+	if not _imp_sh:
+		_imp_sh = Shader.new()
+		_imp_sh.code = """
+shader_type spatial;
+render_mode cull_disabled, diffuse_lambert_wrap;
+uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic;
+varying float shade;
+void vertex(){ shade=COLOR.r; }
+void fragment(){
+  vec4 c=texture(tex,UV);
+  ALBEDO=c.rgb*shade*1.05;
+  ALPHA=c.a;
+  ALPHA_SCISSOR_THRESHOLD=0.5;
+  // normal casi hacia arriba: la imagen ya lleva su propio sombreado y así no se oscurece el plano por detrás
+  NORMAL=normalize(mix(NORMAL,(VIEW_MATRIX*vec4(0.0,1.0,0.0,0.0)).xyz,0.6));
+  ROUGHNESS=0.9; SPECULAR=0.2;
+  BACKLIGHT=vec3(0.25,0.3,0.12);
+}"""
+	var mat := ShaderMaterial.new()
+	mat.shader = _imp_sh
+	mat.set_shader_parameter("tex", tex)
+	var w := h * float(tex.get_width()) / float(tex.get_height())
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for q in 3:
+		var a := q * PI / 3.0
+		var d := Vector3(cos(a), 0, sin(a)) * w * 0.5
+		var c := [[-d, Vector2(0, 1)], [d, Vector2(1, 1)], [d + Vector3(0, h, 0), Vector2(1, 0)], [-d + Vector3(0, h, 0), Vector2(0, 0)]]
+		for ix in [0, 1, 2, 0, 2, 3]:
+			st.set_normal(Vector3(-sin(a), 0, cos(a)))
+			st.set_uv(c[ix][1])
+			st.add_vertex(c[ix][0])
+	var m := st.commit()
+	m.surface_set_material(0, mat)
+	return m
+
+
+func _model(path: String) -> Array:
+	var sc: PackedScene = load(path)
+	var node: Node3D = sc.instantiate()
+	var box := Race._aabb(node, Transform3D.IDENTITY)
+	return [node, box]
+
+
+## orientación a lo largo de la pista en s: X en el sentido de la marcha, +Z mirando hacia la pista desde el lado side
+func _facing(s: float, side: float) -> Basis:
+	var i := idx(s)
+	var z := Vector3(-nx[i], 0, -ny[i]) * side
+	var x := Vector3.UP.cross(z).normalized()
+	return Basis(x, Vector3.UP, z)
+
+
 func _stands() -> void:
-	# tribuna a lo largo de la recta de meta, por el lado de fuera, y edificio de boxes enfrente
+	# tribuna cubierta a lo largo de la recta de meta por fuera, y edificio de boxes enfrente
+	var grid := _track_grid(30.0)
+	var s0 := length - 70.0
+	for side: float in [1.0, -1.0]:
+		var tribune: bool = side > 0
+		var piece := 34.0 if tribune else 46.0
+		var s := s0
+		var count := 0
+		while count < (4 if tribune else 3):
+			var m := _model("res://assets/entorno/%s.glb" % ("tribuna" if tribune else "boxes"))
+			var node: Node3D = m[0]
+			var box: AABB = m[1]
+			var sc := piece / box.size.x
+			var depth := box.size.z * sc
+			var b := _facing(s + piece * 0.5, side)
+			var p := point(s + piece * 0.5, side * (half_w + WALL_GAP + 2.5 + depth * 0.5))
+			# si la pista vuelve a pasar cerca (horquilla al final de la recta) esta pieza no se pone
+			var clash := false
+			for fx in [-0.5, -0.25, 0.0, 0.25, 0.5]:
+				for fz in [-0.5, 0.0, 0.5]:
+					var q: Vector3 = p + b.x * piece * float(fx) + b.z * depth * float(fz)
+					if _near_track(Vector2(q.x, q.z), half_w + WALL_GAP + 1.0, grid, 30.0):
+						clash = true
+			if clash:
+				node.free()
+				s += piece + 1.0
+				count += 1
+				continue
+			node.transform = Transform3D(b * Basis.from_scale(Vector3(sc, sc, sc)), p - b * (box.get_center() * sc) + Vector3(0, box.size.y * 0.5 * sc, 0))
+			add_child(node)
+			s += piece + 1.0
+			count += 1
+
+
+## vallas publicitarias detrás del muro, con marcas de varios colores
+func _boards() -> void:
+	var m := _model("res://assets/entorno/valla.glb")
+	var node: Node3D = m[0]
+	var box: AABB = m[1]
+	var mi: MeshInstance3D = node.find_children("*", "MeshInstance3D", true, false)[0]
+	var sc := 8.0 / box.size.x
 	var mat := _shader("""
 shader_type spatial;
 render_mode cull_disabled;
+uniform sampler2D alb : source_color, filter_linear_mipmap;
+varying vec3 lp;
+varying float brand;
+void vertex(){ lp=VERTEX; brand=INSTANCE_CUSTOM.x; }
+float h1(float x){ return fract(sin(x*91.17)*43758.55); }
 void fragment(){
-  vec2 c=floor(UV*vec2(90.0,14.0));
-  float h=fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453);
-  vec3 seat=vec3(0.75,0.78,0.82);
-  vec3 ppl=h<0.2?vec3(0.85,0.1,0.1):h<0.35?vec3(0.95,0.85,0.2):h<0.5?vec3(0.1,0.3,0.8):h<0.62?vec3(0.95):vec3(0.25,0.22,0.2);
-  ALBEDO=mix(seat,ppl,step(0.18,h)); ROUGHNESS=0.8;
+  vec3 t=texture(alb,UV).rgb;
+  float l=dot(t,vec3(0.3,0.59,0.11));
+  float face=smoothstep(0.45,0.6,l);
+  // cartel: fondo de color de la marca, franja y letras sencillas en bloque
+  vec3 bg=brand<0.2?vec3(0.75,0.04,0.03):brand<0.4?vec3(0.02,0.1,0.42):brand<0.55?vec3(0.95,0.7,0.02):brand<0.7?vec3(0.02,0.02,0.025):brand<0.85?vec3(0.0,0.38,0.2):vec3(0.92);
+  vec3 fg=brand<0.55||(brand>=0.7&&brand<0.85)?vec3(0.95):(brand<0.7?vec3(0.95,0.2,0.1):vec3(0.8,0.05,0.04));
+  float u=lp.x*0.52+0.5, v=fract(lp.y*3.0);
+  float cell=floor(u*14.0);
+  float letter=step(0.25,u)*step(u,0.85)*step(0.3,h1(cell+brand*37.0))*step(0.12,fract(u*14.0))*step(abs(lp.y-0.12),0.07);
+  float band=step(abs(lp.y-0.0),0.14)*step(0.1,u)*step(u,0.2);
+  vec3 ad=mix(bg,fg,max(letter,band));
+  ALBEDO=mix(t,ad,face);
+  ROUGHNESS=mix(0.6,0.35,face);
+  SPECULAR=0.4;
 }""")
-	var roof := StandardMaterial3D.new()
-	roof.albedo_color = Color(0.82, 0.84, 0.88)
-	roof.roughness = 0.4
-	roof.metallic = 0.5
-	var pit := StandardMaterial3D.new()
-	pit.albedo_color = Color(0.9, 0.9, 0.92)
-	pit.roughness = 0.5
-	var s0 := length - 60.0
-	for side: float in [1.0, -1.0]:
-		var off: float = side * (half_w + WALL_GAP + 9.0)
-		var tribune: bool = side > 0
-		var span := 120.0
-		var s := s0
-		while s < s0 + span:
-			var p := point(s + 6.0, off)
-			var h := heading(s + 6.0)
-			var node := MeshInstance3D.new()
-			var bm := BoxMesh.new()
-			if tribune:
-				bm.size = Vector3(12.2, 6.0, 12.0)
-				node.material_override = mat
-			else:
-				bm.size = Vector3(12.2, 7.0, 14.0)
-				node.material_override = pit
-			node.mesh = bm
-			node.position = p + Vector3(0, bm.size.y * 0.5, 0)
-			node.rotation.y = -h
-			add_child(node)
-			if tribune:
-				var r := MeshInstance3D.new()
-				var rb := BoxMesh.new()
-				rb.size = Vector3(12.2, 0.3, 7.0)
-				r.mesh = rb
-				r.material_override = roof
-				r.position = p + Vector3(0, 7.5, 0) + Vector3(nx[idx(s)], 0, ny[idx(s)]) * side * 3.0
-				r.rotation.y = -h
-				add_child(r)
-			s += 12.2
+	var src := mi.mesh.surface_get_material(0) as StandardMaterial3D
+	if src:
+		mat.set_shader_parameter("alb", src.albedo_texture)
+	var xs: Array[Transform3D] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(info.get("name", "")) + 5
+	for side: float in [-1.0, 1.0]:
+		var off := _safe(side * (half_w + WALL_GAP + 1.6))
+		var s := rng.randf_range(10.0, 60.0)
+		while s < length - 90.0:
+			var b := _facing(s, side)
+			var i := idx(s)
+			var p := Vector3(cx[i] + nx[i] * off[i], 0, cy[i] + ny[i] * off[i])
+			xs.append(Transform3D(b * Basis.from_scale(Vector3(sc, sc, sc)), p - b * (box.get_center() * sc) + Vector3(0, box.size.y * 0.5 * sc, 0)))
+			s += rng.randf_range(35.0, 110.0)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = mi.mesh
+	mm.instance_count = xs.size()
+	for k2 in xs.size():
+		mm.set_instance_transform(k2, xs[k2])
+		mm.set_instance_custom_data(k2, Color(rng.randf(), 0, 0, 0))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.material_override = mat
+	add_child(mmi)
+	node.free()
+
+
+## barreras de neumáticos delante del muro en el exterior de las curvas cerradas, con la cinta roja y blanca
+func _tyre_walls() -> void:
+	var tyre := _shader("""
+shader_type spatial;
+varying vec3 lp;
+void vertex(){ lp=VERTEX; }
+void fragment(){
+  // tres neumáticos apilados: surcos entre ellos y dibujo de la banda de rodadura
+  float y=lp.y+0.42;
+  float gap=smoothstep(0.02,0.0,abs(fract(y/0.28)-0.5)-0.46);
+  float tread=0.5+0.5*sin(atan(lp.z,lp.x)*40.0);
+  ALBEDO=vec3(0.03,0.03,0.032)*(1.0-gap*0.6)*(0.85+0.3*tread);
+  ROUGHNESS=0.8; SPECULAR=0.3;
+}""")
+	var belt := _shader("""
+shader_type spatial;
+render_mode cull_disabled;
+void fragment(){
+  float st=step(0.5,fract(UV.x/1.6));
+  ALBEDO=mix(vec3(0.75,0.04,0.03),vec3(0.9),st);
+  ROUGHNESS=0.55; SPECULAR=0.4;
+}""")
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.31
+	cyl.bottom_radius = 0.31
+	cyl.height = 0.84
+	cyl.radial_segments = 12
+	cyl.rings = 1
+	cyl.material = tyre
+	var xs: Array[Transform3D] = []
+	for side: float in [-1.0, 1.0]:
+		var gm := PackedByteArray()
+		gm.resize(n)
+		for i in n:
+			gm[i] = 1 if (signf(k[i]) == -side and absf(k[i]) > KERB_K * 0.7) else 0
+		gm = _dilate(gm, 26)
+		var step := maxi(1, int(round(0.64 / ds)))
+		for row in 2:
+			var off := side * (half_w + WALL_GAP - 0.35 - row * 0.6)
+			for i in range(0, n, step):
+				if gm[i] == 1:
+					xs.append(Transform3D(Basis(), Vector3(cx[i] + nx[i] * off, 0.42, cy[i] + ny[i] * off)))
+		# cinta delante de los neumáticos
+		var fo := side * (half_w + WALL_GAP - 0.35 - 0.6 - 0.33)
+		_belt(fo, gm, belt)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = cyl
+	mm.instance_count = xs.size()
+	for i in xs.size():
+		mm.set_instance_transform(i, xs[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	add_child(mmi)
+
+
+func _belt(off: float, mask: PackedByteArray, mat: Material) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in n:
+		var j := (i + 1) % n
+		if mask[i] == 0 or mask[j] == 0:
+			continue
+		var a := Vector3(cx[i] + nx[i] * off, 0.05, cy[i] + ny[i] * off)
+		var b := Vector3(cx[j] + nx[j] * off, 0.05, cy[j] + ny[j] * off)
+		var h := Vector3(0, 0.78, 0)
+		var u0 := i * ds
+		var u1 := u0 + ds
+		for v in [[a, u0, 0.0], [b, u1, 0.0], [a + h, u0, 1.0], [b, u1, 0.0], [b + h, u1, 1.0], [a + h, u0, 1.0]]:
+			st.set_uv(Vector2(v[1], v[2]))
+			st.add_vertex(v[0])
+	st.generate_normals()
+	var mesh := st.commit()
+	if mesh.get_surface_count() == 0:
+		return
+	mesh.surface_set_material(0, mat)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	add_child(mi)

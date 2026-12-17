@@ -786,3 +786,11 @@ Empieza el paso a Godot en la carpeta `godot/` (instrucciones en `godot/LEEME.md
 - Ruedas que giran y delanteras que giran el volante (ruedas separadas por el script de Blender).
 - Humo de neumáticos al derrapar y en la salida; polvo al salirse por grava o hierba.
 - Lluvia elegible en Modo libre (Seco, Lluvia, Al azar): asfalto mojado con charcos y reflejos, gotas, salpicaduras, nube de agua detrás de los coches y gotas en el objetivo de la cámara; menos agarre en mojado.
+
+## Versión Godot · modelos 3D reales
+
+- Coches con sus texturas originales para las cinco categorías (F1, GT3, Kart, Fórmula de promoción e IndyCar): la pintura blanca de cada modelo toma los colores del equipo; ruedas separadas para que giren.
+- Tribuna cubierta y edificio de boxes reales en la recta de meta (se quitan solos si una horquilla pasa cerca).
+- Vallas publicitarias detrás del muro, barreras de neumáticos con cinta roja y blanca en el exterior de las curvas.
+- Árboles reales (roble, pino y pino piñonero) renderizados desde sus modelos de alta resolución.
+- Herramientas de Blender en `herramientas/godot-modelos/`: `simplificar.py`, `separar_ruedas.py`, `arbol_imagen.py`.

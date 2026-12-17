@@ -32,6 +32,12 @@ La versión web (`index.html`, en la raíz del repositorio) sigue siendo el jueg
 
 Modelos: Fórmula 1 (`assets/f1.glb`) y Promoción (`assets/f4.glb`). Hasta tener los suyos, IndyCar usa el de F1 y Kart y GT el de Promoción. Para poner los tuyos (los de Google Drive), pásalos por `herramientas/godot-modelos/preparar_coche.py` y guárdalos como `assets/kart.glb`, `assets/gt.glb` o `assets/indy.glb`: el juego los usa solos si existen (con el morro hacia −X). Si el modelo trae sus propias texturas, se respetan.
 
+### Modelos 3D reales
+
+- `assets/f1.glb`, `f4.glb`, `gt.glb`, `indy.glb`, `kart.glb`: los modelos del Drive simplificados a unos 90.000 triángulos con `herramientas/godot-modelos/simplificar.py` y con las ruedas separadas con `separar_ruedas.py` (nodos `rueda_di`, `rueda_dd`, `rueda_ti`, `rueda_td`; material `carroceria` y `rueda`). En el juego, las zonas blancas de la textura se pintan con los colores del equipo (`Race._textured`).
+- `assets/entorno/tribuna.glb`, `boxes.glb`, `valla.glb`: tribuna, edificio de boxes y valla publicitaria.
+- `assets/entorno/arbol.png`, `pino.png`, `pinonero.png`: imagen de cada árbol (de `arbol_imagen.py`), puesta en tres planos cruzados.
+
 ## Cómo abrirlo
 
 1. Instala **Godot 4.8** (versión estándar): <https://godotengine.org/download>.
@@ -70,4 +76,4 @@ simula una carrera (`--cls` 0 F1, 1 GT, 2 Kart, 3 Promoción, 4 IndyCar; tambié
 3. Carrera completa: neumáticos y desgaste, gasolina, boxes y estrategia, clima y lluvia, DRS / push-to-pass, safety car, daños, radio, torre con huecos y minimapa.
 4. Clasificación.
 5. Trayectoria completa: calendario, clasificación del campeonato, contratos, patrocinadores, mejoras, entrevistas, lesiones, casco.
-6. Modelos propios de Kart, GT e IndyCar; exportar a Android.
+6. Safety car (el modelo ya está preparado en el Drive); exportar a Android.
