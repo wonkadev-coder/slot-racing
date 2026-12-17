@@ -27,6 +27,8 @@ var KACC := 1.0
 var CLEN := 38.0 * U            # largo de coche para el tráfico
 var CAR_LEN := 5.4              # largo del modelo en pantalla, en metros
 var solo := false
+var fx: Fx                      # humo, polvo y agua (lo pone main)
+var wet := 0.0                  # pista mojada: 0 seca, 1 empapada
 
 var track: Track
 var cars: Array = []
@@ -81,6 +83,10 @@ class Car:
 	var want := 0
 	var want_t := 0.0
 	var react := 0.0
+	var wheels: Array = []      # [nodo, posición del buje, delantera]
+	var wheel_r := 0.35
+	var wspin := 0.0
+	var steer := 0.0
 
 	func total(len: float) -> float:
 		return lap * len + s
@@ -99,6 +105,10 @@ func setup(t: Track, cfg: Dictionary) -> void:
 	REL = 300.0 * U * float(cls.brk) / 1.3
 	CLEN = float(cls.clen) * U
 	CAR_LEN = 5.4 * float(cls.clen) / 38.0
+	wet = 1.0 if cfg.get("rain", false) else 0.0
+	if wet > 0.0:
+		AMAX *= 0.8
+		VMAX *= 0.97
 	var diff := int(cfg.get("diff", 1))
 	solo = diff < 0
 	laps = 9999 if solo else int(cfg.get("laps", 5))
@@ -158,7 +168,10 @@ func setup(t: Track, cfg: Dictionary) -> void:
 
 
 func _make_car_node(c: Car) -> Node3D:
-	return build_car(car_scene, c.color, c.color2, CAR_LEN)
+	var n := build_car(car_scene, c.color, c.color2, CAR_LEN)
+	c.wheels = n.get_meta("wheels", [])
+	c.wheel_r = n.get_meta("wheel_r", 0.35)
+	return n
 
 
 static func model_path(id: String) -> String:
@@ -176,6 +189,16 @@ static func build_car(scene: PackedScene, col: Color, col2: Color, car_len: floa
 	model.scale = Vector3(sc, sc, sc)
 	model.position.y = -box.position.y * sc
 	root.add_child(model)
+	# ruedas sueltas (rueda_di, rueda_dd, rueda_ti, rueda_td) para que giren
+	var wl: Array = []
+	var wr := 0.35
+	for w in model.find_children("rueda_*", "", true, false):
+		var wn := w as Node3D
+		wl.append([wn, wn.position, wn.position.x < 0.0])
+		if wn is MeshInstance3D:
+			wr = (wn as MeshInstance3D).mesh.get_aabb().size.y * 0.5 * sc
+	root.set_meta("wheels", wl)
+	root.set_meta("wheel_r", wr)
 	# decoración por zonas del propio modelo (coordenadas del modelo: X largo con el morro en -X, Y alto, Z ancho)
 	var body := ShaderMaterial.new()
 	body.shader = _livery_shader()
@@ -541,3 +564,61 @@ func _place_all(dt: float) -> void:
 		n3.position = p
 		n3.rotation.y = PI - yaw
 		c.yaw = yaw
+		_wheels(c, dt)
+		if fx != null and dt > 0.0:
+			_effects(c, dt)
+
+
+# ruedas: giran según la velocidad y las delanteras giran el volante en las curvas y al cambiar de carril
+func _wheels(c: Car, dt: float) -> void:
+	if c.wheels.is_empty():
+		return
+	var v := c.v if c.state == "slot" else c.off_vel.length() * 0.5
+	c.wspin = fmod(c.wspin + v / maxf(0.1, c.wheel_r) * dt, TAU)
+	var want := 0.0
+	if c.state == "slot":
+		want = clampf(atan(track.k_at(c.s, c.lat) * CAR_LEN * 0.65) * 2.2, -0.45, 0.45)
+		if c.chg > 0.0:
+			want += signf(track.lat[c.lane] - c.lat0) * sin(c.chg * PI) * 0.18 * (1.0 if c.chg < 0.5 else -1.0)
+		want -= c.slip * 1.5
+	c.steer = lerpf(c.steer, want, 1.0 - exp(-10.0 * dt))
+	for w: Array in c.wheels:
+		var wn: Node3D = w[0]
+		# el modelo va con el morro hacia -X y los ejes en Z: girar en +Z hace rodar hacia delante
+		var b := Basis(Vector3.FORWARD, -c.wspin)
+		if w[2]:
+			b = Basis(Vector3.UP, -c.steer) * b
+		wn.transform = Transform3D(b, w[1])
+
+
+# humo al derrapar y en la salida, polvo o humo al salirse, y cortina de agua con la pista mojada
+func _effects(c: Car, dt: float) -> void:
+	var p := c.node.position
+	if p.distance_squared_to(fx.follow) > 180.0 * 180.0:
+		return
+	var dir := Vector3(cos(c.yaw), 0, sin(c.yaw))
+	var rear := p - dir * CAR_LEN * 0.33
+	var side := Vector3(-dir.z, 0, dir.x)
+	var jit := func(r: float) -> Vector3: return Vector3(randf_range(-r, r), randf_range(0, r * 0.5), randf_range(-r, r))
+	if c.state == "off":
+		var sp := c.off_vel.length()
+		if sp > 2.0 and randf() < 55.0 * dt:
+			var l := (p - track.point(c.s, 0.0)).dot(Vector3(track.nx[track.idx(c.s)], 0, track.ny[track.idx(c.s)]))
+			var dirt := absf(l) > track.half_w + 2.6
+			var col := Color(0.58, 0.5, 0.39) if dirt else Color(0.88, 0.88, 0.9)
+			fx.emit("smoke", rear + side * randf_range(-1, 1) + Vector3.UP * 0.3, Vector3(c.off_vel.x, 0, c.off_vel.y) * 0.3 + jit.call(1.5), 2.6, 1.0, 6.5, 0.6 if dirt else 0.4, col)
+		return
+	var slide := clampf((c.load - 0.92) / 0.25, 0.0, 1.0) if c.sliding else 0.0
+	var launch := 1.0 if phase == "race" and race_t < 1.4 and c.v < VMAX * 0.5 else 0.0
+	var rate := 40.0 * slide + 14.0 * launch
+	if wet > 0.0:
+		rate *= 0.3
+	if rate > 0.0 and randf() < rate * dt:
+		var wp := rear + side * (0.9 if randf() < 0.5 else -0.9) + Vector3.UP * 0.25
+		fx.emit("smoke", wp, dir * c.v * 0.25 + jit.call(0.8), 2.2, 0.7, 5.0, 0.3 + 0.15 * slide, Color(0.92, 0.92, 0.94))
+	if wet > 0.0 and c.v > 8.0:
+		var r2 := 45.0 * wet * (c.v / VMAX)
+		var cnt := int(r2 * dt) + (1 if randf() < fmod(r2 * dt, 1.0) else 0)
+		for q in cnt:
+			var wp := p - dir * CAR_LEN * randf_range(0.45, 0.7) + side * randf_range(-0.9, 0.9) + Vector3.UP * randf_range(0.2, 0.9)
+			fx.emit("spray", wp, dir * c.v * 0.45 + side * randf_range(-1.8, 1.8) + Vector3.UP * randf_range(0.5, 2.0), randf_range(0.6, 1.1), 1.2, 5.0, 0.2 * wet, Color(0.82, 0.85, 0.9))

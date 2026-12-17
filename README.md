@@ -780,3 +780,9 @@ Empieza el paso a Godot en la carpeta `godot/` (instrucciones en `godot/LEEME.md
 - Pintura metalizada con barniz y fibra de carbono tejida en los coches.
 - Efectos de televisión (desenfoque de movimiento solo en el suelo, viñeteado, grano) y cámaras nuevas: televisión y helicóptero.
 - Ajuste «Gráficos: Baja» para móviles.
+
+## Versión Godot · ruedas, humo y lluvia
+
+- Ruedas que giran y delanteras que giran el volante (ruedas separadas por el script de Blender).
+- Humo de neumáticos al derrapar y en la salida; polvo al salirse por grava o hierba.
+- Lluvia elegible en Modo libre (Seco, Lluvia, Al azar): asfalto mojado con charcos y reflejos, gotas, salpicaduras, nube de agua detrás de los coches y gotas en el objetivo de la cámara; menos agarre en mojado.

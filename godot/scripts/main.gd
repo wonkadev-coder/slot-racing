@@ -10,7 +10,10 @@ var hud: Hud
 var cam: Camera3D
 var cam_mode := 0               # 0 desde arriba girando con el coche (la vista del juego) · 1 detrás · 2 televisión · 3 helicóptero
 var cam_attr: CameraAttributesPractical
+var fx: Fx
+var rainy := false
 var post_quad: MeshInstance3D
+var lens: ColorRect
 var tv_spots: Array = []
 var last_cam_pos := Vector3.ZERO
 var cam_yaw := 0.0
@@ -38,17 +41,26 @@ func _ready() -> void:
 		if args.has(k):
 			cfg[k] = int(args[k])
 	cfg.track = clampi(int(cfg.track), 0, Game.tracks.size() - 1)
+	if args.has("rain"):
+		cfg["rain"] = args.rain == "1"
 	Game.race_cfg = cfg
+	rainy = bool(cfg.get("rain", false))
 	_environment()
 	track = Track.new()
 	track.tree_count = 1400 if Game.opt.gfx == 0 else 450
 	add_child(track)
 	track.build(Game.tracks[cfg.track])
+	if rainy:
+		track.set_wet(1.0)
+	fx = Fx.new()
+	add_child(fx)
+	fx.set_rain(1.0 if rainy else 0.0, Game.opt.gfx == 0)
 
 	race = Race.new()
 	add_child(race)
 	race.auto_me = args.has("auto")
 	race.setup(track, cfg)
+	race.fx = fx
 	race.finished.connect(_on_finished)
 
 	cam = Camera3D.new()
@@ -138,6 +150,24 @@ func _environment() -> void:
 	env.fog_density = 0.0011
 	env.fog_aerial_perspective = 0.7
 	env.fog_sky_affect = 0.25
+	if rainy:
+		var ps := ProceduralSkyMaterial.new()
+		ps.sky_top_color = Color(0.36, 0.39, 0.43)
+		ps.sky_horizon_color = Color(0.55, 0.57, 0.6)
+		ps.ground_horizon_color = Color(0.45, 0.46, 0.47)
+		ps.ground_bottom_color = Color(0.2, 0.21, 0.22)
+		ps.sky_curve = 0.25
+		ps.sun_angle_max = 1.0
+		ps.sky_energy_multiplier = 0.55
+		sky.sky_material = ps
+		env.ambient_light_energy = 2.2
+		env.fog_light_color = Color(0.5, 0.53, 0.57)
+		env.fog_sun_scatter = 0.0
+		env.fog_density = 0.0018
+		env.fog_aerial_perspective = 0.3
+		env.adjustment_saturation = 0.82
+		env.adjustment_contrast = 1.02
+		env.tonemap_exposure = 1.2
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -156,12 +186,19 @@ func _environment() -> void:
 	sun.directional_shadow_split_3 = 0.45
 	sun.shadow_blur = 1.0
 	sun.shadow_bias = 0.03
+	if rainy:
+		sun.light_energy = 0.9
+		sun.light_specular = 0.0
+		sun.light_angular_distance = 8.0
+		sun.light_color = Color(0.85, 0.88, 0.95)
 	add_child(sun)
 
 
 ## efectos de cámara de televisión, en un cuadro pegado a la cámara que lee la imagen y su profundidad:
 ## desenfoque de movimiento solo en el suelo (los coches, muros y árboles quedan nítidos), aberración en las esquinas, viñeteado y grano
 func _post() -> void:
+	# 1) desenfoque del suelo: cuadro pegado a la cámara que se dibuja el primero de lo transparente,
+	#    para que el humo, el agua y la lluvia queden por encima
 	post_quad = MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.size = Vector2(2, 2)
@@ -175,8 +212,6 @@ render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, fog_
 uniform sampler2D scr : hint_screen_texture, filter_linear_mipmap;
 uniform sampler2D dep : hint_depth_texture, filter_nearest;
 uniform vec2 blur_dir = vec2(0.0);
-uniform float grain = 0.016;
-uniform float t = 0.0;
 void vertex(){ POSITION=vec4(VERTEX.xy,1.0,1.0); }
 float ground(vec2 uv, mat4 ip, mat4 iv){
   float z=texture(dep,uv).r;
@@ -187,7 +222,7 @@ float ground(vec2 uv, mat4 ip, mat4 iv){
 #endif
   vec4 v=ip*vec4(ndc,1.0); v.xyz/=v.w;
   vec3 w=(iv*vec4(v.xyz,1.0)).xyz;
-  return 1.0-smoothstep(0.1,0.2,w.y);
+  return 1.0-smoothstep(0.03,0.09,w.y);
 }
 void fragment(){
   vec2 uv=SCREEN_UV;
@@ -203,19 +238,59 @@ void fragment(){
     }
     c=mix(base,acc/max(wsum,0.001),gm*step(0.5,wsum));
   }
+  ALBEDO=c;
+}"""
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.render_priority = -128
+	post_quad.material_override = mat
+	cam.add_child(post_quad)
+	# 2) objetivo de la cámara, sobre la imagen terminada: gotas, aberración en las esquinas, viñeteado y grano
+	var cl := CanvasLayer.new()
+	cl.layer = 0
+	add_child(cl)
+	lens = ColorRect.new()
+	lens.set_anchors_preset(Control.PRESET_FULL_RECT)
+	lens.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh2 := Shader.new()
+	sh2.code = """
+shader_type canvas_item;
+uniform sampler2D scr : hint_screen_texture, filter_linear_mipmap;
+uniform float grain = 0.016;
+uniform float t = 0.0;
+uniform float rain = 0.0;
+float hh(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+void fragment(){
+  vec2 uv=SCREEN_UV;
+  // gotas en el objetivo: cada celda tiene una gota que aparece, resbala un poco y se va
+  float drop=0.0;
+  if(rain>0.0){
+    vec2 g=uv*vec2(7.0,7.0*SCREEN_PIXEL_SIZE.x/SCREEN_PIXEL_SIZE.y);
+    vec2 id=floor(g);
+    float r0=hh(id);
+    float ph=fract(t*0.12+r0);
+    vec2 cc=vec2(0.25+0.5*hh(id+3.1),0.2+0.6*hh(id+7.7)+ph*0.25);
+    vec2 dv=(fract(g)-cc)*vec2(1.0,0.62);
+    float rad=0.08+0.12*hh(id+1.3);
+    float inside=1.0-smoothstep(rad*0.85,rad,length(dv));
+    inside*=step(0.72,r0)*smoothstep(0.0,0.1,ph)*(1.0-smoothstep(0.7,1.0,ph))*rain;
+    uv-=dv*inside*0.18;
+    drop=inside;
+  }
+  vec3 c=texture(scr,uv).rgb;
   vec2 d=uv-0.5;
   float e=dot(d,d);
   float r=texture(scr,uv+d*e*0.014).r, b=texture(scr,uv-d*e*0.014).b;
   c=mix(c,vec3(r,c.g,b),clamp(e*3.0,0.0,1.0));
   c*=1.0-0.3*smoothstep(0.35,1.0,length(d*vec2(1.0,0.85))*1.55);
-  float g=fract(sin(dot(uv*(t+1.0),vec2(12.9898,78.233)))*43758.5453)-0.5;
-  ALBEDO=c+g*grain;
+  c=mix(c,c*0.8+vec3(0.06),drop*0.4);
+  float n=fract(sin(dot(uv*(t+1.0),vec2(12.9898,78.233)))*43758.5453)-0.5;
+  COLOR=vec4(c+n*grain,1.0);
 }"""
-	var mat := ShaderMaterial.new()
-	mat.shader = sh
-	mat.render_priority = 100
-	post_quad.material_override = mat
-	cam.add_child(post_quad)
+	var m2 := ShaderMaterial.new()
+	m2.shader = sh2
+	lens.material = m2
+	cl.add_child(lens)
 
 
 ## cámaras fijas de televisión a lo largo de la pista, por fuera, en alto
@@ -247,6 +322,13 @@ func _process(dt: float) -> void:
 	race.step(minf(dt, 1.0 / 20.0))
 	var me: Race.Car = race.me
 	_camera(dt, me)
+	if args.has("fxtest"):
+		# prueba: humo de neumáticos detrás de tu coche y polvo al lado
+		var d := Vector3(cos(me.yaw), 0, sin(me.yaw))
+		var sd := Vector3(-d.z, 0, d.x)
+		for q in 3:
+			fx.emit("smoke", me.node.position - d * 2.0 + sd * (0.9 if q % 2 == 0 else -0.9) + Vector3.UP * 0.3, d * me.v * 0.25 + Vector3(randf_range(-1, 1), 0.3, randf_range(-1, 1)), 2.2, 0.7, 5.0, 0.4, Color(0.92, 0.92, 0.94))
+		fx.emit("smoke", me.node.position + sd * 18.0, Vector3(randf_range(-3, 3), 0.5, randf_range(-3, 3)), 2.6, 1.0, 6.5, 0.6, Color(0.58, 0.5, 0.39))
 	hud.set_lights(race.lights_on(), race.phase == "lights" or race.phase == "grid")
 	hud.show_intro(track.info.name, _intro_sub(), race.phase == "lights" or race.phase == "grid")
 	hud.update(race)
@@ -298,6 +380,7 @@ func _camera(dt: float, me: Race.Car) -> void:
 			fov = 24.0
 	cam.fov = lerpf(cam.fov, fov, 1.0 - exp(-6.0 * dt)) if cam_mode == 3 or cam_mode == 1 else fov
 	last_cam_pos = cam.position
+	fx.follow = tgt if cam_mode != 2 else tgt.lerp(cam.position, 0.3)
 	_post_update(me)
 
 
@@ -307,7 +390,9 @@ func _post_update(me: Race.Car) -> void:
 	var m: ShaderMaterial = post_quad.material_override
 	var vs := get_viewport().get_visible_rect().size
 	var p := me.node.position
-	m.set_shader_parameter("t", fmod(t_alive, 10.0))
+	var lm: ShaderMaterial = lens.material
+	lm.set_shader_parameter("t", fmod(t_alive, 100.0))
+	lm.set_shader_parameter("rain", 1.0 if rainy and cam_mode >= 2 else 0.0)
 	if cam.is_position_behind(p):
 		return
 	var a := cam.unproject_position(p)

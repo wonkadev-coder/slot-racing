@@ -25,6 +25,7 @@ var half_w := 0.0
 var zone := PackedByteArray()       # rectas donde se puede cambiar de carril
 var bounds := Rect2()
 var asphalt_mat: ShaderMaterial
+var grass_mat: ShaderMaterial
 var tree_count := 1400
 
 
@@ -295,6 +296,7 @@ render_mode diffuse_burley;
 uniform sampler2D gc : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D gn : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D nb : repeat_enable, filter_linear_mipmap;
+uniform float wet = 0.0;
 varying vec3 wp;
 void vertex(){ wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }
 void fragment(){
@@ -307,11 +309,12 @@ void fragment(){
   g*=0.85+0.2*stripe;
   g*=0.72+0.34*a;
   g=mix(g,g*vec3(1.25,1.12,0.7),smoothstep(0.6,0.85,c)*0.5);
-  ALBEDO=g;
+  ALBEDO=g*(1.0-0.3*wet);
   NORMAL_MAP=texture(gn,p/2.6).rgb;
   NORMAL_MAP_DEPTH=0.8;
-  ROUGHNESS=0.92; SPECULAR=0.25;
+  ROUGHNESS=0.92-0.35*wet; SPECULAR=0.25;
 }""")
+	grass_mat = grass
 	grass.set_shader_parameter("gc", _tex("hierba_color"))
 	grass.set_shader_parameter("gn", _tex("hierba_normal"))
 	grass.set_shader_parameter("nb", noise_big)
@@ -389,13 +392,19 @@ void fragment(){
       col=mix(col,paint,max(bar,leg)*worn);
     }
   }
-  // mojado: más oscuro y como un espejo
-  col*=1.0-0.35*wet;
+  // mojado: más oscuro, brillante, con charcos de espejo y anillos de las gotas
+  float pud=smoothstep(0.55,0.68,texture(nb,p*0.035+0.7).r)*(1.0-rub*0.7)*wet;
+  col*=1.0-0.5*wet-0.2*pud;
+  vec2 cell=floor(p*3.0);
+  float rnd=fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453);
+  float ph=fract(TIME*1.6+rnd);
+  float rr=length(fract(p*3.0)-0.5);
+  float ring=(1.0-smoothstep(0.0,0.035,abs(rr-ph*0.45)))*(1.0-ph)*wet;
   ALBEDO=col;
-  NORMAL_MAP=texture(an,p/3.2).rgb;
-  NORMAL_MAP_DEPTH=mix(1.0,0.4,rub)*(1.0-0.7*wet);
-  ROUGHNESS=mix(rough,0.06,wet);
-  SPECULAR=0.5;
+  NORMAL_MAP=mix(texture(an,p/3.2).rgb,vec3(0.5,0.5,1.0),max(wet*0.65,pud))+vec3(ring*0.06,ring*0.06,0.0);
+  NORMAL_MAP_DEPTH=mix(1.0,0.4,rub);
+  ROUGHNESS=mix(mix(rough,0.07,wet),0.0,pud);
+  SPECULAR=0.5+0.3*wet;
 }""")
 	asph.set_shader_parameter("ac", _tex("asfalto_color"))
 	asph.set_shader_parameter("an", _tex("asfalto_normal"))
@@ -561,6 +570,14 @@ void fragment(){
 
 
 ## dónde se frena: los 70 m antes de cada curva cerrada (para las marcas de neumático)
+## pista mojada (0..1): asfalto oscuro y como un espejo con charcos, hierba más oscura
+func set_wet(w: float) -> void:
+	if asphalt_mat:
+		asphalt_mat.set_shader_parameter("wet", w)
+	if grass_mat:
+		grass_mat.set_shader_parameter("wet", w)
+
+
 func _brake_tex() -> ImageTexture:
 	var img := Image.create(n, 1, false, Image.FORMAT_R8)
 	var ahead := int(70.0 / ds)

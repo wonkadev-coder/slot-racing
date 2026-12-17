@@ -25,6 +25,11 @@ La versión web (`index.html`, en la raíz del repositorio) sigue siendo el jueg
 - Cámaras: desde arriba (la del juego), detrás, **televisión** (cámaras fijas en la pista, por encima de la valla, con zoom y desenfoque del fondo) y **helicóptero**. Se cambian con «CÁMARA» o en Ajustes.
 - Gráficos «Baja» en Ajustes: sin oclusión, sin reflejos, sin efectos de cámara y con menos árboles (para móviles).
 
+**Fase 2c — ruedas, humo y lluvia**:
+- Las ruedas giran con la velocidad y las delanteras giran el volante en las curvas y al cambiar de carril (el script de Blender separa las cuatro ruedas con su eje en el buje).
+- Humo de neumáticos al derrapar y en la salida, polvo al salirse por grava o hierba (`scripts/fx.gd`).
+- Lluvia («Clima» en Modo libre: Seco, Lluvia o Al azar): cielo cubierto y luz suave, asfalto oscuro y brillante con charcos de espejo y anillos de gotas, hierba mojada, gotas cayendo, salpicaduras en el suelo, nube de agua detrás de cada coche y gotas en el objetivo en las cámaras de TV y helicóptero. Con lluvia hay menos agarre (80 %) y algo menos de punta.
+
 Modelos: Fórmula 1 (`assets/f1.glb`) y Promoción (`assets/f4.glb`). Hasta tener los suyos, IndyCar usa el de F1 y Kart y GT el de Promoción. Para poner los tuyos (los de Google Drive), pásalos por `herramientas/godot-modelos/preparar_coche.py` y guárdalos como `assets/kart.glb`, `assets/gt.glb` o `assets/indy.glb`: el juego los usa solos si existen (con el morro hacia −X). Si el modelo trae sus propias texturas, se respetan.
 
 ## Cómo abrirlo
@@ -58,7 +63,7 @@ Modelos: Fórmula 1 (`assets/f1.glb`) y Promoción (`assets/f4.glb`). Hasta tene
 ```
 godot --headless --path godot res://scenes/main.tscn -- --cls=0 --track=12 --auto --sim=120 --quit
 ```
-simula una carrera (`--cls` 0 F1, 1 GT, 2 Kart, 3 Promoción, 4 IndyCar; también `--team`, `--laps`, `--diff`, `--grid`). Con `--shot=captura.png --wait=3` (sin `--headless`) guarda una captura. El menú: `res://scenes/menu.tscn -- --page=free --tab=1 --shot=menu.png`.
+simula una carrera (`--cls` 0 F1, 1 GT, 2 Kart, 3 Promoción, 4 IndyCar; también `--team`, `--laps`, `--diff`, `--grid`, `--rain=1` para lluvia y `--fxtest` para soltar humo y polvo a propósito). Con `--shot=captura.png --wait=3` (sin `--headless`) guarda una captura. El menú: `res://scenes/menu.tscn -- --page=free --tab=1 --shot=menu.png`.
 
 ## Siguientes fases
 

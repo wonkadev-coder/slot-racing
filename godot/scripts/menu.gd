@@ -475,6 +475,7 @@ func _free() -> void:
 			v.add_child(_stepper("Rivales", Game.DIFF_N[fr.diff], func(d: int): _cyc("diff", d)))
 			if fr.diff >= 0:
 				v.add_child(_stepper("Sales", Game.GRID_N[fr.grid], func(d: int): _cyc("grid", d)))
+			v.add_child(_stepper("Clima", Game.WX_N[fr.wx], func(d: int): _cyc("wx", d)))
 			col.add_child(_panel(v))
 			var n := _lbl("Rodarás solo, sin límite de vueltas." if fr.diff < 0 else ("Sales donde te ponga tu ritmo y el de tu coche." if fr.grid < 0 else "Sales desde esa posición de la parrilla."), 14, Game.f_b, MUTE)
 			n.autowrap_mode = TextServer.AUTOWRAP_WORD

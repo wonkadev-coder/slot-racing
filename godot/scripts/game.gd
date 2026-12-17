@@ -13,7 +13,8 @@ const FULLC := {"kart": [25, 50], "f4": [22, 58], "gt": [32, 68], "f1": [60, 62]
 const DIST_N := ["3 vueltas", "5 vueltas", "25 %", "50 %", "100 %"]
 const DIFF_N := {-1: "Ninguno", 0: "Fácil", 1: "Normal", 2: "Difícil"}
 const GRID_N := {-1: "Qualy", 0: "1.º", 4: "5.º", 9: "10.º", 14: "15.º", 19: "20.º"}
-const CYC := {"dist": [0, 1, 2, 3, 4], "diff": [-1, 0, 1, 2], "grid": [-1, 0, 4, 9, 14, 19]}
+const CYC := {"dist": [0, 1, 2, 3, 4], "diff": [-1, 0, 1, 2], "grid": [-1, 0, 4, 9, 14, 19], "wx": [0, 1, 2]}
+const WX_N := ["Seco", "Lluvia", "Al azar"]
 const ACC := Color("#e10600")
 
 var tracks: Array = []
@@ -23,7 +24,7 @@ var drivers: Dictionary = {}
 ## ajustes (los mismos que la web)
 var opt := {"lang": 0, "lvl": 1, "dist": 1, "ctrl": 0, "cam": 0, "aid": 1, "snd": 1, "rails": 0, "gfx": 0}
 ## Modo libre: distancia, rivales, posición de salida, circuito, categoría y equipo
-var fr := {"dist": 1, "diff": 1, "grid": -1, "track": 10, "cls": 0, "car": 0}
+var fr := {"dist": 1, "diff": 1, "grid": -1, "track": 10, "cls": 0, "car": 0, "wx": 0}
 ## la carrera que se va a correr (la rellena el menú)
 var race_cfg := {}
 ## trayectoria importada de la web (mismo JSON que localStorage['slot.save'])
@@ -170,6 +171,8 @@ func start_free() -> void:
 	race_cfg = {
 		"mode": "free", "track": fr.track, "cls": fr.cls, "team": fr.car,
 		"laps": race_laps(fr.dist, fr.track, fr.cls), "diff": fr.diff, "grid": fr.grid,
+		# clima: al azar llueve una de cada cuatro carreras
+		"rain": fr.wx == 1 or (fr.wx == 2 and randf() < 0.25),
 	}
 	save()
 	goto("res://scenes/main.tscn")
