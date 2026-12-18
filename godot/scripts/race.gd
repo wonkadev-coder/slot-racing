@@ -280,10 +280,10 @@ static func _contact_mat() -> ShaderMaterial:
 		var sh := Shader.new()
 		sh.code = """
 shader_type spatial;
-render_mode unshaded, blend_mul, depth_draw_never, cull_back;
+render_mode unshaded, blend_mul, depth_draw_never, cull_back, fog_disabled;
 void fragment(){
   vec2 d=abs(UV-0.5)*2.0;
-  float m=(1.0-smoothstep(0.55,1.0,d.x))*(1.0-smoothstep(0.35,1.0,d.y));
+  float m=(1.0-smoothstep(0.45,0.95,d.x))*(1.0-smoothstep(0.25,0.95,d.y));
   ALBEDO=vec3(1.0-0.62*m);
 }"""
 		_contact = ShaderMaterial.new()
