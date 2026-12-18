@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#888"><script src="three.min.js"></script><script src="GLTFLoader.js"></script><script>
+// Render de trofeos: el modelo no trae textura; el metal se consigue con un material "matcap" pintado aquí (oro, plata o bronce)
+// y la peana se oscurece por altura. ?m=<modelo>&w=&h=
+const Q=new URLSearchParams(location.search),MODEL=Q.get('m'),W=+(Q.get('w')||256),H=+(Q.get('h')||256);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(W,H);renderer.setClearColor(0,0);document.body.appendChild(renderer.domElement);
+renderer.outputEncoding=THREE.sRGBEncoding;
+const scene=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,0.1,50),pivot=new THREE.Group();scene.add(pivot);let geo=null,mesh=null,colA=null;
+const PAL={g:['#fff6c8','#ffd24a','#c98a00','#5a3600','#2a1700'],s:['#ffffff','#dfe4ea','#98a1ad','#4a515c','#1c2026'],b:['#ffe2c2','#e9a066','#a85a22','#55270a','#241004']};
+function matcap(k){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),p=PAL[k];
+  let g=x.createRadialGradient(100,84,6,128,128,132);g.addColorStop(0,p[0]);g.addColorStop(0.22,p[1]);g.addColorStop(0.58,p[2]);g.addColorStop(0.86,p[3]);g.addColorStop(1,p[4]);x.fillStyle=g;x.fillRect(0,0,256,256);
+  // reflejo del horizonte y luz de contra: lo que da aspecto de metal pulido
+  g=x.createLinearGradient(0,150,0,212);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(0.5,p[3]+'88');g.addColorStop(0.62,p[1]+'55');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,150,256,62);
+  g=x.createRadialGradient(92,70,0,92,70,30);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(50,30,90,90);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;}
+window.ready=new Promise(res=>new THREE.GLTFLoader().load(MODEL+'.glb',g=>{g.scene.traverse(o=>{if(o.isMesh)geo=o.geometry;});geo.computeBoundingBox();if(!geo.attributes.normal)geo.computeVertexNormals();
+  colA=new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count*3),3);geo.setAttribute('color',colA);
+  mesh=new THREE.Mesh(geo,new THREE.MeshMatcapMaterial({vertexColors:true}));pivot.add(mesh);res([geo.attributes.position.count,geo.boundingBox.min.toArray(),geo.boundingBox.max.toArray()]);}));
+// k: metal; baseY: por debajo de esa altura es peana (oscura); plaqueY: franja de la placa en la peana, en metal
+window.shot=(k,yaw,pitch,baseY,half,cy)=>{mesh.material.matcap=matcap(k);mesh.material.needsUpdate=true;const P=geo.attributes.position,C=colA.array,n=P.count;
+  for(let i=0;i<n;i++){const y=P.getY(i),d=baseY!=null&&y<baseY?0.16:1;C[i*3]=C[i*3+1]=C[i*3+2]=d;}colA.needsUpdate=true;
+  pivot.rotation.set(0,yaw,0);const a=W/H;cam.left=-half*a;cam.right=half*a;cam.top=half;cam.bottom=-half;cam.updateProjectionMatrix();
+  cam.position.set(0,cy+Math.sin(pitch)*10,Math.cos(pitch)*10);cam.up.set(0,1,0);cam.lookAt(0,cy,0);renderer.render(scene,cam);return renderer.domElement.toDataURL('image/png');};
+</script>
