@@ -14,7 +14,6 @@ const SETS := [
 	["lvl", "Dificultad", ["Fácil", "Medio", "Difícil"]],
 	["dist", "Distancia de carrera", ["3 v.", "5 v.", "25 %", "50 %", "100 %"]],
 	["ctrl", "Control", ["1 dedo", "Gas + freno"]],
-	["cam", "Cámara", ["Girada", "Detrás", "TV", "Helicóptero"]],
 	["aid", "Frenada", ["No", "Sí"]],
 	["snd", "Sonido", ["No", "Sí", "Voz"]],
 	["rails", "Guías", ["No", "Sí"]],
@@ -366,7 +365,7 @@ func _home() -> void:
 	_space()
 	col.add_child(_big("TRAYECTORIA", _career_sub(), func(): go("career"), true))
 	col.add_child(_big("MODO LIBRE", "Elige circuito, coche y rivales", func(): go("free"), false))
-	col.add_child(_big("AJUSTES", "Control, cámara, dificultad, idioma", func(): go("set"), false))
+	col.add_child(_big("AJUSTES", "Control, dificultad, idioma", func(): go("set"), false))
 	var f := _lbl("%d circuitos · 5 categorías · %d equipos · versión Godot" % [Game.tracks.size(), _n_teams()], 13, Game.f_b, MUTE)
 	f.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(f)

@@ -345,11 +345,12 @@ void fragment(){
   vec3 g=mix(t1,t2,0.35);
   // foto de hierba real; se le da el verde de un césped de circuito cuidado, manteniendo el detalle de la foto
   float lum=dot(g,vec3(0.3,0.59,0.11));
-  g=mix(g,lum*vec3(0.62,1.25,0.38),0.6);
+  g=mix(g,lum*vec3(0.46,1.22,0.3),0.72);
   AO=texture(ga,p/2.5).r;
   // franjas de corte que cambian de tono con la dirección del césped
-  float stripe=step(0.5,fract((p.x*0.8+p.y*0.6)/11.0));
-  g*=0.85+0.2*stripe;
+  float sf=fract((p.x*0.8+p.y*0.6)/7.0);
+  float stripe=smoothstep(0.0,0.04,sf)*(1.0-smoothstep(0.5,0.54,sf));
+  g*=0.9+0.13*stripe;
   g*=0.72+0.34*a;
   g=mix(g,g*vec3(1.25,1.12,0.7),smoothstep(0.6,0.85,c)*0.5);
   ALBEDO=g*(1.0-0.3*wet);
@@ -389,7 +390,17 @@ void fragment(){
   vec2 p=wp.xz;
   vec3 tex=mix(texture(ac,p/2.0).rgb,texture(ac,p/7.7+0.5).rgb,0.3);
   float a=texture(nb,p*0.02).r, c=texture(nf,p*0.11).r, patch=texture(nb,p*0.006+0.2).r;
-  vec3 col=tex*1.15*(0.85+0.15*a)*(0.93+0.14*patch);
+  vec3 col=tex*1.3*(0.8+0.2*a)*(0.86+0.28*patch);
+  // parches de asfalto más nuevo (más oscuro) y juntas selladas con alquitrán, como se ven desde el aire
+  vec2 pc=vec2(floor(s/34.0),floor((l+hw)/(hw*0.667)));
+  float ph0=fract(sin(dot(pc,vec2(41.3,289.1)))*43758.5453);
+  vec2 pf=vec2(fract(s/34.0),fract((l+hw)/(hw*0.667)));
+  float inpatch=step(0.86,ph0)*step(0.04,pf.x)*step(pf.x,0.3+0.6*fract(ph0*7.3));
+  col*=1.0-0.2*inpatch;
+  float wob=(texture(nf,vec2(s*0.02,0.3)).r-0.5)*0.25;
+  float seam=1.0-smoothstep(0.02,0.06,abs(abs(l+wob)-hw*0.333));
+  float tj=1.0-smoothstep(0.03,0.08,abs(fract(s/34.0)-0.5)*34.0+ (texture(nf,vec2(l*0.05,s*0.001)).r-0.5)*0.3);
+  col*=1.0-0.38*max(seam,tj)*smoothstep(0.3,0.5,texture(nb,p*0.05).r);
   vec3 arm=texture(ar,p/2.0).rgb;
   AO=arm.r;
   // marcas de frenada: rayas negras a lo largo de cada carril antes de las curvas
@@ -475,7 +486,7 @@ varying vec3 wp;
 void vertex(){ wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }
 void fragment(){
   float st=step(0.5,fract(UV.x/2.0));
-  vec3 col=mix(vec3(0.62,0.04,0.03),vec3(0.86,0.86,0.84),st);
+  vec3 col=mix(vec3(0.5,0.018,0.014),vec3(0.8,0.8,0.78),st);
   float dirt=texture(nf,wp.xz*0.6).r;
   vec3 conc=texture(cc,wp.xz/2.0).rgb;
   col*=0.75+0.5*conc.r;
@@ -528,6 +539,7 @@ render_mode cull_disabled;
 uniform sampler2D ac : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D an : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D nb : repeat_enable, filter_linear_mipmap;
+uniform float hw = -100.0;
 varying vec3 wp;
 void vertex(){ wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }
 void fragment(){
@@ -535,13 +547,21 @@ void fragment(){
   vec3 c=texture(ac,p/2.0+0.21).rgb*(0.9+0.2*texture(nb,p*0.03).r);
   // tierra y polvo que se acumulan en el borde exterior
   float out_=smoothstep(1.6,2.6,abs(UV.y)-0.0);
-  ALBEDO=mix(c,c*vec3(1.15,1.05,0.85),out_*0.35);
+  vec3 col=mix(c,c*vec3(1.15,1.05,0.85),out_*0.35);
+  // banda pintada de verde por fuera del borde, gastada, como en los circuitos modernos
+  float e=abs(UV.y)-hw;
+  float band=smoothstep(1.2,1.26,e)*(1.0-smoothstep(2.3,2.36,e));
+  float wear=smoothstep(0.2,0.55,texture(nb,p*0.45).r);
+  float lumc=dot(c,vec3(0.33))*4.0;
+  col=mix(col,vec3(0.025,0.17,0.06)*(0.8+0.25*lumc),band*(0.8+0.18*wear));
+  ALBEDO=col;
   NORMAL_MAP=texture(an,p/2.0).rgb;
-  ROUGHNESS=0.88; SPECULAR=0.4;
+  ROUGHNESS=mix(0.88,0.6,band); SPECULAR=0.4;
 }""")
 	run_mat.set_shader_parameter("ac", _tex("escapatoria_color"))
 	run_mat.set_shader_parameter("an", _tex("escapatoria_normal"))
 	run_mat.set_shader_parameter("nb", noise_big)
+	run_mat.set_shader_parameter("hw", half_w)
 	for side: float in [-1.0, 1.0]:
 		var gm := PackedByteArray()
 		gm.resize(n)
@@ -747,12 +767,14 @@ func _trees() -> void:
 		var s := rng.randf_range(0.75, 1.45)
 		var b := Basis().rotated(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.85, 1.2), s))
 		pts.append(Transform3D(b, Vector3(p.x, height(p.x, p.y) - 0.15, p.y)))
-	# árboles de verdad (roble, pino y pino piñonero) renderizados desde sus modelos 3D, en tres planos cruzados
+	# árboles de verdad (roble, pino y pino piñonero) renderizados desde sus modelos 3D
 	var kinds := [["arbol", 9.5], ["pino", 15.0], ["pinonero", 13.0]]
 	var lists: Array = [[], [], []]
 	for t in pts:
 		var r := rng.randf()
 		lists[0 if r < 0.45 else (1 if r < 0.75 else 2)].append(t)
+	if _trees_top(lists, rng):
+		return
 	for kk in 3:
 		var tex: Texture2D = load("res://assets/entorno/%s.png" % kinds[kk][0])
 		var mm := MultiMesh.new()
@@ -767,6 +789,74 @@ func _trees() -> void:
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		add_child(mmi)
+
+
+## árboles vistos desde arriba: copa y sombra calculadas de antemano con calidad de cine (Blender Cycles).
+## Dos capas: las sombras pegadas al terreno y, por encima, las copas (cada árbol en 4 giros para que no se repitan)
+func _trees_top(lists: Array, rng: RandomNumberGenerator) -> bool:
+	var f := FileAccess.open("res://assets/cine/arboles.json", FileAccess.READ)
+	var md: Variant = JSON.parse_string(f.get_as_text()) if f else null
+	if not (md is Dictionary):
+		return false
+	var rot := int(md.rot)
+	var total := 0
+	for l: Array in lists:
+		total += l.size()
+	var quad := PlaneMesh.new()
+	quad.size = Vector2(1, 1)
+	var code := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled%s;
+uniform sampler2D tex : %s, filter_linear_mipmap, repeat_disable;
+uniform vec2 grid;
+uniform float gain = 5.0;
+varying vec4 cu;
+void vertex(){ cu=INSTANCE_CUSTOM; }
+void fragment(){
+  vec4 c=texture(tex,(cu.xy+UV)/grid);
+%s
+}"""
+	var sh_shadow := Shader.new()
+	sh_shadow.code = code % [", depth_draw_never", "hint_default_black", "  ALBEDO=vec3(0.0); ALPHA=c.r*0.82;"]
+	var sh_top := Shader.new()
+	sh_top.code = code % ["", "source_color", "  ALBEDO=c.rgb*gain*cu.z; ALPHA=c.a; ALPHA_SCISSOR_THRESHOLD=0.5;"]
+	for layer in 2:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
+		mm.mesh = quad
+		mm.instance_count = total
+		var i := 0
+		for kk in lists.size():
+			var kd: Dictionary = md.kinds[kk]
+			for t: Transform3D in lists[kk]:
+				var sc := t.basis.get_scale().x
+				var size := float(kd.size) * sc
+				var o := t.origin + Vector3(float(kd.ox), 0, float(kd.oz)) * sc
+				var b := Basis.from_scale(Vector3(size, 1, size))
+				if layer == 0:
+					# la sombra se apoya en la pendiente del terreno
+					var up := normal_at(o.x, o.z)
+					var rt := (Vector3.RIGHT - up * up.x).normalized()
+					b = Basis(rt, up, rt.cross(up)) * b
+					o.y = height(o.x, o.z) + 0.3
+				else:
+					o.y = t.origin.y + float(kd.h) * sc * 0.55
+				mm.set_instance_transform(i, Transform3D(b, o))
+				var hsh := hash(Vector2i(int(t.origin.x * 10.0), int(t.origin.z * 10.0)))
+				mm.set_instance_custom_data(i, Color(float(hsh % rot), float(kk), 0.85 + 0.3 * float((hsh >> 4) % 100) / 100.0, 0))
+				i += 1
+		var mat := ShaderMaterial.new()
+		mat.shader = sh_shadow if layer == 0 else sh_top
+		mat.set_shader_parameter("tex", load("res://assets/cine/arboles_sombra.png" if layer == 0 else "res://assets/cine/arboles.png"))
+		mat.set_shader_parameter("grid", Vector2(rot, lists.size()))
+		mat.set_shader_parameter("gain", float(md.gain))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.material_override = mat
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mmi)
+	return true
 
 
 static var _imp_sh: Shader

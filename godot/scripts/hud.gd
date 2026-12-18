@@ -123,7 +123,8 @@ func _ready() -> void:
 
 	# --- botones a la derecha arriba: cámara y pausa
 	btn_cam = _button("CÁMARA", Vector2(-96, 8), Vector2(88, 40), Control.PRESET_TOP_RIGHT)
-	btn_trk = _button("II  PAUSA", Vector2(-96, 54), Vector2(88, 40), Control.PRESET_TOP_RIGHT)
+	btn_trk = _button("II  PAUSA", Vector2(-96, 8), Vector2(88, 40), Control.PRESET_TOP_RIGHT)
+	btn_cam.visible = false                 # una sola vista: desde arriba
 
 	# --- semáforo y cartel de salida
 	lights_box = HBoxContainer.new()
@@ -289,7 +290,7 @@ func _layout() -> void:
 	# las anclas de los nodos creados por código se recolocan a mano según el tamaño de pantalla
 	var vs := root.get_viewport_rect().size
 	btn_cam.position = Vector2(vs.x - 96, 8)
-	btn_trk.position = Vector2(vs.x - 96, 54)
+	btn_trk.position = Vector2(vs.x - 96, 8)
 	btn_l.position = Vector2(10, vs.y - 150)
 	btn_r.position = Vector2(vs.x - 122, vs.y - 150)
 	gas_p.position = Vector2((vs.x - gas_p.size.x) * 0.5, vs.y - 64)
@@ -310,7 +311,7 @@ func _input(e: InputEvent) -> void:
 			return
 		if t.pressed:
 			var hit := ""
-			for pair in [[btn_l, "l"], [btn_r, "r"], [btn_cam, "cam"], [btn_trk, "trk"]]:
+			for pair in [[btn_l, "l"], [btn_r, "r"], [btn_trk, "trk"]]:
 				var p: Control = pair[0]
 				if p.visible and p.get_global_rect().grow(6).has_point(t.position):
 					hit = pair[1]
@@ -327,7 +328,6 @@ func _input(e: InputEvent) -> void:
 		match e.keycode:
 			KEY_LEFT, KEY_A: lane.emit(-1)
 			KEY_RIGHT, KEY_D: lane.emit(1)
-			KEY_C: cam_pressed.emit()
 			KEY_R: restart.emit()
 			KEY_ESCAPE, KEY_P: set_paused(not paused)
 

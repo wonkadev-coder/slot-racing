@@ -44,6 +44,10 @@ var auto_me := false            # para pruebas: tu coche conduce solo
 var gas := false
 var vlim := []                  # velocidad límite por carril y punto (para la IA)
 var car_scene: PackedScene
+var cine := true                # los coches son imágenes calculadas con calidad de cine (vista desde arriba)
+var sun_dir := Vector3(0.4, 0.74, -0.54)   # hacia el sol (lo pone main)
+var overcast := false
+var light_level := 1.0
 
 # ---------- safety car (igual que en la web) ----------
 # sc_ph: 0 sale de boxes y alcanza al líder · 1 fila detrás · 2 entra esta vuelta · 3 relanzada
@@ -144,7 +148,9 @@ func setup(t: Track, cfg: Dictionary) -> void:
 	var diff := int(cfg.get("diff", 1))
 	solo = diff < 0
 	laps = 9999 if solo else int(cfg.get("laps", 5))
-	car_scene = load(model_path(cls.id))
+	cine = cine and not sprite_meta(MODELS[cls.id]).is_empty()
+	if not cine:
+		car_scene = load(model_path(cls.id))
 	var ci := int(cfg.get("cls", 0))
 	var me_team := int(cfg.get("team", 0))
 	var teams: Array = Game.team_list(ci)
@@ -202,6 +208,8 @@ func setup(t: Track, cfg: Dictionary) -> void:
 
 
 func _make_car_node(c: Car) -> Node3D:
+	if cine:
+		return build_sprite(MODELS[cls.id], c.color, c.color2, CAR_LEN)
 	var n := build_car(car_scene, c.color, c.color2, CAR_LEN)
 	c.wheels = n.get_meta("wheels", [])
 	c.wheel_r = n.get_meta("wheel_r", 0.35)
@@ -211,6 +219,86 @@ func _make_car_node(c: Car) -> Node3D:
 static func model_path(id: String) -> String:
 	var path := "res://assets/%s.glb" % id
 	return path if ResourceLoader.exists(path) else "res://assets/%s.glb" % MODELS[id]
+
+
+static var _spr_sh: Shader
+static var _spr_meta := {}
+
+
+static func sprite_meta(id: String) -> Dictionary:
+	if not _spr_meta.has(id):
+		var f := FileAccess.open("res://assets/cine/%s.json" % id, FileAccess.READ)
+		var d: Variant = JSON.parse_string(f.get_as_text()) if f else null
+		_spr_meta[id] = d if d is Dictionary else {}
+	return _spr_meta[id]
+
+
+## coche como imagen calculada de antemano con calidad de cine (Blender Cycles), vista desde arriba:
+## una imagen por cada rumbo del sol respecto al coche, con su sombra, y la pintura teñida con los colores del equipo
+static func build_sprite(id: String, col: Color, col2: Color, car_len: float) -> Node3D:
+	if not _spr_sh:
+		_spr_sh = Shader.new()
+		_spr_sh.code = """
+shader_type spatial;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
+uniform sampler2D ta : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D tb : source_color, hint_default_black, filter_linear_mipmap, repeat_disable;
+uniform vec4 c1 : source_color;
+uniform vec4 c2 : source_color;
+uniform float ang = 0.0;        // rumbo del sol visto desde el coche, en vueltas
+uniform float n = 32.0;
+uniform vec2 grid = vec2(6.0, 6.0);
+uniform float gain = 5.0;
+uniform float cover = 0.0;      // cielo cubierto (lluvia): la imagen sin sol
+uniform float level = 1.0;
+vec2 fuv(float i, vec2 uv){ return (vec2(mod(i,grid.x), floor(i/grid.x)) + uv) / grid; }
+void fragment(){
+  float f=fract(ang)*n;
+  float i0=floor(f), k=f-i0;
+  float i1=mod(i0+1.0,n);
+  if(cover>0.5){ i0=n; i1=n; }
+  vec2 u0=fuv(i0,UV), u1=fuv(i1,UV);
+  vec4 a=mix(texture(ta,u0),texture(ta,u1),k);
+  vec3 b=mix(texture(tb,u0).rgb,texture(tb,u1).rgb,k);
+  vec3 lt=mix(vec3(1.0,0.96,0.9),vec3(0.92,0.96,1.0),cover);
+  // la pintura real refleja menos luz que el color puro del equipo: así no se quema ni se lava con el sol
+  ALBEDO=min((a.rgb+(c1.rgb*b.r+c2.rgb*b.g)*lt*0.68)*gain*level,vec3(4.5));
+  ALPHA=a.a;
+}"""
+	var md := sprite_meta(id)
+	var root := Node3D.new()
+	var q := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(float(md.fw), float(md.fh)) * car_len
+	q.mesh = pm
+	q.position = Vector3(float(md.get("cx", 0.0)) * car_len, 0.2, float(md.get("cz", 0.0)) * car_len)
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := ShaderMaterial.new()
+	m.shader = _spr_sh
+	m.set_shader_parameter("ta", load("res://assets/cine/%s_a.png" % id))
+	if md.get("paint", false):
+		m.set_shader_parameter("tb", load("res://assets/cine/%s_b.png" % id))
+	m.set_shader_parameter("c1", col)
+	m.set_shader_parameter("c2", col2)
+	m.set_shader_parameter("n", float(md.n))
+	m.set_shader_parameter("grid", Vector2(float(md.cols), float(md.rows)))
+	m.set_shader_parameter("gain", float(md.gain))
+	q.material_override = m
+	root.add_child(q)
+	root.set_meta("mat", m)
+	root.set_meta("h", float(md.get("h", 0.25)) * car_len)
+	return root
+
+
+## el rumbo del sol visto desde el coche elige la imagen que toca
+func _sprite_light(n: Node3D) -> void:
+	var m: ShaderMaterial = n.get_meta("mat", null)
+	if m == null:
+		return
+	var l := n.global_transform.basis.inverse() * sun_dir
+	m.set_shader_parameter("ang", atan2(-l.z, l.x) / TAU)
+	m.set_shader_parameter("cover", 1.0 if overcast else 0.0)
+	m.set_shader_parameter("level", light_level)
 
 
 ## coche con la decoración del equipo (también lo usa el menú)
@@ -877,9 +965,14 @@ func _sc_tick(dt: float) -> void:
 
 ## coche de seguridad con su barra de luces
 func _make_sc() -> void:
-	var scene: PackedScene = load("res://assets/entorno/safety_car.glb")
-	sc_node = build_car(scene, Color(0.8, 0.81, 0.83), Color(0.06, 0.06, 0.07), 4.9)
-	var box := _aabb(sc_node, Transform3D.IDENTITY)
+	var box: AABB
+	if cine and not sprite_meta("sc").is_empty():
+		sc_node = build_sprite("sc", Color.WHITE, Color.WHITE, 4.9)
+		box = AABB(Vector3(-2.45, 0, -1), Vector3(4.9, float(sc_node.get_meta("h")), 2))
+	else:
+		var scene: PackedScene = load("res://assets/entorno/safety_car.glb")
+		sc_node = build_car(scene, Color(0.8, 0.81, 0.83), Color(0.06, 0.06, 0.07), 4.9)
+		box = _aabb(sc_node, Transform3D.IDENTITY)
 	for side in 2:
 		var lamp := MeshInstance3D.new()
 		var bm := BoxMesh.new()
@@ -917,6 +1010,7 @@ func _place_sc() -> void:
 	var rt := fw.cross(up).normalized()
 	fw = up.cross(rt)
 	sc_node.transform = Transform3D(Basis(-fw, up, -rt), sp)
+	_sprite_light(sc_node)
 	# luces ámbar alternas
 	var on := int(race_t / 0.22) % 2
 	for k2 in sc_bar.size():
@@ -993,6 +1087,7 @@ func _place_all(dt: float) -> void:
 		fw = up.cross(rt)
 		n3.transform = Transform3D(Basis(-fw, up, -rt), p)
 		c.yaw = yaw
+		_sprite_light(n3)
 		_wheels(c, dt)
 		if fx != null and dt > 0.0:
 			_effects(c, dt)
@@ -1043,12 +1138,14 @@ func _effects(c: Car, dt: float) -> void:
 		return
 	var slide := clampf((c.load - 0.92) / 0.25, 0.0, 1.0) if c.sliding else 0.0
 	var launch := 1.0 if phase == "race" and race_t < 1.4 and c.v < VMAX * 0.5 else 0.0
-	var rate := 40.0 * slide + 14.0 * launch
+	# desde arriba el humo tapa el coche: solo un velo fino cuando derrapa de verdad o en la salida
+	slide = clampf((slide - 0.45) / 0.55, 0.0, 1.0)
+	var rate := 22.0 * slide + 10.0 * launch
 	if wet > 0.0:
 		rate *= 0.3
 	if rate > 0.0 and randf() < rate * dt:
 		var wp := rear + side * (0.9 if randf() < 0.5 else -0.9) + Vector3.UP * 0.25
-		fx.emit("smoke", wp, dir * c.v * 0.25 + jit.call(0.8), 2.2, 0.7, 5.0, 0.3 + 0.15 * slide, Color(0.92, 0.92, 0.94))
+		fx.emit("smoke", wp, dir * c.v * 0.25 + jit.call(0.5), 1.3, 0.5, 2.4, 0.1 + 0.1 * slide, Color(0.92, 0.92, 0.94))
 	if wet > 0.0 and c.v > 8.0:
 		var r2 := 45.0 * wet * (c.v / VMAX)
 		var cnt := int(r2 * dt) + (1 if randf() < fmod(r2 * dt, 1.0) else 0)

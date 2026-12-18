@@ -48,6 +48,14 @@ Modelos: Fórmula 1 (`assets/f1.glb`) y Promoción (`assets/f4.glb`). Hasta tene
 - `assets/entorno/tribuna.glb`, `boxes.glb`, `valla.glb`: tribuna, edificio de boxes y valla publicitaria.
 - `assets/entorno/arbol.png`, `pino.png`, `pinonero.png`: imagen de cada árbol (de `arbol_imagen.py`), puesta en tres planos cruzados.
 
+### Vista desde arriba con calidad de cine
+
+- Una sola vista: desde arriba, recta hacia abajo y con teleobjetivo (campo de 14°, a unos 160 m de altura).
+- `assets/cine/f1`, `f4`, `gt`, `indy`, `kart`, `sc` (`_a.png`, `_b.png`, `.json`): cada coche renderizado de antemano con Blender Cycles desde arriba (`herramientas/godot-modelos/coche_cine.py`), con el mismo cielo y el mismo sol del juego. Son 32 imágenes (una por cada rumbo del sol respecto al coche) y una más con cielo cubierto. `_a` lleva lo que no cambia y la sombra; `_b` la luz que recibe la pintura (rojo: color 1 del equipo, verde: color 2). `Race.build_sprite` monta la imagen y `_sprite_light` elige el rumbo en cada momento, mezclando las dos imágenes vecinas.
+- `assets/cine/arboles.png`, `arboles_sombra.png`, `arboles.json`: los tres árboles vistos desde arriba en 4 giros cada uno, con su sombra aparte (`arbol_cine.py`). `Track._trees_top`.
+- Los `.png.import` de `assets/cine` llevan `fix_alpha_border=false` (las imágenes de los coches van con el color ya multiplicado por la transparencia) y mipmaps activados: no hay que cambiarlo.
+- Con `--3d` en la línea de órdenes se vuelve a los coches en 3D y a las otras cámaras (`--cam=1..3`), para comparar.
+
 ## Cómo abrirlo
 
 1. Instala **Godot 4.8** (versión estándar): <https://godotengine.org/download>.
@@ -60,7 +68,6 @@ Modelos: Fórmula 1 (`assets/f1.glb`) y Promoción (`assets/f4.glb`). Hasta tene
 |---|---|---|
 | Acelerar | mantener pulsado el ratón en la pista | mantener el dedo en la pista |
 | Cambiar de carril | ← / → (o A / D), o los botones «CARRIL» | botones «CARRIL» (con otro dedo mientras aceleras) |
-| Cámara (arriba · detrás · TV · helicóptero) | C o botón «CÁMARA» | botón «CÁMARA» |
 | Pausa | Esc / P o botón «PAUSA» | botón «PAUSA» |
 | Repetir | R | botón «REPETIR» en los resultados |
 

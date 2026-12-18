@@ -818,3 +818,13 @@ Empieza el paso a Godot en la carpeta `godot/` (instrucciones en `godot/LEEME.md
 - Público en las tribunas (unas 400 personas por tribuna, que se mueven y a veces se levantan).
 - Carril de boxes asfaltado entre el muro y los garajes, con mecánicos, carros de herramientas del color de cada equipo, pilas de neumáticos y puestos de ingenieros en el muro.
 - Pórtico de salida con los cinco semáforos, sincronizados con los de la interfaz.
+
+## Versión Godot · vista desde arriba con calidad de cine
+
+- El juego se queda con una sola vista: desde arriba, recta hacia abajo y con teleobjetivo, como el plano cenital de un helicóptero de televisión. Se quitan el botón y el ajuste de cámara.
+- Los coches ya no se calculan en directo: cada uno está renderizado de antemano con Blender Cycles (el motor de las películas de animación) desde arriba, con el sol en 32 posiciones y una más con cielo cubierto para la lluvia. La imagen lleva su sombra real y sus reflejos, y la pintura se tiñe con los colores de cada equipo. El juego solo muestra la imagen que toca según hacia dónde mira el coche.
+- Con esto los coches se ven con luz de cine y el juego pesa mucho menos para la tarjeta gráfica (antes cada coche eran 260.000 triángulos).
+- Árboles vistos desde arriba, también renderizados con su sombra.
+- Pista más parecida a una foto aérea: parches de asfalto nuevo, juntas selladas, banda pintada de verde por fuera de los pianos, césped más verde con franjas de corte suaves y pianos de un rojo más real.
+- Sin neblina ni estela exagerada: imagen nítida como la de una retransmisión, sombras de un solo mapa muy definido, y mucho menos humo al derrapar (tapaba los coches).
+- Herramientas nuevas en `herramientas/godot-modelos/`: `coche_cine.py` y `arbol_cine.py`.

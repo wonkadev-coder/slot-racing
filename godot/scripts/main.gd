@@ -18,6 +18,7 @@ var tv_spots: Array = []
 var last_cam_pos := Vector3.ZERO
 var cam_yaw := 0.0
 var cam_pos := Vector3.ZERO
+var to_sun := Vector3.UP
 var args := {}
 var shot_done := false
 var t_alive := 0.0
@@ -29,10 +30,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
-	if args.has("cam"):
-		cam_mode = int(args.cam)
-	else:
-		cam_mode = clampi(int(Game.opt.cam), 0, 3)
+	# una sola vista: desde arriba, con los coches calculados de antemano con calidad de cine
+	cam_mode = int(args.cam) if args.has("cam") and args.has("3d") else 0
 	cfg = Game.race_cfg.duplicate()
 	if cfg.is_empty():
 		cfg = {"mode": "free", "track": Game.fr.track, "cls": Game.fr.cls, "team": Game.fr.car,
@@ -59,6 +58,10 @@ func _ready() -> void:
 	race = Race.new()
 	add_child(race)
 	race.auto_me = args.has("auto")
+	race.cine = not args.has("3d")
+	race.sun_dir = to_sun
+	race.overcast = rainy
+	race.light_level = 0.5 if rainy else 1.0
 	race.setup(track, cfg)
 	race.fx = fx
 	race.finished.connect(_on_finished)
@@ -145,7 +148,7 @@ func _environment() -> void:
 	env.ssr_fade_out = 1.5
 	env.glow_enabled = true
 	# brillo de cine: halo suave y ancho alrededor de los reflejos del sol y de las luces
-	env.glow_intensity = 0.22
+	env.glow_intensity = 0.12
 	env.glow_strength = 0.85
 	env.glow_bloom = 0.0
 	env.glow_hdr_threshold = 1.6
@@ -163,8 +166,8 @@ func _environment() -> void:
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.66, 0.74, 0.86)
 	env.fog_sun_scatter = 0.25
-	env.fog_density = 0.0006
-	env.fog_aerial_perspective = 0.7
+	env.fog_density = 0.00006               # la cámara está muy alta: casi sin neblina para que la imagen no se lave
+	env.fog_aerial_perspective = 0.0
 	env.fog_sky_affect = 0.25
 	if rainy:
 		var ps := ProceduralSkyMaterial.new()
@@ -179,8 +182,8 @@ func _environment() -> void:
 		env.ambient_light_energy = 2.2
 		env.fog_light_color = Color(0.5, 0.53, 0.57)
 		env.fog_sun_scatter = 0.0
-		env.fog_density = 0.0018
-		env.fog_aerial_perspective = 0.3
+		env.fog_density = 0.0007
+		env.fog_aerial_perspective = 0.0
 		env.adjustment_saturation = 0.82
 		env.adjustment_contrast = 1.02
 		env.glow_intensity = 0.4
@@ -194,15 +197,16 @@ func _environment() -> void:
 	# el sol va exactamente donde está en la foto del cielo (48° de altura), para que luz, sombras y reflejos coincidan
 	var az := (0.595 - 0.5) * TAU
 	var el := deg_to_rad(47.9)
-	var to_sun := Vector3(sin(az) * cos(el), sin(el), -cos(az) * cos(el))
+	to_sun = Vector3(sin(az) * cos(el), sin(el), -cos(az) * cos(el))
 	sun.look_at_from_position(to_sun * 100.0, Vector3.ZERO, Vector3.UP)
 	sun.light_energy = 3.2
 	sun.light_color = Color(1.0, 0.94, 0.84)
 	sun.light_indirect_energy = 1.2
 	sun.light_angular_distance = 0.6          # sombras con borde suave, como las de verdad
 	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if hi else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 220.0
+	# vista cenital con teleobjetivo: lo que se ve cabe en un solo mapa de sombras, muy nítido
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = 215.0
 	sun.directional_shadow_split_1 = 0.06
 	sun.directional_shadow_split_2 = 0.18
 	sun.directional_shadow_split_3 = 0.45
@@ -386,9 +390,15 @@ func _camera(dt: float, me: Race.Car) -> void:
 	cam_attr.dof_blur_far_enabled = false
 	match cam_mode:
 		0:
-			var h := 40.0 + 8.0 * v01
-			var ahead := 7.0 + 5.0 * v01
-			cam.position = cam_pos + fwd * (ahead - h * 0.22) + Vector3.UP * h
+			# como el plano cenital de un helicóptero con teleobjetivo: muy alto y mirando recto hacia abajo,
+			# así las imágenes de los coches (calculadas justo desde arriba) encajan con el circuito
+			# los coches pequeños (karts) se ven más de cerca
+			var zoom := clampf(race.CAR_LEN / 5.4, 0.62, 1.0)
+			var half := (19.0 + 3.5 * v01) * zoom   # metros de pista que se ven por delante y por detrás
+			fov = 14.0
+			var h := half / tan(deg_to_rad(fov * 0.5))
+			var ahead := (7.0 + 5.0 * v01) * zoom
+			cam.position = cam_pos + fwd * ahead + Vector3.UP * h
 			cam.look_at(cam_pos + fwd * ahead, fwd)
 		1:
 			cam.position = cam_pos - fwd * 15.0 + Vector3.UP * 5.5
@@ -437,7 +447,8 @@ func _post_update(me: Race.Car) -> void:
 	var dir := (b - a) / vs
 	if cam_mode == 2:
 		dir = -dir * 0.5
-	m.set_shader_parameter("blur_dir", dir.limit_length(0.03))
+	# obturador rápido de retransmisión: solo un poco de estela en el suelo
+	m.set_shader_parameter("blur_dir", (dir * 0.25).limit_length(0.008))
 
 
 func _on_finished(ord: Array) -> void:
