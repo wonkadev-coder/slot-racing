@@ -90,6 +90,23 @@ func save() -> void:
 			g.store_string(JSON.stringify(sv))
 
 
+var _en = null
+
+
+## texto en el idioma elegido: en español se devuelve tal cual; en inglés se busca en el mismo diccionario que usa la web
+func T(s: String) -> String:
+	if int(opt.get("lang", 0)) == 0 or s == "":
+		return s
+	if _en == null:
+		_en = _json("res://data/en.json")
+		if not (_en is Dictionary):
+			_en = {}
+	var t := s.strip_edges()
+	if _en.has(t):
+		return s.replace(t, _en[t])
+	return s
+
+
 ## importa la partida de la web (el mismo texto que acepta «Importar partida» allí)
 func import_save(txt: String) -> String:
 	# como en la web: vale el texto entero aunque lleve algo antes o después de las llaves
