@@ -177,5 +177,5 @@ if C1:
     save(B, out + '_b.png')
 os.remove(tmp)
 json.dump({'n': N, 'cols': cols, 'rows': rows, 'fw': fw / L, 'fh': fh / L, 'gain': GAIN, 'paint': bool(C1),
-           'cx': (mn.x + mx.x) / 2 / L, 'cz': -(mn.y + mx.y) / 2 / L, 'h': H / L}, open(out + '.json', 'w'))
+           'cx': (mn.x + mx.x) / 2 / L, 'cz': -(mn.y + mx.y) / 2 / L, 'h': H / L, 'L': L}, open(out + '.json', 'w'))
 print('HECHO', out, FW, FH, cols, rows, 'L', L, 'W', W, 'H', H)

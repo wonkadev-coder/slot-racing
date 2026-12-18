@@ -209,7 +209,11 @@ func setup(t: Track, cfg: Dictionary) -> void:
 
 func _make_car_node(c: Car) -> Node3D:
 	if cine:
-		return build_sprite(MODELS[cls.id], c.color, c.color2, CAR_LEN)
+		var sp := build_sprite(MODELS[cls.id], c.color, c.color2, CAR_LEN)
+		var lp := "res://assets/decoraciones/%s-%d.png" % [cls.id, c.team]
+		if ResourceLoader.exists(lp):
+			set_livery(sp, load(lp))
+		return sp
 	var n := build_car(car_scene, c.color, c.color2, CAR_LEN)
 	c.wheels = n.get_meta("wheels", [])
 	c.wheel_r = n.get_meta("wheel_r", 0.35)
@@ -251,6 +255,9 @@ uniform vec2 grid = vec2(6.0, 6.0);
 uniform float gain = 5.0;
 uniform float cover = 0.0;      // cielo cubierto (lluvia): la imagen sin sol
 uniform float level = 1.0;
+uniform sampler2D liv : source_color, filter_linear_mipmap, repeat_disable;   // decoración del equipo vista desde arriba
+uniform float use_liv = 0.0;
+uniform vec4 lrect = vec4(0.0,0.0,1.0,1.0);   // de la imagen del coche a la imagen de la decoración
 vec2 fuv(float i, vec2 uv){ return (vec2(mod(i,grid.x), floor(i/grid.x)) + uv) / grid; }
 void fragment(){
   float f=fract(ang)*n;
@@ -262,7 +269,9 @@ void fragment(){
   vec3 b=mix(texture(tb,u0).rgb,texture(tb,u1).rgb,k);
   vec3 lt=mix(vec3(1.0,0.96,0.9),vec3(0.92,0.96,1.0),cover);
   // la pintura real refleja menos luz que el color puro del equipo: así no se quema ni se lava con el sol
-  ALBEDO=min((a.rgb+(c1.rgb*b.r+c2.rgb*b.g)*lt*0.68)*gain*level,vec3(4.5));
+  vec3 paint=c1.rgb*b.r+c2.rgb*b.g;
+  if(use_liv>0.5) paint=texture(liv,lrect.xy+UV*lrect.zw).rgb*(b.r+b.g);
+  ALBEDO=min((a.rgb+paint*lt*0.68)*gain*level,vec3(4.5));
   ALPHA=a.a;
 }"""
 	var md := sprite_meta(id)
@@ -286,8 +295,25 @@ void fragment(){
 	q.material_override = m
 	root.add_child(q)
 	root.set_meta("mat", m)
+	root.set_meta("md", md)
 	root.set_meta("h", float(md.get("h", 0.25)) * car_len)
 	return root
+
+
+## decoración del equipo (la misma imagen que usa la web, vista desde arriba: 40 × 20 unidades con el coche de 37 de largo)
+static func set_livery(n: Node3D, tex: Texture2D) -> void:
+	var m: ShaderMaterial = n.get_meta("mat", null)
+	if m == null or tex == null:
+		return
+	var md: Dictionary = n.get_meta("md")
+	var k := float(md.get("L", 1.903)) * 18.5      # unidades de la decoración por largo de coche
+	var cx := float(md.get("cx", 0.0)) * k
+	var cz := float(md.get("cz", 0.0)) * k
+	var w := float(md.fw) * k
+	var h := float(md.fh) * k
+	m.set_shader_parameter("liv", tex)
+	m.set_shader_parameter("use_liv", 1.0)
+	m.set_shader_parameter("lrect", Vector4((cx - w * 0.5 + 20.0) / 40.0, (cz - h * 0.5 + 10.0) / 20.0, w / 40.0, h / 20.0))
 
 
 ## el rumbo del sol visto desde el coche elige la imagen que toca
