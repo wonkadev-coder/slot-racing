@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://blrqd8t5ure8l"
-path.s3tc="res://.godot/imported/hierba_normal.png-2c13091241240d392394d2f45880fe5a.s3tc.ctex"
+uid="uid://cn0m6kl1j7n2r"
+path.s3tc="res://.godot/imported/grava_arm.jpg-c9227f7953d1830c9b84bd65c5edaceb.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/tex/hierba_normal.png"
-dest_files=["res://.godot/imported/hierba_normal.png-2c13091241240d392394d2f45880fe5a.s3tc.ctex"]
+source_file="res://assets/tex/grava_arm.jpg"
+dest_files=["res://.godot/imported/grava_arm.jpg-c9227f7953d1830c9b84bd65c5edaceb.s3tc.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=1
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

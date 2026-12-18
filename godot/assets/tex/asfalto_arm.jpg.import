@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ck5wyjnp8jvsx"
-path.s3tc="res://.godot/imported/hierba_color.png-4ecd53638cc105a6e25f19dc27afdb1e.s3tc.ctex"
+uid="uid://bqr5rho50ldh2"
+path.s3tc="res://.godot/imported/asfalto_arm.jpg-8c66507f7306cbd50e07847f1610badf.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/tex/hierba_color.png"
-dest_files=["res://.godot/imported/hierba_color.png-4ecd53638cc105a6e25f19dc27afdb1e.s3tc.ctex"]
+source_file="res://assets/tex/asfalto_arm.jpg"
+dest_files=["res://.godot/imported/asfalto_arm.jpg-8c66507f7306cbd50e07847f1610badf.s3tc.ctex"]
 
 [params]
 

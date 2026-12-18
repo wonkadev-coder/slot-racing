@@ -801,3 +801,7 @@ Empieza el paso a Godot en la carpeta `godot/` (instrucciones en `godot/LEEME.md
 - Si quedan pocas vueltas o la neutralización es corta, es un virtual safety car: todos bajan el ritmo sin coche.
 - Con safety car: se sigue el ritmo hasta alcanzar la fila, nadie adelanta, aviso de «entra esta vuelta», entrada en boxes, relanzada y bandera verde al cruzar la meta. Cartel amarillo fijo arriba mientras dura.
 - Abandonos de los rivales: accidentes fuertes y motores rotos (con humo); en la torre aparecen como «ABAND.».
+
+## Versión Godot · texturas fotográficas
+
+- Asfalto, escapatorias, hierba, grava y hormigón pasan de texturas generadas por código a texturas fotográficas escaneadas de Poly Haven (CC0, 2K, con relieve, rugosidad y oclusión). El asfalto es el de un circuito real. Detalle en `godot/assets/tex/LICENCIA.txt`.

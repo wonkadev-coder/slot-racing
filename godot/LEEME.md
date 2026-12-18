@@ -32,6 +32,10 @@ La versión web (`index.html`, en la raíz del repositorio) sigue siendo el jueg
 
 Modelos: Fórmula 1 (`assets/f1.glb`) y Promoción (`assets/f4.glb`). Hasta tener los suyos, IndyCar usa el de F1 y Kart y GT el de Promoción. Para poner los tuyos (los de Google Drive), pásalos por `herramientas/godot-modelos/preparar_coche.py` y guárdalos como `assets/kart.glb`, `assets/gt.glb` o `assets/indy.glb`: el juego los usa solos si existen (con el morro hacia −X). Si el modelo trae sus propias texturas, se respetan.
 
+### Texturas fotográficas
+
+- `assets/tex/`: asfalto de circuito, asfalto de escapatoria, hierba, grava y hormigón escaneados (Poly Haven, CC0, 2K): `*_color.jpg`, `*_normal.jpg` y `*_arm.jpg` (oclusión, rugosidad, metal). Sustituyen a las texturas generadas por `herramientas/texturas/generar.py`.
+
 ### Modelos 3D reales
 
 - `assets/f1.glb`, `f4.glb`, `gt.glb`, `indy.glb`, `kart.glb`: los modelos del Drive simplificados a unos 90.000 triángulos con `herramientas/godot-modelos/simplificar.py` y con las ruedas separadas con `separar_ruedas.py` (nodos `rueda_di`, `rueda_dd`, `rueda_ti`, `rueda_td`; material `carroceria` y `rueda`). En el juego, las zonas blancas de la textura se pintan con los colores del equipo (`Race._textured`).

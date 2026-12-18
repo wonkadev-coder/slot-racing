@@ -282,7 +282,8 @@ func _safe(off: float) -> PackedFloat32Array:
 
 
 func _tex(nm: String) -> Texture2D:
-	return load("res://assets/tex/%s.png" % nm)
+	# texturas fotográficas de Poly Haven (CC0), ver assets/tex/LICENCIA.txt
+	return load("res://assets/tex/%s.jpg" % nm)
 
 
 func _meshes() -> void:
@@ -295,6 +296,7 @@ shader_type spatial;
 render_mode diffuse_burley;
 uniform sampler2D gc : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D gn : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D ga : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D nb : repeat_enable, filter_linear_mipmap;
 uniform float wet = 0.0;
 varying vec3 wp;
@@ -302,21 +304,26 @@ void vertex(){ wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }
 void fragment(){
   vec2 p=wp.xz;
   float a=texture(nb,p*0.004).r, c=texture(nb,p*0.021+0.3).r;
-  vec3 t1=texture(gc,p/2.6).rgb, t2=texture(gc,p/7.3+0.37).rgb;
-  vec3 g=mix(t1,t2,0.4);
+  vec3 t1=texture(gc,p/2.5).rgb, t2=texture(gc,p/8.3+0.37).rgb;
+  vec3 g=mix(t1,t2,0.35);
+  // foto de hierba real; se le da el verde de un césped de circuito cuidado, manteniendo el detalle de la foto
+  float lum=dot(g,vec3(0.3,0.59,0.11));
+  g=mix(g,lum*vec3(0.62,1.25,0.38),0.6);
+  AO=texture(ga,p/2.5).r;
   // franjas de corte que cambian de tono con la dirección del césped
   float stripe=step(0.5,fract((p.x*0.8+p.y*0.6)/11.0));
   g*=0.85+0.2*stripe;
   g*=0.72+0.34*a;
   g=mix(g,g*vec3(1.25,1.12,0.7),smoothstep(0.6,0.85,c)*0.5);
   ALBEDO=g*(1.0-0.3*wet);
-  NORMAL_MAP=texture(gn,p/2.6).rgb;
-  NORMAL_MAP_DEPTH=0.8;
+  NORMAL_MAP=texture(gn,p/2.5).rgb;
+  NORMAL_MAP_DEPTH=1.0;
   ROUGHNESS=0.92-0.35*wet; SPECULAR=0.25;
 }""")
 	grass_mat = grass
 	grass.set_shader_parameter("gc", _tex("hierba_color"))
 	grass.set_shader_parameter("gn", _tex("hierba_normal"))
+	grass.set_shader_parameter("ga", _tex("hierba_arm"))
 	grass.set_shader_parameter("nb", noise_big)
 	var ground := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
@@ -332,7 +339,7 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D ac : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D an : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D ar : hint_roughness_r, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D ar : repeat_enable, filter_linear_mipmap_anisotropic;   // arm: oclusión, rugosidad, metal
 uniform sampler2D nb : repeat_enable, filter_linear_mipmap;
 uniform sampler2D nf : repeat_enable, filter_linear_mipmap;
 uniform float hw;
@@ -349,9 +356,11 @@ void vertex(){ wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }
 void fragment(){
   float s=UV.x, l=UV.y;
   vec2 p=wp.xz;
-  vec3 tex=mix(texture(ac,p/3.2).rgb,texture(ac,p/9.1+0.5).rgb,0.35);
+  vec3 tex=mix(texture(ac,p/2.0).rgb,texture(ac,p/7.7+0.5).rgb,0.3);
   float a=texture(nb,p*0.02).r, c=texture(nf,p*0.11).r, patch=texture(nb,p*0.006+0.2).r;
-  vec3 col=tex*0.62*(0.8+0.18*a)*(0.92+0.16*patch);
+  vec3 col=tex*1.15*(0.85+0.15*a)*(0.93+0.14*patch);
+  vec3 arm=texture(ar,p/2.0).rgb;
+  AO=arm.r;
   // marcas de frenada: rayas negras a lo largo de cada carril antes de las curvas
   float br=texture(brk,vec2(s/len,0.5)).r;
   float skid=0.0;
@@ -367,14 +376,14 @@ void fragment(){
   for(int i=0;i<4;i++){ if(i<nl){ rub=max(rub,1.0-smoothstep(0.2,1.15,abs(l-lanes[i]))); } }
   rub*=0.6+0.4*c;
   col*=1.0-0.42*rub;
-  float rough=texture(ar,p/3.2).r;
+  float rough=arm.g;
   rough=mix(rough,0.55,rub*0.6);
   // pintura blanca de los bordes, con algo de desgaste
   float ea=abs(l);
   float edge=smoothstep(hw-0.46,hw-0.43,ea)*(1.0-smoothstep(hw-0.15,hw-0.12,ea));
   float worn=smoothstep(0.25,0.5,texture(nf,p*0.7).r);
   vec3 paint=vec3(0.82,0.82,0.8);
-  col=mix(col,paint*(0.9+0.1*tex.r*3.0),edge*worn);
+  col=mix(col,paint*(0.88+0.12*tex.r*4.0),edge*worn);
   rough=mix(rough,0.5,edge*worn);
   // línea de meta a cuadros
   float d=min(s,len-s);
@@ -401,14 +410,14 @@ void fragment(){
   float rr=length(fract(p*3.0)-0.5);
   float ring=(1.0-smoothstep(0.0,0.035,abs(rr-ph*0.45)))*(1.0-ph)*wet;
   ALBEDO=col;
-  NORMAL_MAP=mix(texture(an,p/3.2).rgb,vec3(0.5,0.5,1.0),max(wet*0.65,pud))+vec3(ring*0.06,ring*0.06,0.0);
+  NORMAL_MAP=mix(texture(an,p/2.0).rgb,vec3(0.5,0.5,1.0),max(wet*0.65,pud))+vec3(ring*0.06,ring*0.06,0.0);
   NORMAL_MAP_DEPTH=mix(1.0,0.4,rub);
   ROUGHNESS=mix(mix(rough,0.07,wet),0.0,pud);
   SPECULAR=0.5+0.3*wet;
 }""")
 	asph.set_shader_parameter("ac", _tex("asfalto_color"))
 	asph.set_shader_parameter("an", _tex("asfalto_normal"))
-	asph.set_shader_parameter("ar", _tex("asfalto_rugosidad"))
+	asph.set_shader_parameter("ar", _tex("asfalto_arm"))
 	asph.set_shader_parameter("nb", noise_big)
 	asph.set_shader_parameter("nf", noise_fine)
 	asph.set_shader_parameter("hw", half_w)
@@ -471,11 +480,12 @@ void vertex(){ wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }
 void fragment(){
   vec2 p=wp.xz;
   float a=texture(nb,p*0.05).r;
-  vec3 c=mix(texture(gc,p/2.4).rgb,texture(gc,p/6.7+0.3).rgb,0.4);
+  vec3 c=mix(texture(gc,p/2.25).rgb,texture(gc,p/6.7+0.3).rgb,0.3);
   // rastrillado: surcos paralelos a la pista
   float rake=0.5+0.5*sin(UV.y*TAU/0.35);
   ALBEDO=c*(0.88+0.18*a)*(0.94+0.08*rake);
-  NORMAL_MAP=texture(gn,p/2.4).rgb;
+  NORMAL_MAP=texture(gn,p/2.25).rgb;
+  NORMAL_MAP_DEPTH=1.4;
   ROUGHNESS=0.95; SPECULAR=0.2;
 }""")
 	grav.set_shader_parameter("gc", _tex("grava_color"))
@@ -491,15 +501,15 @@ varying vec3 wp;
 void vertex(){ wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; }
 void fragment(){
   vec2 p=wp.xz;
-  vec3 c=texture(ac,p/3.0+0.21).rgb*1.18*(0.9+0.2*texture(nb,p*0.03).r);
+  vec3 c=texture(ac,p/2.0+0.21).rgb*(0.9+0.2*texture(nb,p*0.03).r);
   // tierra y polvo que se acumulan en el borde exterior
   float out_=smoothstep(1.6,2.6,abs(UV.y)-0.0);
   ALBEDO=mix(c,c*vec3(1.15,1.05,0.85),out_*0.35);
-  NORMAL_MAP=texture(an,p/3.0).rgb;
+  NORMAL_MAP=texture(an,p/2.0).rgb;
   ROUGHNESS=0.88; SPECULAR=0.4;
 }""")
-	run.set_shader_parameter("ac", _tex("asfalto_color"))
-	run.set_shader_parameter("an", _tex("asfalto_normal"))
+	run.set_shader_parameter("ac", _tex("escapatoria_color"))
+	run.set_shader_parameter("an", _tex("escapatoria_normal"))
 	run.set_shader_parameter("nb", noise_big)
 	for side: float in [-1.0, 1.0]:
 		var gm := PackedByteArray()

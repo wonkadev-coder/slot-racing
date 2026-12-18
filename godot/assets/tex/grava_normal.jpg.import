@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbiaj1gthf7p1"
-path.s3tc="res://.godot/imported/grava_color.png-99bde1971c078c18765eced9b0edd095.s3tc.ctex"
+uid="uid://bkto3stvq8ukg"
+path.s3tc="res://.godot/imported/grava_normal.jpg-b40a729219bccc881c6c1f7358d6aaad.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/tex/grava_color.png"
-dest_files=["res://.godot/imported/grava_color.png-99bde1971c078c18765eced9b0edd095.s3tc.ctex"]
+source_file="res://assets/tex/grava_normal.jpg"
+dest_files=["res://.godot/imported/grava_normal.jpg-b40a729219bccc881c6c1f7358d6aaad.s3tc.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

@@ -1,0 +1,4 @@
+Texturas fotográficas de Poly Haven (https://polyhaven.com), licencia CC0 (dominio público):
+asphalt_track → asfalto_*, asphalt_pit_lane → escapatoria_*, grass_ground → hierba_*,
+gravel_floor → grava_*, concrete_wall_005 → hormigon_*.
+Cada una: color (diffuse), normal (OpenGL) y arm (R oclusión, G rugosidad, B metal), a 2K.
