@@ -5,6 +5,7 @@ extends Node3D
 ## y al final te sales. Se cambia de carril en las rectas si hay hueco. Todas las medidas, en metros (U = 0,15 m por unidad web).
 
 signal finished(order: Array)
+signal msg(text: String, dur: float)   # avisos para la interfaz (safety car, abandonos)
 
 const U := Track.U
 const ACC := 2.2
@@ -43,6 +44,33 @@ var auto_me := false            # para pruebas: tu coche conduce solo
 var gas := false
 var vlim := []                  # velocidad límite por carril y punto (para la IA)
 var car_scene: PackedScene
+
+# ---------- safety car (igual que en la web) ----------
+# sc_ph: 0 sale de boxes y alcanza al líder · 1 fila detrás · 2 entra esta vuelta · 3 relanzada
+const PIT_IN := -90.0           # entrada de boxes (metros antes de la meta), por el lado de los boxes
+const PIT_OUT := 60.0           # salida de boxes, después de la meta
+const PIT_SIDE := -1.0          # los boxes están a la izquierda de la recta
+var sc_on := false
+var sc_mode := "sc"             # sc · vsc (virtual)
+var sc_ph := 0
+var sc_t := 0.0
+var sc_n := 0
+var sc_vis := false
+var sc_s := 0.0
+var sc_lat := 0.0
+var sc_v := 0.0                 # ritmo del safety car en recta
+var sc_cur := 0.0               # velocidad real (frena en las curvas)
+var sc_dist := 0.0
+var sc_dur := 0.0
+var sc_pitd := -1.0
+var sc_t3 := 0.0
+var sc_go := 0.0
+var sc_end := false
+var sc_green := false
+var sc_node: Node3D
+var sc_bar: Array = []          # las dos mitades de la barra de luces y sus focos
+var force_sc := -1.0            # pruebas: sale el safety car en ese segundo de carrera
+var force_mode := ""
 
 
 class Car:
@@ -87,6 +115,10 @@ class Car:
 	var wheel_r := 0.35
 	var wspin := 0.0
 	var steer := 0.0
+	var scv := -1.0             # tope de velocidad con safety car (-1 = sin tope)
+	var in_train := false
+	var sc_free := false
+	var why := ""               # motivo del abandono
 
 	func total(len: float) -> float:
 		return lap * len + s
@@ -164,6 +196,8 @@ func setup(t: Track, cfg: Dictionary) -> void:
 		c.node = _make_car_node(c)
 		add_child(c.node)
 	_build_limits()
+	if not solo:
+		_make_sc()
 	_place_all(0.0)
 
 
@@ -378,6 +412,11 @@ func step(dt: float) -> void:
 			race_t = 0.0
 	elif phase == "race" or phase == "done":
 		race_t += dt
+		_failures(dt)
+		if force_sc >= 0.0 and race_t > force_sc and sc_n == 0:
+			sc_call(true)
+		if sc_on:
+			_sc_tick(dt)
 		_order_ahead()
 		for c in cars:
 			_step_car(c, dt)
@@ -393,13 +432,13 @@ func lights_on() -> int:
 # ---------- un coche ----------
 func _step_car(c: Car, dt: float) -> void:
 	var L := track.length
-	if c.state == "off":
+	if c.state == "off" or c.state == "out":
 		c.off_t += dt
 		c.off_pos += Vector3(c.off_vel.x, 0, c.off_vel.y) * dt
 		c.off_vel *= exp(-2.6 * dt)
 		c.spin *= exp(-2.2 * dt)
 		c.off_yaw += c.spin * dt
-		if c.off_t > 1.6 and _lane_free(c, c.lane, CLEN * 1.2, CLEN * 4.0):
+		if c.state == "off" and c.off_t > 1.6 and _lane_free(c, c.lane, CLEN * 1.2, CLEN * 4.0):
 			c.state = "slot"
 			c.v = 0.0
 			c.lat = track.lat[c.lane]
@@ -455,6 +494,12 @@ func _step_car(c: Car, dt: float) -> void:
 			if c.best == 0.0 or t < c.best:
 				c.best = t
 		c.lap_t0 = race_t
+		if sc_on and sc_mode == "sc" and sc_ph == 3 and not c.sc_free:
+			# relanzada: al cruzar la meta ya se puede adelantar
+			c.sc_free = true
+			if not sc_green:
+				sc_green = true
+				msg.emit("¡BANDERA VERDE!", 2.5)
 		if solo:
 			pass
 		elif c.lap >= laps and not c.done:
@@ -467,7 +512,10 @@ func _finish(c: Car) -> void:
 	c.done = true
 	c.finish_t = race_t
 	finish_order.append(c)
-	if c.is_me or finish_order.size() == cars.size():
+	var running := 0
+	for o in cars:
+		running += 0 if o.state == "out" else 1
+	if c.is_me or finish_order.size() >= running:
 		phase = "done"
 		finished.emit(order())
 
@@ -488,6 +536,8 @@ func _drive(c: Car, dt: float) -> void:
 		if ah != null and gap < CLEN + 26.0 * U and c.v > ah.v - 0.75:
 			g = false
 		_ai_lanes(c, ah, gap)
+	if sc_on and c.scv >= 0.0 and c.v >= c.scv:
+		g = false
 	if g:
 		var hi := c.v > VMAX * 0.88
 		var target := VMAX * (1.14 if hi else 1.06) * dr
@@ -499,6 +549,9 @@ func _drive(c: Car, dt: float) -> void:
 	# nadie atraviesa al de delante en su carril
 	if ah != null and gap < CLEN and c.v > ah.v:
 		c.v = ah.v * 0.98
+	# con safety car nadie pasa de la velocidad que le toca
+	if sc_on and c.scv >= 0.0 and c.v > c.scv:
+		c.v = maxf(c.scv, c.v - 950.0 * U * dt)
 
 
 func _ai_limit(c: Car) -> float:
@@ -513,6 +566,8 @@ func _ai_limit(c: Car) -> float:
 
 func _ai_lanes(c: Car, ah: Car, gap: float) -> void:
 	if c.want != 0 or c.chg > 0.0 or ah == null or gap > 120.0 * U:
+		return
+	if sc_on and not c.sc_free:
 		return
 	if track.zone[track.idx(c.s)] == 0:
 		return
@@ -558,8 +613,289 @@ func _deslot(c: Car, kl: float) -> void:
 	c.off_vel = Vector2(cos(h), sin(h)) * c.v * 0.8 + Vector2(track.nx[track.idx(c.s)], track.ny[track.idx(c.s)]) * -signf(kl) * c.v * 0.25
 	c.off_yaw = h
 	c.spin = (signf(kl) if kl != 0.0 else 1.0) * randf_range(5.0, 11.0) * -1.0
+	# accidente fuerte de un rival: se queda fuera y puede salir el safety car
+	if phase == "race" and not solo and not c.is_me and c.v > VMAX * 0.6 and randf() < 0.3:
+		c.state = "out"
+		c.why = "accidente"
+		c.off_vel *= 1.15
+		msg.emit("%s abandona · accidente" % c.name, 2.5)
+		sc_call(false)
 	c.v = 0.0
 	c.over = 0.0
+
+
+# averías de los rivales: de vez en cuando se rompe un motor (más o menos una de cada cuatro carreras)
+func _failures(dt: float) -> void:
+	if solo or phase != "race":
+		return
+	var est := track.length / (VMAX * 0.75) * float(laps)
+	for c in cars:
+		if c.is_me or c.state != "slot" or c.done or race_t < 8.0:
+			continue
+		if randf() < dt * 0.25 / est / float(cars.size()):
+			retire(c, "motor")
+
+
+func retire(c: Car, why: String) -> void:
+	var h := track.heading(c.s)
+	var i := track.idx(c.s)
+	var out := signf(c.lat) if c.lat != 0.0 else 1.0
+	c.state = "out"
+	c.why = why
+	c.off_t = 0.0
+	c.chg = 0.0
+	c.want = 0
+	c.off_pos = track.point(c.s, c.lat)
+	c.off_vel = Vector2(cos(h), sin(h)) * c.v * 0.55 + Vector2(track.nx[i], track.ny[i]) * out * maxf(6.0, c.v * 0.2)
+	c.off_yaw = h
+	c.spin = 0.25 * out
+	c.v = 0.0
+	msg.emit("%s abandona · %s" % [c.name, "motor roto" if why == "motor" else why], 2.5)
+	sc_call(false)
+
+
+# ---------- safety car ----------
+func sc_call(forced: bool) -> void:
+	if solo or sc_on or sc_n >= 2 or phase != "race" or finish_order.size() > 0:
+		return
+	var ld: Car = order()[0]
+	if ld == null or (laps - ld.lap <= 1 and not forced) or (not forced and randf() > 0.65):
+		return
+	var dur := 10.0 + randf() * 30.0
+	var is_sc := dur >= 22.0 and laps - ld.lap > 3
+	if forced:
+		is_sc = force_mode != "vsc"
+		dur = maxf(dur, 25.0)
+	sc_on = true
+	sc_mode = "sc" if is_sc else "vsc"
+	sc_ph = 0
+	sc_t = 0.0
+	sc_vis = false
+	sc_dist = 0.0
+	sc_dur = dur if is_sc else minf(dur, 20.0)
+	sc_v = VMAX * 0.55
+	sc_cur = sc_v
+	sc_pitd = -1.0
+	sc_green = false
+	sc_end = false
+	sc_n += 1
+	for c in cars:
+		c.in_train = false
+		c.sc_free = false
+		c.scv = -1.0
+	msg.emit("SAFETY CAR · sigue el ritmo hasta alcanzar la fila" if is_sc else "VIRTUAL SAFETY CAR · baja el ritmo", 3.5)
+
+
+func _sc_off() -> void:
+	sc_on = false
+	sc_vis = false
+	for c in cars:
+		c.scv = -1.0
+		c.in_train = false
+	if sc_node:
+		sc_node.visible = false
+
+
+static func _crossed(s0: float, s1: float, p: float) -> bool:
+	return (s0 < p and s1 >= p) or (s1 < s0 and (p > s0 or p <= s1))
+
+
+## velocidad segura en el centro de la pista (para el safety car y la referencia de la neutralización)
+func _lim_at(s: float, lane: int) -> float:
+	var a: PackedFloat32Array = vlim[clampi(lane, 0, track.nl - 1)]
+	var i := track.idx(s)
+	var m := 1e9
+	for d in range(0, int(maxf(2.0, 40.0 / track.ds)) + 1, 2):
+		m = minf(m, a[(i + d) % track.n])
+	return m
+
+
+func sc_text() -> String:
+	if not sc_on or phase != "race":
+		return ""
+	if sc_mode == "vsc":
+		return "VSC · TERMINA" if sc_end else "VIRTUAL SAFETY CAR"
+	match sc_ph:
+		2: return "SAFETY CAR · ENTRA ESTA VUELTA"
+		3: return "RELANZADA · NO ADELANTES HASTA META"
+	return "SAFETY CAR"
+
+
+func _sc_tick(dt: float) -> void:
+	sc_t += dt
+	var L := track.length
+	var ref := VMAX * (0.55 if sc_mode == "vsc" else 0.68)
+	var ld: Car = null
+	for c in order():
+		if c.state == "slot" and not c.done:
+			ld = c
+			break
+	if finish_order.size() > 0:
+		_sc_off()
+		return
+	if sc_mode == "vsc":
+		if not sc_end and sc_t > sc_dur - 4.0:
+			sc_end = true
+			msg.emit("El virtual safety car termina · prepárate", 2.5)
+		if sc_t > sc_dur:
+			_sc_off()
+			msg.emit("¡BANDERA VERDE!", 2.5)
+			return
+	else:
+		var ex := fposmod(PIT_OUT, L)
+		var pit_lat := PIT_SIDE * (track.half_w + 4.0)
+		if sc_ph == 0 and not sc_vis and ld != null:
+			var d := fposmod(ex - ld.s, L)
+			# sale por la salida de boxes si el líder llega pronto; si no, se incorpora delante de él desde la vía de servicio
+			var far := d / ref > 20.0
+			if sc_t > 2.0 and ((d > 120.0 * U and d < 420.0 * U) or far):
+				sc_vis = true
+				sc_s = ex if not far else fposmod(ld.s + 70.0, L)
+				sc_lat = pit_lat if not far else -signf(track.k[track.idx(sc_s)] + 1e-6) * (track.half_w + 4.0)
+				sc_cur = sc_v * 0.6
+				if ld == me:
+					msg.emit("El safety car sale de boxes delante de ti", 2.5)
+		if sc_vis:
+			var s0 := sc_s
+			var want := minf(sc_v, _lim_at(sc_s, track.nl / 2) * 0.92)
+			sc_cur += (want - sc_cur) * (1.0 - exp(-2.5 * dt))
+			sc_s = fposmod(sc_s + sc_cur * dt, L)
+			sc_dist += sc_cur * dt
+			if sc_pitd >= 0.0:
+				sc_pitd += sc_cur * dt
+				sc_lat += (pit_lat - sc_lat) * (1.0 - exp(-3.0 * dt))
+				if sc_pitd > 260.0 * U:
+					sc_vis = false
+					sc_ph = 3
+					sc_t3 = sc_t
+					sc_go = randf()
+					msg.emit("El safety car entra en boxes · prepara la relanzada", 3.0)
+			else:
+				sc_lat *= exp(-2.2 * dt)
+				if sc_ph == 0 and ld != null and fposmod(sc_s - ld.s, L) < 75.0 * U:
+					sc_ph = 1
+				if sc_ph == 1 and sc_dist >= L * 0.4 and sc_t > sc_dur:
+					sc_ph = 2
+					msg.emit("El safety car entra en esta vuelta", 3.5)
+				if sc_ph == 2 and _crossed(s0, sc_s, fposmod(PIT_IN, L)):
+					sc_pitd = 0.0
+		if sc_ph == 3:
+			var all_free := true
+			for c in cars:
+				if c.state == "slot" and not c.done and not c.sc_free:
+					all_free = false
+			if sc_t - sc_t3 > 30.0 or all_free:
+				_sc_off()
+				return
+	# tope de cada coche
+	for c in cars:
+		c.scv = -1.0
+		if c.state != "slot" or c.done:
+			continue
+		var bot: bool = not c.is_me or auto_me
+		var dm := fposmod(sc_s - c.s, L) if sc_vis and sc_pitd < 0.0 else 1e9
+		if dm <= 0.0:
+			dm = 1e9
+		var vr := sc_cur
+		var ah: Car = null
+		for o in cars:
+			if o == c or o.state != "slot" or o.done:
+				continue
+			var d := fposmod(o.s - c.s, L)
+			if d > 0.0 and d < dm:
+				dm = d
+				vr = o.v
+				ah = o
+		if sc_mode == "sc" and sc_ph == 3:
+			# relanzada: el primero marca el ritmo; los demás no pasan hasta cruzar la meta
+			if c.sc_free:
+				c.scv = -1.0
+			elif ah != null and not ah.sc_free and dm < 46.0 * U:
+				c.scv = maxf(vr * 0.98, sc_v * 0.6)
+			elif ah != null and not ah.sc_free and dm < 90.0 * U:
+				c.scv = maxf(vr * 1.06, sc_v) if bot else -1.0
+			else:
+				c.scv = sc_v if bot and sc_t - sc_t3 < 0.8 + sc_go * 3.5 else -1.0
+			continue
+		if sc_mode == "sc" and sc_vis and not c.in_train and dm < 80.0 * U and (ah == null or ah.in_train):
+			c.in_train = true
+		if sc_mode == "sc" and c.in_train:
+			if dm < 46.0 * U:
+				c.scv = minf(vr, sc_cur) * 0.92
+			elif dm < 70.0 * U:
+				c.scv = minf(maxf(vr, sc_cur * 0.8), sc_cur * 1.1)
+			else:
+				c.scv = sc_cur * 1.3
+			continue
+		# ritmo de neutralización hasta llegar a la fila (o durante todo el VSC)
+		c.scv = minf(ref, _lim_at(c.s, c.lane)) * (1.0 if bot else 1.05)
+		if ah != null and dm < 40.0 * U:
+			c.scv = minf(c.scv, maxf(vr, ref * 0.5))
+	# nadie gana posiciones: quien alcanza al de delante en carrera se queda a su velocidad
+	var O: Array = []
+	for c in order():
+		if c.state == "slot" and not c.done:
+			O.append(c)
+	for k2 in range(1, O.size()):
+		var q: Car = O[k2 - 1]
+		var c: Car = O[k2]
+		if c.sc_free and q.sc_free:
+			continue
+		var g := q.total(L) - c.total(L)
+		if g < 34.0 * U:
+			var lim := q.v * 0.75 if g < 14.0 * U else q.v * 0.94
+			c.scv = lim if c.scv < 0.0 else minf(c.scv, lim)
+
+
+## coche de seguridad con su barra de luces
+func _make_sc() -> void:
+	var scene: PackedScene = load("res://assets/entorno/safety_car.glb")
+	sc_node = build_car(scene, Color(0.8, 0.81, 0.83), Color(0.06, 0.06, 0.07), 4.9)
+	var box := _aabb(sc_node, Transform3D.IDENTITY)
+	for side in 2:
+		var lamp := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.22, 0.09, 0.5)
+		lamp.mesh = bm
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(1.0, 0.6, 0.05)
+		m.emission_enabled = true
+		m.emission = Color(1.0, 0.55, 0.02)
+		m.emission_energy_multiplier = 6.0
+		lamp.material_override = m
+		lamp.position = Vector3(box.get_center().x + 0.15, box.end.y + 0.03, (side - 0.5) * 0.52)
+		sc_node.add_child(lamp)
+		var li := OmniLight3D.new()
+		li.light_color = Color(1.0, 0.6, 0.1)
+		li.omni_range = 9.0
+		li.light_energy = 2.5
+		li.position = lamp.position + Vector3(0, 0.2, 0)
+		sc_node.add_child(li)
+		sc_bar.append([lamp, m, li])
+	sc_node.visible = false
+	add_child(sc_node)
+
+
+func _place_sc() -> void:
+	if sc_node == null:
+		return
+	sc_node.visible = sc_on and sc_vis
+	if not sc_node.visible:
+		return
+	var yaw := track.heading(sc_s)
+	sc_node.position = track.point(sc_s, sc_lat)
+	sc_node.rotation.y = PI - yaw
+	# luces ámbar alternas
+	var on := int(race_t / 0.22) % 2
+	for k2 in sc_bar.size():
+		var lit: bool = k2 == on
+		(sc_bar[k2][1] as StandardMaterial3D).emission_energy_multiplier = 8.0 if lit else 0.3
+		(sc_bar[k2][2] as OmniLight3D).light_energy = 3.0 if lit else 0.0
+	var wl: Array = sc_node.get_meta("wheels", [])
+	var wr: float = sc_node.get_meta("wheel_r", 0.33)
+	var spin := fmod(race_t * sc_cur / maxf(0.1, wr), TAU)
+	for w: Array in wl:
+		(w[0] as Node3D).transform = Transform3D(Basis(Vector3.FORWARD, -spin), w[1])
 
 
 # quién lleva delante a quién en su carril (rebufo y tráfico)
@@ -590,6 +926,8 @@ func order() -> Array:
 	var L := track.length
 	var a := cars.duplicate()
 	a.sort_custom(func(x: Car, y: Car):
+		if (x.state == "out") != (y.state == "out"):
+			return y.state == "out"
 		if x.done and y.done:
 			return x.finish_t < y.finish_t
 		if x.done != y.done:
@@ -604,7 +942,7 @@ func _place_all(dt: float) -> void:
 		var n3: Node3D = c.node
 		var p: Vector3
 		var yaw: float
-		if c.state == "off":
+		if c.state != "slot":
 			p = c.off_pos
 			yaw = c.off_yaw
 		else:
@@ -621,6 +959,7 @@ func _place_all(dt: float) -> void:
 		_wheels(c, dt)
 		if fx != null and dt > 0.0:
 			_effects(c, dt)
+	_place_sc()
 
 
 # ruedas: giran según la velocidad y las delanteras giran el volante en las curvas y al cambiar de carril
@@ -654,7 +993,10 @@ func _effects(c: Car, dt: float) -> void:
 	var rear := p - dir * CAR_LEN * 0.33
 	var side := Vector3(-dir.z, 0, dir.x)
 	var jit := func(r: float) -> Vector3: return Vector3(randf_range(-r, r), randf_range(0, r * 0.5), randf_range(-r, r))
-	if c.state == "off":
+	if c.state == "out" and c.why == "motor" and c.off_t < 7.0 and randf() < 30.0 * dt:
+		# motor roto: humo gris saliendo de la parte de atrás
+		fx.emit("smoke", rear + Vector3.UP * 0.6, Vector3(c.off_vel.x, 0, c.off_vel.y) * 0.3 + jit.call(0.8), 3.0, 0.8, 6.0, 0.45, Color(0.45, 0.45, 0.47))
+	if c.state != "slot":
 		var sp := c.off_vel.length()
 		if sp > 2.0 and randf() < 55.0 * dt:
 			var l := (p - track.point(c.s, 0.0)).dot(Vector3(track.nx[track.idx(c.s)], 0, track.ny[track.idx(c.s)]))

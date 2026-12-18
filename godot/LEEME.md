@@ -35,6 +35,7 @@ Modelos: Fórmula 1 (`assets/f1.glb`) y Promoción (`assets/f4.glb`). Hasta tene
 ### Modelos 3D reales
 
 - `assets/f1.glb`, `f4.glb`, `gt.glb`, `indy.glb`, `kart.glb`: los modelos del Drive simplificados a unos 90.000 triángulos con `herramientas/godot-modelos/simplificar.py` y con las ruedas separadas con `separar_ruedas.py` (nodos `rueda_di`, `rueda_dd`, `rueda_ti`, `rueda_td`; material `carroceria` y `rueda`). En el juego, las zonas blancas de la textura se pintan con los colores del equipo (`Race._textured`).
+- `assets/entorno/safety_car.glb`: el safety car (con sus ruedas separadas).
 - `assets/entorno/tribuna.glb`, `boxes.glb`, `valla.glb`: tribuna, edificio de boxes y valla publicitaria.
 - `assets/entorno/arbol.png`, `pino.png`, `pinonero.png`: imagen de cada árbol (de `arbol_imagen.py`), puesta en tres planos cruzados.
 
@@ -69,11 +70,11 @@ Modelos: Fórmula 1 (`assets/f1.glb`) y Promoción (`assets/f4.glb`). Hasta tene
 ```
 godot --headless --path godot res://scenes/main.tscn -- --cls=0 --track=12 --auto --sim=120 --quit
 ```
-simula una carrera (`--cls` 0 F1, 1 GT, 2 Kart, 3 Promoción, 4 IndyCar; también `--team`, `--laps`, `--diff`, `--grid`, `--rain=1` para lluvia y `--fxtest` para soltar humo y polvo a propósito). Con `--shot=captura.png --wait=3` (sin `--headless`) guarda una captura. El menú: `res://scenes/menu.tscn -- --page=free --tab=1 --shot=menu.png`.
+simula una carrera (`--cls` 0 F1, 1 GT, 2 Kart, 3 Promoción, 4 IndyCar; también `--team`, `--laps`, `--diff`, `--grid`, `--rain=1` para lluvia, `--sc=8` para que salga el safety car a los 8 s de carrera (`--scmode=vsc` para el virtual) y `--fxtest` para soltar humo y polvo a propósito). Con `--shot=captura.png --wait=3` (sin `--headless`) guarda una captura. El menú: `res://scenes/menu.tscn -- --page=free --tab=1 --shot=menu.png`.
 
 ## Siguientes fases
 
-3. Carrera completa: neumáticos y desgaste, gasolina, boxes y estrategia, clima y lluvia, DRS / push-to-pass, safety car, daños, radio, torre con huecos y minimapa.
+3. Carrera completa: neumáticos y desgaste, gasolina, boxes y estrategia, clima y lluvia, DRS / push-to-pass, daños, radio, torre con huecos y minimapa.
 4. Clasificación.
 5. Trayectoria completa: calendario, clasificación del campeonato, contratos, patrocinadores, mejoras, entrevistas, lesiones, casco.
-6. Safety car (el modelo ya está preparado en el Drive); exportar a Android.
+6. Exportar a Android.

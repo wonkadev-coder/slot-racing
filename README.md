@@ -794,3 +794,10 @@ Empieza el paso a Godot en la carpeta `godot/` (instrucciones en `godot/LEEME.md
 - Vallas publicitarias detrás del muro, barreras de neumáticos con cinta roja y blanca en el exterior de las curvas.
 - Árboles reales (roble, pino y pino piñonero) renderizados desde sus modelos de alta resolución.
 - Herramientas de Blender en `herramientas/godot-modelos/`: `simplificar.py`, `separar_ruedas.py`, `arbol_imagen.py`.
+
+## Versión Godot · safety car
+
+- Safety car con el modelo 3D real y barra de luces ámbar que parpadea, igual que en la web: sale tras un abandono (65 % de las veces, como mucho dos por carrera y nunca en la última vuelta).
+- Si quedan pocas vueltas o la neutralización es corta, es un virtual safety car: todos bajan el ritmo sin coche.
+- Con safety car: se sigue el ritmo hasta alcanzar la fila, nadie adelanta, aviso de «entra esta vuelta», entrada en boxes, relanzada y bandera verde al cruzar la meta. Cartel amarillo fijo arriba mientras dura.
+- Abandonos de los rivales: accidentes fuertes y motores rotos (con humo); en la torre aparecen como «ABAND.».

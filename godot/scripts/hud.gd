@@ -28,6 +28,8 @@ var intro_sub: Label
 var toast_p: PanelContainer
 var toast_l: Label
 var toast_t := 0.0
+var sc_p: PanelContainer
+var sc_l: Label
 var btn_l: Panel
 var btn_r: Panel
 var btn_cam: Panel
@@ -178,6 +180,21 @@ func _ready() -> void:
 	toast_p.visible = false
 	root.add_child(toast_p)
 
+	# cartel amarillo fijo mientras hay safety car o virtual safety car
+	sc_p = PanelContainer.new()
+	var sbx := StyleBoxFlat.new()
+	sbx.bg_color = Color("#ffd400")
+	sbx.set_corner_radius_all(5)
+	sbx.content_margin_left = 14
+	sbx.content_margin_right = 14
+	sbx.content_margin_top = 4
+	sbx.content_margin_bottom = 4
+	sc_p.add_theme_stylebox_override("panel", sbx)
+	sc_l = _label("", 18, f_xb, Color(0.05, 0.05, 0.05))
+	sc_p.add_child(sc_l)
+	sc_p.visible = false
+	root.add_child(sc_p)
+
 	# --- controles abajo: carriles a los lados y aviso de acelerar
 	btn_l = _button("‹ CARRIL", Vector2(10, -150), Vector2(112, 60), Control.PRESET_BOTTOM_LEFT)
 	btn_r = _button("CARRIL ›", Vector2(-122, -150), Vector2(112, 60), Control.PRESET_BOTTOM_RIGHT)
@@ -280,6 +297,7 @@ func _layout() -> void:
 	lp.position = Vector2((vs.x - lp.size.x) * 0.5, vs.y * 0.24)
 	intro.position = Vector2((vs.x - intro.size.x) * 0.5, vs.y * 0.36)
 	toast_p.position = Vector2((vs.x - toast_p.size.x) * 0.5, vs.y * 0.33)
+	sc_p.position = Vector2((vs.x - sc_p.size.x) * 0.5, vs.y * 0.27)
 	res_p.position = (vs - res_p.size) * 0.5
 	pause_p.position = (vs - pause_p.size) * 0.5
 
@@ -326,6 +344,13 @@ func toast(msg: String, d := 1.6) -> void:
 	toast_l.text = msg.to_upper()
 	toast_p.visible = true
 	toast_t = d
+
+
+func set_sc(txt: String) -> void:
+	sc_p.visible = txt != ""
+	if txt != "" and sc_l.text != txt:
+		sc_l.text = txt
+		sc_p.reset_size()
 
 
 func show_intro(name: String, sub: String, on: bool) -> void:
@@ -391,6 +416,8 @@ func update(race: Race) -> void:
 		var gap := "LÍDER" if i == 0 else "+%.1f" % ((lead.total(L) - c.total(L)) / maxf(lead.v, race.VMAX * 0.6))
 		if c.state == "off":
 			gap = "FUERA"
+		elif c.state == "out":
+			gap = "ABAND."
 		var g_l := _label(gap, 15, f_sb, Color("#c9ced8") if not c.is_me else col)
 		g_l.custom_minimum_size = Vector2(52, 0)
 		g_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

@@ -62,6 +62,10 @@ func _ready() -> void:
 	race.setup(track, cfg)
 	race.fx = fx
 	race.finished.connect(_on_finished)
+	race.msg.connect(func(t: String, d: float): hud.toast(t, d))
+	if args.has("sc"):
+		race.force_sc = float(args.sc)
+		race.force_mode = str(args.get("scmode", "sc"))
 
 	cam = Camera3D.new()
 	cam.fov = 50.0
@@ -102,6 +106,11 @@ func _ready() -> void:
 			print("circuito=", track.info.name, " largo=%.0f m n=%d fase=%s t=%.1f" % [L, track.n, race.phase, race.race_t])
 			for c in race.order().slice(0, 6):
 				print("  ", c.name, " vuelta=", c.lap, " mejor=%.2f" % c.best, " fuera=", c.state)
+			var outs: Array = []
+			for c in race.cars:
+				if c.state == "out":
+					outs.append(c.name + " (" + c.why + ")")
+			print("  safety car: ", race.sc_n, " ", race.sc_mode, " activo=", race.sc_on, " fase=", race.sc_ph, " visible=", race.sc_vis, " s=%.0f t=%.1f" % [race.sc_s, race.sc_t], " lider s=%.0f v=%.1f" % [race.order()[0].s, race.order()[0].v], " abandonos=", outs)
 			print("  yo P", race.order().find(race.me) + 1, " vuelta ", race.me.lap, " mejor %.2f" % race.me.best)
 			get_tree().quit()
 
@@ -334,6 +343,7 @@ func _process(dt: float) -> void:
 	hud.set_lights(race.lights_on(), race.phase == "lights" or race.phase == "grid")
 	hud.show_intro(track.info.name, _intro_sub(), race.phase == "lights" or race.phase == "grid")
 	hud.update(race)
+	hud.set_sc(race.sc_text())
 	if args.has("shot") and not shot_done and t_alive > float(args.get("wait", "3")):
 		shot_done = true
 		await RenderingServer.frame_post_draw
