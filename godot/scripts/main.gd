@@ -394,7 +394,9 @@ func _camera(dt: float, me: Race.Car) -> void:
 			# así las imágenes de los coches (calculadas justo desde arriba) encajan con el circuito
 			# los coches pequeños (karts) se ven más de cerca
 			var zoom := clampf(race.CAR_LEN / 5.4, 0.62, 1.0)
-			var half := (19.0 + 3.5 * v01) * zoom   # metros de pista que se ven por delante y por detrás
+			var half := (22.0 + 4.0 * v01) * zoom   # metros de pista que se ven por delante y por detrás
+			if args.has("half"):
+				half = float(args.half)             # pruebas: ver más o menos terreno
 			fov = 14.0
 			var h := half / tan(deg_to_rad(fov * 0.5))
 			var ahead := (7.0 + 5.0 * v01) * zoom
