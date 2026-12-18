@@ -911,8 +911,12 @@ func _place_sc() -> void:
 	if not sc_node.visible:
 		return
 	var yaw := track.heading(sc_s)
-	sc_node.position = track.point(sc_s, sc_lat)
-	sc_node.rotation.y = PI - yaw
+	var sp := track.point(sc_s, sc_lat)
+	var up := track.normal_at(sp.x, sp.z)
+	var fw := Vector3(cos(yaw), 0, sin(yaw))
+	var rt := fw.cross(up).normalized()
+	fw = up.cross(rt)
+	sc_node.transform = Transform3D(Basis(-fw, up, -rt), sp)
 	# luces ámbar alternas
 	var on := int(race_t / 0.22) % 2
 	for k2 in sc_bar.size():
@@ -981,8 +985,13 @@ func _place_all(dt: float) -> void:
 				var dl: float = (track.lat[c.lane] - c.lat0) * 6.0 * c.chg * (1.0 - c.chg) / LT
 				yaw += atan2(dl, maxf(c.v, 5.0)) * 0.9
 			yaw += c.slip
-		n3.position = p
-		n3.rotation.y = PI - yaw
+		p.y = track.height(p.x, p.z)
+		# el coche se apoya en la pendiente del terreno
+		var up := track.normal_at(p.x, p.z)
+		var fw := Vector3(cos(yaw), 0, sin(yaw))
+		var rt := fw.cross(up).normalized()
+		fw = up.cross(rt)
+		n3.transform = Transform3D(Basis(-fw, up, -rt), p)
 		c.yaw = yaw
 		_wheels(c, dt)
 		if fx != null and dt > 0.0:

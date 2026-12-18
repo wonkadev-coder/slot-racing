@@ -811,3 +811,10 @@ Empieza el paso a Godot en la carpeta `godot/` (instrucciones en `godot/LEEME.md
 - Coches y safety car regenerados desde los originales con casi el triple de triángulos (unos 260.000 cada uno); de lejos Godot usa solo versiones ligeras automáticas.
 - Cielo real nuevo en 4K (Poly Haven, CC0) con nubes; el sol del juego está exactamente donde aparece en la foto, así luz, sombras y reflejos coinciden.
 - Sombras de más resolución, sombra de contacto bajo cada coche, etalonaje con más contraste y color, halo de brillo suave y menos neblina.
+
+## Versión Godot · entorno: desniveles, público y boxes
+
+- Terreno con relieve: la pista sube y baja suavemente con el terreno (los coches se inclinan con la pendiente), llano en la recta de meta y con colinas al fondo. Solo es visual: no cambia la conducción.
+- Público en las tribunas (unas 400 personas por tribuna, que se mueven y a veces se levantan).
+- Carril de boxes asfaltado entre el muro y los garajes, con mecánicos, carros de herramientas del color de cada equipo, pilas de neumáticos y puestos de ingenieros en el muro.
+- Pórtico de salida con los cinco semáforos, sincronizados con los de la interfaz.

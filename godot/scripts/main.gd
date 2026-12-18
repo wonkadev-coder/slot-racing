@@ -238,6 +238,8 @@ render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, fog_
 uniform sampler2D scr : hint_screen_texture, filter_linear_mipmap;
 uniform sampler2D dep : hint_depth_texture, filter_nearest;
 uniform vec2 blur_dir = vec2(0.0);
+uniform sampler2D hmap : filter_linear, repeat_disable;
+uniform vec4 hrect = vec4(0.0,0.0,1.0,1.0);
 void vertex(){ POSITION=vec4(VERTEX.xy,1.0,1.0); }
 float ground(vec2 uv, mat4 ip, mat4 iv){
   float z=texture(dep,uv).r;
@@ -248,7 +250,8 @@ float ground(vec2 uv, mat4 ip, mat4 iv){
 #endif
   vec4 v=ip*vec4(ndc,1.0); v.xyz/=v.w;
   vec3 w=(iv*vec4(v.xyz,1.0)).xyz;
-  return 1.0-smoothstep(0.03,0.09,w.y);
+  float h=texture(hmap,(w.xz-hrect.xy)/hrect.zw).r;
+  return 1.0-smoothstep(0.05,0.12,w.y-h);
 }
 void fragment(){
   vec2 uv=SCREEN_UV;
@@ -270,6 +273,8 @@ void fragment(){
 	mat.shader = sh
 	mat.render_priority = -128
 	post_quad.material_override = mat
+	mat.set_shader_parameter("hmap", track.height_tex)
+	mat.set_shader_parameter("hrect", Vector4(track.height_rect.position.x, track.height_rect.position.y, track.height_rect.size.x, track.height_rect.size.y))
 	cam.add_child(post_quad)
 	# 2) objetivo de la cámara, sobre la imagen terminada: gotas, aberración en las esquinas, viñeteado y grano
 	var cl := CanvasLayer.new()
@@ -361,6 +366,7 @@ func _process(dt: float) -> void:
 	hud.show_intro(track.info.name, _intro_sub(), race.phase == "lights" or race.phase == "grid")
 	hud.update(race)
 	hud.set_sc(race.sc_text())
+	track.set_lights(race.lights_on())
 	if args.has("shot") and not shot_done and t_alive > float(args.get("wait", "3")):
 		shot_done = true
 		await RenderingServer.frame_post_draw

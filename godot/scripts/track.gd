@@ -7,6 +7,7 @@ extends Node3D
 const U := 0.15                     # metros por unidad del juego web (un coche de 36 u mide 5,4 m)
 const KERB_W := 1.1
 const WALL_GAP := 11.0              # distancia del borde de la pista al muro, en metros
+const PIT_LANE := 13.0               # ancho del carril de boxes, en metros
 const KERB_K := 1.0 / 55.0          # curvatura a partir de la cual hay pianos (radio menor de 55 m)
 
 var info: Dictionary
@@ -27,6 +28,13 @@ var bounds := Rect2()
 var asphalt_mat: ShaderMaterial
 var grass_mat: ShaderMaterial
 var tree_count := 1400
+var relief := 1.0                   # 0 = terreno llano
+var run_mat: ShaderMaterial
+var gantry_lights: Array[StandardMaterial3D] = []
+var height_tex: ImageTexture        # alturas del terreno (para los efectos de cámara)
+var height_rect := Rect2()
+var _hn: FastNoiseLite
+var _hn2: FastNoiseLite
 
 
 func build(t: Dictionary) -> void:
@@ -46,6 +54,33 @@ func build_line(t: Dictionary) -> void:
 	_centerline(t)
 	_curvature()
 	_zones()
+	_hn = FastNoiseLite.new()
+	_hn.seed = hash(t.get("name", "")) & 0xffff
+	_hn.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	_hn.frequency = 0.0016
+	_hn.fractal_octaves = 1
+	_hn2 = FastNoiseLite.new()
+	_hn2.seed = _hn.seed + 9
+	_hn2.frequency = 0.0022
+	_hn2.fractal_octaves = 3
+
+
+## altura del terreno en cualquier punto: ondulación suave (la pista sube y baja con ella), llano en la recta de meta
+## para la tribuna y los boxes, y colinas a lo lejos, fuera del circuito
+func height(x: float, z: float) -> float:
+	if _hn == null or relief <= 0.0:
+		return 0.0
+	var d0 := Vector2(x - cx[0], z - cy[0]).length()
+	var base := _hn.get_noise_2d(x, z) * 9.0 * smoothstep(120.0, 420.0, d0)
+	var ox := maxf(maxf(bounds.position.x - x, x - bounds.end.x), 0.0)
+	var oz := maxf(maxf(bounds.position.y - z, z - bounds.end.y), 0.0)
+	var far := smoothstep(150.0, 800.0, Vector2(ox, oz).length())
+	return (base + far * (30.0 + 55.0 * (_hn2.get_noise_2d(x, z) * 0.5 + 0.5))) * relief
+
+
+func normal_at(x: float, z: float) -> Vector3:
+	var e := 2.0
+	return Vector3(height(x - e, z) - height(x + e, z), 2.0 * e, height(x, z - e) - height(x, z + e)).normalized()
 
 
 # ---------- trazado ----------
@@ -182,7 +217,7 @@ func point(s: float, l: float) -> Vector3:
 	var t := f - floorf(f)
 	var x := lerpf(cx[i], cx[b], t) + lerpf(nx[i], nx[b], t) * l
 	var y := lerpf(cy[i], cy[b], t) + lerpf(ny[i], ny[b], t) * l
-	return Vector3(x, 0.0, y)
+	return Vector3(x, height(x, y), y)
 
 
 func heading(s: float) -> float:
@@ -235,7 +270,9 @@ func _ribbon(la: PackedFloat32Array, lb: PackedFloat32Array, ya: float, yb: floa
 			var base := verts.size()
 			for side in 2:
 				var l := la[j] if side == 0 else lb[j]
-				verts.append(Vector3(cx[j] + nx[j] * l, ya if side == 0 else yb, cy[j] + ny[j] * l))
+				var vx := cx[j] + nx[j] * l
+				var vz := cy[j] + ny[j] * l
+				verts.append(Vector3(vx, (ya if side == 0 else yb) + height(vx, vz), vz))
 				uvs.append(Vector2(i * ds, l))
 				norms.append(Vector3.UP)
 			if prev_ok:
@@ -325,13 +362,7 @@ void fragment(){
 	grass.set_shader_parameter("gn", _tex("hierba_normal"))
 	grass.set_shader_parameter("ga", _tex("hierba_arm"))
 	grass.set_shader_parameter("nb", noise_big)
-	var ground := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
-	pm.size = bounds.size + Vector2(2400, 2400)
-	ground.mesh = pm
-	ground.position = Vector3(bounds.get_center().x, -0.03, bounds.get_center().y)
-	ground.material_override = grass
-	add_child(ground)
+	_terrain(grass)
 
 	# --- asfalto: árido con relieve, goma oscura y más lisa en la trazada de cada carril, líneas blancas, parrilla y meta
 	var asph := _shader("""
@@ -491,7 +522,7 @@ void fragment(){
 	grav.set_shader_parameter("gc", _tex("grava_color"))
 	grav.set_shader_parameter("gn", _tex("grava_normal"))
 	grav.set_shader_parameter("nb", noise_big)
-	var run := _shader("""
+	run_mat = _shader("""
 shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D ac : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -508,9 +539,9 @@ void fragment(){
   NORMAL_MAP=texture(an,p/2.0).rgb;
   ROUGHNESS=0.88; SPECULAR=0.4;
 }""")
-	run.set_shader_parameter("ac", _tex("escapatoria_color"))
-	run.set_shader_parameter("an", _tex("escapatoria_normal"))
-	run.set_shader_parameter("nb", noise_big)
+	run_mat.set_shader_parameter("ac", _tex("escapatoria_color"))
+	run_mat.set_shader_parameter("an", _tex("escapatoria_normal"))
+	run_mat.set_shader_parameter("nb", noise_big)
 	for side: float in [-1.0, 1.0]:
 		var gm := PackedByteArray()
 		gm.resize(n)
@@ -521,7 +552,7 @@ void fragment(){
 		var edge := _const(side * half_w)
 		var a1 := _safe(side * (half_w + WALL_GAP))
 		var mid := _safe(side * (half_w + 2.6))
-		_ribbon(edge, mid, 0.008, 0.008, run)
+		_ribbon(edge, mid, 0.008, 0.008, run_mat)
 		_ribbon(mid, a1, 0.012, 0.012, grav, gm)
 
 	# --- muro de hormigón con paneles de publicidad, y valla de seguridad encima
@@ -579,6 +610,7 @@ void fragment(){
 	_stands()
 	_boards()
 	_tyre_walls()
+	_gantry()
 
 
 ## dónde se frena: los 70 m antes de cada curva cerrada (para las marcas de neumático)
@@ -624,6 +656,7 @@ func _wall(off: PackedFloat32Array, h: float, mat: Material, y0 := 0.0, st := 3)
 	while i <= n:
 		var j := i % n
 		var p := Vector3(cx[j] + nx[j] * off[j], y0, cy[j] + ny[j] * off[j])
+		p.y += height(p.x, p.z)
 		var b := verts.size()
 		verts.append(p)
 		verts.append(p + Vector3(0, h, 0))
@@ -669,7 +702,9 @@ func _posts(off: PackedFloat32Array, mat: Material) -> void:
 	var xs: Array[Transform3D] = []
 	var step := maxi(1, int(4.0 / ds))
 	for i in range(0, n, step):
-		xs.append(Transform3D(Basis(), Vector3(cx[i] + nx[i] * off[i], 2.15, cy[i] + ny[i] * off[i])))
+		var px := cx[i] + nx[i] * off[i]
+		var pz := cy[i] + ny[i] * off[i]
+		xs.append(Transform3D(Basis(), Vector3(px, 2.15 + height(px, pz), pz)))
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = cyl
@@ -711,7 +746,7 @@ func _trees() -> void:
 			continue
 		var s := rng.randf_range(0.75, 1.45)
 		var b := Basis().rotated(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.85, 1.2), s))
-		pts.append(Transform3D(b, Vector3(p.x, 0, p.y)))
+		pts.append(Transform3D(b, Vector3(p.x, height(p.x, p.y) - 0.15, p.y)))
 	# árboles de verdad (roble, pino y pino piñonero) renderizados desde sus modelos 3D, en tres planos cruzados
 	var kinds := [["arbol", 9.5], ["pino", 15.0], ["pinonero", 13.0]]
 	var lists: Array = [[], [], []]
@@ -795,6 +830,15 @@ func _stands() -> void:
 	# tribuna cubierta a lo largo de la recta de meta por fuera, y edificio de boxes enfrente
 	var grid := _track_grid(30.0)
 	var s0 := length - 70.0
+	var crowd: Array = []
+	var props := {"people": [], "boxes": [], "tyres": []}
+	# carril de boxes: asfalto entre el muro y los garajes
+	var pm := PackedByteArray()
+	pm.resize(n)
+	for i in n:
+		var si := i * ds
+		pm[i] = 1 if (si > s0 - 25.0 or si < 3.0 * 47.0 - 70.0 + 25.0) else 0
+	_ribbon(_const(-(half_w + WALL_GAP + 0.25)), _const(-(half_w + WALL_GAP + 1.0 + PIT_LANE)), 0.02, 0.02, run_mat, pm)
 	for side: float in [1.0, -1.0]:
 		var tribune: bool = side > 0
 		var piece := 34.0 if tribune else 46.0
@@ -807,7 +851,9 @@ func _stands() -> void:
 			var sc := piece / box.size.x
 			var depth := box.size.z * sc
 			var b := _facing(s + piece * 0.5, side)
-			var p := point(s + piece * 0.5, side * (half_w + WALL_GAP + 2.5 + depth * 0.5))
+			# delante de los boxes queda el carril de boxes (PIT_LANE m de asfalto entre el muro y los garajes)
+			var front := 2.5 if tribune else 1.0 + PIT_LANE
+			var p := point(s + piece * 0.5, side * (half_w + WALL_GAP + front + depth * 0.5))
 			# si la pista vuelve a pasar cerca (horquilla al final de la recta) esta pieza no se pone
 			var clash := false
 			for fx in [-0.5, -0.25, 0.0, 0.25, 0.5]:
@@ -822,8 +868,16 @@ func _stands() -> void:
 				continue
 			node.transform = Transform3D(b * Basis.from_scale(Vector3(sc, sc, sc)), p - b * (box.get_center() * sc) + Vector3(0, box.size.y * 0.5 * sc, 0))
 			add_child(node)
+			if tribune:
+				_crowd(node.transform, crowd)
+			else:
+				_pit_props(s, piece, side, props)
 			s += piece + 1.0
 			count += 1
+	_commit_people(crowd, true)
+	_commit_people(props.people, false)
+	_commit_boxes(props.boxes)
+	_commit_tyres(props.tyres)
 
 
 ## vallas publicitarias detrás del muro, con marcas de varios colores
@@ -870,6 +924,7 @@ void fragment(){
 			var b := _facing(s, side)
 			var i := idx(s)
 			var p := Vector3(cx[i] + nx[i] * off[i], 0, cy[i] + ny[i] * off[i])
+			p.y = height(p.x, p.z)
 			xs.append(Transform3D(b * Basis.from_scale(Vector3(sc, sc, sc)), p - b * (box.get_center() * sc) + Vector3(0, box.size.y * 0.5 * sc, 0)))
 			s += rng.randf_range(35.0, 110.0)
 	var mm := MultiMesh.new()
@@ -928,7 +983,9 @@ void fragment(){
 			var off := side * (half_w + WALL_GAP - 0.35 - row * 0.6)
 			for i in range(0, n, step):
 				if gm[i] == 1:
-					xs.append(Transform3D(Basis(), Vector3(cx[i] + nx[i] * off, 0.42, cy[i] + ny[i] * off)))
+					var tx := cx[i] + nx[i] * off
+					var tz := cy[i] + ny[i] * off
+					xs.append(Transform3D(Basis(), Vector3(tx, 0.42 + height(tx, tz), tz)))
 		# cinta delante de los neumáticos
 		var fo := side * (half_w + WALL_GAP - 0.35 - 0.6 - 0.33)
 		_belt(fo, gm, belt)
@@ -952,6 +1009,8 @@ func _belt(off: float, mask: PackedByteArray, mat: Material) -> void:
 			continue
 		var a := Vector3(cx[i] + nx[i] * off, 0.05, cy[i] + ny[i] * off)
 		var b := Vector3(cx[j] + nx[j] * off, 0.05, cy[j] + ny[j] * off)
+		a.y += height(a.x, a.z)
+		b.y += height(b.x, b.z)
 		var h := Vector3(0, 0.78, 0)
 		var u0 := i * ds
 		var u1 := u0 + ds
@@ -966,3 +1025,279 @@ func _belt(off: float, mask: PackedByteArray, mat: Material) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	add_child(mi)
+
+
+# ---------- terreno ----------
+func _terrain(mat: Material) -> void:
+	# malla fina (10 m) alrededor del circuito y cada vez más gruesa hasta las colinas del fondo
+	var inner := bounds.grow(260.0)
+	var outer := bounds.grow(1500.0)
+	var ax := _axis(outer.position.x, inner.position.x, inner.end.x, outer.end.x)
+	var az := _axis(outer.position.y, inner.position.y, inner.end.y, outer.end.y)
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var ids := PackedInt32Array()
+	for z in az:
+		for x in ax:
+			verts.append(Vector3(x, height(x, z) - 0.07, z))
+			norms.append(normal_at(x, z))
+	var w := ax.size()
+	for j in az.size() - 1:
+		for i in w - 1:
+			var a := j * w + i
+			ids.append_array([a, a + 1, a + w, a + 1, a + w + 1, a + w])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_NORMAL] = norms
+	arr[Mesh.ARRAY_INDEX] = ids
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	add_child(mi)
+	# mapa de alturas para los efectos de cámara
+	height_rect = bounds.grow(400.0)
+	var res := Vector2i(int(height_rect.size.x / 8.0) + 1, int(height_rect.size.y / 8.0) + 1)
+	var img := Image.create(res.x, res.y, false, Image.FORMAT_RF)
+	for y in res.y:
+		for x in res.x:
+			var q := height_rect.position + Vector2(x, y) / Vector2(res - Vector2i.ONE) * height_rect.size
+			img.set_pixel(x, y, Color(height(q.x, q.y), 0, 0))
+	height_tex = ImageTexture.create_from_image(img)
+
+
+func _axis(o0: float, i0: float, i1: float, o1: float) -> PackedFloat32Array:
+	var a := PackedFloat32Array()
+	var x := o0
+	while x < i0 - 1.0:
+		a.append(x)
+		x += clampf((i0 - x) * 0.3, 10.0, 160.0)
+	x = i0
+	while x < i1:
+		a.append(x)
+		x += 10.0
+	x = i1
+	while x < o1:
+		a.append(x)
+		x += clampf((x - i1) * 0.3 + 10.0, 10.0, 160.0)
+	a.append(o1)
+	return a
+
+
+# ---------- público y boxes ----------
+static var _person: ArrayMesh
+static var _person_mat: ShaderMaterial
+
+
+## persona sencilla (piernas, torso con brazos y cabeza); el color de la ropa va por instancia
+func _person_mesh() -> ArrayMesh:
+	if _person:
+		return _person
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var legs := BoxMesh.new()
+	legs.size = Vector3(0.3, 0.86, 0.2)
+	st.append_from(legs, 0, Transform3D(Basis(), Vector3(0, 0.43, 0)))
+	var torso := BoxMesh.new()
+	torso.size = Vector3(0.46, 0.6, 0.24)
+	st.append_from(torso, 0, Transform3D(Basis(), Vector3(0, 1.16, 0)))
+	var head := SphereMesh.new()
+	head.radius = 0.115
+	head.height = 0.25
+	head.radial_segments = 8
+	head.rings = 4
+	st.append_from(head, 0, Transform3D(Basis(), Vector3(0, 1.6, 0)))
+	st.generate_normals()
+	_person = st.commit()
+	_person_mat = _shader("""
+shader_type spatial;
+varying float hy;
+varying float rnd;
+varying float staff;
+void vertex(){
+  hy=VERTEX.y; rnd=INSTANCE_CUSTOM.x; staff=INSTANCE_CUSTOM.z;
+  // el público se mueve un poco; de vez en cuando alguno se levanta
+  float t=TIME*(1.2+rnd*1.5)+rnd*40.0;
+  VERTEX.y+=INSTANCE_CUSTOM.y*(0.02*sin(t)+0.25*smoothstep(0.93,1.0,sin(t*0.23+rnd*9.0)));
+  VERTEX.x+=INSTANCE_CUSTOM.y*0.02*sin(t*0.7)*step(0.9,hy);
+}
+void fragment(){
+  vec3 skin=mix(vec3(0.78,0.58,0.45),vec3(0.36,0.24,0.17),step(0.72,fract(rnd*7.3)));
+  vec3 hair=mix(vec3(0.07,0.05,0.04),vec3(0.5,0.38,0.2),step(0.8,fract(rnd*3.1)));
+  vec3 c=COLOR.rgb;
+  if(hy<0.86) c=mix(vec3(0.07,0.08,0.12),COLOR.rgb*0.5,staff);
+  else if(hy>1.47) c=hy>1.66?mix(hair,COLOR.rgb,step(0.6,fract(rnd*5.7))):skin;
+  ALBEDO=c; ROUGHNESS=0.85;
+}""")
+	_person.surface_set_material(0, _person_mat)
+	return _person
+
+
+## público sentado en las gradas de una tribuna (xf es la transformación del modelo)
+func _crowd(xf: Transform3D, out: Array) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(xf.origin)
+	var sc := xf.basis.get_scale().x
+	var rows := 10
+	var cols := int(1.76 * sc / 0.62)
+	var cl := [Color(0.82, 0.1, 0.08), Color(0.9, 0.9, 0.9), Color(0.1, 0.25, 0.7), Color(0.95, 0.75, 0.1), Color(0.12, 0.12, 0.14), Color(0.1, 0.5, 0.25), Color(0.9, 0.45, 0.1), Color(0.5, 0.75, 0.9)]
+	for r in rows:
+		# las gradas del modelo: una rampa desde delante abajo hasta atrás arriba (coordenadas del modelo)
+		var fz := 0.285 - r * 0.0495
+		var fy := -0.21 + (0.30 - fz) * 0.485
+		for c in cols:
+			if rng.randf() > 0.82:
+				continue
+			var fx := -0.88 + (c + 0.5) * 1.76 / cols + rng.randf_range(-0.004, 0.004)
+			var p := xf * Vector3(fx, fy, fz)
+			var b := Basis(Vector3.UP, atan2(xf.basis.z.x, xf.basis.z.z) + rng.randf_range(-0.25, 0.25))
+			var h := rng.randf_range(0.92, 1.08)
+			# sentados: las piernas quedan dentro del escalón
+			out.append([Transform3D(b.scaled(Vector3(1, h, 1)), p - Vector3(0, 0.5, 0)), cl[rng.randi() % cl.size()].lerp(Color(rng.randf(), rng.randf(), rng.randf()), 0.25), Color(rng.randf(), 1.0, 0.0)])
+
+
+func _commit_people(list: Array, seated: bool) -> void:
+	if list.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = _person_mesh()
+	mm.instance_count = list.size()
+	for i in list.size():
+		mm.set_instance_transform(i, list[i][0])
+		mm.set_instance_color(i, list[i][1])
+		mm.set_instance_custom_data(i, list[i][2])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if seated else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	add_child(mmi)
+
+
+func _commit_boxes(list: Array) -> void:
+	if list.is_empty():
+		return
+	var bm := BoxMesh.new()
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.roughness = 0.45
+	m.metallic = 0.1
+	bm.material = m
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = bm
+	mm.instance_count = list.size()
+	for i in list.size():
+		mm.set_instance_transform(i, list[i][0])
+		mm.set_instance_color(i, list[i][1])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	add_child(mmi)
+
+
+func _commit_tyres(list: Array) -> void:
+	if list.is_empty():
+		return
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.34
+	cyl.bottom_radius = 0.34
+	cyl.height = 0.36
+	cyl.radial_segments = 14
+	cyl.rings = 1
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.03, 0.03, 0.033)
+	m.roughness = 0.8
+	cyl.material = m
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = cyl
+	mm.instance_count = list.size()
+	for i in list.size():
+		mm.set_instance_transform(i, list[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	add_child(mmi)
+
+
+## lo que hay delante de cada garaje: mecánicos, carros de herramientas del color del equipo, pilas de neumáticos,
+## y los puestos de los ingenieros en el muro
+func _pit_props(s0: float, piece: float, side: float, props: Dictionary) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(info.get("name", "")) + int(s0)
+	var teams := [Color(0.8, 0.06, 0.05), Color(0.05, 0.2, 0.6), Color(0.95, 0.5, 0.05), Color(0.05, 0.45, 0.35), Color(0.75, 0.77, 0.8), Color(0.1, 0.1, 0.12), Color(0.9, 0.75, 0.1), Color(0.2, 0.5, 0.85), Color(0.85, 0.3, 0.55)]
+	var bays := 8
+	var wall_off := half_w + WALL_GAP
+	for g in bays:
+		var s := s0 + (g + 0.5) * piece / bays
+		var col: Color = teams[(g + int(s0 / 7.0)) % teams.size()]
+		var b := _facing(s, side)
+		var garage := point(s, side * (wall_off + 1.0 + PIT_LANE - 1.6))
+		# carro de herramientas y armario del equipo
+		props.boxes.append([Transform3D(b * Basis.from_scale(Vector3(1.3, 1.0, 0.6)), garage + b.x * 1.6 + Vector3(0, 0.5, 0)), col])
+		props.boxes.append([Transform3D(b * Basis.from_scale(Vector3(0.7, 1.7, 0.5)), garage - b.x * 2.1 + Vector3(0, 0.85, 0)), col.lerp(Color(0.1, 0.1, 0.1), 0.5)])
+		# dos pilas de cuatro neumáticos
+		for k2 in 2:
+			var tp := garage - b.x * (0.6 + k2 * 0.8) + b.z * 0.5
+			for h in 4:
+				props.tyres.append(Transform3D(Basis(), tp + Vector3(0, 0.18 + h * 0.37, 0)))
+		# mecánicos con la ropa del equipo
+		for k2 in 3:
+			var mp := garage + b.x * rng.randf_range(-2.4, 2.4) + b.z * rng.randf_range(0.8, 3.0)
+			props.people.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU), mp), col, Color(rng.randf(), 0.0, 1.0)])
+		# puesto de ingenieros en el muro (cada dos garajes): mesa con techo
+		if g % 2 == 0:
+			var wp := point(s, side * (wall_off + 1.3))
+			props.boxes.append([Transform3D(b * Basis.from_scale(Vector3(3.2, 1.1, 0.9)), wp + Vector3(0, 0.55, 0)), Color(0.16, 0.17, 0.2)])
+			props.boxes.append([Transform3D(b * Basis.from_scale(Vector3(3.4, 0.08, 1.5)), wp + Vector3(0, 2.4, 0)), col])
+			for e in [-1.5, 1.5]:
+				props.boxes.append([Transform3D(b * Basis.from_scale(Vector3(0.07, 2.4, 0.07)), wp + b.x * float(e) + Vector3(0, 1.2, 0)), Color(0.5, 0.5, 0.52)])
+			for k2 in 2:
+				props.people.append([Transform3D(b, wp + b.x * (k2 - 0.5) * 1.2 - b.z * 0.75), col, Color(rng.randf(), 0.0, 1.0)])
+
+
+## pórtico de salida con los cinco semáforos, sobre la parrilla
+func _gantry() -> void:
+	var s := 7.0
+	var b := _facing(s, 1.0)
+	var c := point(s, 0.0)
+	var wdt := half_w + 1.6
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color(0.16, 0.17, 0.19)
+	steel.metallic = 0.7
+	steel.roughness = 0.4
+	var parts := [[Vector3(0.3, 7.0, 0.3), -b.z * wdt + Vector3(0, 3.5, 0)], [Vector3(0.3, 7.0, 0.3), b.z * wdt + Vector3(0, 3.5, 0)], [Vector3(0.5, 0.5, wdt * 2.0), Vector3(0, 6.9, 0)], [Vector3(0.25, 0.25, wdt * 2.0), Vector3(0, 6.1, 0)], [Vector3(0.2, 1.1, 5.2), Vector3(0, 6.3, 0)]]
+	for q in parts:
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = q[0]
+		bm.material = steel
+		mi.mesh = bm
+		mi.transform = Transform3D(b, c + q[1])
+		add_child(mi)
+	gantry_lights.clear()
+	for k2 in 5:
+		var lamp := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.26
+		sm.height = 0.52
+		lamp.mesh = sm
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(0.12, 0.02, 0.02)
+		m.emission_enabled = true
+		m.emission = Color(1.0, 0.05, 0.02)
+		m.emission_energy_multiplier = 0.0
+		lamp.material_override = m
+		# los semáforos miran hacia la parrilla (hacia atrás)
+		lamp.position = c + b.z * (k2 - 2.0) * 0.95 + Vector3(0, 6.3, 0) - b.x * 0.16
+		add_child(lamp)
+		gantry_lights.append(m)
+
+
+## enciende los semáforos del pórtico (n de 0 a 5)
+func set_lights(n_on: int) -> void:
+	for k2 in gantry_lights.size():
+		gantry_lights[k2].emission_energy_multiplier = 7.0 if k2 < n_on else 0.0

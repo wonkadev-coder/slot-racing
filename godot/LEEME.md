@@ -32,6 +32,11 @@ La versión web (`index.html`, en la raíz del repositorio) sigue siendo el jueg
 
 Modelos: Fórmula 1 (`assets/f1.glb`) y Promoción (`assets/f4.glb`). Hasta tener los suyos, IndyCar usa el de F1 y Kart y GT el de Promoción. Para poner los tuyos (los de Google Drive), pásalos por `herramientas/godot-modelos/preparar_coche.py` y guárdalos como `assets/kart.glb`, `assets/gt.glb` o `assets/indy.glb`: el juego los usa solos si existen (con el morro hacia −X). Si el modelo trae sus propias texturas, se respetan.
 
+### Entorno
+
+- `Track.height(x, z)` da la altura del terreno en cualquier punto (ruido suave, llano cerca de la meta, colinas lejos); pista, muros, árboles y coches se apoyan en ella. `Track.relief = 0` lo deja todo llano.
+- Público (`_crowd`), objetos de boxes (`_pit_props`) y pórtico de salida (`_gantry`) se generan por código con MultiMesh.
+
 ### Texturas fotográficas
 
 - `assets/tex/`: asfalto de circuito, asfalto de escapatoria, hierba, grava y hormigón escaneados (Poly Haven, CC0, 2K): `*_color.jpg`, `*_normal.jpg` y `*_arm.jpg` (oclusión, rugosidad, metal). Sustituyen a las texturas generadas por `herramientas/texturas/generar.py`.
