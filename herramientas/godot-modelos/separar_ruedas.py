@@ -32,4 +32,4 @@ for k in range(4):
     print('rueda',names[k],'caras',int(groups[k].sum()),'buje',tuple(round(v,3) for v in cen))
 keep_faces(o,~(groups[0]|groups[1]|groups[2]|groups[3]))
 o.data.materials[0].name='carroceria'
-bpy.ops.export_scene.gltf(filepath=out,export_format='GLB',export_image_format='JPEG',export_jpeg_quality=88)
+bpy.ops.export_scene.gltf(filepath=out,export_format='GLB',export_image_format='JPEG',export_jpeg_quality=94)

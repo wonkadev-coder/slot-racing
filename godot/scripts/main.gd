@@ -121,18 +121,17 @@ func _environment() -> void:
 	# cielo real (HDRI): da la luz ambiente y los reflejos de la carrocería y del asfalto
 	var sky := Sky.new()
 	var pano := PanoramaSkyMaterial.new()
-	pano.panorama = load("res://assets/cielo/quarry_01_1k.hdr")
-	pano.energy_multiplier = 0.55
+	pano.panorama = load("res://assets/cielo/cielo_dia_4k.hdr")
+	pano.energy_multiplier = 0.8
 	sky.sky_material = pano
-	sky.radiance_size = Sky.RADIANCE_SIZE_256
+	sky.radiance_size = Sky.RADIANCE_SIZE_512 if hi else Sky.RADIANCE_SIZE_256
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
-	env.sky_rotation = Vector3(0, deg_to_rad(150), 0)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.75
+	env.ambient_light_energy = 0.9
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = 1.0
+	env.tonemap_exposure = 1.08
 	env.tonemap_white = 6.0
 	env.ssao_enabled = hi
 	env.ssao_radius = 1.2
@@ -145,18 +144,26 @@ func _environment() -> void:
 	env.ssr_max_steps = 48
 	env.ssr_fade_out = 1.5
 	env.glow_enabled = true
-	env.glow_intensity = 0.4
-	env.glow_strength = 0.9
-	env.glow_bloom = 0.03
-	env.glow_hdr_threshold = 1.1
+	# brillo de cine: halo suave y ancho alrededor de los reflejos del sol y de las luces
+	env.glow_intensity = 0.22
+	env.glow_strength = 0.85
+	env.glow_bloom = 0.0
+	env.glow_hdr_threshold = 1.6
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	env.set_glow_level(1, 0.0)
+	env.set_glow_level(2, 0.6)
+	env.set_glow_level(4, 1.0)
+	env.set_glow_level(6, 0.5)
+	# etalonaje de retransmisión: más contraste y color
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.05
-	env.adjustment_contrast = 1.06
+	env.adjustment_saturation = 1.14
+	env.adjustment_contrast = 1.12
+	env.adjustment_brightness = 1.0
 	# neblina de distancia con el color del cielo, que se ilumina hacia el sol
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.62, 0.7, 0.8)
+	env.fog_light_color = Color(0.66, 0.74, 0.86)
 	env.fog_sun_scatter = 0.25
-	env.fog_density = 0.0011
+	env.fog_density = 0.0006
 	env.fog_aerial_perspective = 0.7
 	env.fog_sky_affect = 0.25
 	if rainy:
@@ -176,6 +183,7 @@ func _environment() -> void:
 		env.fog_aerial_perspective = 0.3
 		env.adjustment_saturation = 0.82
 		env.adjustment_contrast = 1.02
+		env.glow_intensity = 0.4
 		env.tonemap_exposure = 1.2
 	var we := WorldEnvironment.new()
 	we.environment = env
@@ -183,9 +191,14 @@ func _environment() -> void:
 	cam_attr = CameraAttributesPractical.new()
 	we.camera_attributes = cam_attr
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-44, -38, 0)
-	sun.light_energy = 2.4
-	sun.light_color = Color(1.0, 0.95, 0.86)
+	# el sol va exactamente donde está en la foto del cielo (48° de altura), para que luz, sombras y reflejos coincidan
+	var az := (0.595 - 0.5) * TAU
+	var el := deg_to_rad(47.9)
+	var to_sun := Vector3(sin(az) * cos(el), sin(el), -cos(az) * cos(el))
+	sun.look_at_from_position(to_sun * 100.0, Vector3.ZERO, Vector3.UP)
+	sun.light_energy = 3.2
+	sun.light_color = Color(1.0, 0.94, 0.84)
+	sun.light_indirect_energy = 1.2
 	sun.light_angular_distance = 0.6          # sombras con borde suave, como las de verdad
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if hi else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
@@ -195,7 +208,11 @@ func _environment() -> void:
 	sun.directional_shadow_split_3 = 0.45
 	sun.shadow_blur = 1.0
 	sun.shadow_bias = 0.03
+	sun.directional_shadow_blend_splits = true
+	if hi:
+		RenderingServer.directional_shadow_atlas_set_size(8192, true)
 	if rainy:
+		sun.rotation_degrees = Vector3(-44, -38, 0)
 		sun.light_energy = 0.9
 		sun.light_specular = 0.0
 		sun.light_angular_distance = 8.0

@@ -38,7 +38,7 @@ Modelos: Fórmula 1 (`assets/f1.glb`) y Promoción (`assets/f4.glb`). Hasta tene
 
 ### Modelos 3D reales
 
-- `assets/f1.glb`, `f4.glb`, `gt.glb`, `indy.glb`, `kart.glb`: los modelos del Drive simplificados a unos 90.000 triángulos con `herramientas/godot-modelos/simplificar.py` y con las ruedas separadas con `separar_ruedas.py` (nodos `rueda_di`, `rueda_dd`, `rueda_ti`, `rueda_td`; material `carroceria` y `rueda`). En el juego, las zonas blancas de la textura se pintan con los colores del equipo (`Race._textured`).
+- `assets/f1.glb`, `f4.glb`, `gt.glb`, `indy.glb`, `kart.glb`: los modelos del Drive simplificados a unos 260.000 triángulos con `herramientas/godot-modelos/simplificar.py` y con las ruedas separadas con `separar_ruedas.py` (nodos `rueda_di`, `rueda_dd`, `rueda_ti`, `rueda_td`; material `carroceria` y `rueda`). En el juego, las zonas blancas de la textura se pintan con los colores del equipo (`Race._textured`).
 - `assets/entorno/safety_car.glb`: el safety car (con sus ruedas separadas).
 - `assets/entorno/tribuna.glb`, `boxes.glb`, `valla.glb`: tribuna, edificio de boxes y valla publicitaria.
 - `assets/entorno/arbol.png`, `pino.png`, `pinonero.png`: imagen de cada árbol (de `arbol_imagen.py`), puesta en tres planos cruzados.

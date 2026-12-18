@@ -805,3 +805,9 @@ Empieza el paso a Godot en la carpeta `godot/` (instrucciones en `godot/LEEME.md
 ## Versión Godot · texturas fotográficas
 
 - Asfalto, escapatorias, hierba, grava y hormigón pasan de texturas generadas por código a texturas fotográficas escaneadas de Poly Haven (CC0, 2K, con relieve, rugosidad y oclusión). El asfalto es el de un circuito real. Detalle en `godot/assets/tex/LICENCIA.txt`.
+
+## Versión Godot · coches con más detalle e iluminación de cine
+
+- Coches y safety car regenerados desde los originales con casi el triple de triángulos (unos 260.000 cada uno); de lejos Godot usa solo versiones ligeras automáticas.
+- Cielo real nuevo en 4K (Poly Haven, CC0) con nubes; el sol del juego está exactamente donde aparece en la foto, así luz, sombras y reflejos coinciden.
+- Sombras de más resolución, sombra de contacto bajo cada coche, etalonaje con más contraste y color, halo de brillo suave y menos neblina.

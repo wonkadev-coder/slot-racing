@@ -233,6 +233,15 @@ static func build_car(scene: PackedScene, col: Color, col2: Color, car_len: floa
 			wr = (wn as MeshInstance3D).mesh.get_aabb().size.y * 0.5 * sc
 	root.set_meta("wheels", wl)
 	root.set_meta("wheel_r", wr)
+	# sombra de contacto bajo el coche: lo «pega» al asfalto aunque la sombra del sol caiga hacia otro lado
+	var blob := MeshInstance3D.new()
+	var bq := PlaneMesh.new()
+	bq.size = Vector2(car_len * 1.12, box.size.z * sc * 1.25)
+	blob.mesh = bq
+	blob.position.y = 0.02
+	blob.material_override = _contact_mat()
+	blob.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(blob)
 	# decoración por zonas del propio modelo (coordenadas del modelo: X largo con el morro en -X, Y alto, Z ancho)
 	var body := ShaderMaterial.new()
 	body.shader = _livery_shader()
@@ -261,6 +270,25 @@ static func build_car(scene: PackedScene, col: Color, col2: Color, car_len: floa
 			elif mats.has(key) or orig == null:
 				m.set_surface_override_material(si, mats.get(key, body))
 	return root
+
+
+static var _contact: ShaderMaterial
+
+
+static func _contact_mat() -> ShaderMaterial:
+	if not _contact:
+		var sh := Shader.new()
+		sh.code = """
+shader_type spatial;
+render_mode unshaded, blend_mul, depth_draw_never, cull_back;
+void fragment(){
+  vec2 d=abs(UV-0.5)*2.0;
+  float m=(1.0-smoothstep(0.55,1.0,d.x))*(1.0-smoothstep(0.35,1.0,d.y));
+  ALBEDO=vec3(1.0-0.62*m);
+}"""
+		_contact = ShaderMaterial.new()
+		_contact.shader = sh
+	return _contact
 
 
 static var _tex_sh: Shader
