@@ -706,8 +706,8 @@ func _testCfg(cat: String, team: int, ti: int, laps: int) -> Dictionary:
 		"perf": perfOf(SV.up if TEST.get("ps") or TEST.get("tp") else baseUp(TEAMS(cat)[team]))}
 
 
-func _target(cat: String, team: int, skill: float, up: Dictionary, ti: int) -> float:
-	return simLap(ti, clsIdx(cat), skill, pace(skill, perfOf(up)))
+func _target(cat: String, team: int, skill: float, up: Dictionary, ti: int, how := "test") -> float:
+	return simLap(ti, clsIdx(cat), skill, pace(skill, perfOf(up)), how)
 
 
 func _lvl() -> float:
@@ -726,7 +726,7 @@ func stest() -> Dictionary:
 		if not d:
 			continue
 		var sk := minf(1.005, SKF(d[3]) + _lvl())
-		ref.append([sx, _target("kart", car, sk, baseUp(TEAMS("kart")[car]), ti)])
+		ref.append([sx, _target("kart", car, sk, baseUp(TEAMS("kart")[car]), ti, "multi")])   # como tú: 3 vueltas con el mismo desgaste y cuenta la mejor
 	TEST["ref"] = ref
 	return _testCfg("kart", car, ti, 3)
 

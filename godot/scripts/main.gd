@@ -12,7 +12,7 @@ extends Node3D
 ##   on_done          escena a la que ir al terminar; el resultado queda en Game.race_cfg.result
 ## Argumentos para pruebas (después de --): --track=N --cls=N --team=N --laps=N --dist=N --diff=N --grid=N --wx=0|1|2 --rain
 ##   --auto (tu coche conduce solo y las pantallas se pasan solas)  --shot=ruta.png  --wait=segundos  --sim=segundos  --quit
-##   --sc=segundo --scmode=sc|vsc (fuerza un safety car)  --stops=N --plan=a,b,c (estrategia)  --chg=0|1 (clima que cambia a mitad)
+##   --pit (tu coche entra en boxes nada más salir)  --pf (medidor de rendimiento a la vista)  --sc=segundo --scmode=sc|vsc (fuerza un safety car)  --stops=N --plan=a,b,c (estrategia)  --chg=0|1 (clima que cambia a mitad)
 
 var track: Track
 var race: Race
@@ -45,6 +45,7 @@ var started := false
 var stage := ""                 # quali · strat · race · results
 var cfg := {}
 var cfg0 := {}
+var pf_meas := false
 
 
 func _ready() -> void:
@@ -60,6 +61,8 @@ func _ready() -> void:
 	for k in ["track", "cls", "team", "laps", "diff", "grid", "dist", "wx"]:
 		if args.has(k):
 			cfg[k] = int(args[k])
+	if args.has("pf"):
+		Game.opt["pf"] = 1
 	if args.has("mode"):
 		cfg["mode"] = str(args.mode)
 	cfg.track = clampi(int(cfg.track), 0, Game.tracks.size() - 1)
@@ -572,6 +575,7 @@ func _cam_target() -> Vector3:
 func _process(dt: float) -> void:
 	t_alive += dt
 	var on_track := stage == "race" or stage == "results"
+	var p0 := Time.get_ticks_usec()
 	if stage == "race" and not hud.paused:
 		if not started:
 			t_grid += dt
@@ -579,10 +583,26 @@ func _process(dt: float) -> void:
 				race.start()
 				started = true
 		race.step(minf(dt, 1.0 / 20.0))
+		if args.has("pit") and race.phase == "race" and race.raceT > 1.0 and race.me.stops == 0 and race.me.pit < 0:
+			# pruebas: tu coche aparece un poco antes de la entrada de boxes, con parada pedida
+			race.me.s = race.pitInfo().sE - 700.0
+			race.me.v = race.VMAX * 0.5
+			race.me.pit = 1
 	var me: Race.Car = race.me
 	if me != null and me.node != null and not hud.paused:
 		_camera(dt, me)
 		_weather(float(race.WX.w))
+	# medidor (ajuste «Medidor»): solo en pista, como en la web
+	var pf_on := int(Game.opt.get("pf", 0)) == 1 and stage == "race" and me != null
+	if pf_on:
+		var vp := get_viewport().get_viewport_rid()
+		if not pf_meas:
+			pf_meas = true
+			RenderingServer.viewport_set_measure_render_time(vp, true)
+		hud.pfAdd(dt, (Time.get_ticks_usec() - p0) / 1000.0,
+			minf(RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.viewport_get_measured_render_time_gpu(vp), dt * 1000.0), hud.hud_ms)
+	elif hud.perf_p.visible:
+		hud.perf_p.visible = false
 	if on_track and me != null:
 		var intro := (race.phase == "lights" or race.phase == "grid") and not race.quali and not race.solo
 		var sv = Game.sv

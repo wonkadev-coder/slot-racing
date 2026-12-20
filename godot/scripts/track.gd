@@ -670,17 +670,70 @@ func _dilate(m: PackedByteArray, r: int) -> PackedByteArray:
 	return o
 
 
-## Huecos del muro para entrar y salir de boxes (1 = sin muro). Las medidas son las de la calle de boxes de la carrera (Race.pitInfo):
-## empieza A antes de la meta, mide L y sus rampas R; el coche cruza el muro hacia la mitad de cada rampa.
+## circuitos sin recta de meta con edificio en la web (noSt): su calle de boxes es la genérica
+const NO_ST := ["Karting Riva Sud", "Karting Limburgo", "Kartódromo Vesubio", "Karting La Sarthe", "Karting Lincoln", "Kartódromo La Hoya",
+	"Karting Guadalteba", "Badenring", "Circuit du Rocher", "Autódromo Paulista", "Autodromo del Santerno", "Monterey Hills", "Buckeye Park",
+	"Alabama Hills", "Pacific Shoreline", "Bayfront Streets"]
+var _pit := {}
+
+
+## Calle de boxes con las medidas de la web (pitInfo), en unidades web: sE dónde empieza, L largo, R rampa de entrada y de salida,
+## box[i] distancia desde la entrada hasta el box del equipo i, gen 1 si es la genérica.
+## Con recta de meta (curvatura < 1/1400 alrededor de la salida, más de 700 u): va de hasta 780 u antes de la meta a 660 u después,
+## con los boxes cada 46 u. Sin ella (o en los circuitos noSt): empieza 460 u antes de la meta y mide 880 u como mucho.
+func pit_web() -> Dictionary:
+	if not _pit.is_empty():
+		return _pit
+	var tl := length / U
+	var a := 0
+	var b := 0
+	while a > -n / 2 and absf(k[(a - 1 + n) % n]) * U < 1.0 / 1400.0:
+		a -= 1
+	while b < n / 2 and absf(k[(b + 1) % n]) * U < 1.0 / 1400.0:
+		b += 1
+	var box: Array = []
+	if (b - a) * 2 > 700 and not NO_ST.has(str(info.get("name", ""))) and not info.get("noSt", false):
+		var ia := (maxi(a + 25, -390) + n) % n
+		var ib := mini(b - 25, 330)
+		var ln := Vector2(cx[ib] - cx[ia], cy[ib] - cy[ia]).length() / U
+		var nb := int(floor((ln - 192.0) / 46.0))
+		var o := int(floor((nb - 12) / 2.0)) if nb >= 12 else 0
+		for i in 12:
+			box.append(96.0 + 23.0 + 46.0 * ((i + o) if nb >= 12 else int(floor(i * nb / 12.0))) - 8.0)
+		_pit = {"sE": fposmod(ia * ds / U + 8.0, tl), "L": ln - 16.0, "gen": 0, "box": box, "R": clampf(box[0] - 50.0, 55.0, 170.0)}
+	else:
+		var A := minf(460.0, tl * 0.22)
+		var L := minf(880.0, tl * 0.42)
+		var rr := minf(170.0, L * 0.2)
+		for i in 12:
+			box.append(rr + 50.0 + i * (L - 2.0 * rr - 100.0) / 11.0)
+		_pit = {"sE": tl - A, "L": L, "gen": 1, "box": box, "R": rr}
+	return _pit
+
+
+## 1 en los puntos de la pista que quedan a la altura de la calle de boxes (con margen en metros por delante y por detrás)
+func pit_zone(margin := 0.0) -> PackedByteArray:
+	var g := PackedByteArray()
+	g.resize(n)
+	g.fill(0)
+	var P := pit_web()
+	var s: float = P.sE * U - margin
+	var e: float = (P.sE + P.L) * U + margin
+	while s <= e:
+		g[idx(s)] = 1
+		s += ds * 0.5
+	return g
+
+
+## Huecos del muro para entrar y salir de boxes (1 = sin muro): el coche cruza el muro hacia la mitad de cada rampa.
 func pit_gaps() -> PackedByteArray:
 	var g := PackedByteArray()
 	g.resize(n)
 	g.fill(0)
-	var tl := length / U
-	var a := minf(460.0, tl * 0.22) * U
-	var lp := minf(880.0, tl * 0.42) * U
-	var r := minf(170.0 * U, lp * 0.2)
-	var s_in := length - a
+	var P := pit_web()
+	var s_in: float = P.sE * U
+	var lp: float = P.L * U
+	var r: float = P.R * U
 	for q in [[s_in - 6.0, s_in + r * 0.95], [s_in + lp - r * 1.05, s_in + lp - r * 0.2]]:
 		var s: float = q[0]
 		while s <= q[1]:
@@ -784,6 +837,16 @@ func _trees() -> void:
 	var pts: Array[Transform3D] = []
 	var area := bounds.grow(160.0)
 	var tries := 0
+	# la calle de boxes (por fuera del muro, a la izquierda) queda libre de árboles
+	var pit_pts: Array[Vector2] = []
+	var pzt := pit_zone(10.0)
+	var pit_box := Rect2()
+	for i in range(0, n, maxi(1, int(5.0 / ds))):
+		if pzt[i] == 1:
+			var q := Vector2(cx[i], cy[i]) - Vector2(nx[i], ny[i]) * (half_w + WALL_GAP + 8.0)
+			pit_box = Rect2(q, Vector2.ZERO) if pit_pts.is_empty() else pit_box.expand(q)
+			pit_pts.append(q)
+	pit_box = pit_box.grow(15.0)
 	while pts.size() < tree_count and tries < tree_count * 12:
 		tries += 1
 		var p := Vector2(rng.randf_range(area.position.x, area.end.x), rng.randf_range(area.position.y, area.end.y))
@@ -793,6 +856,14 @@ func _trees() -> void:
 			p = Vector2(o.origin.x, o.origin.z) + Vector2(rng.randf_range(-7, 7), rng.randf_range(-7, 7))
 		if _near_track(p, half_w + WALL_GAP + 9.0, grid, cell):
 			continue
+		if pit_box.has_point(p):
+			var hit := false
+			for q in pit_pts:
+				if p.distance_squared_to(q) < 14.0 * 14.0:
+					hit = true
+					break
+			if hit:
+				continue
 		var s := rng.randf_range(0.75, 1.45)
 		var b := Basis().rotated(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.85, 1.2), s))
 		pts.append(Transform3D(b, Vector3(p.x, height(p.x, p.y) - 0.15, p.y)))
@@ -954,9 +1025,10 @@ func _stands() -> void:
 	# carril de boxes: asfalto entre el muro y los garajes
 	var pm := PackedByteArray()
 	pm.resize(n)
+	var pz := pit_zone(8.0)
 	for i in n:
 		var si := i * ds
-		pm[i] = 1 if (si > s0 - 25.0 or si < 3.0 * 47.0 - 70.0 + 25.0) else 0
+		pm[i] = 1 if (si > s0 - 25.0 or si < 3.0 * 47.0 - 70.0 + 25.0 or pz[i] == 1) else 0
 	_ribbon(_const(-(half_w + WALL_GAP + 0.25)), _const(-(half_w + WALL_GAP + 1.0 + PIT_LANE)), 0.02, 0.02, run_mat, pm)
 	for side: float in [1.0, -1.0]:
 		var tribune: bool = side > 0
@@ -1036,12 +1108,16 @@ void fragment(){
 	var xs: Array[Transform3D] = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(info.get("name", "")) + 5
+	var pzb := pit_zone(12.0)
 	for side: float in [-1.0, 1.0]:
 		var off := _safe(side * (half_w + WALL_GAP + 1.6))
 		var s := rng.randf_range(10.0, 60.0)
 		while s < length - 90.0:
 			var b := _facing(s, side)
 			var i := idx(s)
+			if side < 0.0 and pzb[i] == 1:
+				s += rng.randf_range(35.0, 110.0)      # en la calle de boxes no hay vallas
+				continue
 			var p := Vector3(cx[i] + nx[i] * off[i], 0, cy[i] + ny[i] * off[i])
 			p.y = height(p.x, p.z)
 			xs.append(Transform3D(b * Basis.from_scale(Vector3(sc, sc, sc)), p - b * (box.get_center() * sc) + Vector3(0, box.size.y * 0.5 * sc, 0)))

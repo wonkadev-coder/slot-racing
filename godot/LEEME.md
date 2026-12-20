@@ -65,6 +65,8 @@ Modelos: Fórmula 1 (`assets/f1.glb`) y Promoción (`assets/f4.glb`). Hasta tene
 - La carrera recibe `Game.race_cfg = Career.careerRace()` y deja el resultado en `Game.race_cfg.result`; al terminar vuelve a `career.tscn` en la pantalla «Results».
 - `scripts/quali.gd`, `strat.gd`, `audio.gd` — clasificación, estrategia y sonido. `race.gd` lleva neumáticos, gasolina, boxes, clima, penalizaciones y radio con las cifras de la web.
 - `assets/decoraciones/<categoría>-<equipo>.png` — decoración de cada coche, generada con el `liveryCanvas` de `herramientas/render-coches/mrender-textura.html` a partir de `data/teams.json`.
+- `Track.pit_web()` da la calle de boxes de la web para cada circuito. `Race.refLap()` da la vuelta de referencia con la física de la carrera sin abrir escena; `Career.simLap` la usa. `data/perfiles.json` guarda las claves de cada circuito ya calculadas (si cambia la física, bórralo y se recalcula).
+- Con `Game.opt.pf = 1` (Ajustes → Medidor) la carrera enseña la línea de rendimiento (`Hud.pfAdd`).
 - `data/en.json` — textos en inglés (`Game.T()`).
 - Pruebas: `career.tscn` admite `--save= --screen= --tab= --sub= --shot= --simrace --quit --nosave`.
 
@@ -102,6 +104,5 @@ simula una carrera (`--cls` 0 F1, 1 GT, 2 Kart, 3 Promoción, 4 IndyCar; tambié
 
 ## Siguientes fases
 
-- Carril de boxes con la longitud real de la web.
 - Guardado en la nube.
 - Exportar a Android.

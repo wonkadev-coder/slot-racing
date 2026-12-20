@@ -108,6 +108,7 @@ var TEST = null
 var rv0: Array = []                   # rivales que tenías al empezar la carrera
 var lastSpW = null                    # patrocinadores cuyo objetivo cumpliste en la última carrera: [nombres, dinero]
 var _prof := {}
+var _prof_file = null
 var _ach: Array = []
 var _seen = null                      # la partida ya revisada (migrate, números enteros…)
 
@@ -691,45 +692,14 @@ func pace(skill: float, pf: Dictionary) -> Dictionary:
 	return {"kv": pf.kv * (1 + 0.6 * q), "kaF": pf.kaF * (1 + 5 * q), "kaS": pf.kaS * (1 + 5 * q), "kc": pf.kc * (1 + 5 * q)}
 
 
-## vuelta lanzada simulada, en segundos. ti: circuito, ci: categoría (índice de Game.classes), skill: lo cerca del límite (≈0,8–1), pf: perfOf(mejoras)
-func simLap(ti: int, ci: int, skill: float, pf: Dictionary) -> float:
+## vuelta lanzada simulada, en segundos, con la misma física que la carrera (simLap de la web, vía Race.refLap; no necesita escena).
+## ti: circuito, ci: categoría (índice de Game.classes), skill: lo cerca del límite (≈0,8–1), pf: perfOf(mejoras) con el ritmo ya aplicado.
+## how: "" vuelta limpia · "test" con el desgaste de neumático de los tests · "multi" tres vueltas de test y cuenta la mejor
+func simLap(ti: int, ci: int, skill: float, pf: Dictionary, how := "") -> float:
 	if lap_fn.is_valid():
 		return lap_fn.call(ti, ci, skill, pf)
-	var tr: Track = Game.line(ti)
-	var c: Dictionary = Game.classes[ci]
-	var v0: float = float(c.vmax) * U
-	var vm: float = v0 * float(pf.get("kv", 1.0))
-	var amax: float = float(c.amax) * U
-	var aero: float = float(c.aero)
-	var kacc: float = float(c.acc) / 1.25 * float(pf.get("kc", 1.0))
-	var rel: float = 300.0 * U * float(c.brk) / 1.3
-	var ka_f: float = float(pf.get("kaF", 1.0))
-	var ka_s: float = float(pf.get("kaS", 1.0))
-	var n := tr.n
-	var lim := PackedFloat32Array()
-	lim.resize(n)
-	for i in n:
-		var kk := absf(tr.k[i])
-		var b: float = v0 * 1.2 if kk < 1e-5 else minf(v0 * 1.2, sqrt(amax * (1.0 + aero) / kk))
-		# curvas rápidas: manda la aerodinámica; lentas: el chasis
-		var w := clampf((b / v0 - 0.45) / 0.3, 0.0, 1.0)
-		lim[i] = minf(vm * 1.2, b * sqrt(lerpf(ka_s, ka_f, w))) * skill
-	for q in 2:
-		for i in range(n - 1, -1, -1):
-			var nx := (i + 1) % n
-			lim[i] = minf(lim[i], sqrt(lim[nx] * lim[nx] + 2.0 * rel * 1.3 * tr.ds))
-	var v := minf(vm, lim[0])
-	var t := 0.0
-	for lap in 2:
-		for i in n:
-			var dt := tr.ds / maxf(v, 1.0)
-			var hi := v > v0 * 0.88
-			var tgt := v0 * (1.14 if hi else 1.06)
-			v = maxf(v, minf(vm, v + (tgt - v) * (1.0 - exp(-2.2 * 1.25 * kacc * (0.38 if hi else 1.0) * dt))))
-			v = minf(v, lim[(i + 1) % n])
-			if lap == 1:
-				t += dt
-	return t
+	var r: Dictionary = Race.refLap(ti, ci, skill, pf, how, float(CATS[SV.cat].kv) if (SV != null and CATS.has(SV.get("cat", ""))) else 1.0)
+	return r.best if how == "multi" else r.t
 
 
 ## qué pide el circuito, de 1 a 5 en cada aspecto (m, a, c, t) y lo que gana por vuelta en % (mg, ag, cg, tg)
@@ -738,9 +708,21 @@ func trackProfile(ti: int = -1, ci: int = -1) -> Dictionary:
 		ti = curTrack()
 	if ci < 0:
 		ci = clsIdx(SV.cat)
-	var key := "%d:%d" % [ti, ci]
+	var key := "%d:%d:%d" % [ti, ci, int(Game.opt.get("ctrl", 0))]
 	if _prof.has(key):
 		return _prof[key]
+	# perfiles ya calculados con esta misma física (data/perfiles.json): evita simular seis vueltas al abrir la pantalla
+	if not lap_fn.is_valid():
+		if _prof_file == null:
+			_prof_file = JSON.parse_string(FileAccess.get_file_as_string("res://data/perfiles.json")) if FileAccess.file_exists("res://data/perfiles.json") else {}
+			if not (_prof_file is Dictionary):
+				_prof_file = {}
+		if _prof_file.has(key):
+			var pr: Dictionary = _prof_file[key]
+			for k in ["m", "a", "c", "t"]:
+				pr[k] = int(pr[k])      # los niveles 1-5 son enteros (el JSON los devuelve con decimales)
+			_prof[key] = pr
+			return _prof[key]
 	var b := simLap(ti, ci, 0.93, perfOf({}))
 	var p := {}
 	for k in UPK:

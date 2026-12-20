@@ -322,6 +322,50 @@ static func R() -> float:
 	return randf()
 
 
+# ---------- vueltas de referencia sin escena (para la trayectoria) ----------
+static var det := false          # como «Math.random = () => 0.5» de la web: el margen del piloto no varía
+static var _lab: Race = null     # carrera «de laboratorio»: solo tablas del circuito, sin nodos ni coches a la vista
+static var _lab_key := ""
+static var _lab_memo := {}
+
+
+## Vuelta lanzada de un coche de referencia con la misma física que la carrera (simLap de la web con el azar fijo), sin abrir ninguna escena.
+## ti circuito, ci categoría (índice de Game.classes), skill habilidad, pf prestaciones {kv, kaF, kaS, kc} ya con el ritmo aplicado.
+## how: "" vuelta limpia (claves del circuito, como en la pantalla de trayectoria) · "test" con el desgaste de los tests ·
+##      "multi" tres vueltas de test (jornada de pruebas inicial). kv: multiplicador de punta de la categoría.
+## Devuelve {t (última vuelta o 400 si no acaba), best (la mejor), sec (sectores de la última o null)}
+static func refLap(ti: int, ci: int, skill: float, pf: Dictionary, how := "", kv := 1.0) -> Dictionary:
+	var key := "%d:%d:%s" % [ti, ci, str(kv)]
+	# la misma vuelta se pide muchas veces (pilotos con la misma ficha, pantallas que se repintan): se recuerda
+	var mk := "%s:%s:%d:%.6f:%.6f:%.6f:%.6f:%.6f" % [key, how, int(Game.opt.get("ctrl", 0)), skill, float(pf.get("kv", 1.0)), float(pf.get("kaF", 1.0)), float(pf.get("kaS", 1.0)), float(pf.get("kc", 1.0))]
+	if _lab_memo.has(mk):
+		return _lab_memo[mk]
+	if _lab == null or _lab_key != key or not is_instance_valid(_lab):
+		if _lab != null and is_instance_valid(_lab):
+			_lab.free()
+		_lab = Race.new()
+		_lab.setup(Game.line(ti), {"mode": "free", "track": ti, "cls": ci, "diff": -1, "kv": kv, "lab": true})
+		_lab_key = key
+	var r := _lab
+	r.o_ctrl = int(Game.opt.get("ctrl", 0))
+	r.mode = "test" if how != "" else "career"
+	r.TEST = {"multi": how == "multi", "ps": false, "ses": null} if how != "" else null
+	r.QS = null
+	var c := r.makeCar(0, "", true)
+	c.skill = skill
+	c.kv = float(pf.get("kv", 1.0))
+	c.kaF = float(pf.get("kaF", 1.0))
+	c.kaS = float(pf.get("kaS", 1.0))
+	c.kc = float(pf.get("kc", 1.0))
+	det = true
+	var t := r.simLap(c, false)
+	det = false
+	if _lab_memo.size() > 4000:
+		_lab_memo.clear()
+	_lab_memo[mk] = {"t": t, "best": c.best if c.best >= 0.0 else 400.0, "sec": c.sec}
+	return _lab_memo[mk]
+
+
 # ---------- categoría y circuito ----------
 ## setClass + buildTrack de la web: prestaciones de la categoría y tablas del circuito en unidades web
 func setup(t: Track, c: Dictionary) -> void:
@@ -405,9 +449,10 @@ func setup(t: Track, c: Dictionary) -> void:
 	kM = -1.0
 	wr0 = -1.0
 	pit_inf = {}
-	cine = cine and not sprite_meta(MODELS[cls.id]).is_empty()
-	if not cine:
-		car_scene = load(model_path(cls.id))
+	if not c.get("lab", false):
+		cine = cine and not sprite_meta(MODELS[cls.id]).is_empty()
+		if not cine:
+			car_scene = load(model_path(cls.id))
 	# estrategia y clima
 	if c.has("strat") and c.strat is Dictionary:
 		strat = c.strat
@@ -837,7 +882,7 @@ func makeCar(liv: int, nm: String, ai: bool) -> Car:
 
 
 func newMargin(c: Car) -> void:
-	c.margin = c.skill + (randf() - 0.5) * 2.0 * (c.amp if c.amp != 0.0 else 0.015)
+	c.margin = c.skill + ((0.5 if det else randf()) - 0.5) * 2.0 * (c.amp if c.amp != 0.0 else 0.015)
 
 
 static func baseUp(t: Dictionary) -> Dictionary:
@@ -1280,18 +1325,13 @@ func autoPlan() -> void:
 # ---------- boxes ----------
 ## Calle de boxes: corre pegada a la recta de meta, por fuera del muro. sE: dónde empieza, L: largo, P: distancia lateral del carril,
 ## PB: distancia lateral de los boxes, box[i]: distancia desde la entrada hasta el box del equipo i.
-## Largo y posiciones como la calle genérica de la web; el lado y la distancia lateral son los del edificio de boxes de Godot.
+## Largo, rampas y posiciones de los boxes como en la web (Track.pit_web); el lado y la distancia lateral son los del edificio de boxes de Godot.
 func pitInfo() -> Dictionary:
 	if pit_inf.is_empty():
 		var hw := TRACK_W / 2.0
-		var A := minf(460.0, TL * 0.22)
-		var L := minf(880.0, TL * 0.42)
-		var Rr := minf(170.0, L * 0.2)
-		var box: Array = []
-		for i in 12:
-			box.append(Rr + 50.0 + i * (L - 2.0 * Rr - 100.0) / 11.0)
-		pit_inf = {"sE": TL - A, "L": L, "P": hw + (Track.WALL_GAP + 1.0 + 4.5) / U, "PB": hw + (Track.WALL_GAP + 1.0 + 9.0) / U,
-			"side": -1.0, "gen": 1, "R": Rr, "box": box}
+		var W := track.pit_web()
+		pit_inf = {"sE": W.sE, "L": W.L, "P": hw + (Track.WALL_GAP + 1.0 + 4.5) / U, "PB": hw + (Track.WALL_GAP + 1.0 + 9.0) / U,
+			"side": -1.0, "gen": W.gen, "R": W.R, "box": W.box}
 	return pit_inf
 
 

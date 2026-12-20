@@ -839,4 +839,10 @@ Empieza el paso a Godot en la carpeta `godot/` (instrucciones en `godot/LEEME.md
 - Casco, dorsal, escudos, banderas, copas, iconos y mapa del circuito dibujados igual que en la web.
 - Portada y Ajustes como en la web: continuar o empezar partida, recuperar la borrada, importar y exportar partida con código.
 - Textos en español e inglés.
-- Pendiente: el carril de boxes es más corto que en la web (la parada sale unos 3 s más barata), no hay guardado en la nube y el sonido no se ha podido probar en el servidor.
+- Pendiente: no hay guardado en la nube y el sonido no se ha podido probar en el servidor.
+
+## Versión Godot · boxes, medidor y tiempos del circuito como en la web
+
+- Calle de boxes con el mismo recorrido y longitud que la web en cada circuito: pasar por boxes cuesta ya lo mismo.
+- El ajuste «Medidor» funciona: en carrera muestra abajo la línea de rendimiento (fps, peor fotograma, reparto del tiempo y resolución).
+- Tiempos de la pestaña Circuito, vuelta aproximada y objetivos de los tests calculados con la misma física que la carrera: coinciden con la web (antes eran una estimación).

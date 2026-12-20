@@ -87,6 +87,11 @@ var b_mute: Panel
 var b_quit: Panel
 var res_p: PanelContainer
 var pause_p: PanelContainer
+# medidor de rendimiento (PF de la web, ajuste «Medidor»)
+var perf_p: PanelContainer
+var perf_l: Label
+var PF := {"n": 0, "t": 0.0, "w": 0.0, "a": 0.0, "b": 0.0, "c": 0.0, "j": 0}
+var hud_ms := 0.0               # lo que ha tardado el HUD en el último fotograma
 # entrada
 var held := {}                  # dedo → x de referencia (1 dedo)
 var gas_id := -1
@@ -492,6 +497,19 @@ func _ready() -> void:
 	out_p.visible = false
 	root.add_child(out_p)
 
+	# --- medidor: una línea abajo en el centro, letra de ancho fijo
+	perf_l = Label.new()
+	var mono := SystemFont.new()
+	mono.font_names = PackedStringArray(["monospace", "Menlo", "Consolas", "Courier New"])
+	mono.font_weight = 600
+	perf_l.add_theme_font_override("font", mono)
+	perf_l.add_theme_font_size_override("font_size", 13)
+	perf_l.add_theme_color_override("font_color", Color.WHITE)
+	perf_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	perf_p = panel(flat(Color(0, 0, 0, 0.72), 6, 8, 3), perf_l)
+	perf_p.visible = false
+	root.add_child(perf_p)
+
 	# --- resultados y pausa
 	res_p = panel(flat(Color(0.055, 0.063, 0.078, 0.97), 0, 16, 14))
 	res_p.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -544,6 +562,36 @@ func applyCtrl() -> void:
 		race.me.tgt = -1
 
 
+## pfAdd de la web: cada segundo enseña fotogramas por segundo, el peor fotograma, el % de fotogramas lentos (más de 21 ms),
+## los milisegundos medios de simulación, dibujo e interfaz, la escala de píxeles y la resolución real
+func pfAdd(dt: float, sim_ms: float, dib_ms: float, h_ms: float) -> void:
+	PF.n += 1
+	PF.t += dt
+	PF.w = maxf(PF.w, dt)
+	PF.a += sim_ms
+	PF.b += dib_ms
+	PF.c += h_ms
+	if dt > 0.021:
+		PF.j += 1
+	if PF.t < 1.0:
+		return
+	var nn: int = PF.n
+	var win := get_window()
+	var px := Vector2(win.size)
+	var dpr: float = px.x / maxf(1.0, root.get_viewport_rect().size.x)
+	perf_l.text = "%d fps · peor %d ms · lentos %d%% · sim %.1f · dib %.1f · hud %.1f · x%.2f · %d×%d" % [int(round(nn / PF.t)), int(round(PF.w * 1000.0)),
+		int(round(float(PF.j) / nn * 100.0)), PF.a / nn, PF.b / nn, PF.c / nn, dpr, int(px.x), int(px.y)]
+	perf_p.visible = true
+	# la línea entera tiene que caber en el ancho de la pantalla: letra más pequeña si hace falta
+	var fs := 13
+	var vw: float = root.get_viewport_rect().size.x
+	while fs > 7 and perf_l.get_theme_font("font").get_string_size(perf_l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > vw - 24.0:
+		fs -= 1
+	perf_l.add_theme_font_size_override("font_size", fs)
+	perf_p.reset_size()
+	PF = {"n": 0, "t": 0.0, "w": 0.0, "a": 0.0, "b": 0.0, "c": 0.0, "j": 0}
+
+
 func set_paused(on: bool) -> void:
 	paused = on
 	pause_p.visible = on
@@ -593,6 +641,7 @@ func _layout() -> void:
 	evb_p.position = Vector2(160, lg_p.position.y - 70)
 	zone_p.position = Vector2((vs.x - zone_p.size.x) * 0.5, 336)
 	secs_box.position = Vector2((vs.x - secs_box.size.x) * 0.5, lg_p.position.y - 50)
+	perf_p.position = Vector2((vs.x - perf_p.size.x) * 0.5, vs.y - 3.0 - perf_p.size.y)
 	res_p.position = Vector2.ZERO
 	res_p.size = vs
 	pause_p.position = (vs - pause_p.size) * 0.5
@@ -814,6 +863,12 @@ func _bar(cell: Dictionary, f: float, col: Color) -> void:
 
 
 func _process(dt: float) -> void:
+	var t0 := Time.get_ticks_usec()
+	_frame(dt)
+	hud_ms = (Time.get_ticks_usec() - t0) / 1000.0
+
+
+func _frame(dt: float) -> void:
 	if toast_t > 0.0:
 		toast_t -= dt
 		if toast_t <= 0.0:
