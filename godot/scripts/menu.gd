@@ -1,25 +1,16 @@
 extends Node3D
-## Menús: portada, Modo libre (Circuito · Coche · Carrera), Ajustes y Trayectoria.
+## Menús: portada, Modo libre (Circuito · Coche · Carrera) y Ajustes. La Trayectoria es otra escena (scenes/career.tscn).
+## La portada y los Ajustes son los de la web (mismos botones y textos), montados con el kit Ui.
 ## Detrás, un estudio en 3D con tu coche girando sobre una plataforma; el coche cambia con la categoría y el equipo.
 ## Mismas opciones que la versión web, con la interfaz de cristal oscuro, Barlow Condensed y el rojo del juego.
-## Argumentos para pruebas (después de --): --page=home|free|set|career  --tab=0..2  --shot=ruta.png  --wait=s
+## Argumentos para pruebas (después de --): --page=home|free|set  --tab=0..2  --shot=ruta.png  --wait=s
+##   --save=ruta (carga esa partida)  --nosv (como si no hubiera partida)  --imp (abre la hoja de importar)
 
 const ACC := Color("#e10600")
 const MUTE := Color("#8e96a4")
 const INK := Color("#e9edf3")
 const GOLD := Color("#ffd400")
 const CAT_NAME := {"kart": "Karting", "promo": "Promoción", "gp": "Fórmula 1", "gt": "GT", "indy": "IndyCar"}
-const SETS := [
-	["lang", "Idioma", ["Español", "English"]],
-	["lvl", "Dificultad", ["Fácil", "Medio", "Difícil"]],
-	["dist", "Distancia de carrera", ["3 v.", "5 v.", "25 %", "50 %", "100 %"]],
-	["ctrl", "Control", ["1 dedo", "Gas + freno"]],
-	["aid", "Frenada", ["No", "Sí"]],
-	["snd", "Sonido", ["No", "Sí", "Voz"]],
-	["rails", "Guías", ["No", "Sí"]],
-	["gfx", "Gráficos", ["Alta", "Baja"]],
-]
-
 var page := "home"
 var tab := 0
 var ui: Control
@@ -30,8 +21,8 @@ var cam: Camera3D
 var t := 0.0
 var args := {}
 var shot_done := false
-var import_box: TextEdit
-var import_msg: Label
+var kit: Control              # portada o ajustes montados con el kit Ui (se rehace en cada render)
+var new_sure := false         # «Nueva partida» pide pulsar dos veces
 
 
 class MapView:
@@ -70,6 +61,11 @@ func _ready() -> void:
 	tab = int(args.get("tab", "0"))
 	if args.has("cls"):
 		Game.fr.cls = int(args.cls)
+	if args.has("nosv"):
+		Game.sv = null
+		Career.sync()
+	if args.has("save"):
+		CareerUiHubExtra.load_code(FileAccess.get_file_as_string(str(args.save)))
 	_studio()
 	var cl := CanvasLayer.new()
 	add_child(cl)
@@ -101,6 +97,8 @@ func _ready() -> void:
 	col.add_theme_constant_override("separation", 10)
 	m.add_child(col)
 	render()
+	if args.has("imp"):
+		CareerUiHubExtra.import_sheet(ui, render)
 
 
 # ---------- estudio 3D ----------
@@ -335,6 +333,7 @@ func _space() -> void:
 func go(p: String) -> void:
 	page = p
 	tab = 0
+	new_sure = false
 	Game.save()
 	render()
 
@@ -342,71 +341,73 @@ func go(p: String) -> void:
 func render() -> void:
 	for ch in col.get_children():
 		ch.queue_free()
+	if kit:
+		kit.queue_free()
+		kit = null
 	_show_car()
 	match page:
 		"free": _free()
 		"set": _settings()
-		"career": _career()
 		_: _home()
 
 
 # ---------- portada ----------
+## portada de la web: marca, Trayectoria / Continuar partida, Modo libre, Nueva partida, Recuperar partida borrada y Ajustes
 func _home() -> void:
-	var tag := PanelContainer.new()
-	tag.add_theme_stylebox_override("panel", _style(ACC, 3, Color(0, 0, 0, 0)))
-	tag.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	tag.add_child(_lbl("DEL KARTING A LA CIMA", 13, Game.f_xb))
-	col.add_child(tag)
-	var tt := VBoxContainer.new()
-	tt.add_theme_constant_override("separation", -26)
-	tt.add_child(_lbl("MOTORSPORT", 66, Game.f_xb))
-	tt.add_child(_lbl("DRIVER", 66, Game.f_xb, ACC))
-	col.add_child(tt)
-	_space()
-	col.add_child(_big("TRAYECTORIA", _career_sub(), func(): go("career"), true))
-	col.add_child(_big("MODO LIBRE", "Elige circuito, coche y rivales", func(): go("free"), false))
-	col.add_child(_big("AJUSTES", "Control, dificultad, idioma", func(): go("set"), false))
-	var f := _lbl("%d circuitos · 5 categorías · %d equipos · versión Godot" % [Game.tracks.size(), _n_teams()], 13, Game.f_b, MUTE)
-	f.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(f)
+	var sv = Career.SV
+	var has: bool = sv is Dictionary
+	var v := Ui.vbox(0)
+	var m := Ui.margin(v, 16, 13, 16, 13)
+	m.set_anchors_preset(Control.PRESET_FULL_RECT)
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(m)
+	kit = m
+	v.add_theme_constant_override("separation", roundi(Ui.dpx(10, 8)))
+	var driver := Ui.hbox(0, [Ui.t("D", "d8 92/0.82 ls.01 U", ACC), Ui.t("river", "d8 92/0.82 ls.01 U", Color.WHITE)])
+	# la web inclina la letra recta (cursiva sintética del navegador): aquí igual, para que salga tan tumbada como allí
+	var fv := (Ui.font("d8", 92, 0.01, 0.82) as FontVariation).duplicate() as FontVariation
+	fv.variation_transform = Transform2D(Vector2(1, 0.24), Vector2(0, 1), Vector2.ZERO)
+	for l: Label in driver.get_children():
+		l.add_theme_font_override("font", fv)
+	var brand := Ui.vbox(0, [Ui.t(Game.T("Motorsport"), "d7 30/1 ls.34 U", Color.WHITE), Ui.margin(driver, -3, 0, 0, 0), Ui.margin(Ui.t(Game.T("Del karting a la cima"), "b6 13 ls.16 U", Color("#c9ced6")), 0, 12, 0, 0)])
+	v.add_child(Ui.margin(brand, 0, 26, 0, 0))
+	v.add_child(Ui.sp())
+	var sub := Game.T("Empieza en el karting y llega a lo más alto")
+	if has:
+		var pre = sv.get("pre")
+		if pre is Dictionary and Career.tv(pre.get("start")):
+			sub = Game.T("Continuar · tests con los equipos")
+		else:
+			sub = Game.T("Continuar · ") + Game.T(str(Career.CATS[sv.cat].name)) + Game.T(" · carrera ") + str(mini(int(sv.race) + 1, Career.NR)) + Game.T(" de ") + str(Career.NR)
+	v.add_child(Ui.btn(Game.T("Continuar partida" if has else "Trayectoria"), _on_career, sub))
+	v.add_child(Ui.btn(Game.T("Modo libre"), func() -> void: go("free"), Game.T("Elige circuito y coche, y a correr"), true))
+	if has:
+		v.add_child(Ui.btn(Game.T("Pulsa otra vez: se borra la partida actual" if new_sure else "Nueva partida"), _on_new, Game.T("Empieza una trayectoria desde cero"), true))
+	var bak = Career.bakGet()
+	if bak is Dictionary:
+		var bs: String = Game.T(str(Career.CATS[bak.cat].name)) + Game.T(" · carrera ") + str(mini(int(bak.race) + 1, Career.NR)) + Game.T(" de ") + str(Career.NR) + (Game.T(" · la actual queda guardada") if has else "")
+		v.add_child(Ui.btn(Game.T("Recuperar partida borrada"), func() -> void:
+			Career.recover()
+			render(), bs, true, 9))
+	v.add_child(Ui.btn(Game.T("Ajustes"), func() -> void: go("set"), Game.T("Idioma, dificultad, control y sonido"), true, 9))
+	v.add_child(Ui.t(Game.T("Versión ") + CareerUiHubExtra.VER + " · Godot", "b4 11 c", MUTE))
 
 
-func _n_teams() -> int:
-	var n := 0
-	for k in Game.teams:
-		n += (Game.teams[k] as Array).size()
-	return n
+## entra en la Trayectoria: la escena scenes/career.tscn abre la pantalla que diga Career.entry() (piloto nuevo, tests, la principal…)
+func _on_career() -> void:
+	Game.career_screen = ""
+	Game.goto("res://scenes/career.tscn")
 
 
-func _career_sub() -> String:
-	if Game.sv == null:
-		return "Importa tu partida de la web"
-	var s: Dictionary = Game.sv
-	return "%s %s · %s · temporada %d · ronda %d" % [s.get("fname", ""), s.get("name", ""), CAT_NAME.get(s.get("cat", "kart"), ""), int(s.get("season", 1)), int(s.get("race", 0)) + 1]
-
-
-func _big(title: String, sub: String, cb: Callable, primary: bool) -> Button:
-	var b := _btn("", cb, "main" if primary else "ghost")
-	b.custom_minimum_size = Vector2(0, 74)
-	if not primary:
-		for st in ["normal", "hover", "pressed"]:
-			var s := Game.glass(12, 0.78 if st == "normal" else 0.9)
-			b.add_theme_stylebox_override(st, s)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", -4)
-	v.set_anchors_preset(Control.PRESET_FULL_RECT)
-	v.offset_left = 18
-	v.offset_right = -18
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(_lbl(title, 28, Game.f_xb))
-	v.add_child(_lbl(sub, 14, Game.f_b, Color(1, 1, 1, 0.78) if primary else MUTE))
-	b.add_child(v)
-	var arrow := _lbl("›", 34, Game.f_xb, Color(1, 1, 1, 0.8))
-	arrow.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	arrow.position = Vector2(-30, -24)
-	b.add_child(arrow)
-	return b
+## ACT.newgame de la web: con partida pide confirmar; la actual queda como copia recuperable
+func _on_new() -> void:
+	if Career.SV != null and not new_sure:
+		new_sure = true
+		render()
+		return
+	new_sure = false
+	Career.wipe()
+	_on_career()
 
 
 # ---------- Modo libre ----------
@@ -534,67 +535,12 @@ func _stat(name: String, v: int) -> VBoxContainer:
 
 
 # ---------- Ajustes ----------
+## los ajustes de la web (los mismos que abre el ⚙ de la Trayectoria): CareerUiHubExtra.settings
 func _settings() -> void:
-	_top("Ajustes")
-	var sc := ScrollContainer.new()
-	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 8)
-	sc.add_child(v)
-	for s in SETS:
-		var box := VBoxContainer.new()
-		box.add_theme_constant_override("separation", 4)
-		box.add_child(_lbl(String(s[1]).to_upper(), 13, Game.f_sb, MUTE))
-		var key: String = s[0]
-		box.add_child(_chips(s[2], int(Game.opt[key]), _on_set.bind(key), 15))
-		v.add_child(_panel(box, 0.7))
-	var n := _lbl(("1 dedo: mantén pulsado para acelerar; al soltar, el coche frena solo." if Game.opt.ctrl == 0 else "Gas + freno: gas a la derecha y freno a la izquierda.") + " Para cambiar de carril, usa los botones de los lados o las flechas.", 14, Game.f_b, MUTE)
-	n.autowrap_mode = TextServer.AUTOWRAP_WORD
-	v.add_child(n)
-	col.add_child(sc)
-
-
-# ---------- Trayectoria ----------
-func _career() -> void:
-	_top("Trayectoria")
-	_space()
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
-	if Game.sv != null:
-		var s: Dictionary = Game.sv
-		var cat: String = s.get("cat", "kart")
-		v.add_child(_lbl(("%s %s" % [s.get("fname", ""), s.get("name", "")]).strip_edges().to_upper(), 30, Game.f_xb))
-		v.add_child(_kv("Categoría", CAT_NAME.get(cat, cat)))
-		v.add_child(_kv("Temporada", "%d · ronda %d" % [int(s.get("season", 1)), int(s.get("race", 0)) + 1]))
-		var pts: Array = s.get("pts", [])
-		# en la partida de la web tus puntos van los primeros de la tabla
-		var mine := int(pts[0]) if pts.size() > 0 else 0
-		var best := 0
-		for p in pts:
-			best = maxi(best, int(p))
-		v.add_child(_kv("Puntos", "%d (líder %d)" % [mine, best]))
-		v.add_child(_kv("Victorias · podios", "%d · %d" % [int(s.get("wins", 0)), int(s.get("pods", 0))]))
-		v.add_child(_kv("Dinero", "%d €" % int(s.get("money", 0))))
-		var n := _lbl("Tu partida ya está en Godot. La trayectoria completa (calendario, contratos, mejoras, entrevistas) llega en la próxima fase; mientras, sigue jugándola en la web.", 14, Game.f_b, MUTE)
-		n.autowrap_mode = TextServer.AUTOWRAP_WORD
-		v.add_child(n)
-	else:
-		v.add_child(_lbl("IMPORTA TU PARTIDA", 28, Game.f_xb))
-		var n := _lbl("En la web: Ajustes › Exportar partida (o el archivo de partida que guardaste). Pega aquí el texto.", 14, Game.f_b, MUTE)
-		n.autowrap_mode = TextServer.AUTOWRAP_WORD
-		v.add_child(n)
-	import_box = TextEdit.new()
-	import_box.placeholder_text = "Pega aquí el texto de la partida…"
-	import_box.custom_minimum_size = Vector2(0, 90)
-	import_box.add_theme_font_size_override("font_size", 13)
-	import_box.add_theme_stylebox_override("normal", _style(Color(0, 0, 0, 0.35), 10))
-	v.add_child(import_box)
-	import_msg = _lbl("", 14, Game.f_b, GOLD)
-	v.add_child(import_msg)
-	v.add_child(_btn("IMPORTAR PARTIDA", _on_import, "ghost", 18))
-	col.add_child(_panel(v))
+	var sc := Ui.screen()
+	ui.add_child(sc)
+	kit = sc
+	CareerUiHubExtra.settings(sc, func() -> void: go("home"), render, render)
 
 
 # ---------- acciones ----------
@@ -617,19 +563,3 @@ func _on_cls(i: int) -> void:
 func _on_team(i: int) -> void:
 	Game.fr.car = i
 	render()
-
-
-func _on_set(i: int, key: String) -> void:
-	Game.opt[key] = i
-	if key == "dist":
-		Game.fr.dist = i
-	Game.save()
-	render()
-
-
-func _on_import() -> void:
-	var e := Game.import_save(import_box.text)
-	if e == "":
-		render()
-	else:
-		import_msg.text = e

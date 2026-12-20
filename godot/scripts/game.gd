@@ -29,6 +29,8 @@ var fr := {"dist": 1, "diff": 1, "grid": -1, "track": 10, "cls": 0, "car": 0, "w
 var race_cfg := {}
 ## trayectoria importada de la web (mismo JSON que localStorage['slot.save'])
 var sv = null
+## pantalla de la trayectoria a la que hay que volver al cargar scenes/career.tscn ("Results", "Test"…; vacío = Career.entry())
+var career_screen := ""
 
 var _fade: ColorRect
 var _lines := {}                               # circuitos ya calculados (solo la línea, sin geometría)
