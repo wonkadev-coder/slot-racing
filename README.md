@@ -828,3 +828,15 @@ Empieza el paso a Godot en la carpeta `godot/` (instrucciones en `godot/LEEME.md
 - Pista más parecida a una foto aérea: parches de asfalto nuevo, juntas selladas, banda pintada de verde por fuera de los pianos, césped más verde con franjas de corte suaves y pianos de un rojo más real.
 - Sin neblina ni estela exagerada: imagen nítida como la de una retransmisión, sombras de un solo mapa muy definido, y mucho menos humo al derrapar (tapaba los coches).
 - Herramientas nuevas en `herramientas/godot-modelos/`: `coche_cine.py` y `arbol_cine.py`.
+
+## Versión Godot · todo el juego de la web: trayectoria, carrera completa, decoraciones, trofeos e históricos
+
+- Decoraciones de equipo: los 50 coches llevan el diseño, los colores y los patrocinadores de su equipo, generados con el mismo dibujo que la web.
+- Trayectoria completa, con la misma lógica que la web (mismas partidas guardadas): nueva partida, pruebas y ofertas, contratos, calendario, campeonatos de pilotos y equipos, mejoras del coche, patrocinadores, estilo de vida, lesiones, probador, fin de temporada, ascensos y retirada.
+- Pantalla principal con sus seis pestañas (Carrera, Coche, Piloto, Casco, Equipo y Mundo), fichas de pilotos, Diario, vitrina de trofeos, logros, leyendas y muro de campeones.
+- Podio, rueda de prensa, entrevistas, periódico y resumen de temporada.
+- Carrera como en la web: neumáticos y desgaste, gasolina, boxes y estrategia, lluvia y cambios de tiempo, penalizaciones, radio, clasificación previa y sonido.
+- Casco, dorsal, escudos, banderas, copas, iconos y mapa del circuito dibujados igual que en la web.
+- Portada y Ajustes como en la web: continuar o empezar partida, recuperar la borrada, importar y exportar partida con código.
+- Textos en español e inglés.
+- Pendiente: el carril de boxes es más corto que en la web (la parada sale unos 3 s más barata), no hay guardado en la nube y el sonido no se ha podido probar en el servidor.

@@ -56,6 +56,18 @@ Modelos: Fórmula 1 (`assets/f1.glb`) y Promoción (`assets/f4.glb`). Hasta tene
 - Los `.png.import` de `assets/cine` llevan `fix_alpha_border=false` (las imágenes de los coches van con el color ya multiplicado por la transparencia) y mipmaps activados: no hay que cambiarlo.
 - Con `--3d` en la línea de órdenes se vuelve a los coches en 3D y a las otras cámaras (`--cam=1..3`), para comparar.
 
+### Trayectoria y carrera completas (igual que la web)
+
+- `scripts/career.gd`, `career_base.gd`, `career_world.gd`, `career_flow.gd` — autoload `Career`: toda la lógica de la trayectoria con los mismos nombres de función que `index.html`. `Game.sv` tiene exactamente la estructura de la partida de la web, así que los códigos de partida valen en los dos sentidos.
+- `scripts/svg.gd`, `helmet.gd` — casco, dorsal, escudos, banderas, copas, iconos y mapas, generados como SVG igual que la web. Datos y tablas en `assets/ui/`.
+- `scripts/ui.gd`, `ui_style.gd` — componentes de interfaz con el estilo de la web (360 px de la web = 540 aquí). `scenes/ui_demo.tscn` los enseña todos.
+- `scenes/career.tscn`, `scripts/career_ui.gd` — anfitrión de las pantallas (`go`, `repaint`, `back`, `start_race`). `career_ui_hub*.gd`: pantalla principal, pestañas, fichas y Ajustes. `career_ui_flow*.gd`: nueva partida, pruebas, contrato, resultados, podio, prensa, entrevistas, periódico, fin de temporada y retirada.
+- La carrera recibe `Game.race_cfg = Career.careerRace()` y deja el resultado en `Game.race_cfg.result`; al terminar vuelve a `career.tscn` en la pantalla «Results».
+- `scripts/quali.gd`, `strat.gd`, `audio.gd` — clasificación, estrategia y sonido. `race.gd` lleva neumáticos, gasolina, boxes, clima, penalizaciones y radio con las cifras de la web.
+- `assets/decoraciones/<categoría>-<equipo>.png` — decoración de cada coche, generada con el `liveryCanvas` de `herramientas/render-coches/mrender-textura.html` a partir de `data/teams.json`.
+- `data/en.json` — textos en inglés (`Game.T()`).
+- Pruebas: `career.tscn` admite `--save= --screen= --tab= --sub= --shot= --simrace --quit --nosave`.
+
 ## Cómo abrirlo
 
 1. Instala **Godot 4.8** (versión estándar): <https://godotengine.org/download>.
@@ -90,7 +102,6 @@ simula una carrera (`--cls` 0 F1, 1 GT, 2 Kart, 3 Promoción, 4 IndyCar; tambié
 
 ## Siguientes fases
 
-3. Carrera completa: neumáticos y desgaste, gasolina, boxes y estrategia, clima y lluvia, DRS / push-to-pass, daños, radio, torre con huecos y minimapa.
-4. Clasificación.
-5. Trayectoria completa: calendario, clasificación del campeonato, contratos, patrocinadores, mejoras, entrevistas, lesiones, casco.
-6. Exportar a Android.
+- Carril de boxes con la longitud real de la web.
+- Guardado en la nube.
+- Exportar a Android.
