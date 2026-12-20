@@ -552,5 +552,6 @@ func _table(lines: Array, mine: int) -> ScrollContainer:
 	if mine > 8:
 		sc.ready.connect(func():
 			await sc.get_tree().process_frame
-			sc.scroll_vertical = maxi(0, (mine - 5) * 32))
+			if is_instance_valid(sc):
+				sc.scroll_vertical = maxi(0, (mine - 5) * 32))
 	return sc
