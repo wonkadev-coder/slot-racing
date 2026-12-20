@@ -1,17 +1,35 @@
 extends Node3D
-## Arranque: luz, cielo, circuito, coches, cámara e interfaz.
-## La carrera la prepara el menú en Game.race_cfg (circuito, categoría, equipo, vueltas, rivales y salida).
-## Argumentos para pruebas (después de --): --track=N --cls=N --team=N --laps=N --diff=N --grid=N
-##   --auto  --shot=ruta.png  --wait=segundos  --sim=segundos  --cam=0|1
+## Arranque de la carrera: luz, cielo, circuito, coches, cámara, interfaz y el orden de las pantallas, como en la web:
+##   rodaje libre (sin rivales) → pista · con rivales y «Qualy» → clasificación → estrategia → carrera → resultados ·
+##   con puesto de salida elegido → sorteo del clima → estrategia → carrera → resultados · tests → vuelta lanzada y vuelta al menú.
+## La carrera la prepara el menú en Game.race_cfg (ver la lista de claves al principio de race.gd). Además, aquí:
+##   stage/qres/qmid  (formato de career.gd) "race" + qres {q, wx}: ya hay parrilla · "qmid" + qmid {q, qs}: clasificación a medias
+##   QS               sesión de clasificación a medias (igual que qmid.qs)
+##   on_quali_stage   Callable(Q, qs): pasas de ronda (la web guarda SV.qmid)
+##   on_quali_done    Callable({Q, wx, pos, grid, pdi}): parrilla hecha (la web guarda SV.qres, SV.pdi y los puntos de la pole)
+##   pole_pts         puntos que da la pole (solo para el texto)
+##   on_result        Callable(result): la carrera o el test han terminado (result = race.result())
+##   on_done          escena a la que ir al terminar; el resultado queda en Game.race_cfg.result
+## Argumentos para pruebas (después de --): --track=N --cls=N --team=N --laps=N --dist=N --diff=N --grid=N --wx=0|1|2 --rain
+##   --auto (tu coche conduce solo y las pantallas se pasan solas)  --shot=ruta.png  --wait=segundos  --sim=segundos  --quit
+##   --sc=segundo --scmode=sc|vsc (fuerza un safety car)  --stops=N --plan=a,b,c (estrategia)  --chg=0|1 (clima que cambia a mitad)
 
 var track: Track
 var race: Race
 var hud: Hud
+var strat_scr: StratScreen
+var quali_scr: QualiScreen
+var audio: RaceAudio
 var cam: Camera3D
-var cam_mode := 0               # 0 desde arriba girando con el coche (la vista del juego) · 1 detrás · 2 televisión · 3 helicóptero
+var cam_mode := 0               # 0 desde arriba girando con el coche (la vista del juego)
 var cam_attr: CameraAttributesPractical
 var fx: Fx
-var rainy := false
+var env: Environment
+var sky: Sky
+var sky_day: PanoramaSkyMaterial
+var sky_rain: ProceduralSkyMaterial
+var sun: DirectionalLight3D
+var wet_shown := -1.0           # agua en pista que se está enseñando (para no recalcular la luz en cada fotograma)
 var post_quad: MeshInstance3D
 var lens: ColorRect
 var tv_spots: Array = []
@@ -22,50 +40,60 @@ var to_sun := Vector3.UP
 var args := {}
 var shot_done := false
 var t_alive := 0.0
+var t_grid := 0.0
 var started := false
+var stage := ""                 # quali · strat · race · results
 var cfg := {}
+var cfg0 := {}
 
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
-	# una sola vista: desde arriba, con los coches calculados de antemano con calidad de cine
 	cam_mode = int(args.cam) if args.has("cam") and args.has("3d") else 0
-	cfg = Game.race_cfg.duplicate()
+	cfg = Game.race_cfg
 	if cfg.is_empty():
-		cfg = {"mode": "free", "track": Game.fr.track, "cls": Game.fr.cls, "team": Game.fr.car,
+		cfg = {"mode": "free", "track": Game.fr.track, "cls": Game.fr.cls, "team": Game.fr.car, "dist": Game.fr.dist,
 			"laps": Game.race_laps(Game.fr.dist, Game.fr.track, Game.fr.cls), "diff": Game.fr.diff, "grid": Game.fr.grid}
-	for k in ["track", "cls", "team", "laps", "diff", "grid"]:
+	cfg.erase("result")
+	for k in ["track", "cls", "team", "laps", "diff", "grid", "dist", "wx"]:
 		if args.has(k):
 			cfg[k] = int(args[k])
+	if args.has("mode"):
+		cfg["mode"] = str(args.mode)
 	cfg.track = clampi(int(cfg.track), 0, Game.tracks.size() - 1)
+	if not cfg.has("dist") and str(cfg.get("mode", "free")) == "free":
+		cfg["dist"] = int(Game.fr.get("dist", 1))
+	if args.has("dist") and not args.has("laps"):
+		cfg["laps"] = Game.race_laps(int(cfg.dist), int(cfg.track), int(cfg.get("cls", 0)))
 	if args.has("rain"):
-		cfg["rain"] = args.rain == "1"
+		cfg["wx"] = 1 if args.rain == "1" else 0
+	# formato de career.gd
+	if cfg.get("qres") is Dictionary and not cfg.has("Q"):
+		cfg["Q"] = cfg.qres.get("q")
+		cfg["wx"] = cfg.qres.get("wx")
+	elif cfg.get("qmid") is Dictionary and not cfg.has("QS"):
+		cfg["Q"] = cfg.qmid.get("q")
+		cfg["QS"] = cfg.qmid.get("qs")
 	Game.race_cfg = cfg
-	rainy = bool(cfg.get("rain", false))
+	cfg0 = cfg.duplicate(true)
 	_environment()
 	track = Track.new()
 	track.tree_count = 1400 if Game.opt.gfx == 0 else 450
 	add_child(track)
 	track.build(Game.tracks[cfg.track])
-	if rainy:
-		track.set_wet(1.0)
 	fx = Fx.new()
 	add_child(fx)
-	fx.set_rain(1.0 if rainy else 0.0, Game.opt.gfx == 0)
 
 	race = Race.new()
 	add_child(race)
 	race.auto_me = args.has("auto")
 	race.cine = not args.has("3d")
 	race.sun_dir = to_sun
-	race.overcast = rainy
-	race.light_level = 0.5 if rainy else 1.0
 	race.setup(track, cfg)
 	race.fx = fx
 	race.finished.connect(_on_finished)
-	race.msg.connect(func(t: String, d: float): hud.toast(t, d))
 	if args.has("sc"):
 		race.force_sc = float(args.sc)
 		race.force_mode = str(args.get("scmode", "sc"))
@@ -77,64 +105,252 @@ func _ready() -> void:
 	cam.current = true
 	if Game.opt.gfx == 0:
 		_post()
-
 	_tv_spots()
+
 	hud = Hud.new()
 	hud.layer = 2
 	add_child(hud)
-	hud.lane.connect(race.request_lane)
-	hud.gas_changed.connect(func(on: bool): race.gas = on)
-	hud.cam_pressed.connect(func():
-		cam_mode = (cam_mode + 1) % 4
-		hud.toast(["Vista desde arriba", "Detrás del coche", "Televisión", "Helicóptero"][cam_mode], 1.2))
-	hud.restart.connect(func(): Game.goto("res://scenes/main.tscn"))
-	hud.menu.connect(func(): Game.goto("res://scenes/menu.tscn"))
-	hud.show_intro(track.info.name, _intro_sub(), true)
-	cam_yaw = race.me.yaw
-	cam_pos = _cam_target()
+	hud.race = race
+	race.msg.connect(func(t: String, d: float): hud.toast(t, d))
+	race.evb.connect(func(k: String, a: String, b: String, d: float): hud.evb(k, a, b, d))
+	race.out_banner.connect(func(why: String): hud.show_out(why))
+	race.sector.connect(hud.on_sector)
+	race.sec_reset.connect(hud.on_sec_reset)
+	hud.restart.connect(func():
+		Game.race_cfg = cfg0
+		Game.goto("res://scenes/main.tscn"))
+	hud.menu.connect(_leave)
+	audio = RaceAudio.new()
+	add_child(audio)
+	audio.setup(race)
+	hud.muted = audio.muted
+	hud.mute_changed.connect(func(on: bool): audio.set_muted(on))
+
+	var cl := CanvasLayer.new()
+	cl.layer = 3
+	add_child(cl)
+	strat_scr = StratScreen.new()
+	strat_scr.visible = false
+	cl.add_child(strat_scr)
+	strat_scr.go.connect(goRace)
+	quali_scr = QualiScreen.new()
+	quali_scr.visible = false
+	cl.add_child(quali_scr)
+	quali_scr.race = race
+	quali_scr.roll_wx = _roll_wx
+	quali_scr.to_track.connect(_quali_out)
+	quali_scr.to_strat.connect(_to_strat)
+	quali_scr.on_stage = cfg.on_quali_stage if cfg.get("on_quali_stage") is Callable else _q_stage
+	quali_scr.on_done = cfg.on_quali_done if cfg.get("on_quali_done") is Callable else _q_done
+	quali_scr.pole_pts = int(cfg.get("pole_pts", _pole_pts()))
+
+	cam_pos = track.point(0.0, 0.0)
+	cam_yaw = track.heading(0.0)
+	_weather(0.0)
+	_flow()
 	if args.has("sim"):
-		# para pruebas: se simula de golpe la carrera hasta ese segundo
-		race.start()
+		# para pruebas: se simula de golpe hasta ese segundo (o hasta que acabe la carrera)
 		var t := float(args.sim)
 		var dt := 1.0 / 60.0
-		while t > 0.0:
+		while t > 0.0 and stage != "results":
+			if stage == "strat":
+				goRace()
+			if stage != "race":
+				break
+			if not started:
+				race.start()
+				started = true
 			race.step(dt)
 			t -= dt
-		started = true
 		if args.has("quit"):
-			var L := track.length
-			var offs := 0
-			for c in race.cars:
-				offs += 1 if c.state == "off" else 0
-			print("circuito=", track.info.name, " largo=%.0f m n=%d fase=%s t=%.1f" % [L, track.n, race.phase, race.race_t])
-			for c in race.order().slice(0, 6):
-				print("  ", c.name, " vuelta=", c.lap, " mejor=%.2f" % c.best, " fuera=", c.state)
-			var outs: Array = []
-			for c in race.cars:
-				if c.state == "out":
-					outs.append(c.name + " (" + c.why + ")")
-			print("  safety car: ", race.sc_n, " ", race.sc_mode, " activo=", race.sc_on, " fase=", race.sc_ph, " visible=", race.sc_vis, " s=%.0f t=%.1f" % [race.sc_s, race.sc_t], " lider s=%.0f v=%.1f" % [race.order()[0].s, race.order()[0].v], " abandonos=", outs)
-			print("  yo P", race.order().find(race.me) + 1, " vuelta ", race.me.lap, " mejor %.2f" % race.me.best)
+			print(race.summary())
+			print("etapa=", stage, " Q=", race.Q.get("t") if race.Q != null else null)
 			get_tree().quit()
 
 
+# ---------- orden de las pantallas (ACT.race / careerRace de la web) ----------
+func _flow() -> void:
+	var m := race.mode
+	if m == "test":
+		# tests: sales directamente a dar tu vuelta lanzada
+		race.Q = null
+		race.startRace(true)
+		_on_track()
+		hud.toast(str(cfg.get("test_msg", "Test · vuelta lanzada")))
+	elif race.solo:
+		goRace()
+	elif cfg.get("QS") is Dictionary:
+		stage = "quali"
+		quali_scr.resume(cfg.QS)
+	elif (race.Q != null and race.Q.get("t") is Array) or bool(cfg.get("skip_quali", false)) or (m == "free" and race.o_grid >= 0):
+		_roll_wx()
+		_to_strat()
+	else:
+		stage = "quali"
+		quali_scr.goQuali()
+
+
+## sorteo del clima y plan por defecto. En modo libre manda el ajuste «Clima» del menú (seco, lluvia o al azar);
+## en la trayectoria se sortea como en la web, salvo que la parrilla guardada ya traiga su clima
+func _roll_wx() -> void:
+	var wx = cfg.get("wx", null)
+	var sel := 2
+	if wx is Dictionary:
+		sel = -1
+	elif wx != null:
+		sel = int(wx)
+	elif race.mode == "free":
+		sel = int(Game.fr.get("wx", 2))
+	if sel == 2:
+		race.rollWx()
+	else:
+		if sel == 0:
+			race.strat.wx = {"p": 0.0, "w0": 0, "at": 9.0, "to": 1, "t": 30}
+		elif sel == 1:
+			race.strat.wx = {"p": 0.9, "w0": 1, "at": 9.0, "to": 0, "t": 20}
+		else:
+			race.strat.wx = wx
+		race.strat.auto = 0
+		race.strat.stops = 0 if race.RD < 2 else 1
+		race.strat.plan = [3, 1, 1] if int(race.strat.wx.get("w0", 0)) == 1 else [1, 2, 1]
+	if args.has("chg"):
+		var w0 := int(args.chg)
+		race.strat.wx = {"p": 0.6, "w0": w0, "at": 0.35, "to": 1 - w0, "t": 24}
+		race.strat.plan = [3, 1, 1] if w0 == 1 else [1, 2, 1]
+
+
+# ---------- trayectoria: lo que la web guarda en SV durante la clasificación ----------
+func _career() -> Node:
+	return get_node_or_null("/root/Career") if (race.mode == "career" and Game.sv is Dictionary) else null
+
+
+func _pole_pts() -> int:
+	var cr := _career()
+	if cr == null:
+		return 0
+	var bon = cr.get("BON")
+	return int(bon.get(str(Game.sv.get("cat", "")), {}).get("pole", 0)) if bon is Dictionary else 0
+
+
+## pasas de ronda: la clasificación a medias queda guardada (SV.qmid)
+func _q_stage(Q, qs: Dictionary) -> void:
+	var cr := _career()
+	if cr == null:
+		return
+	Game.sv["qmid"] = {"race": Game.sv.get("race", 0), "season": Game.sv.get("season", 1), "q": Q, "qs": qs.duplicate(true)}
+	cr.persist()
+
+
+## parrilla hecha: puntos de la pole, SV.qres y Career.setPole (SV.pdi y contador de poles)
+func _q_done(info: Dictionary) -> void:
+	var cr := _career()
+	if cr == null:
+		return
+	var sv: Dictionary = Game.sv
+	var pp := _pole_pts()
+	var pdi := int(info.pdi)
+	if pp > 0 and sv.get("pts") is Array and pdi < sv.pts.size():
+		sv.pts[pdi] = sv.pts[pdi] + pp
+	sv.erase("qmid")
+	sv["qres"] = {"race": sv.get("race", 0), "season": sv.get("season", 1), "q": info.Q, "wx": info.wx, "pos": info.pos}
+	cr.setPole(pdi)
+
+
+func _to_strat() -> void:
+	quali_scr.visible = false
+	stage = "strat"
+	if cfg.get("strat") is Dictionary or bool(cfg.get("skip_strat", false)) or args.has("stops"):
+		race.strat.auto = 1
+		if args.has("stops"):
+			race.strat.stops = int(args.stops)
+			if args.has("plan"):
+				var pl: Array = []
+				for x in str(args.plan).split(","):
+					pl.append(int(x))
+				while pl.size() < 3:
+					pl.append(1)
+				race.strat.plan = pl
+		goRace()
+	elif race.auto_me:
+		race.strat.auto = 1
+		race.autoPlan()
+		goRace()
+	else:
+		strat_scr.open(race)
+
+
+## goRace de la web: a la parrilla
+func goRace() -> void:
+	strat_scr.visible = false
+	quali_scr.visible = false
+	race.startRace(false)
+	_on_track()
+	var sp: String = race.KL.get("sp", "")
+	if sp != "" and not race.solo:
+		hud.toast("DRS: a menos de 1 s del de delante, desde la vuelta 2" if sp == "drs" else "Botón PUSH: potencia extra mientras lo mantienes")
+
+
+func _quali_out() -> void:
+	_on_track()
+
+
+func _on_track() -> void:
+	stage = "race"
+	started = false
+	t_grid = 0.0
+	hud.res_p.visible = false
+	hud.out_p.visible = false
+	hud.applyCtrl()
+	audio.start()
+	cam_yaw = race.me.yaw
+	cam_pos = _cam_target()
+
+
+func _on_finished(_ord: Array) -> void:
+	audio.stop()
+	if race.mode != "test" and race.quali and race.QS != null:
+		stage = "quali"
+		quali_scr.showQuali()
+		if race.auto_me:
+			if race.Q.get("t") is Array:
+				_to_strat()
+			else:
+				quali_scr.qRun()
+		return
+	stage = "results"
+	var res := race.result()
+	Game.race_cfg["result"] = res
+	if cfg.get("on_result") is Callable:
+		cfg.on_result.call(res)
+	if cfg.has("on_done"):
+		if not args.has("sim"):
+			Game.goto(str(cfg.on_done))
+	elif not (cfg.get("on_result") is Callable):
+		# sin pantalla de trayectoria a la que volver: se enseña la tabla; el resultado sigue en Game.race_cfg.result
+		# (ord y ctx listos para Career.raceResults(result.ord, result.ctx); en tests, result.time para Career.showTest)
+		hud.show_results(race)
+
+
+func _leave() -> void:
+	Game.goto(str(cfg.get("on_quit", "res://scenes/menu.tscn")))
+
+
+# ---------- luz y clima ----------
 func _environment() -> void:
 	var hi: bool = Game.opt.gfx == 0
-	var env := Environment.new()
+	env = Environment.new()
 	# cielo real (HDRI): da la luz ambiente y los reflejos de la carrocería y del asfalto
-	var sky := Sky.new()
-	var pano := PanoramaSkyMaterial.new()
-	pano.panorama = load("res://assets/cielo/cielo_dia_4k.hdr")
-	pano.energy_multiplier = 0.8
-	sky.sky_material = pano
+	sky = Sky.new()
+	sky_day = PanoramaSkyMaterial.new()
+	sky_day.panorama = load("res://assets/cielo/cielo_dia_4k.hdr")
+	sky_day.energy_multiplier = 0.8
+	sky.sky_material = sky_day
 	sky.radiance_size = Sky.RADIANCE_SIZE_512 if hi else Sky.RADIANCE_SIZE_256
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.9
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = 1.08
 	env.tonemap_white = 6.0
 	env.ssao_enabled = hi
 	env.ssao_radius = 1.2
@@ -148,7 +364,6 @@ func _environment() -> void:
 	env.ssr_fade_out = 1.5
 	env.glow_enabled = true
 	# brillo de cine: halo suave y ancho alrededor de los reflejos del sol y de las luces
-	env.glow_intensity = 0.12
 	env.glow_strength = 0.85
 	env.glow_bloom = 0.0
 	env.glow_hdr_threshold = 1.6
@@ -157,52 +372,32 @@ func _environment() -> void:
 	env.set_glow_level(2, 0.6)
 	env.set_glow_level(4, 1.0)
 	env.set_glow_level(6, 0.5)
-	# etalonaje de retransmisión: más contraste y color
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.14
-	env.adjustment_contrast = 1.12
 	env.adjustment_brightness = 1.0
-	# neblina de distancia con el color del cielo, que se ilumina hacia el sol
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.66, 0.74, 0.86)
-	env.fog_sun_scatter = 0.25
-	env.fog_density = 0.00006               # la cámara está muy alta: casi sin neblina para que la imagen no se lave
 	env.fog_aerial_perspective = 0.0
 	env.fog_sky_affect = 0.25
-	if rainy:
-		var ps := ProceduralSkyMaterial.new()
-		ps.sky_top_color = Color(0.36, 0.39, 0.43)
-		ps.sky_horizon_color = Color(0.55, 0.57, 0.6)
-		ps.ground_horizon_color = Color(0.45, 0.46, 0.47)
-		ps.ground_bottom_color = Color(0.2, 0.21, 0.22)
-		ps.sky_curve = 0.25
-		ps.sun_angle_max = 1.0
-		ps.sky_energy_multiplier = 0.55
-		sky.sky_material = ps
-		env.ambient_light_energy = 2.2
-		env.fog_light_color = Color(0.5, 0.53, 0.57)
-		env.fog_sun_scatter = 0.0
-		env.fog_density = 0.0007
-		env.fog_aerial_perspective = 0.0
-		env.adjustment_saturation = 0.82
-		env.adjustment_contrast = 1.02
-		env.glow_intensity = 0.4
-		env.tonemap_exposure = 1.2
+	# cielo cubierto para la lluvia
+	sky_rain = ProceduralSkyMaterial.new()
+	sky_rain.sky_top_color = Color(0.36, 0.39, 0.43)
+	sky_rain.sky_horizon_color = Color(0.55, 0.57, 0.6)
+	sky_rain.ground_horizon_color = Color(0.45, 0.46, 0.47)
+	sky_rain.ground_bottom_color = Color(0.2, 0.21, 0.22)
+	sky_rain.sky_curve = 0.25
+	sky_rain.sun_angle_max = 1.0
+	sky_rain.sky_energy_multiplier = 0.55
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 	cam_attr = CameraAttributesPractical.new()
 	we.camera_attributes = cam_attr
-	var sun := DirectionalLight3D.new()
+	sun = DirectionalLight3D.new()
 	# el sol va exactamente donde está en la foto del cielo (48° de altura), para que luz, sombras y reflejos coincidan
 	var az := (0.595 - 0.5) * TAU
 	var el := deg_to_rad(47.9)
 	to_sun = Vector3(sin(az) * cos(el), sin(el), -cos(az) * cos(el))
 	sun.look_at_from_position(to_sun * 100.0, Vector3.ZERO, Vector3.UP)
-	sun.light_energy = 3.2
-	sun.light_color = Color(1.0, 0.94, 0.84)
 	sun.light_indirect_energy = 1.2
-	sun.light_angular_distance = 0.6          # sombras con borde suave, como las de verdad
 	sun.shadow_enabled = true
 	# vista cenital con teleobjetivo: lo que se ve cabe en un solo mapa de sombras, muy nítido
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
@@ -215,13 +410,38 @@ func _environment() -> void:
 	sun.directional_shadow_blend_splits = true
 	if hi:
 		RenderingServer.directional_shadow_atlas_set_size(8192, true)
-	if rainy:
-		sun.rotation_degrees = Vector3(-44, -38, 0)
-		sun.light_energy = 0.9
-		sun.light_specular = 0.0
-		sun.light_angular_distance = 8.0
-		sun.light_color = Color(0.85, 0.88, 0.95)
 	add_child(sun)
+
+
+## El clima puede cambiar en carrera (WX.w de 0 a 1): el cielo se cubre, la luz baja, la pista se moja y llueve
+func _weather(w: float) -> void:
+	if absf(w - wet_shown) < 0.01 and not (w == 0.0 and wet_shown != 0.0):
+		return
+	wet_shown = w
+	var f := clampf(w / 0.6, 0.0, 1.0)      # cuánto se ha cubierto el cielo
+	var mat: Material = sky_rain if f > 0.5 else sky_day
+	if sky.sky_material != mat:
+		sky.sky_material = mat
+	var cover := f > 0.5
+	env.ambient_light_energy = (lerpf(1.4, 2.2, f) if cover else lerpf(0.9, 0.6, f))
+	env.fog_light_color = Color(0.66, 0.74, 0.86).lerp(Color(0.5, 0.53, 0.57), f)
+	env.fog_sun_scatter = lerpf(0.25, 0.0, f)
+	env.fog_density = lerpf(0.00006, 0.0007, f)   # en seco, la cámara está muy alta: casi sin neblina para que la imagen no se lave
+	env.adjustment_saturation = lerpf(1.14, 0.82, f)
+	env.adjustment_contrast = lerpf(1.12, 1.02, f)
+	env.glow_intensity = lerpf(0.12, 0.4, f)
+	env.tonemap_exposure = lerpf(1.08, 1.2, f)
+	sun.light_energy = lerpf(3.2, 0.9, f)
+	sun.light_specular = 1.0 - f
+	sun.light_angular_distance = lerpf(0.6, 8.0, f)   # en seco, sombras con borde suave; nublado, casi sin sombra
+	sun.light_color = Color(1.0, 0.94, 0.84).lerp(Color(0.85, 0.88, 0.95), f)
+	if race != null:
+		race.overcast = cover
+		race.light_level = lerpf(1.0, 0.5, f)
+	if track != null:
+		track.set_wet(w)
+	if fx != null:
+		fx.set_rain(w, Game.opt.gfx == 0)
 
 
 ## efectos de cámara de televisión, en un cuadro pegado a la cámara que lee la imagen y su profundidad:
@@ -346,36 +566,34 @@ func _tv_spots() -> void:
 
 func _cam_target() -> Vector3:
 	var c: Race.Car = race.me
-	return c.node.position
+	return c.node.position if (c != null and c.node != null) else track.point(0.0, 0.0)
 
 
 func _process(dt: float) -> void:
 	t_alive += dt
-	if not started and t_alive > 1.2 and not hud.paused:
-		race.start()
-		started = true
-	if hud.paused:
-		return
-	race.step(minf(dt, 1.0 / 20.0))
+	var on_track := stage == "race" or stage == "results"
+	if stage == "race" and not hud.paused:
+		if not started:
+			t_grid += dt
+			if t_grid > (0.5 if race.quali else 1.2):
+				race.start()
+				started = true
+		race.step(minf(dt, 1.0 / 20.0))
 	var me: Race.Car = race.me
-	_camera(dt, me)
-	if args.has("fxtest"):
-		# prueba: humo de neumáticos detrás de tu coche y polvo al lado
-		var d := Vector3(cos(me.yaw), 0, sin(me.yaw))
-		var sd := Vector3(-d.z, 0, d.x)
-		for q in 3:
-			fx.emit("smoke", me.node.position - d * 2.0 + sd * (0.9 if q % 2 == 0 else -0.9) + Vector3.UP * 0.3, d * me.v * 0.25 + Vector3(randf_range(-1, 1), 0.3, randf_range(-1, 1)), 2.2, 0.7, 5.0, 0.4, Color(0.92, 0.92, 0.94))
-		fx.emit("smoke", me.node.position + sd * 18.0, Vector3(randf_range(-3, 3), 0.5, randf_range(-3, 3)), 2.6, 1.0, 6.5, 0.6, Color(0.58, 0.5, 0.39))
-	hud.set_lights(race.lights_on(), race.phase == "lights" or race.phase == "grid")
-	hud.show_intro(track.info.name, _intro_sub(), race.phase == "lights" or race.phase == "grid")
-	hud.update(race)
-	hud.set_sc(race.sc_text())
-	track.set_lights(race.lights_on())
+	if me != null and me.node != null and not hud.paused:
+		_camera(dt, me)
+		_weather(float(race.WX.w))
+	if on_track and me != null:
+		var intro := (race.phase == "lights" or race.phase == "grid") and not race.quali and not race.solo
+		var sv = Game.sv
+		hud.show_intro("Ronda %d" % (int(sv.get("race", 0)) + 1) if (race.mode == "career" and sv is Dictionary) else "Carrera", str(track.info.name), "%d vueltas · %d coches" % [race.laps, race.cars.size()], intro)
+		track.set_lights(race.lights_on())
+	audio.tick(dt, hud.paused or stage != "race")
 	if args.has("shot") and not shot_done and t_alive > float(args.get("wait", "3")):
 		shot_done = true
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(args.shot)
-		print("captura ", args.shot, " fase=", race.phase, " pos=", race.order().find(race.me) + 1, " cam=", cam.position, " coche=", race.me.node.position, " s=", fposmod(race.me.s, track.length), "/", track.length)
+		print("captura ", args.shot, " etapa=", stage, " fase=", race.phase, " pos=", (race.order().find(race.me) + 1) if race.me != null else 0)
 		get_tree().quit()
 
 
@@ -439,7 +657,7 @@ func _post_update(me: Race.Car) -> void:
 	var p := me.node.position
 	var lm: ShaderMaterial = lens.material
 	lm.set_shader_parameter("t", fmod(t_alive, 100.0))
-	lm.set_shader_parameter("rain", 1.0 if rainy and cam_mode >= 2 else 0.0)
+	lm.set_shader_parameter("rain", 1.0 if wet_shown > 0.3 and cam_mode >= 2 else 0.0)
 	if cam.is_position_behind(p):
 		return
 	var a := cam.unproject_position(p)
@@ -451,14 +669,3 @@ func _post_update(me: Race.Car) -> void:
 		dir = -dir * 0.5
 	# obturador rápido de retransmisión: solo un poco de estela en el suelo
 	m.set_shader_parameter("blur_dir", (dir * 0.25).limit_length(0.008))
-
-
-func _on_finished(ord: Array) -> void:
-	hud.show_results(ord, race.me)
-
-
-func _intro_sub() -> String:
-	var cn: String = race.cls.name
-	if race.solo:
-		return "%s · rodaje libre" % cn
-	return "%s · %d vueltas · %d coches" % [cn, race.laps, race.cars.size()]

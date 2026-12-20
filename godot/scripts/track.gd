@@ -622,9 +622,11 @@ void fragment(){
 	post.roughness = 0.35
 	for side: float in [-1.0, 1.0]:
 		var off := _safe(side * (half_w + WALL_GAP))
-		_wall(off, 1.1, wall, 0.0)
-		_wall(off, 3.2, fence, 1.1, 2)
-		_posts(off, post)
+		# en el lado de boxes el muro se abre en la entrada y en la salida del carril
+		var gap := pit_gaps() if side < 0.0 else PackedByteArray()
+		_wall(off, 1.1, wall, 0.0, 3, gap)
+		_wall(off, 3.2, fence, 1.1, 2, gap)
+		_posts(off, post, gap)
 
 	_trees()
 	_stands()
@@ -668,13 +670,37 @@ func _dilate(m: PackedByteArray, r: int) -> PackedByteArray:
 	return o
 
 
-func _wall(off: PackedFloat32Array, h: float, mat: Material, y0 := 0.0, st := 3) -> void:
+## Huecos del muro para entrar y salir de boxes (1 = sin muro). Las medidas son las de la calle de boxes de la carrera (Race.pitInfo):
+## empieza A antes de la meta, mide L y sus rampas R; el coche cruza el muro hacia la mitad de cada rampa.
+func pit_gaps() -> PackedByteArray:
+	var g := PackedByteArray()
+	g.resize(n)
+	g.fill(0)
+	var tl := length / U
+	var a := minf(460.0, tl * 0.22) * U
+	var lp := minf(880.0, tl * 0.42) * U
+	var r := minf(170.0 * U, lp * 0.2)
+	var s_in := length - a
+	for q in [[s_in - 6.0, s_in + r * 0.95], [s_in + lp - r * 1.05, s_in + lp - r * 0.2]]:
+		var s: float = q[0]
+		while s <= q[1]:
+			g[idx(s)] = 1
+			s += ds * 0.5
+	return g
+
+
+func _wall(off: PackedFloat32Array, h: float, mat: Material, y0 := 0.0, st := 3, skip := PackedByteArray()) -> void:
 	var verts := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var ids := PackedInt32Array()
 	var i := 0
+	var cut := true
 	while i <= n:
 		var j := i % n
+		if skip.size() == n and skip[j] == 1:
+			cut = true
+			i += st
+			continue
 		var p := Vector3(cx[j] + nx[j] * off[j], y0, cy[j] + ny[j] * off[j])
 		p.y += height(p.x, p.z)
 		var b := verts.size()
@@ -682,8 +708,9 @@ func _wall(off: PackedFloat32Array, h: float, mat: Material, y0 := 0.0, st := 3)
 		verts.append(p + Vector3(0, h, 0))
 		uvs.append(Vector2(i * ds, 0) if y0 == 0.0 else Vector2(i * ds, 0) / 1.0)
 		uvs.append(Vector2(i * ds, 1) if y0 == 0.0 else Vector2(i * ds, h))
-		if b >= 2:
+		if b >= 2 and not cut:
 			ids.append_array([b - 2, b - 1, b, b - 1, b + 1, b])
+		cut = false
 		i += st
 	var st_tool := SurfaceTool.new()
 	st_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -711,7 +738,7 @@ func _near_track(p: Vector2, r: float, grid: Dictionary, cell: float) -> bool:
 	return false
 
 
-func _posts(off: PackedFloat32Array, mat: Material) -> void:
+func _posts(off: PackedFloat32Array, mat: Material, skip := PackedByteArray()) -> void:
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = 0.06
 	cyl.bottom_radius = 0.06
@@ -722,6 +749,8 @@ func _posts(off: PackedFloat32Array, mat: Material) -> void:
 	var xs: Array[Transform3D] = []
 	var step := maxi(1, int(4.0 / ds))
 	for i in range(0, n, step):
+		if skip.size() == n and skip[i] == 1:
+			continue
 		var px := cx[i] + nx[i] * off[i]
 		var pz := cy[i] + ny[i] * off[i]
 		xs.append(Transform3D(Basis(), Vector3(px, 2.15 + height(px, pz), pz)))

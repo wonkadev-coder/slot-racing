@@ -142,9 +142,17 @@ func _process(dt: float) -> void:
 ## lluvia: gotas que caen alrededor de la cámara y salpicaduras en el suelo
 func set_rain(r: float, hi: bool) -> void:
 	rain = r
+	# el clima puede cambiar en carrera: las partículas se crean una vez y luego solo cambia cuántas caen
+	if rain_p != null:
+		rain_p.emitting = r > 0.02
+		rain_p.amount_ratio = clampf(r, 0.05, 1.0)
+		splash_p.emitting = r > 0.02
+		splash_p.amount_ratio = clampf(r, 0.05, 1.0)
+		return
 	if r <= 0.0:
 		return
 	rain_p = GPUParticles3D.new()
+	rain_p.amount_ratio = clampf(r, 0.05, 1.0)
 	rain_p.amount = 7000 if hi else 2000
 	rain_p.lifetime = 0.7
 	rain_p.preprocess = 1.0
@@ -174,6 +182,7 @@ func set_rain(r: float, hi: bool) -> void:
 	add_child(rain_p)
 	# salpicaduras: anillos que se abren en el suelo
 	splash_p = GPUParticles3D.new()
+	splash_p.amount_ratio = clampf(r, 0.05, 1.0)
 	splash_p.amount = 2500 if hi else 700
 	splash_p.lifetime = 0.35
 	splash_p.preprocess = 0.5
