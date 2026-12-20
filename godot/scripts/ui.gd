@@ -642,7 +642,7 @@ class Screen extends Control:
 			i += 1
 
 	func _slide(v: float, it: Dictionary) -> void:
-		var c: Control = it.c
+		var c = it.c
 		if is_instance_valid(c):
 			c.position.y += v - float(it.off)
 			it.off = v
