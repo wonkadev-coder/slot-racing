@@ -853,3 +853,7 @@ Empieza el paso a Godot en la carpeta `godot/` (instrucciones en `godot/LEEME.md
 - El carril de boxes, el edificio y los garajes van en el mismo lado que en la web en cada circuito; la tribuna, enfrente.
 - Entrada y salida de boxes asfaltadas y despejadas (sin muros, vallas ni puestos en medio).
 - El día de pruebas ya no deja la pantalla parada: los tiempos de los rivales se calculan en segundo plano.
+
+## Versión Godot · coches más pequeños respecto a la pista
+
+- Los coches y el safety car se dibujan un 22 % más pequeños (`CAR_VIS` en `godot/scripts/race.gd`), así la pista se ve más ancha. Solo cambia el dibujo: la conducción y los adelantamientos son los mismos.

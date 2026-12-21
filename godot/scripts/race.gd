@@ -88,6 +88,7 @@ var kM := -1.0
 var wr0 := -1.0                 # desgaste del circuito (center.wr)
 var pit_inf: Dictionary = {}
 var CAR_LEN := 5.4              # largo del modelo en pantalla, en metros
+const CAR_VIS := 0.78           # tamaño con que se dibuja el coche respecto a la pista (1 = como la web)
 
 # ---------- opciones (opt de la web) ----------
 var mode := "free"
@@ -494,12 +495,12 @@ func setup(t: Track, c: Dictionary) -> void:
 
 func _make_car_node(c: Car) -> Node3D:
 	if cine:
-		var sp := build_sprite(MODELS[cls.id], c.color, c.color2, CAR_LEN)
+		var sp := build_sprite(MODELS[cls.id], c.color, c.color2, CAR_LEN * CAR_VIS)
 		var lp := "res://assets/decoraciones/%s-%d.png" % [cls.id, c.liv]
 		if ResourceLoader.exists(lp):
 			set_livery(sp, load(lp))
 		return sp
-	var nd := build_car(car_scene, c.color, c.color2, CAR_LEN)
+	var nd := build_car(car_scene, c.color, c.color2, CAR_LEN * CAR_VIS)
 	c.wheels = nd.get_meta("wheels", [])
 	c.wheel_r = nd.get_meta("wheel_r", 0.35)
 	return nd
@@ -2982,11 +2983,11 @@ func summary() -> String:
 func _make_sc() -> void:
 	var box: AABB
 	if cine and not sprite_meta("sc").is_empty():
-		sc_node = build_sprite("sc", Color.WHITE, Color.WHITE, 4.9)
+		sc_node = build_sprite("sc", Color.WHITE, Color.WHITE, 4.9 * CAR_VIS)
 		box = AABB(Vector3(-2.45, 0, -1), Vector3(4.9, float(sc_node.get_meta("h")), 2))
 	else:
 		var scene: PackedScene = load("res://assets/entorno/safety_car.glb")
-		sc_node = build_car(scene, Color(0.8, 0.81, 0.83), Color(0.06, 0.06, 0.07), 4.9)
+		sc_node = build_car(scene, Color(0.8, 0.81, 0.83), Color(0.06, 0.06, 0.07), 4.9 * CAR_VIS)
 		box = _aabb(sc_node, Transform3D.IDENTITY)
 	for side in 2:
 		var lamp := MeshInstance3D.new()
