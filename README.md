@@ -869,3 +869,13 @@ El juego web tiene ahora un motor 3D propio (WebGL, Three.js) en la carpeta `m3d
 - **Rendimiento**: si no se llega a unos 42 fps sostenidos, baja la nitidez y el posproceso por escalones y lo recuerda. Sin WebGL se sigue en 2D.
 
 Archivos: `m3d/motor3d.js` (cámaras, efectos, posproceso), `m3d/pista.js` (circuito), `m3d/coches.js`, `m3d/util.js`, `m3d/three.js` (biblioteca empaquetada). Herramientas en `herramientas/motor3d/`: `modelos.mjs` y `lod_blender.py` (modelos), `texturas.py` (texturas y cielo), `three-entrada.js` (paquete de Three.js; necesita `npm i three esbuild @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer sharp`).
+
+## v191 · la vista de siempre, desde arriba, con gráficos realistas
+
+La v190 cambió la cámara y no era lo pedido. El juego vuelve a su vista cenital y a su manejo exactos; el motor de `m3d/` solo pone modelos, texturas y luz.
+
+- **Cámara**: el motor copia en cada fotograma la cámara del juego (`G3.vista`: punto, giro, zum y anclaje), así que el encuadre y las opciones Girada, Fija y Completa son los de siempre. Se quitan las cámaras de persecución, a bordo, tele y aérea. Los coches miden lo mismo que en la vista clásica.
+- **Árboles**: la copa real de cada especie vista desde arriba. `herramientas/motor3d/arbol_cenital.py` (Blender) saca color, relieve y altura del modelo original; `copas.py` los convierte en `m3d/entorno/*-copa*.webp` y `copas.json`.
+- **Entorno**: tejados con pretil, máquinas y claraboyas; casas de teja; campos con surcos; hierba con pasadas de siega; mar con oleaje sin repetición; gradas sin cubierta para ver al público; asfalto con parches, vetas y rodada.
+- **Cascos**: el de cada piloto, con el diseño del editor o el del rival, como en la vista clásica.
+- **Ajustes → Aspecto**: Realista o Clásico (el dibujo 2D anterior).

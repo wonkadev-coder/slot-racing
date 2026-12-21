@@ -5,7 +5,6 @@ import {construye,recursos} from './pista.js';
 
 const SOL_U=0.584,SOL_E=47.9*Math.PI/180;      // dónde está el sol en la foto del cielo
 const VERT='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}';
-export const CAMS=['Persecución','A bordo','Televisión','Helicóptero'];
 
 export async function crear(cv,G,avisa=()=>{}){
   const movil=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches;
@@ -47,9 +46,9 @@ float l=dot(c,vec3(0.3,0.6,0.1));c=mix(c,vec3(0.30,0.33,0.37)*(0.55+0.6*l),ll*0.
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`}));brillo.frustumCulled=false;brillo.renderOrder=22;esc.add(brillo);
-  // lluvia alrededor de la cámara
-  const NL=1500,llP=new Float32Array(NL*6),llA=new Float32Array(NL*2);{const r=rng(5);for(let i=0;i<NL;i++){const x=r(),y=r(),z=r();llP.set([x,y,z,x,y,z],i*6);llA[i*2+1]=1;}}const llG=new T.BufferGeometry();llG.setAttribute('position',new T.BufferAttribute(llP,3));llG.setAttribute('f',new T.BufferAttribute(llA,1));
-  const lluvia=new T.LineSegments(llG,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:U.t,w:U.agua,c:{value:new T.Vector3()},v:{value:new T.Vector3()}},vertexShader:'attribute float f;uniform float t;uniform vec3 c,v;varying float a;void main(){vec3 B=vec3(26.0,14.0,26.0),p=position*B;p.y-=t*(11.0+position.x*3.0);p=mod(p-c,B)-B*0.5+c+vec3(0.0,2.0,0.0);p+=f*vec3(-v.x*0.016,0.32,-v.z*0.016);a=1.0-f*0.8;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.0);}',fragmentShader:'uniform float w;varying float a;void main(){gl_FragColor=vec4(0.72,0.78,0.86,a*0.34*w);}'}));lluvia.frustumCulled=false;lluvia.renderOrder=30;lluvia.visible=false;esc.add(lluvia);
+  // lluvia: trazos finos en diagonal sobre la imagen, como en la vista de siempre
+  const NL=420,llA=new Float32Array(NL*6);{const r=rng(5);for(let i=0;i<NL;i++){const x=r(),y=r(),z=r();llA.set([x,y,z,x,y,-1-z],i*6);}}const llG=new T.BufferGeometry();llG.setAttribute('position',new T.BufferAttribute(llA,3));
+  const lluvia=new T.LineSegments(llG,new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,uniforms:{t:U.t,w:U.agua},vertexShader:'uniform float t;varying float a;void main(){float f=step(position.z,-0.5),k=f>0.5?-1.0-position.z:position.z;vec2 p=fract(position.xy+vec2(-0.45,-1.0)*t*(1.5+k))*2.3-1.15;p+=f*vec2(0.012,0.05)*(0.6+k);a=(1.0-f)*(0.35+0.65*k);gl_Position=vec4(p,0.0,1.0);}',fragmentShader:'uniform float w;varying float a;void main(){gl_FragColor=vec4(0.74,0.80,0.88,a*0.42*w);}'}));lluvia.frustumCulled=false;lluvia.renderOrder=30;lluvia.visible=false;esc.add(lluvia);
   // flecha de cambio de carril y marca de frenada
   const flecha=new T.Mesh(geo([0,0,-1, 0.8,0,0, 0.35,0,0, 0.35,0,0.8, -0.35,0,0.8, -0.35,0,0, -0.8,0,0],[0,6,1, 5,4,2, 4,3,2]),new T.MeshBasicMaterial({color:0x2f8bff,transparent:true,opacity:0.85,side:T.DoubleSide,depthWrite:false}));flecha.renderOrder=6;flecha.visible=false;esc.add(flecha);
 
@@ -77,26 +76,11 @@ c*=1.0-0.34*smoothstep(0.45,1.05,r);c+=(fract(sin(dot(vUv+ti,vec2(12.9898,78.233
     domo.material.uniforms.g.value=g;dirS.set(Math.cos(az)*Math.cos(SOL_E),Math.sin(SOL_E),Math.sin(az)*Math.cos(SOL_E));}
   const dirS=new T.Vector3(0,1,0);
 
-  // ---- cámaras ----
-  const pos=new T.Vector3(),mira=new T.Vector3(),pq=new T.Vector3(),mq=new T.Vector3();let fv=50,camH=0,ini=true,tvI=-1,tvs=[],ult=-1,tCar=0;
-  const quieto={x:0,z:0,h:0,v:0,k:0};
-  function camara(dt,aire){const me=G.cars[0];if(!me)return;const C=G.center,ph=G.phase,mo=motor.cam,on=me.state==='slot'||me.state==='pit',por=cam.aspect<0.8,off=G.KL.off*M,vk=lim(me.v/G.KL.vmax,0,1);
-    const x=me.x*M-Math.cos(me.h)*off,z=me.y*M-Math.sin(me.h)*off,ob=on?(me.state==='pit'?me.h:G.sample(C,me.s+26+me.v*0.14).a):camH;if(ini)camH=ob;camH+=wrapA(ob-camH)*(1-Math.exp(-(mo===3?3.2:5.5)*dt));
-    const f=[Math.cos(camH),Math.sin(camH)],kt=G.KL.id==='kart'?0.72:1;let fo=50,corte=false;
-    tCar+=dt;if(ph!=='lights'&&ph!=='race')tCar=0;
-    if(ph==='lights'&&tCar<2.2&&mo!==2){// presentación: la grúa baja desde la parrilla
-      const k=suave(tCar/2.2);pq.set(x-f[0]*mez(-24,7.4*kt,k)-f[1]*mez(8,0,k),mez(8.5,2.75*kt,k),z-f[1]*mez(-24,7.4*kt,k)+f[0]*mez(8,0,k));mq.set(x+f[0]*mez(-8,9,k),0.7,z+f[1]*mez(-8,9,k));fo=mez(46,por?62:52,k);corte=true;}
-    else if(ph==='done'||me.done&&ph==='race'){quieto.k+=dt*0.16;const a=camH+Math.PI*0.75+quieto.k;pq.set(x+Math.cos(a)*7.5,1.7,z+Math.sin(a)*7.5);mq.set(x,0.6,z);fo=por?60:42;}
-    else if(mo===1){const h=me.h;pq.set(x-Math.cos(h)*(G.KL.id==='gt'?-0.35:0.55)*kt,(G.KL.id==='gt'?1.32:1.12)*ESC*(G.KL.id==='kart'?1.13:1),z-Math.sin(h)*(G.KL.id==='gt'?-0.35:0.55)*kt);if(G.KL.id==='gt'){pq.x+=Math.cos(h)*0.75;pq.z+=Math.sin(h)*0.75;}const a=h+wrapA(camH-h)*0.55;mq.set(pq.x+Math.cos(a)*12,pq.y-1.15,pq.z+Math.sin(a)*12);fo=(por?78:64)+vk*6;corte=true;}
-    else if(mo===2){if(!tvs.length)planta();let b=0,bd=1e9;tvs.forEach((t,i)=>{let d=((t.s-me.s)%C.len+C.len)%C.len;if(d>C.len*0.5)d=C.len-d+140;if(i===tvI)d-=110;if(d<bd){bd=d;b=i;}});corte=b!==tvI;tvI=b;const t=tvs[b],d=Math.hypot(t.x-x,t.z-z);pq.set(t.x,t.y,t.z);mq.set(x+f[0]*1.5,0.45,z+f[1]*1.5);fo=lim(2*Math.atan((por?6.5:4.6)/d)*57.3,9,58);if(!corte)fv+=(fo-fv)*(1-Math.exp(-4*dt));}
-    else if(mo===3){const h=por?30:25;pq.set(x-f[0]*(por?15:17),h,z-f[1]*(por?15:17));mq.set(x+f[0]*(por?11:9),0,z+f[1]*(por?11:9));fo=por?52:44;}
-    else{const d=(por?8.3:7.2)*kt+vk*0.9,h=(por?3.5:2.55)*kt;pq.set(x-f[0]*d,h,z-f[1]*d);mq.set(x+f[0]*(por?11:12),0.35,z+f[1]*(por?11:12));fo=(por?62:50)+vk*9;}
-    if(ini||corte||mo!==ult||pos.distanceTo(pq)>60){pos.copy(pq);mira.copy(mq);if(mo!==2||corte||ini)fv=fo;ini=false;ult=mo;}
-    else if(mo!==2){const k=1-Math.exp(-(mo===0?22:9)*dt);pos.lerp(pq,k);mira.lerp(mq,k);fv+=(fo-fv)*(1-Math.exp(-3*dt));}else{pos.copy(pq);mira.lerp(mq,1-Math.exp(-14*dt));}
-    cam.position.copy(pos);if(mo<2&&vk>0.25&&ph==='race'){const a=(vk-0.25)*0.012*(mo===1?0.5:1),t=U.t.value;cam.position.y+=Math.sin(t*31)*a+Math.sin(t*47)*a*0.6;cam.position.x+=Math.sin(t*37)*a*0.6;}
-    if(G.SHK>0.02&&mo<2){cam.position.y+=(Math.random()-0.5)*G.SHK*0.12;}
-    cam.lookAt(mira);cam.fov=lim(fv,8,85);cam.updateProjectionMatrix();}
-  function planta(){const C=G.center,S=G.scn,P=[],hw=G.TRACK_W/2,pi=G.pitInfo();for(let s=60;s<C.len;s+=260){const j=C.cum.findIndex(v=>v>=s),i=j<0?0:j,sd=S.grav[i]?-S.side[i]:(S.side[i]||1)*-1,o=S.grav[i]?hw+92:hw+38,q=((s-pi.sE)%C.len+C.len)%C.len<pi.L?-pi.side:sd;let e=o,dA=((s-(C.cum[S.st?S.st.ia:0]))%C.len+C.len)%C.len,yy=0;if(S.st&&dA<S.st.L||q!==sd)e=hw+15;else if(!S.grav[i]&&(G.TH.key==='urbano'||G.TH.key==='ovalo'))e=hw+27;else if(!S.grav[i]){e=hw+36;yy=0.5;}P.push({s,x:(C.x[i]+C.nx[i]*q*e)*M,z:(C.y[i]+C.ny[i]*q*e)*M,y:(e<hw+20?3.1:e<hw+30?1.7:2.4+((s*7.3)%3))+yy});}tvs=P;tvI=-1;}
+  // ---- cámara: la vista desde arriba del juego, tal cual (mismo punto, giro, zum y anclaje en pantalla) ----
+  const V={x:0,z:0,R:60,h:88,ppm:8};
+  function camara(){const C=G.vista;if(!C)return;const dx=W/2-C.ax-G.SHX,dy=H/2-C.ay-G.SHY,co=Math.cos(C.rot),si=Math.sin(C.rot),u=(co*dx+si*dy)/C.sc+C.x,v=(-si*dx+co*dy)/C.sc+C.y;
+    V.x=u*M;V.z=v*M;V.R=Math.hypot(W,H)/2/C.sc*M;V.h=Math.max(99,V.R*1.9);V.ppm=C.sc/M*D;
+    cam.position.set(V.x,V.h,V.z);cam.up.set(-si,0,-co);cam.lookAt(V.x,0,V.z);cam.fov=2*Math.atan(H/2/C.sc*M/V.h)*180/Math.PI;cam.near=V.h*0.3;cam.far=V.h+60;cam.updateProjectionMatrix();}
 
   // ---- mecánicos de boxes (como en la vista 2D: esperan en fila y rodean el coche en la parada) ----
   const mt=new T.Matrix4(),qt=new T.Quaternion(),eY=new T.Vector3(0,1,0),pv=new T.Vector3(),sv=new T.Vector3(1,1,1),cc=new T.Color();
@@ -126,24 +110,24 @@ c*=1.0-0.34*smoothstep(0.45,1.05,r);c+=(fract(sin(dot(vUv+ti,vec2(12.9898,78.233
     mancha.count=m;mancha.visible=m>0;mancha.instanceMatrix.needsUpdate=true;mancha.instanceColor.needsUpdate=true;
     const me=G.cars[0];flecha.visible=!!(me&&me.want&&me.state==='slot');if(flecha.visible){const w=me.want,co=Math.cos(me.h),si=Math.sin(me.h);flecha.position.set(me.x*M-co*off-si*w*2.1,0.25,me.y*M-si*off+co*w*2.1);flecha.rotation.y=-me.h+(w>0?Math.PI:0);flecha.material.opacity=0.65+0.3*Math.sin(U.t.value*9);}}
 
-  let W=1,H=1,D=1,ex=0.8,prep=null;const calN=()=>gfx?[9,45]:movil?[10,55]:[16,95];
-  const motor={cam:0,CAMS,listo:false,roto:false,rd,esc,cam3:cam,
+  let W=1,H=1,D=1,ex=0.8,prep=null;
+  const motor={listo:false,roto:false,rd,esc,cam3:cam,
     tamano(w,h,d,g){if(w===W&&h===H&&d===D&&g===gfx)return;W=w;H=h;D=d;const cg=g!==gfx;gfx=g;cam.aspect=w/h;rd.setPixelRatio(d);rd.setSize(w,h,false);motor.post=!movil&&!g;if(motor.post)objetivos(Math.round(w*d),Math.round(h*d));if(cg){const t=g?1024:2048;sol.shadow.mapSize.set(t,t);if(sol.shadow.map){sol.shadow.map.dispose();sol.shadow.map=null;}}},
     // construye el circuito y los coches de la carrera actual
     async prepara(){const k=[G.opt.track,G.opt.rails,G.CARS.length,G.NCARS,G.KL.id].join('|'),kc=G.cars.map(c=>c.name).join();motor.listo=false;
       if(k!==clave||!pista){if(pista){esc.remove(pista.g);pista.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)for(const m of [o.material].flat()){for(const k of ['map','normalMap','emissiveMap'])if(m[k]&&m[k].isCanvasTexture)m[k].dispose();m.dispose();}if(o.isInstancedMesh)o.dispose();});pista=null;}
-        const [p]=await Promise.all([construye(G,U,!movil&&!G.opt.gfx,v=>avisa(v*0.6)),cargaTex(G.KL.id),cargaModelo(G.KL.id,0)]);pista=p;esc.add(p.g);clave=k;tvs=[];ilumina();}
-      avisa(0.75);await coches.prepara(G);avisa(0.9);ini=true;tCar=0;quieto.k=0;motor.fotograma(0,true);await new Promise(r=>setTimeout(r));motor.listo=true;avisa(1);},
+        const [p]=await Promise.all([construye(G,U,!movil&&!G.opt.gfx,v=>avisa(v*0.6)),cargaTex(G.KL.id),cargaModelo(G.KL.id,0)]);pista=p;esc.add(p.g);clave=k;ilumina();}
+      avisa(0.75);await coches.prepara(G);avisa(0.9);motor.fotograma(0,true);await new Promise(r=>setTimeout(r));motor.listo=true;avisa(1);},
     fotograma(dt,prueba){if(!pista||motor.roto||!prueba&&!motor.listo)return false;U.t.value+=dt;const w=G.WX.w;U.agua.value=w;const llu=w>0.03;
-      camara(dt);const me=G.cars[0];coches.actualiza(G,dt,cam.position,calN());efectos(dt);mecanicos();for(const f of pista.anim)f(U.t.value);
-      sol.intensity=4.3*(1-0.93*w);esc.environmentIntensity=0.95*(1-0.3*w);ex=0.86+0.42*w;rd.toneMappingExposure=ex;esc.fog.color.setRGB(mez(0.47,0.33,w),mez(0.58,0.37,w),mez(0.70,0.42,w));esc.fog.density=mez(0.00033,0.0021,w);domo.material.uniforms.ho.value.copy(esc.fog.color);domo.position.copy(cam.position);humo.material.uniforms.luz.value=1.0-0.45*w;
-      lluvia.visible=llu;if(llu){lluvia.material.uniforms.c.value.copy(cam.position);const v=me&&(motor.cam<2)?me.v*M:0;lluvia.material.uniforms.v.value.set(Math.cos(camH)*v,0,Math.sin(camH)*v);}
+      camara();coches.actualiza(G,dt,V,movil||gfx);efectos(dt);mecanicos();for(const f of pista.anim)f(U.t.value);
+      sol.intensity=4.3*(1-0.93*w);esc.environmentIntensity=0.95*(1-0.3*w);ex=0.86+0.42*w;rd.toneMappingExposure=ex;esc.fog.color.setRGB(mez(0.47,0.33,w),mez(0.58,0.37,w),mez(0.70,0.42,w));esc.fog.density=0;domo.material.uniforms.ho.value.copy(esc.fog.color);domo.position.copy(cam.position);humo.material.uniforms.luz.value=1.0-0.45*w;
+      lluvia.visible=llu;
       // la sombra sigue a lo que se ve, ajustada a la rejilla para que no tiemble
-      const R=motor.cam===3?46:motor.cam===2?34:gfx?30:38,tx=sol.shadow.mapSize.x,c=sol.shadow.camera;let fx,fz;if(motor.cam===2&&me){fx=me.x*M;fz=me.y*M;}else{const d=motor.cam===3?17:R*0.72;fx=cam.position.x+Math.cos(camH)*d;fz=cam.position.z+Math.sin(camH)*d;}
-      if(c.right!==R){c.left=-R;c.right=R;c.top=R;c.bottom=-R;c.near=1;c.far=220;c.updateProjectionMatrix();}const paso=2*R/tx;ej.set(-dirS.z,0,dirS.x).normalize();const ey=pv.crossVectors(dirS,ej);let a=fx*ej.x+fz*ej.z,b=fx*ey.x+fz*ey.z;const da=Math.round(a/paso)*paso-a,db=Math.round(b/paso)*paso-b;sol.target.position.set(fx+ej.x*da+ey.x*db,ey.y*db,fz+ej.z*da+ey.z*db);sol.position.copy(sol.target.position).addScaledVector(dirS,120);
+      const R=Math.pow(1.18,Math.ceil(Math.log(V.R+9)/Math.log(1.18))),tx=sol.shadow.mapSize.x,c=sol.shadow.camera,fx=V.x,fz=V.z;
+      if(c.right!==R){c.left=-R;c.right=R;c.top=R;c.bottom=-R;c.near=1;c.far=R*2.4+120;c.updateProjectionMatrix();}const paso=2*R/tx;ej.set(-dirS.z,0,dirS.x).normalize();const ey=pv.crossVectors(dirS,ej);let a=fx*ej.x+fz*ej.z,b=fx*ey.x+fz*ey.z;const da=Math.round(a/paso)*paso-a,db=Math.round(b/paso)*paso-b;sol.target.position.set(fx+ej.x*da+ey.x*db,ey.y*db,fz+ej.z*da+ey.z*db);sol.position.copy(sol.target.position).addScaledVector(dirS,R*1.2+60);
       rd.info.reset();
       if(motor.post){const tm=rd.toneMapping;rd.toneMapping=T.NoToneMapping;rd.setRenderTarget(rt);rd.render(esc,cam);const px=1/rt.width,py=1/rt.height;mBr.uniforms.t.value=rt.texture;mBr.uniforms.p.value.set(px,py);pasa(mBr,b1);const bl=(a,b)=>{mDe.uniforms.t.value=a.texture;mDe.uniforms.d.value.set(1/a.width,0);pasa(mDe,b);mDe.uniforms.t.value=b.texture;mDe.uniforms.d.value.set(0,1/a.height);pasa(mDe,a);};bl(b1,b2);mDe.uniforms.t.value=b1.texture;mDe.uniforms.d.value.set(1/b1.width,0);pasa(mDe,b3);bl(b3,b4);bl(b3,b4);
-        const u=mFi.uniforms;u.t.value=rt.texture;u.g.value=b1.texture;u.h.value=b3.texture;u.ex.value=ex;u.ti.value=U.t.value%7;u.as.value=cam.aspect;u.ve.value=me&&motor.cam===0&&G.phase==='race'?lim(me.v/G.KL.vmax,0,1):0;pasa(mFi,null);rd.toneMapping=tm;}
+        const u=mFi.uniforms;u.t.value=rt.texture;u.g.value=b1.texture;u.h.value=b3.texture;u.ex.value=ex;u.ti.value=U.t.value%7;u.as.value=cam.aspect;u.ve.value=0;pasa(mFi,null);rd.toneMapping=tm;}
       else{rd.setRenderTarget(null);rd.render(esc,cam);}
       return true;}};
   const ej=new T.Vector3();return motor;}

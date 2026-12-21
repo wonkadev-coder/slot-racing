@@ -1,6 +1,6 @@
 // Coches: una malla instanciada por nivel de detalle, pintura con laca, decoración de equipo con dorsal, ruedas que giran y dirección.
 import {T,M,BASE,lienzo,textura,wrapA,lim,rng} from './util.js';
-export const ESC=0.86;                      // los coches, algo más pequeños que la pista
+export const ESC=1;                         // mismo tamaño que en la vista clásica
 const gl=new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
 const modelos={};
 const RUE=['rueda_di','rueda_dd','rueda_ti','rueda_td'];
@@ -50,29 +50,41 @@ async function capas(G,W,H){const cs=[...G.cars,...G.CARS.map((t,i)=>({liv:i,sin
 const _m=new T.Matrix4(),_w=new T.Matrix4(),_q=new T.Quaternion(),_e=new T.Euler(),_p=new T.Vector3(),_s=new T.Vector3(),_r=new T.Matrix4(),_c=new T.Color();
 export class Coches{
   constructor(escena,alta){this.esc=escena;this.alta=alta;this.grupo=new T.Group();escena.add(this.grupo);this.est=new WeakMap();}
-  async prepara(G){const id=G.KL.id,n=Math.max(G.cars.length,G.NCARS)+4,clave=id+n+G.cars.map(c=>c.liv+':'+c.name).join();this.capa=new WeakMap(G.cars.map((c,i)=>[c,i]));if(clave===this.clave)return;
+  async prepara(G){const id=G.KL.id,n=Math.max(G.cars.length,G.NCARS)+4,clave=id+n+G.cars.map(c=>c.liv+':'+c.name).join()+(G.KL.hx!=null&&G.me&&G.propio?G.casco(G.me).toDataURL().length:'');this.capa=new WeakMap(G.cars.map((c,i)=>[c,i]));if(clave===this.clave)return;
     const [tx,...ni]=await Promise.all([cargaTex(id),cargaModelo(id,0),cargaModelo(id,1),cargaModelo(id,2)]),W=this.alta?1024:512,deco=await capas(G,W,W/2);
     this.limpia();this.clave=clave;this.nc=G.cars.length;this.id=id;this.n=n;this.niv=ni;this.deco=deco;this.y0=ni[0].y0;this.k=5.4*G.KL.clen/38*ESC/1.9*(id==='kart'?0.86:1);
     this.L=ni.map((N,l)=>{const verts=!!N.carroceria.g.attributes.color,eq=new T.InstancedBufferAttribute(new Float32Array(n*4),4),er=new T.InstancedBufferAttribute(new Float32Array(n*4),4);eq.setUsage(T.DynamicDrawUsage);er.setUsage(T.DynamicDrawUsage);
       const crea=(nom,mat,at)=>{const o=N[nom],g=o.g.clone();g.setAttribute('aEq',at);const q=new T.InstancedMesh(g,mat,n);q.count=0;q.frustumCulled=false;q.castShadow=l<2&&nom!=='x';q.receiveShadow=true;q.instanceMatrix.setUsage(T.DynamicDrawUsage);q.userData.o=o;this.grupo.add(q);return q;};
       const B=N.carroceria,mc=matCarroceria(tx,deco,this.alta&&l===0,verts);mc.userData.mod=new T.Matrix4().compose(B.p,new T.Quaternion(),new T.Vector3(B.s,B.s,B.s));
       const ban=id!=='gt'&&id!=='kart',mr=RUE.map(r=>{const m=matRueda(tx,verts,ban);m.userData.rad=N[r].rad/N[r].s;return m;});
-      return {eq,er,caja:crea('carroceria',mc,eq),ru:RUE.map((r,i)=>crea(r,mr[i],er)),c:0};});}
-  limpia(){for(const o of [...this.grupo.children]){this.grupo.remove(o);o.geometry.dispose();o.material.dispose();o.dispose();}if(this.deco)this.deco.dispose();this.L=null;this.clave='';}
+      return {eq,er,caja:crea('carroceria',mc,eq),ru:RUE.map((r,i)=>crea(r,mr[i],er)),c:0};});this.cascos(G);}
+  // casco de cada piloto con su diseño (el del editor o el del rival), en el mismo sitio y tamaño que en la vista clásica
+  cascos(G){this.cas=null;const KL=G.KL;if(KL.hx==null)return;const N=this.niv[0],B=N.carroceria,k=this.k,a=B.g.attributes.position,px=(KL.hx*56/128)*M;let top=0;const v=new T.Vector3();
+    for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).multiplyScalar(B.s).add(B.p).multiplyScalar(k);if(Math.hypot(-v.x-px,v.z)<0.2)top=Math.max(top,v.y-this.y0*k);}
+    const n=G.cars.length,Q=96,D=new Uint8Array(Q*Q*4*n),c=document.createElement('canvas');c.width=c.height=Q;const g=c.getContext('2d',{willReadFrequently:true});
+    G.cars.forEach((q,i)=>{g.clearRect(0,0,Q,Q);try{g.drawImage(G.casco(q),0,0,Q,Q);}catch(e){}D.set(g.getImageData(0,0,Q,Q).data,i*Q*Q*4);});
+    const t=new T.DataArrayTexture(D,Q,Q,n);t.format=T.RGBAFormat;t.colorSpace=T.SRGBColorSpace;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;this.casT=t;
+    const r=(KL.id==='kart'?2.5:2.2)*M,G2=new T.SphereGeometry(r,20,8,0,Math.PI*2,0,Math.PI*0.5);G2.scale(1,0.8,1);const ca=new T.InstancedBufferAttribute(new Float32Array(this.n),1);G2.setAttribute('aCa',ca);
+    const m=new T.MeshPhysicalMaterial({roughness:0.3,clearcoat:this.alta?1:0,clearcoatRoughness:0.05});m.onBeforeCompile=s=>{s.uniforms.uCa={value:t};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aCa;varying vec3 vCa;').replace('#include <begin_vertex>','#include <begin_vertex>\nvCa=vec3(position.xz/'+(2*r*1.04).toFixed(4)+'+0.5,aCa);');
+      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nprecision highp sampler2DArray;uniform sampler2DArray uCa;varying vec3 vCa;').replace('#include <color_fragment>','vec4 cC=texture(uCa,vCa);diffuseColor.rgb=cC.rgb/max(cC.a,0.3);');};m.customProgramCacheKey=()=>'casco';
+    const o=new T.InstancedMesh(G2,m,this.n);o.count=0;o.frustumCulled=false;o.castShadow=true;this.grupo.add(o);this.cas=o;this.casA=ca;this.casX=px;this.casY=Math.max(0.35,top-r*0.62);}
+  limpia(){if(this.casT){this.casT.dispose();this.casT=null;}this.cas=null;for(const o of [...this.grupo.children]){this.grupo.remove(o);o.geometry.dispose();o.material.dispose();o.dispose();}if(this.deco)this.deco.dispose();this.L=null;this.clave='';}
   // posición, balanceo y giro de ruedas de cada coche; devuelve los datos por si hacen falta luces o humo
-  actualiza(G,dt,ojo,calidad){if(!this.L)return;for(const l of this.L)l.c=0;const off=G.KL.off*M,TY=G.TY;
+  actualiza(G,dt,V,ligero){if(!this.L)return;for(const l of this.L)l.c=0;let nc=0;const off=G.KL.off*M,TY=G.TY;
     G.cars.forEach((c,i)=>{if(i>=this.n)return;let e=this.est.get(c);if(!e){e={v:c.v,h:c.h,gi:0,cab:0,bal:0,dir:0};this.est.set(c,e);}
       const ux=Math.cos(c.h),uz=Math.sin(c.h),x=c.x*M-ux*off,z=c.y*M-uz*off;e.x=x;e.z=z;
       if(dt>0){const ac=lim((c.v-e.v)/dt,-500,300),gi=lim(wrapA(c.h-e.h)/dt,-3,3),k=1-Math.exp(-8*dt);e.v=c.v;e.h=c.h;e.cab+=(ac*0.00006-e.cab)*k;e.bal+=(lim(gi*c.v*0.00012,-0.045,0.045)-e.bal)*k;e.dir+=(lim(gi*(c.v>5?90/Math.max(c.v,60):0),-0.4,0.4)-e.dir)*k;}
       if(c.state==='wait'&&G.phase==='menu')return;
-      const d=Math.hypot(x-ojo.x,z-ojo.z,ojo.y),l=c===G.me&&d<60?0:d<calidad[0]?0:d<calidad[1]?1:2,L=this.L[l],N=this.niv[l],j=L.c++,k=this.k;e.d=d;
+      const d=Math.hypot(x-V.x,z-V.z);e.d=d;if(d>V.R+12)return;const lp=5*V.ppm,l=c===G.me&&lp>22?0:lp>(ligero?150:90)?0:lp>16?1:2,L=this.L[l],N=this.niv[l],j=L.c++,k=this.k;
       _e.set(e.bal,Math.PI-c.h,-e.cab,'YXZ');_q.setFromEuler(_e);_m.compose(_p.set(x,-this.y0*k,z),_q,_s.set(k,k,k));
+      if(this.cas&&lp>14){_m.compose(_p.set(c.x*M+ux*(this.casX-off),this.casY,c.y*M+uz*(this.casX-off)),_q.setFromAxisAngle(_s.set(0,1,0),-c.h),_s.set(1,1,1));this.cas.setMatrixAt(nc,_m);this.casA.setX(nc++,i);_q.setFromEuler(_e);_m.compose(_p.set(x,-this.y0*k,z),_q,_s.set(k,k,k));}
       const vib=c.v>40?Math.sin(performance.now()*0.05+i)*0.0025:0;_m.elements[13]+=vib;
       const B=N.carroceria;_r.compose(B.p,_q.identity(),_s.setScalar(B.s));_w.multiplyMatrices(_m,_r);L.caja.setMatrixAt(j,_w);
       _c.set(c.color||'#888');L.eq.setXYZW(j,_c.r,_c.g,_c.b,this.capa.has(c)?this.capa.get(c):this.nc+c.liv);_c.set(TY[c.ty]?TY[c.ty].col:'#fff');L.er.setXYZW(j,_c.r,_c.g,_c.b,0);
       e.gi=(e.gi+c.v*M*dt/(N[RUE[0]].rad*k))%(Math.PI*2);
       _m.compose(_p.set(x,-this.y0*k,z),_q.setFromAxisAngle(_s.set(0,1,0),Math.PI-c.h),_s.setScalar(k));
       for(let w=0;w<4;w++){const o=N[RUE[w]];_q.setFromEuler(_e.set(0,w<2?-e.dir:0,e.gi,'YXZ'));_r.compose(o.p,_q,_s.setScalar(o.s));_w.multiplyMatrices(_m,_r);L.ru[w].setMatrixAt(j,_w);}});
+    if(this.cas){this.cas.count=nc;this.cas.visible=nc>0;this.cas.instanceMatrix.needsUpdate=true;this.casA.needsUpdate=true;}
     for(const L of this.L){for(const q of [L.caja,...L.ru]){q.count=L.c;q.visible=L.c>0;q.instanceMatrix.needsUpdate=true;}L.eq.needsUpdate=L.er.needsUpdate=true;}}
 }
 // coche de seguridad
