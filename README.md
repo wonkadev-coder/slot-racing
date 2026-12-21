@@ -857,3 +857,15 @@ Empieza el paso a Godot en la carpeta `godot/` (instrucciones en `godot/LEEME.md
 ## Versión Godot · coches más pequeños respecto a la pista
 
 - Los coches y el safety car se dibujan un 22 % más pequeños (`CAR_VIS` en `godot/scripts/race.gd`), así la pista se ve más ancha. Solo cambia el dibujo: la conducción y los adelantamientos son los mismos.
+
+## v190 · vista 3D realista en el juego HTML
+
+El juego web tiene ahora un motor 3D propio (WebGL, Three.js) en la carpeta `m3d/`. La física, la trayectoria, los menús y los mandos son los mismos: el motor solo dibuja lo que el juego simula.
+
+- **Coches**: los modelos detallados de cada categoría con pintura con laca, la decoración y el dorsal de cada equipo, ruedas que giran y viran, franja del compuesto en el neumático, balanceo y luz de freno. Tres niveles de detalle según la distancia. Van a escala 0,86 respecto a la pista.
+- **Circuito**: se levanta con los mismos datos que la vista 2D (`scn`, `center`). Asfalto fotográfico con goma en la trazada, juntas, parrilla y meta; pianos con relieve, grava, guardarraíles, neumáticos, vallas, publicidad inventada, gradas con público, edificio o carpas de boxes, mecánicos, pórtico con semáforos, árboles, ciudad, mar y relieve.
+- **Luz**: cielo HDR que ilumina la escena, sol con sombras, tono de cine (ACES) y, en ordenador con gráficos en «Alta», resplandor, desenfoque de velocidad y viñeta. Con lluvia, la pista brilla, hay nube de agua y luz trasera.
+- **Cámaras** (botón de cámara o Ajustes): detrás, a bordo, tele y aérea. Ajustes → Vista cambia entre 3D y 2D.
+- **Rendimiento**: si no se llega a unos 42 fps sostenidos, baja la nitidez y el posproceso por escalones y lo recuerda. Sin WebGL se sigue en 2D.
+
+Archivos: `m3d/motor3d.js` (cámaras, efectos, posproceso), `m3d/pista.js` (circuito), `m3d/coches.js`, `m3d/util.js`, `m3d/three.js` (biblioteca empaquetada). Herramientas en `herramientas/motor3d/`: `modelos.mjs` y `lod_blender.py` (modelos), `texturas.py` (texturas y cielo), `three-entrada.js` (paquete de Three.js; necesita `npm i three esbuild @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer sharp`).

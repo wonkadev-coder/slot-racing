@@ -1,0 +1,82 @@
+// Coches: una malla instanciada por nivel de detalle, pintura con laca, decoración de equipo con dorsal, ruedas que giran y dirección.
+import {T,M,BASE,lienzo,textura,wrapA,lim,rng} from './util.js';
+export const ESC=0.86;                      // los coches, algo más pequeños que la pista
+const gl=new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
+const modelos={};
+const RUE=['rueda_di','rueda_dd','rueda_ti','rueda_td'];
+export function cargaModelo(id,niv){const k=id+niv;return modelos[k]||(modelos[k]=gl.loadAsync(BASE+'coches/'+id+'-'+niv+'.glb').then(g=>{const r={};let y0=1e9;g.scene.updateMatrixWorld(true);
+  g.scene.traverse(o=>{if(!o.isMesh)return;const b=new T.Box3().setFromBufferAttribute(o.geometry.attributes.position).applyMatrix4(o.matrixWorld);y0=Math.min(y0,b.min.y);r[o.name]={g:o.geometry,p:o.position.clone(),s:o.scale.x,rad:(b.max.y-b.min.y)/2,hub:b.getCenter(new T.Vector3())};});
+  r.y0=y0;return r;}));}
+export const texCoche={};
+export const cargaTex=id=>texCoche[id]||(texCoche[id]=Promise.all([textura('coches/'+id+'-c.webp',{srgb:1}),textura('coches/'+id+'-n.webp'),textura('coches/'+id+'-r.webp')]));
+
+function matCarroceria(tx,deco,alta,verts){
+  const m=alta&&!verts?new T.MeshPhysicalMaterial({clearcoat:1,clearcoatRoughness:0.06}):new T.MeshStandardMaterial();
+  if(verts)m.vertexColors=true;else{m.map=tx[0];m.normalMap=tx[1];m.roughnessMap=m.metalnessMap=tx[2];}
+  m.roughness=1;m.metalness=1;m.envMapIntensity=1.15;
+  m.onBeforeCompile=s=>{s.uniforms.uDeco={value:deco};
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aEq;varying vec4 vEq;varying vec3 vMod;uniform mat4 uMod;').replace('#include <begin_vertex>','#include <begin_vertex>\nvEq=aEq;vMod=(uMod*vec4(position,1.0)).xyz;');
+    s.uniforms.uMod={value:m.userData.mod};
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nprecision highp sampler2DArray;uniform sampler2DArray uDeco;varying vec4 vEq;varying vec3 vMod;float vPin;')
+     .replace('#include <color_fragment>',`#include <color_fragment>
+{vec3 q=diffuseColor.rgb;float l=dot(q,vec3(0.2126,0.7152,0.0722)),mx=max(q.r,max(q.g,q.b)),mn=min(q.r,min(q.g,q.b)),sa=mx>0.001?(mx-mn)/mx:0.0;l=pow(l,0.4545);
+vPin=smoothstep(0.3,0.62,l)*(1.0-smoothstep(0.1,0.28,sa));
+vec4 d=texture(uDeco,vec3((vMod.x*18.5+20.0)/40.0,(vMod.z*18.5+10.0)/20.0,vEq.w));
+vec3 p=mix(vEq.rgb,d.rgb,d.a)*clamp(l/0.86,0.3,1.08);diffuseColor.rgb=mix(q,p,vPin);}`)
+     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(max(roughnessFactor,0.35),0.3,vPin);')
+     .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(min(metalnessFactor,0.7),0.12,vPin);');
+    if(alta&&!verts)s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=mix(0.15,1.0,vPin);');
+    if(verts)s.fragmentShader=s.fragmentShader.replace('metalnessFactor=mix(min(metalnessFactor,0.7)','metalnessFactor=mix(0.1').replace('mix(max(roughnessFactor,0.35)','mix(0.55');};
+  m.customProgramCacheKey=()=>'coche'+alta+verts;return m;}
+function matRueda(tx,verts,banda){const m=new T.MeshStandardMaterial();if(verts)m.vertexColors=true;else{m.map=tx[0];m.normalMap=tx[1];m.roughnessMap=m.metalnessMap=tx[2];}m.roughness=1;m.metalness=verts?0.1:0.7;
+  m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aEq;varying vec4 vEq;varying vec3 vMod;').replace('#include <begin_vertex>','#include <begin_vertex>\nvEq=aEq;vMod=position;');
+    // franja de color del compuesto en el flanco, y goma sin brillo
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vEq;varying vec3 vMod;float vGo;').replace('#include <color_fragment>',`#include <color_fragment>
+{float r=length(vMod.xy)/uRad;vGo=smoothstep(0.66,0.7,r);diffuseColor.rgb=mix(diffuseColor.rgb,min(diffuseColor.rgb,vec3(0.03)),vGo);
+float a=atan(vMod.y,vMod.x),b=smoothstep(0.735,0.75,r)*(1.0-smoothstep(0.8,0.815,r))*step(0.3,fract(a*0.4775));diffuseColor.rgb=mix(diffuseColor.rgb,vEq.rgb*0.8,b*${banda?'0.9':'0.0'});}`)
+     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,0.82,vGo);').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor*=1.0-vGo;').replace('varying vec3 vMod;float vGo;','varying vec3 vMod;float vGo;uniform float uRad;');s.uniforms.uRad={value:m.userData.rad};};
+  m.customProgramCacheKey=()=>'rueda'+verts+banda;return m;}
+
+// capa de la decoración de cada coche: el diseño del equipo más su dorsal
+async function capas(G,W,H){const cs=[...G.cars,...G.CARS.map((t,i)=>({liv:i,sin:1}))],id=G.KL.id,n=cs.length,D=new Uint8Array(W*H*4*n),im={};
+  await Promise.all([...new Set(cs.map(c=>c.liv))].map(l=>new Promise(ok=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{im[l]=i;ok();};i.onerror=ok;i.src=BASE+'deco/'+id+'-'+l+'.webp';})));
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});
+  cs.forEach((k,i)=>{g.clearRect(0,0,W,H);if(im[k.liv])g.drawImage(im[k.liv],0,0,W,H);
+    if(k.sin){D.set(g.getImageData(0,0,W,H).data,i*W*H*4);return;}if(k.num==null)G.numAssign();const q=k===G.me&&G.propio?G.myNs():G.numStyle(k),kt=id==='kart',x=W*(kt?0.13:id==='gt'?0.30:0.24),r=H*(kt?0.13:id==='gt'?0.15:0.075);
+    g.save();g.translate(x,H/2);g.rotate(kt?-Math.PI/2:-Math.PI/2);g.fillStyle=kt?'#f5cc12':q.b;g.beginPath();if(kt)g.rect(-r*1.3,-r*0.8,r*2.6,r*1.6);else g.arc(0,0,r,0,7);g.fill();g.fillStyle=kt?'#0c0c0e':q.a;g.font='800 '+r*1.45+'px "Barlow Condensed","Arial Narrow",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(k.num),0,r*0.08,r*1.8);g.restore();
+    D.set(g.getImageData(0,0,W,H).data,i*W*H*4);});
+  const t=new T.DataArrayTexture(D,W,H,n);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;t.colorSpace=T.SRGBColorSpace;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t;}
+
+const _m=new T.Matrix4(),_w=new T.Matrix4(),_q=new T.Quaternion(),_e=new T.Euler(),_p=new T.Vector3(),_s=new T.Vector3(),_r=new T.Matrix4(),_c=new T.Color();
+export class Coches{
+  constructor(escena,alta){this.esc=escena;this.alta=alta;this.grupo=new T.Group();escena.add(this.grupo);this.est=new WeakMap();}
+  async prepara(G){const id=G.KL.id,n=Math.max(G.cars.length,G.NCARS)+4,clave=id+n+G.cars.map(c=>c.liv+':'+c.name).join();this.capa=new WeakMap(G.cars.map((c,i)=>[c,i]));if(clave===this.clave)return;
+    const [tx,...ni]=await Promise.all([cargaTex(id),cargaModelo(id,0),cargaModelo(id,1),cargaModelo(id,2)]),W=this.alta?1024:512,deco=await capas(G,W,W/2);
+    this.limpia();this.clave=clave;this.nc=G.cars.length;this.id=id;this.n=n;this.niv=ni;this.deco=deco;this.y0=ni[0].y0;this.k=5.4*G.KL.clen/38*ESC/1.9*(id==='kart'?0.86:1);
+    this.L=ni.map((N,l)=>{const verts=!!N.carroceria.g.attributes.color,eq=new T.InstancedBufferAttribute(new Float32Array(n*4),4),er=new T.InstancedBufferAttribute(new Float32Array(n*4),4);eq.setUsage(T.DynamicDrawUsage);er.setUsage(T.DynamicDrawUsage);
+      const crea=(nom,mat,at)=>{const o=N[nom],g=o.g.clone();g.setAttribute('aEq',at);const q=new T.InstancedMesh(g,mat,n);q.count=0;q.frustumCulled=false;q.castShadow=l<2&&nom!=='x';q.receiveShadow=true;q.instanceMatrix.setUsage(T.DynamicDrawUsage);q.userData.o=o;this.grupo.add(q);return q;};
+      const B=N.carroceria,mc=matCarroceria(tx,deco,this.alta&&l===0,verts);mc.userData.mod=new T.Matrix4().compose(B.p,new T.Quaternion(),new T.Vector3(B.s,B.s,B.s));
+      const ban=id!=='gt'&&id!=='kart',mr=RUE.map(r=>{const m=matRueda(tx,verts,ban);m.userData.rad=N[r].rad/N[r].s;return m;});
+      return {eq,er,caja:crea('carroceria',mc,eq),ru:RUE.map((r,i)=>crea(r,mr[i],er)),c:0};});}
+  limpia(){for(const o of [...this.grupo.children]){this.grupo.remove(o);o.geometry.dispose();o.material.dispose();o.dispose();}if(this.deco)this.deco.dispose();this.L=null;this.clave='';}
+  // posición, balanceo y giro de ruedas de cada coche; devuelve los datos por si hacen falta luces o humo
+  actualiza(G,dt,ojo,calidad){if(!this.L)return;for(const l of this.L)l.c=0;const off=G.KL.off*M,TY=G.TY;
+    G.cars.forEach((c,i)=>{if(i>=this.n)return;let e=this.est.get(c);if(!e){e={v:c.v,h:c.h,gi:0,cab:0,bal:0,dir:0};this.est.set(c,e);}
+      const ux=Math.cos(c.h),uz=Math.sin(c.h),x=c.x*M-ux*off,z=c.y*M-uz*off;e.x=x;e.z=z;
+      if(dt>0){const ac=lim((c.v-e.v)/dt,-500,300),gi=lim(wrapA(c.h-e.h)/dt,-3,3),k=1-Math.exp(-8*dt);e.v=c.v;e.h=c.h;e.cab+=(ac*0.00006-e.cab)*k;e.bal+=(lim(gi*c.v*0.00012,-0.045,0.045)-e.bal)*k;e.dir+=(lim(gi*(c.v>5?90/Math.max(c.v,60):0),-0.4,0.4)-e.dir)*k;}
+      if(c.state==='wait'&&G.phase==='menu')return;
+      const d=Math.hypot(x-ojo.x,z-ojo.z,ojo.y),l=c===G.me&&d<60?0:d<calidad[0]?0:d<calidad[1]?1:2,L=this.L[l],N=this.niv[l],j=L.c++,k=this.k;e.d=d;
+      _e.set(e.bal,Math.PI-c.h,-e.cab,'YXZ');_q.setFromEuler(_e);_m.compose(_p.set(x,-this.y0*k,z),_q,_s.set(k,k,k));
+      const vib=c.v>40?Math.sin(performance.now()*0.05+i)*0.0025:0;_m.elements[13]+=vib;
+      const B=N.carroceria;_r.compose(B.p,_q.identity(),_s.setScalar(B.s));_w.multiplyMatrices(_m,_r);L.caja.setMatrixAt(j,_w);
+      _c.set(c.color||'#888');L.eq.setXYZW(j,_c.r,_c.g,_c.b,this.capa.has(c)?this.capa.get(c):this.nc+c.liv);_c.set(TY[c.ty]?TY[c.ty].col:'#fff');L.er.setXYZW(j,_c.r,_c.g,_c.b,0);
+      e.gi=(e.gi+c.v*M*dt/(N[RUE[0]].rad*k))%(Math.PI*2);
+      _m.compose(_p.set(x,-this.y0*k,z),_q.setFromAxisAngle(_s.set(0,1,0),Math.PI-c.h),_s.setScalar(k));
+      for(let w=0;w<4;w++){const o=N[RUE[w]];_q.setFromEuler(_e.set(0,w<2?-e.dir:0,e.gi,'YXZ'));_r.compose(o.p,_q,_s.setScalar(o.s));_w.multiplyMatrices(_m,_r);L.ru[w].setMatrixAt(j,_w);}});
+    for(const L of this.L){for(const q of [L.caja,...L.ru]){q.count=L.c;q.visible=L.c>0;q.instanceMatrix.needsUpdate=true;}L.eq.needsUpdate=L.er.needsUpdate=true;}}
+}
+// coche de seguridad
+export async function safety(){const N=await cargaModelo('sc',0),tx=await cargaTex('sc'),g=new T.Group(),m=new T.MeshPhysicalMaterial({map:tx[0],normalMap:tx[1],roughnessMap:tx[2],metalnessMap:tx[2],roughness:1,metalness:0.6,clearcoat:0.9,clearcoatRoughness:0.08});g.userData.ru=[];
+  for(const k in N){if(k==='y0')continue;const o=new T.Mesh(N[k].g,m);o.position.copy(N[k].p);o.scale.setScalar(N[k].s);o.castShadow=o.receiveShadow=true;if(k!=='carroceria')g.userData.ru.push(o);g.add(o);}
+  const k=5*ESC/1.9;g.scale.setScalar(k);g.position.y=-N.y0*k;
+  g.userData.luz=[-1,1].map(s=>{const o=new T.Mesh(new T.BoxGeometry(0.05,0.035,0.16),new T.MeshBasicMaterial({color:0xff9a00}));o.position.set(0.12,0.31,s*0.1);g.add(o);return o;});g.visible=false;return g;}
