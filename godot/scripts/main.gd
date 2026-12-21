@@ -12,7 +12,7 @@ extends Node3D
 ##   on_done          escena a la que ir al terminar; el resultado queda en Game.race_cfg.result
 ## Argumentos para pruebas (después de --): --track=N --cls=N --team=N --laps=N --dist=N --diff=N --grid=N --wx=0|1|2 --rain
 ##   --auto (tu coche conduce solo y las pantallas se pasan solas)  --shot=ruta.png  --wait=segundos  --sim=segundos  --quit
-##   --pit (tu coche entra en boxes nada más salir)  --pf (medidor de rendimiento a la vista)  --sc=segundo --scmode=sc|vsc (fuerza un safety car)  --stops=N --plan=a,b,c (estrategia)  --chg=0|1 (clima que cambia a mitad)
+##   --fast=N (N pasos de más por fotograma)  --pit (tu coche entra en boxes nada más salir)  --pd=a,b (con --shot: capturas a esas distancias dentro de boxes)  --pf (medidor de rendimiento a la vista)  --sc=segundo --scmode=sc|vsc (fuerza un safety car)  --stops=N --plan=a,b,c (estrategia)  --chg=0|1 (clima que cambia a mitad)
 
 var track: Track
 var race: Race
@@ -46,6 +46,7 @@ var stage := ""                 # quali · strat · race · results
 var cfg := {}
 var cfg0 := {}
 var pf_meas := false
+var pd_i := 0
 
 
 func _ready() -> void:
@@ -583,6 +584,8 @@ func _process(dt: float) -> void:
 				race.start()
 				started = true
 		race.step(minf(dt, 1.0 / 20.0))
+		for q in int(args.get("fast", "0")):
+			race.step(1.0 / 60.0)               # pruebas: la carrera corre más deprisa que el dibujo
 		if args.has("pit") and race.phase == "race" and race.raceT > 1.0 and race.me.stops == 0 and race.me.pit < 0:
 			# pruebas: tu coche aparece un poco antes de la entrada de boxes, con parada pedida
 			race.me.s = race.pitInfo().sE - 700.0
@@ -609,7 +612,21 @@ func _process(dt: float) -> void:
 		hud.show_intro("Ronda %d" % (int(sv.get("race", 0)) + 1) if (race.mode == "career" and sv is Dictionary) else "Carrera", str(track.info.name), "%d vueltas · %d coches" % [race.laps, race.cars.size()], intro)
 		track.set_lights(race.lights_on())
 	audio.tick(dt, hud.paused or stage != "race")
-	if args.has("shot") and not shot_done and t_alive > float(args.get("wait", "3")):
+	if args.has("shot") and args.has("pd") and not shot_done and stage == "race" and race.me != null and race.me.state == "pit":
+		# pruebas: capturas dentro de la calle de boxes, a las distancias pedidas desde la entrada (negativas: desde el final)
+		var pds: PackedStringArray = str(args.pd).split(",")
+		var want := float(pds[pd_i])
+		if want < 0.0:
+			want += race.pitInfo().L
+		if race.me.pd >= want:
+			pd_i += 1
+			shot_done = pd_i >= pds.size()
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(str(args.shot).replace(".png", "_%d.png" % pd_i))
+			print("captura boxes ", pd_i, " pd=", race.me.pd, " lado=", race.pitInfo().side)
+			if shot_done:
+				get_tree().quit()
+	elif args.has("shot") and not args.has("pd") and not shot_done and t_alive > float(args.get("wait", "3")):
 		shot_done = true
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(args.shot)

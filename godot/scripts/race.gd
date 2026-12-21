@@ -323,7 +323,7 @@ static func R() -> float:
 
 
 # ---------- vueltas de referencia sin escena (para la trayectoria) ----------
-static var det := false          # como «Math.random = () => 0.5» de la web: el margen del piloto no varía
+var det := false                 # como «Math.random = () => 0.5» de la web: el margen del piloto no varía (solo en el laboratorio)
 static var _lab: Race = null     # carrera «de laboratorio»: solo tablas del circuito, sin nodos ni coches a la vista
 static var _lab_key := ""
 static var _lab_memo := {}
@@ -346,24 +346,48 @@ static func refLap(ti: int, ci: int, skill: float, pf: Dictionary, how := "", kv
 		_lab = Race.new()
 		_lab.setup(Game.line(ti), {"mode": "free", "track": ti, "cls": ci, "diff": -1, "kv": kv, "lab": true})
 		_lab_key = key
-	var r := _lab
-	r.o_ctrl = int(Game.opt.get("ctrl", 0))
-	r.mode = "test" if how != "" else "career"
-	r.TEST = {"multi": how == "multi", "ps": false, "ses": null} if how != "" else null
-	r.QS = null
-	var c := r.makeCar(0, "", true)
+	var res := _lab.labLap(int(Game.opt.get("ctrl", 0)), skill, pf, how)
+	if _lab_memo.size() > 4000:
+		_lab_memo.clear()
+	_lab_memo[mk] = res
+	return res
+
+
+## una vuelta de referencia con este objeto de laboratorio (ver refLap)
+func labLap(ctrl: int, skill: float, pf: Dictionary, how := "") -> Dictionary:
+	o_ctrl = ctrl
+	mode = "test" if how != "" else "career"
+	TEST = {"multi": how == "multi", "ps": false, "ses": null} if how != "" else null
+	QS = null
+	var c := makeCar(0, "", true)
 	c.skill = skill
 	c.kv = float(pf.get("kv", 1.0))
 	c.kaF = float(pf.get("kaF", 1.0))
 	c.kaS = float(pf.get("kaS", 1.0))
 	c.kc = float(pf.get("kc", 1.0))
 	det = true
-	var t := r.simLap(c, false)
+	var t := simLap(c, false)
 	det = false
-	if _lab_memo.size() > 4000:
-		_lab_memo.clear()
-	_lab_memo[mk] = {"t": t, "best": c.best if c.best >= 0.0 else 400.0, "sec": c.sec}
-	return _lab_memo[mk]
+	return {"t": t, "best": c.best if c.best >= 0.0 else 400.0, "sec": c.sec}
+
+
+## Muchas vueltas de referencia de una vez, pensado para lanzarlo en un hilo aparte (jornada de pruebas: 30 pilotos × 3 vueltas)
+## sin congelar la pantalla. Usa su propio objeto, no toca nada compartido. jobs: [[etiqueta, skill, pf], …]; devuelve
+## [[etiqueta, tiempo], …] (la mejor vuelta si how es "multi"). Mismos tiempos que refLap.
+static func refBatch(tr: Track, ti: int, ci: int, kv: float, ctrl: int, how: String, jobs: Array) -> Array:
+	var r := Race.new()
+	r.setup(tr, {"mode": "free", "track": ti, "cls": ci, "diff": -1, "kv": kv, "lab": true})
+	var memo := {}
+	var out: Array = []
+	for j in jobs:
+		var pf: Dictionary = j[2]
+		var mk := "%.6f:%.6f:%.6f:%.6f:%.6f" % [float(j[1]), float(pf.get("kv", 1.0)), float(pf.get("kaF", 1.0)), float(pf.get("kaS", 1.0)), float(pf.get("kc", 1.0))]
+		if not memo.has(mk):
+			var q := r.labLap(ctrl, float(j[1]), pf, how)
+			memo[mk] = q.best if how == "multi" else q.t
+		out.append([j[0], memo[mk]])
+	r.free()
+	return out
 
 
 # ---------- categoría y circuito ----------
@@ -411,11 +435,11 @@ func setup(t: Track, c: Dictionary) -> void:
 	LAT = [-9.5, 9.5] if NL == 2 else ([-19.0, 0.0, 19.0] if NL == 3 else [-28.5, -9.5, 9.5, 28.5])
 	TRACK_W = 56.0 if NL == 2 else (74.0 if NL == 3 else 92.0)
 	n = t.n
-	TL = t.length / U
+	TL = t.len_u
 	dsu = TL / n
 	K.resize(n)
 	for i in n:
-		K[i] = t.k[i] * U
+		K[i] = t.k_u[i]
 	KA.clear()
 	FWA.clear()
 	for l in NL:
@@ -780,7 +804,7 @@ void fragment(){
 
 # ---------- consultas del trazado (en unidades web) ----------
 func idxAt(s: float) -> int:
-	return int(fposmod(s, TL) / dsu) % n
+	return track.idx_u(s)
 
 
 # curvatura que ve un coche desplazado lat del centro (lat>0: lado derecho)
@@ -827,7 +851,7 @@ func look(c: Car, dec: float, m: float) -> float:
 	var oil := OIL.size() > 0
 	var d := 0.0
 	while d <= 600.0:
-		var i := int((s0 + d) / dsu) % n
+		var i := track.idx_u(s0 + d)
 		var w := fw[i]
 		var g := (1.0 + gf * w + gs * (1.0 - w)) * (1.0 + aero * w)
 		if oil:
@@ -1000,7 +1024,7 @@ func qStart() -> float:
 	var d := 0
 	while d < n / 2 and absf(K[n - 1 - d]) < 1.0 / 400.0:
 		d += 1
-	return clampf(d * dsu + 110.0, 350.0, 3000.0)
+	return clampf(d * 2.0 + 110.0, 350.0, 3000.0)
 
 
 var _mute := false
@@ -1331,7 +1355,7 @@ func pitInfo() -> Dictionary:
 		var hw := TRACK_W / 2.0
 		var W := track.pit_web()
 		pit_inf = {"sE": W.sE, "L": W.L, "P": hw + (Track.WALL_GAP + 1.0 + 4.5) / U, "PB": hw + (Track.WALL_GAP + 1.0 + 9.0) / U,
-			"side": -1.0, "gen": W.gen, "R": W.R, "box": W.box}
+			"side": W.side, "gen": W.gen, "R": W.R, "box": W.box}
 	return pit_inf
 
 
@@ -2100,7 +2124,7 @@ func stepCar(c: Car, dt: float) -> void:
 			special(c, dt)
 			drive(c, dt, c.ai or auto_me)
 			c.braking = c.v < v0 - 100.0 * dt
-		var i := int(fposmod(c.s, TL) / dsu) % n
+		var i := track.idx_u(c.s)
 		var k: float = K[i]
 		var kl := k / (1.0 - k * c.lat * 0.5)
 		var oil: float = oilF(c.s, c.lat) if OIL.size() > 0 else 1.0

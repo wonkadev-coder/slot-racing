@@ -14,6 +14,11 @@ var info: Dictionary
 var n := 0
 var length := 0.0                   # longitud de la línea central, en metros
 var ds := 0.0                       # separación entre puntos
+var len_u := 0.0                    # longitud en unidades web
+var cum_u := PackedFloat64Array()   # distancia recorrida hasta cada punto (n + 1 valores), en unidades web
+var k_u := PackedFloat64Array()     # curvatura en 1/u, idéntica a la de la web
+var _lut := PackedInt32Array()
+const LUT_Q := 0.25
 var cx := PackedFloat32Array()
 var cy := PackedFloat32Array()
 var nx := PackedFloat32Array()
@@ -102,68 +107,144 @@ func _cr(p0: Vector2, p1: Vector2, p2: Vector2, p3: Vector2, t: float) -> Vector
 
 
 func _centerline(t: Dictionary) -> void:
+	# Todo en doble precisión y con las mismas cuentas que la web (buildTrack + makeLane): así la curvatura y la distancia
+	# recorrida de cada punto salen idénticas y las vueltas duran lo mismo. Las copias de 32 bits son para dibujar.
 	var raw: Array = t.pts
 	var sc := float(t.sc)
 	var N := raw.size()
-	var P: Array[Vector2] = []
-	for p in raw:
-		P.append(Vector2(p[0], p[1]))
-	var dense := PackedVector2Array()
+	var dx := PackedFloat64Array()
+	var dy := PackedFloat64Array()
 	for i in N:
-		var p0 := P[(i - 1 + N) % N]
-		var p1 := P[i]
-		var p2 := P[(i + 1) % N]
-		var p3 := P[(i + 2) % N]
+		var p0: Array = raw[(i - 1 + N) % N]
+		var p1: Array = raw[i]
+		var p2: Array = raw[(i + 1) % N]
+		var p3: Array = raw[(i + 2) % N]
 		for j in 120:
-			dense.append(_cr(p0, p1, p2, p3, j / 120.0) * sc)
-	var m := dense.size()
-	var cum := PackedFloat32Array()
+			var q := _crd(p0, p1, p2, p3, j / 120.0)
+			dx.append(q[0] * sc)
+			dy.append(q[1] * sc)
+	var m := dx.size()
+	var cum := PackedFloat64Array()
 	cum.resize(m + 1)
 	cum[0] = 0.0
 	for i in range(1, m + 1):
-		cum[i] = cum[i - 1] + dense[i - 1].distance_to(dense[i % m])
+		cum[i] = cum[i - 1] + sqrt((dx[i % m] - dx[i - 1]) ** 2 + (dy[i % m] - dy[i - 1]) ** 2)
 	var total := cum[m]
 	n = int(floor(total / 2.0))
-	cx.resize(n)
-	cy.resize(n)
+	var X := PackedFloat64Array()
+	var Y := PackedFloat64Array()
+	X.resize(n)
+	Y.resize(n)
 	var j := 0
 	for i in n:
 		var s := i * total / n
 		while cum[j + 1] < s:
 			j += 1
 		var f := (s - cum[j]) / (cum[j + 1] - cum[j])
-		var q := dense[j].lerp(dense[(j + 1) % m], f)
-		cx[i] = q.x
-		cy[i] = q.y
-	# suavizado: media de 17 puntos, tantas pasadas como diga el circuito (con sumas acumuladas)
+		var j2 := (j + 1) % m
+		X[i] = dx[j] + (dx[j2] - dx[j]) * f
+		Y[i] = dy[j] + (dy[j2] - dy[j]) * f
+	# suavizado: media de 17 puntos, tantas pasadas como diga el circuito
 	for it in int(t.sm):
-		cx = _box(cx, 8)
-		cy = _box(cy, 8)
-	# a metros, con el circuito centrado en el origen
+		X = _box64(X, 8)
+		Y = _box64(Y, 8)
+	# normales, distancia recorrida, rumbo y curvatura (con la separación real entre puntos, que no es del todo uniforme)
+	var NX := PackedFloat64Array()
+	var NY := PackedFloat64Array()
+	NX.resize(n)
+	NY.resize(n)
+	for i in n:
+		var ex := X[(i + 1) % n] - X[(i - 1 + n) % n]
+		var ey := Y[(i + 1) % n] - Y[(i - 1 + n) % n]
+		var l := sqrt(ex * ex + ey * ey)
+		NX[i] = -ey / l
+		NY[i] = ex / l
+	cum_u.resize(n + 1)
+	cum_u[0] = 0.0
+	var A := PackedFloat64Array()
+	A.resize(n)
+	for i in n:
+		var i2 := (i + 1) % n
+		cum_u[i + 1] = cum_u[i] + sqrt((X[i2] - X[i]) ** 2 + (Y[i2] - Y[i]) ** 2)
+		A[i] = atan2(Y[i2] - Y[i], X[i2] - X[i])
+	len_u = cum_u[n]
+	k_u.resize(n)
+	for i in n:
+		var ip := (i - 1 + n) % n
+		var dsl := (cum_u[i + 1] - cum_u[i] + (cum_u[ip + 1] - cum_u[ip])) / 2.0
+		k_u[i] = wrapf(A[i] - A[ip], -PI, PI) / dsl
+	for p in 3:
+		k_u = _box64(k_u, 4)
+	# tabla para pasar de distancia a índice sin buscar: un casillero cada 0,25 u
+	var cells := int(ceil(len_u / LUT_Q)) + 1
+	_lut.resize(cells)
+	var li := 0
+	for c in cells:
+		var sq := c * LUT_Q
+		while li < n - 1 and cum_u[li + 1] <= sq:
+			li += 1
+		_lut[c] = li
+	# copias para dibujar: en metros, con el circuito centrado en el origen
 	var mn := Vector2(INF, INF)
 	var mx := Vector2(-INF, -INF)
 	for i in n:
-		mn = Vector2(min(mn.x, cx[i]), min(mn.y, cy[i]))
-		mx = Vector2(max(mx.x, cx[i]), max(mx.y, cy[i]))
+		mn = Vector2(min(mn.x, X[i]), min(mn.y, Y[i]))
+		mx = Vector2(max(mx.x, X[i]), max(mx.y, Y[i]))
 	var c := (mn + mx) * 0.5
-	for i in n:
-		cx[i] = (cx[i] - c.x) * U
-		cy[i] = (cy[i] - c.y) * U
-	bounds = Rect2((mn - c) * U, (mx - mn) * U)
+	cx.resize(n)
+	cy.resize(n)
 	nx.resize(n)
 	ny.resize(n)
 	ang.resize(n)
-	length = 0.0
+	k.resize(n)
 	for i in n:
-		var a := (i - 1 + n) % n
-		var b := (i + 1) % n
-		var d := Vector2(cx[b] - cx[a], cy[b] - cy[a]).normalized()
-		nx[i] = -d.y
-		ny[i] = d.x
-		var e := Vector2(cx[b] - cx[i], cy[b] - cy[i])
-		ang[i] = atan2(e.y, e.x)
-		length += Vector2(cx[b] - cx[i], cy[b] - cy[i]).length()
+		cx[i] = (X[i] - c.x) * U
+		cy[i] = (Y[i] - c.y) * U
+		nx[i] = NX[i]
+		ny[i] = NY[i]
+		ang[i] = A[i]
+		k[i] = k_u[i] / U
+	bounds = Rect2((mn - c) * U, (mx - mn) * U)
+	length = len_u * U
 	ds = length / n
+
+
+func _crd(p0: Array, p1: Array, p2: Array, p3: Array, t: float) -> Array:
+	var d := func(a: Array, b: Array) -> float:
+		var q := sqrt(sqrt((float(b[0]) - float(a[0])) ** 2 + (float(b[1]) - float(a[1])) ** 2))
+		return q if q > 0.0 else 1e-4
+	var t1: float = d.call(p0, p1)
+	var t2: float = t1 + d.call(p1, p2)
+	var t3: float = t2 + d.call(p2, p3)
+	var u := t1 + (t2 - t1) * t
+	var L := func(P: Array, Q: Array, a: float, b: float) -> Array:
+		return [((b - u) * float(P[0]) + (u - a) * float(Q[0])) / (b - a), ((b - u) * float(P[1]) + (u - a) * float(Q[1])) / (b - a)]
+	var a1: Array = L.call(p0, p1, 0.0, t1)
+	var a2: Array = L.call(p1, p2, t1, t2)
+	var a3: Array = L.call(p2, p3, t2, t3)
+	return L.call(L.call(a1, a2, 0.0, t2), L.call(a2, a3, t1, t3), t1, t2)
+
+
+func _box64(a: PackedFloat64Array, w: int) -> PackedFloat64Array:
+	var m := a.size()
+	var out := PackedFloat64Array()
+	out.resize(m)
+	var inv := 1.0 / (2 * w + 1)
+	for i in m:
+		var acc := 0.0
+		for d in range(-w, w + 1):
+			acc += a[(i + d + m) % m]
+		out[i] = acc * inv
+	return out
+
+
+## índice del punto de la línea central en la distancia s (en unidades web), como idxAt de la web
+func idx_u(s: float) -> int:
+	s = fposmod(s, len_u)
+	var i := _lut[int(s / LUT_Q)]
+	if i < n - 1 and cum_u[i + 1] <= s:
+		i += 1
+	return i
 
 
 func _box(a: PackedFloat32Array, w: int) -> PackedFloat32Array:
@@ -181,12 +262,7 @@ func _box(a: PackedFloat32Array, w: int) -> PackedFloat32Array:
 
 
 func _curvature() -> void:
-	k.resize(n)
-	for i in n:
-		var p := (i - 1 + n) % n
-		k[i] = wrapf(ang[i] - ang[p], -PI, PI) / ds
-	for p in 3:
-		k = _box(k, 4)
+	pass    # la curvatura ya sale de _centerline (k_u, y k en 1/m)
 
 
 func _zones() -> void:
@@ -196,10 +272,10 @@ func _zones() -> void:
 	var run := 0
 	for i in 2 * n:
 		var j := i % n
-		if absf(k[j]) < 1.0 / (1500.0 * U):
+		if absf(k_u[j]) < 1.0 / 1500.0:
 			run += 1
 		else:
-			if run * ds >= 260.0 * U:
+			if run * 2 >= 260:
 				for q in range(1, mini(run, n) + 1):
 					zone[(i - q + 2 * n) % n] = 1
 			run = 0
@@ -207,11 +283,18 @@ func _zones() -> void:
 
 # ---------- consultas ----------
 func idx(s: float) -> int:
-	return int(fposmod(s, length) / ds) % n
+	return idx_u(s / U)
+
+
+## índice con decimales (parte entera = punto, decimales = cuánto falta hasta el siguiente)
+func fidx(s: float) -> float:
+	var su := fposmod(s / U, len_u)
+	var i := idx_u(su)
+	return i + clampf((su - cum_u[i]) / (cum_u[i + 1] - cum_u[i]), 0.0, 0.999999)
 
 
 func point(s: float, l: float) -> Vector3:
-	var f := fposmod(s, length) / ds
+	var f := fidx(s)
 	var i := int(f) % n
 	var b := (i + 1) % n
 	var t := f - floorf(f)
@@ -221,7 +304,7 @@ func point(s: float, l: float) -> Vector3:
 
 
 func heading(s: float) -> float:
-	var f := fposmod(s, length) / ds
+	var f := fidx(s)
 	var i := int(f) % n
 	return lerp_angle(ang[i], ang[(i + 1) % n], f - floorf(f))
 
@@ -623,7 +706,7 @@ void fragment(){
 	for side: float in [-1.0, 1.0]:
 		var off := _safe(side * (half_w + WALL_GAP))
 		# en el lado de boxes el muro se abre en la entrada y en la salida del carril
-		var gap := pit_gaps() if side < 0.0 else PackedByteArray()
+		var gap := wall_gaps(side, off)
 		_wall(off, 1.1, wall, 0.0, 3, gap)
 		_wall(off, 3.2, fence, 1.1, 2, gap)
 		_posts(off, post, gap)
@@ -684,12 +767,12 @@ var _pit := {}
 func pit_web() -> Dictionary:
 	if not _pit.is_empty():
 		return _pit
-	var tl := length / U
+	var tl := len_u
 	var a := 0
 	var b := 0
-	while a > -n / 2 and absf(k[(a - 1 + n) % n]) * U < 1.0 / 1400.0:
+	while a > -n / 2 and absf(k_u[(a - 1 + n) % n]) < 1.0 / 1400.0:
 		a -= 1
-	while b < n / 2 and absf(k[(b + 1) % n]) * U < 1.0 / 1400.0:
+	while b < n / 2 and absf(k_u[(b + 1) % n]) < 1.0 / 1400.0:
 		b += 1
 	var box: Array = []
 	if (b - a) * 2 > 700 and not NO_ST.has(str(info.get("name", ""))) and not info.get("noSt", false):
@@ -700,18 +783,32 @@ func pit_web() -> Dictionary:
 		var o := int(floor((nb - 12) / 2.0)) if nb >= 12 else 0
 		for i in 12:
 			box.append(96.0 + 23.0 + 46.0 * ((i + o) if nb >= 12 else int(floor(i * nb / 12.0))) - 8.0)
-		_pit = {"sE": fposmod(ia * ds / U + 8.0, tl), "L": ln - 16.0, "gen": 0, "box": box, "R": clampf(box[0] - 50.0, 55.0, 170.0)}
+		_pit = {"sE": fposmod(cum_u[ia] + 8.0, tl), "L": ln - 16.0, "gen": 0, "box": box, "R": clampf(box[0] - 50.0, 55.0, 170.0), "side": 1.0}
 	else:
 		var A := minf(460.0, tl * 0.22)
 		var L := minf(880.0, tl * 0.42)
 		var rr := minf(170.0, L * 0.2)
 		for i in 12:
 			box.append(rr + 50.0 + i * (L - 2.0 * rr - 100.0) / 11.0)
-		_pit = {"sE": tl - A, "L": L, "gen": 1, "box": box, "R": rr}
+		# lado: como la web, el de fuera de la curva más cerrada que haya a lo largo de la calle
+		var m0 := 0.0
+		var m1 := 0.0
+		var d := 0.0
+		while d < L:
+			var kk := k[idx((tl - A + d) * U)]
+			m0 = maxf(m0, kk)
+			m1 = maxf(m1, -kk)
+			d += 8.0
+		_pit = {"sE": tl - A, "L": L, "gen": 1, "box": box, "R": rr, "side": 1.0 if m0 <= m1 else -1.0}
 	return _pit
 
 
 ## 1 en los puntos de la pista que quedan a la altura de la calle de boxes (con margen en metros por delante y por detrás)
+## lado de la pista (+1 o -1, en el sentido de la normal) donde están la calle y el edificio de boxes; la tribuna va enfrente
+func pit_side() -> float:
+	return pit_web().side
+
+
 func pit_zone(margin := 0.0) -> PackedByteArray:
 	var g := PackedByteArray()
 	g.resize(n)
@@ -722,6 +819,45 @@ func pit_zone(margin := 0.0) -> PackedByteArray:
 	while s <= e:
 		g[idx(s)] = 1
 		s += ds * 0.5
+	return g
+
+
+var _pit_c: PackedVector2Array
+
+
+## ¿está el punto (x, z) dentro del carril de boxes (a menos de r metros de su eje)? Sirve para no poner muros, vallas ni
+## neumáticos de otro tramo de pista que pase al lado encima del carril
+func in_pit(x: float, z: float, r := 6.5) -> bool:
+	if _pit_c.is_empty():
+		var P := pit_web()
+		var s: float = P.sE * U - 4.0
+		while s <= (P.sE + P.L) * U + 4.0:
+			var i := idx(s)
+			var o: float = P.side * (half_w + WALL_GAP + 1.0 + PIT_LANE * 0.5)
+			_pit_c.append(Vector2(cx[i] + nx[i] * o, cy[i] + ny[i] * o))
+			s += 2.0
+	var a := _pit_c[0]
+	var b := _pit_c[_pit_c.size() - 1]
+	var p := Vector2(x, z)
+	var far := a.distance_to(b) + r + 40.0
+	if p.distance_to(a) > far and p.distance_to(b) > far:
+		return false
+	for q in _pit_c:
+		if p.distance_squared_to(q) < r * r:
+			return true
+	return false
+
+
+## los huecos de un muro o valla que va a off[i] metros del eje en el lado side: la entrada y la salida de boxes en el lado
+## del carril, y cualquier trozo que caiga encima del carril
+func wall_gaps(side: float, off: PackedFloat32Array) -> PackedByteArray:
+	var g := pit_gaps() if side == pit_side() else PackedByteArray()
+	if g.is_empty():
+		g.resize(n)
+		g.fill(0)
+	for i in n:
+		if g[i] == 0 and in_pit(cx[i] + nx[i] * off[i], cy[i] + ny[i] * off[i]):
+			g[i] = 1
 	return g
 
 
@@ -843,7 +979,7 @@ func _trees() -> void:
 	var pit_box := Rect2()
 	for i in range(0, n, maxi(1, int(5.0 / ds))):
 		if pzt[i] == 1:
-			var q := Vector2(cx[i], cy[i]) - Vector2(nx[i], ny[i]) * (half_w + WALL_GAP + 8.0)
+			var q := Vector2(cx[i], cy[i]) + Vector2(nx[i], ny[i]) * pit_side() * (half_w + WALL_GAP + 8.0)
 			pit_box = Rect2(q, Vector2.ZERO) if pit_pts.is_empty() else pit_box.expand(q)
 			pit_pts.append(q)
 	pit_box = pit_box.grow(15.0)
@@ -1029,9 +1165,12 @@ func _stands() -> void:
 	for i in n:
 		var si := i * ds
 		pm[i] = 1 if (si > s0 - 25.0 or si < 3.0 * 47.0 - 70.0 + 25.0 or pz[i] == 1) else 0
-	_ribbon(_const(-(half_w + WALL_GAP + 0.25)), _const(-(half_w + WALL_GAP + 1.0 + PIT_LANE)), 0.02, 0.02, run_mat, pm)
-	for side: float in [1.0, -1.0]:
-		var tribune: bool = side > 0
+	var psd := pit_side()
+	_ribbon(_const(psd * (half_w + WALL_GAP + 0.25)), _const(psd * (half_w + WALL_GAP + 1.0 + PIT_LANE)), 0.02, 0.02, run_mat, pm)
+	# rampas de entrada y de salida: asfalto entre la pista y el carril por donde cruza el coche
+	_ribbon(_const(psd * (half_w - 0.2)), _const(psd * (half_w + WALL_GAP + 0.3)), 0.016, 0.02, run_mat, pit_gaps())
+	for side: float in [-psd, psd]:
+		var tribune: bool = side != psd
 		var piece := 34.0 if tribune else 46.0
 		var s := s0
 		var count := 0
@@ -1115,10 +1254,13 @@ void fragment(){
 		while s < length - 90.0:
 			var b := _facing(s, side)
 			var i := idx(s)
-			if side < 0.0 and pzb[i] == 1:
+			if side == pit_side() and pzb[i] == 1:
 				s += rng.randf_range(35.0, 110.0)      # en la calle de boxes no hay vallas
 				continue
 			var p := Vector3(cx[i] + nx[i] * off[i], 0, cy[i] + ny[i] * off[i])
+			if in_pit(p.x, p.z, 11.0):
+				s += rng.randf_range(35.0, 110.0)      # valla de otro tramo que caería en el carril
+				continue
 			p.y = height(p.x, p.z)
 			xs.append(Transform3D(b * Basis.from_scale(Vector3(sc, sc, sc)), p - b * (box.get_center() * sc) + Vector3(0, box.size.y * 0.5 * sc, 0)))
 			s += rng.randf_range(35.0, 110.0)
@@ -1173,6 +1315,11 @@ void fragment(){
 		for i in n:
 			gm[i] = 1 if (signf(k[i]) == -side and absf(k[i]) > KERB_K * 0.7) else 0
 		gm = _dilate(gm, 26)
+		# sin neumáticos en la entrada y la salida de boxes ni encima del carril
+		var tg := wall_gaps(side, _const(side * (half_w + WALL_GAP - 0.65)))
+		for i in n:
+			if tg[i] == 1:
+				gm[i] = 0
 		var step := maxi(1, int(round(0.64 / ds)))
 		for row in 2:
 			var off := side * (half_w + WALL_GAP - 0.35 - row * 0.6)
@@ -1444,7 +1591,10 @@ func _pit_props(s0: float, piece: float, side: float, props: Dictionary) -> void
 			var mp := garage + b.x * rng.randf_range(-2.4, 2.4) + b.z * rng.randf_range(0.8, 3.0)
 			props.people.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU), mp), col, Color(rng.randf(), 0.0, 1.0)])
 		# puesto de ingenieros en el muro (cada dos garajes): mesa con techo
-		if g % 2 == 0:
+		# (no en la entrada ni en la salida del carril: por ahí cruzan los coches)
+		var pg := pit_gaps()
+		var free := pg[idx(s - 4.0)] == 0 and pg[idx(s)] == 0 and pg[idx(s + 4.0)] == 0
+		if g % 2 == 0 and free:
 			var wp := point(s, side * (wall_off + 1.3))
 			props.boxes.append([Transform3D(b * Basis.from_scale(Vector3(3.2, 1.1, 0.9)), wp + Vector3(0, 0.55, 0)), Color(0.16, 0.17, 0.2)])
 			props.boxes.append([Transform3D(b * Basis.from_scale(Vector3(3.4, 0.08, 1.5)), wp + Vector3(0, 2.4, 0)), col])

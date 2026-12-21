@@ -846,3 +846,10 @@ Empieza el paso a Godot en la carpeta `godot/` (instrucciones en `godot/LEEME.md
 - Calle de boxes con el mismo recorrido y longitud que la web en cada circuito: pasar por boxes cuesta ya lo mismo.
 - El ajuste «Medidor» funciona: en carrera muestra abajo la línea de rendimiento (fps, peor fotograma, reparto del tiempo y resolución).
 - Tiempos de la pestaña Circuito, vuelta aproximada y objetivos de los tests calculados con la misma física que la carrera: coinciden con la web (antes eran una estimación).
+
+## Versión Godot · últimos detalles de boxes y tiempos
+
+- El trazado se calcula ahora con la misma precisión que la web: vueltas de referencia, objetivos de test y claves del circuito salen idénticos.
+- El carril de boxes, el edificio y los garajes van en el mismo lado que en la web en cada circuito; la tribuna, enfrente.
+- Entrada y salida de boxes asfaltadas y despejadas (sin muros, vallas ni puestos en medio).
+- El día de pruebas ya no deja la pantalla parada: los tiempos de los rivales se calculan en segundo plano.

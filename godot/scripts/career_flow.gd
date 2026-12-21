@@ -716,18 +716,49 @@ func _lvl() -> float:
 
 ## ACT.stest: jornada de pruebas inicial (3 vueltas con el kart del equipo más modesto, cuenta la mejor). Devuelve la configuración de la sesión.
 ## Al acabar: showStartTest(tu_mejor_vuelta)
+var _st_thread: Thread = null
+
+
+## espera al hilo de la jornada de pruebas (si lo hay) y devuelve sus tiempos
+func _st_wait() -> Array:
+	if _st_thread == null:
+		return []
+	var r = _st_thread.wait_to_finish()
+	_st_thread = null
+	return r if r is Array else []
+
+
+func _exit_tree() -> void:
+	_st_wait()
+
+
 func stest() -> Dictionary:
 	TEST = {"start": 1, "multi": 1}
 	var ti := preTrack("kart")
 	var car: int = rankOf("kart")[9]
-	var ref: Array = []
+	# los tiempos de los rivales (como tú: 3 vueltas con el mismo desgaste y cuenta la mejor) son unas 90 vueltas simuladas:
+	# se calculan en un hilo aparte mientras ruedas, para no congelar la pantalla; showStartTest los recoge al acabar
+	var jobs: Array = []
+	var up: Dictionary = baseUp(TEAMS("kart")[car])
 	for sx in SV.w.kart.size():
 		var d = SV.w.kart[sx]
 		if not d:
 			continue
 		var sk := minf(1.005, SKF(d[3]) + _lvl())
-		ref.append([sx, _target("kart", car, sk, baseUp(TEAMS("kart")[car]), ti, "multi")])   # como tú: 3 vueltas con el mismo desgaste y cuenta la mejor
-	TEST["ref"] = ref
+		jobs.append([sx, sk, pace(sk, perfOf(up))])
+	_st_wait()
+	if lap_fn.is_valid():
+		var ref: Array = []
+		for j in jobs:
+			ref.append([j[0], simLap(ti, clsIdx("kart"), j[1], j[2], "multi")])
+		TEST["ref"] = ref
+	else:
+		var kv := float(CATS[SV.cat].kv) if CATS.has(SV.get("cat", "")) else 1.0
+		var call := Race.refBatch.bind(Game.line(ti), ti, clsIdx("kart"), kv, int(Game.opt.get("ctrl", 0)), "multi", jobs)
+		_st_thread = Thread.new()
+		if _st_thread.start(call) != OK:
+			_st_thread = null
+			TEST["ref"] = call.call()
 	return _testCfg("kart", car, ti, 3)
 
 
@@ -756,6 +787,8 @@ func ptest() -> Dictionary:
 
 ## resultado de la jornada de pruebas inicial. t: tu mejor vuelta (999 si no hay). Reparte tres ofertas según el puesto
 func showStartTest(t: float) -> Dictionary:
+	if _st_thread != null:
+		TEST["ref"] = _st_wait()
 	var ref: Array = TEST.get("ref", [])
 	var pos := 1
 	var best := 1e9
