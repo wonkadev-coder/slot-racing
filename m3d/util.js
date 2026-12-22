@@ -41,8 +41,10 @@ export function instancias(g,m,lista,o={}){const q=new T.InstancedMesh(g,m,Math.
 // reparte una lista en cuadrículas para que lo que queda fuera de cámara no se dibuje
 export function porZonas(lista,t,f){const z=new Map();for(const e of lista){const k=Math.floor(e.x/t)+'|'+Math.floor(e.z/t);z.has(k)?z.get(k).push(e):z.set(k,[e]);}for(const l of z.values())f(l);}
 
-export const RUIDO=`
+// el azar del suelo sale de una textura pequeña ya calculada: una lectura en vez de cuatro cuentas por píxel (es lo que más pesa al pintar)
+export const RU={value:(()=>{const r=rng(77),d=new Uint8Array(65536);for(let i=0;i<65536;i++)d[i]=r()*256;const t=new T.DataTexture(d,256,256,T.RedFormat,T.UnsignedByteType);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearFilter;t.generateMipmaps=false;t.unpackAlignment=1;t.needsUpdate=true;return t;})()};
+export const RUIDO=`uniform sampler2D uRu;
 float hz(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float vz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hz(i),hz(i+vec2(1,0)),f.x),mix(hz(i+vec2(0,1)),hz(i+vec2(1,1)),f.x),f.y);}
+float vz(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.0-2.0*f);return textureLod(uRu,(i+f+0.5)/256.0,0.0).r;}
 float fz(vec2 p){return vz(p)*0.55+vz(p*2.13+7.1)*0.3+vz(p*4.7+3.3)*0.15;}
 `;

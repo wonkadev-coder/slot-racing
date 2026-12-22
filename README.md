@@ -889,3 +889,13 @@ Todas las pantallas rediseñadas como las de un juego de consola, con un plató 
 - **Pantallas anchas** (`body.wide`): paneles a la izquierda, secciones arriba, coche a la derecha, rótulo del piloto y teclado (Q/E, flechas, Intro, Escape). En vertical, el coche ocupa el hueco que dejan los paneles.
 - **Paneles**: cristal oscuro con esquina cortada y filo de luz, barrido al cambiar de pantalla, entradas escalonadas y sonidos nuevos. Se respeta «reducir movimiento».
 - **Rendimiento**: 30 imágenes por segundo en reposo; si el dispositivo no llega baja nitidez y efectos (`slot.ne`) y, en último caso, se queda quieto. Sin WebGL queda la foto fija `img/estudio-h.webp` / `-v.webp`.
+
+## v193 · nitidez con la parrilla llena, pausa y botones
+
+- **Por qué se pixelaba**: al perder ritmo, el motor bajaba la resolución (hasta el 48 %) y guardaba ese nivel para siempre. La salida, con todos los coches juntos, lo disparaba.
+- **Escalones de calidad** (`N3`, `g3.mide`): primero se recortan resplandor y sombras; la nitidez tiene un mínimo y vuelve a subir cuando sobra potencia. Si bajar no mejora el ritmo, se recupera la calidad (el freno está en otra parte).
+- **Suavizado** (`motor3d.js`): la escena se pinta con su color final en un lienzo multimuestra de 8 bits y se pasa a la pantalla a su resolución. En pantallas normales se pinta a 1,5 puntos por píxel; por debajo de la nativa se realza el detalle.
+- **Menos trabajo**: el ruido del suelo sale de una textura (`RU`), la hierba no se pinta bajo el asfalto y la sombra de los coches usa su modelo sencillo. Con el coche pequeño en pantalla los brillos se ensanchan (`PEQ`) para que no chispeen.
+- **Pausa** (`pausa`, botón, P o Escape, y al salir de la aplicación): continuar, empezar de nuevo (modo libre), sonido, cámara, control y abandonar con confirmación. Antes la ✕ sacaba de la carrera sin preguntar.
+- **Botones de carrera** con icono, estado y tecla; vibración al tocar en Android. En ordenador el marcador va a la izquierda sin tapar la pista.
+- **Ajustes** en tres pestañas, con botones grandes y una explicación por opción.

@@ -1,5 +1,5 @@
 // Motor 3D de Motorsport Driver. Dibuja lo que el juego simula: no toca la física ni las reglas.
-import {T,M,BASE,rng,lim,mez,suave,wrapA,lienzo,textura,texLienzo,geo,RUIDO,lienzoGL} from './util.js';
+import {T,M,BASE,rng,lim,mez,suave,wrapA,lienzo,textura,texLienzo,geo,RUIDO,RU,lienzoGL} from './util.js';
 import {Coches,safety,cargaModelo,cargaTex,ESC} from './coches.js';
 import {construye,recursos} from './pista.js';
 
@@ -26,7 +26,7 @@ float l=dot(c,vec3(0.3,0.6,0.1));c=mix(c,vec3(0.30,0.33,0.37)*(0.55+0.6*l),ll*0.
 
   // ---- efectos: humo, chispas, marcas, sombras de contacto, calcas ----
   const NP=260,pg=new T.InstancedBufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));pg.setIndex([0,1,2,1,3,2]);const pA=new T.InstancedBufferAttribute(new Float32Array(NP*4),4),pB=new T.InstancedBufferAttribute(new Float32Array(NP*4),4);pg.setAttribute('a',pA);pg.setAttribute('b',pB);
-  const humo=new T.Mesh(pg,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{luz:{value:1}},vertexShader:`attribute vec4 a,b;varying vec2 q;varying vec4 c;varying float sd;void main(){q=position.xy;c=b;sd=a.x+a.z;vec4 p=viewMatrix*vec4(a.xyz,1.0);c.a*=smoothstep(1.5,11.0,-p.z);p.xy+=position.xy*a.w;gl_Position=projectionMatrix*p;}`,
+  const humo=new T.Mesh(pg,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uRu:RU,luz:{value:1}},vertexShader:`attribute vec4 a,b;varying vec2 q;varying vec4 c;varying float sd;void main(){q=position.xy;c=b;sd=a.x+a.z;vec4 p=viewMatrix*vec4(a.xyz,1.0);c.a*=smoothstep(1.5,11.0,-p.z);p.xy+=position.xy*a.w;gl_Position=projectionMatrix*p;}`,
     fragmentShader:`varying vec2 q;varying vec4 c;varying float sd;uniform float luz;${RUIDO}void main(){float r=dot(q,q);if(r>1.0)discard;float n=fz(q*1.6+sd*7.0);float al=c.a*(1.0-r)*smoothstep(0.18,0.75,n+0.35*(1.0-r));gl_FragColor=vec4(c.rgb*luz*(0.75+0.3*q.y+0.2*n),al);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
@@ -52,18 +52,21 @@ float l=dot(c,vec3(0.3,0.6,0.1));c=mix(c,vec3(0.30,0.33,0.37)*(0.55+0.6*l),ll*0.
 
   const frena=new T.Mesh(new T.PlaneGeometry(0.42,3.4).rotateX(-Math.PI/2),suelo(new T.MeshBasicMaterial({color:0xffc814,opacity:0.92})));frena.renderOrder=-14;frena.visible=false;esc.add(frena);
 
-  // ---- posproceso (solo en ordenador con gráficos altos): resplandor, desenfoque de velocidad, viñeta y grano ----
+  // ---- posproceso ----
+  // La escena se pinta ya con su color final en un lienzo propio con suavizado (así los bordes de los coches salen limpios aunque brillen) y de ahí se pasa a la pantalla,
+  // que siempre está a su resolución: si hay potencia se pinta con más puntos de los que se ven; si falta, con menos y realzando el detalle.
   const pan=new T.Mesh(new T.PlaneGeometry(2,2)),ep=new T.Scene();ep.add(pan);pan.frustumCulled=false;const oc=new T.OrthographicCamera(-1,1,1,-1,0,1);let rt=null,b1,b2,b3,b4;
   const sh=(f,u)=>new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:u,vertexShader:VERT,fragmentShader:'varying vec2 vUv;'+f});
-  const mBr=sh('uniform sampler2D t;uniform vec2 p;void main(){vec3 c=vec3(0.0);for(int i=0;i<4;i++)c+=min(texture2D(t,vUv+p*vec2(i<2?-1.0:1.0,mod(float(i),2.0)*2.0-1.0)).rgb,vec3(14.0));c*=0.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(1.0,2.6,l),1.0);}',{t:{value:null},p:{value:new T.Vector2()}});
+  const mBr=sh('uniform sampler2D t;uniform vec2 p;void main(){vec3 c=vec3(0.0);for(int i=0;i<4;i++)c+=min(texture2D(t,vUv+p*vec2(i<2?-1.0:1.0,mod(float(i),2.0)*2.0-1.0)).rgb,vec3(1.0));c*=0.25;c*=c;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(0.72,1.0,l),1.0);}',{t:{value:null},p:{value:new T.Vector2()}});
   const mDe=sh('uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,vUv).rgb*0.227;c+=(texture2D(t,vUv+d*1.385).rgb+texture2D(t,vUv-d*1.385).rgb)*0.316;c+=(texture2D(t,vUv+d*3.231).rgb+texture2D(t,vUv-d*3.231).rgb)*0.0703;gl_FragColor=vec4(c,1.0);}',{t:{value:null},d:{value:new T.Vector2()}});
-  const mFi=sh(`uniform sampler2D t,g,h;uniform float ex,ve,ti,as;
-vec3 aces(vec3 c){c*=ex/0.6;const mat3 A=mat3(0.59719,0.07600,0.02840,0.35458,0.90834,0.13383,0.04823,0.01566,0.83777),B=mat3(1.60475,-0.10208,-0.00327,-0.53108,1.10813,-0.07276,-0.07367,-0.00605,1.07602);c=A*c;vec3 a=c*(c+0.0245786)-0.000090537,b=c*(0.983729*c+0.4329510)+0.238081;return clamp(B*(a/b),0.0,1.0);}
-void main(){vec2 q=vUv-vec2(0.5,0.52);float r=length(q*vec2(min(as,1.6),1.0));vec3 c=texture2D(t,vUv).rgb;float k=ve*smoothstep(0.3,0.95,r)*0.0055;if(k>0.0002){float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))));for(int i=1;i<9;i++)c+=texture2D(t,vUv-q*k*(float(i)-n)).rgb;c/=9.0;}
-c+=texture2D(g,vUv).rgb*0.16+texture2D(h,vUv).rgb*0.14;c=aces(c);c=mix(vec3(dot(c,vec3(0.2126,0.7152,0.0722))),c,1.1);c=pow(c,vec3(1.0/2.2));c=mix(c,c*c*(3.0-2.0*c),0.22);
-c*=1.0-0.34*smoothstep(0.45,1.05,r);c+=(fract(sin(dot(vUv+ti,vec2(12.9898,78.233)))*43758.5453)-0.5)*0.022;gl_FragColor=vec4(c,1.0);}`,{t:{value:null},g:{value:null},h:{value:null},ex:{value:1},ve:{value:0},ti:{value:0},as:{value:1}});
+  const mFi=sh(`uniform sampler2D t,g,h;uniform float bl,ti,as,ni;uniform vec2 p;
+void main(){vec2 q=vUv-vec2(0.5,0.52);float r=length(q*vec2(min(as,1.6),1.0));vec3 c=texture2D(t,vUv).rgb,n=texture2D(t,vUv+vec2(0.0,p.y)).rgb,s=texture2D(t,vUv-vec2(0.0,p.y)).rgb,e=texture2D(t,vUv+vec2(p.x,0.0)).rgb,o=texture2D(t,vUv-vec2(p.x,0.0)).rgb;
+vec3 mn=min(c,min(min(n,s),min(e,o))),mx=max(c,max(max(n,s),max(e,o)));c=clamp(c+(c-(n+s+e+o)*0.25)*ni,mn,mx);
+if(bl>0.5)c+=(texture2D(g,vUv).rgb*0.20+texture2D(h,vUv).rgb*0.20)*(1.0-c);c=mix(vec3(dot(c,vec3(0.2126,0.7152,0.0722))),c,1.1);c=clamp(c,0.0,1.0);c=mix(c,c*c*(3.0-2.0*c),0.22);
+c*=1.0-0.3*smoothstep(0.45,1.05,r);c+=(fract(sin(dot(vUv+ti,vec2(12.9898,78.233)))*43758.5453)-0.5)*0.009;gl_FragColor=vec4(c,1.0);}`,{t:{value:null},g:{value:null},h:{value:null},bl:{value:0},ni:{value:0},p:{value:new T.Vector2()},ti:{value:0},as:{value:1}});
   const pasa=(m,d)=>{pan.material=m;rd.setRenderTarget(d);rd.render(ep,oc);};
-  function objetivos(w,h){for(const r of [rt,b1,b2,b3,b4])r&&r.dispose();const o={type:T.HalfFloatType,depthBuffer:false};rt=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:4});b1=new T.WebGLRenderTarget(w>>2,h>>2,o);b2=b1.clone();b3=new T.WebGLRenderTarget(w>>4,h>>4,o);b4=b3.clone();}
+  function objetivos(w,h){for(const r of [rt,b1,b2,b3,b4])r&&r.dispose();const o={depthBuffer:false};rt=new T.WebGLRenderTarget(w,h,{samples:4});rd.initRenderTarget(rt);rt.isXRRenderTarget=true;rt.texture.colorSpace=T.SRGBColorSpace;   // con esa marca three aplica el tono y el color al pintar en él, como en la pantalla
+    b1=new T.WebGLRenderTarget(Math.max(1,w>>2),Math.max(1,h>>2),o);b2=b1.clone();b3=new T.WebGLRenderTarget(Math.max(1,w>>4),Math.max(1,h>>4),o);b4=b3.clone();}
 
   async function luzCielo(){const [a,b,fondo]=await Promise.all([textura('tex/cielo-luz.png'),textura('tex/cielo-exp.png'),textura('tex/cielo.webp',{srgb:1})]);fondo.generateMipmaps=false;fondo.minFilter=T.LinearFilter;fondo.wrapS=T.RepeatWrapping;
     const lee=t=>{const i=t.image,c=lienzo(i.width,i.height,g=>g.drawImage(i,0,0));return c.getContext('2d').getImageData(0,0,i.width,i.height).data;},m=lee(a),e=lee(b),W=a.image.width,H=a.image.height;return {m,e,W,H,fondo};}
@@ -108,9 +111,10 @@ c*=1.0-0.34*smoothstep(0.45,1.05,r);c+=(fract(sin(dot(vUv+ti,vec2(12.9898,78.233
     mancha.count=m;mancha.visible=m>0;mancha.instanceMatrix.needsUpdate=true;mancha.instanceColor.needsUpdate=true;
     const me=G.cars[0];flecha.visible=!!(me&&me.want&&me.state==='slot');if(flecha.visible){const w=me.want,co=Math.cos(me.h),si=Math.sin(me.h);flecha.position.set(me.x*M-co*off-si*w*2.1,0.25,me.y*M-si*off+co*w*2.1);flecha.rotation.y=-me.h+(w>0?Math.PI:0);flecha.material.opacity=0.65+0.3*Math.sin(U.t.value*9);}}
 
-  let W=1,H=1,D=1,ex=0.8,prep=null;
+  let W=1,H=1,D=1,DP=1,ex=0.8;const sombra=t=>{if(sol.shadow.mapSize.x===t)return;sol.shadow.mapSize.set(t,t);if(sol.shadow.map){sol.shadow.map.dispose();sol.shadow.map=null;}};
   const motor={listo:false,roto:false,rd,esc,cam3:cam,
-    tamano(w,h,d,g){if(w===W&&h===H&&d===D&&g===gfx&&rd.uso===motor)return;rd.uso=motor;W=w;H=h;D=d;const cg=g!==gfx;gfx=g;cam.aspect=w/h;rd.setPixelRatio(d);rd.setSize(w,h,false);motor.post=!movil&&!g;if(motor.post)objetivos(Math.round(w*d),Math.round(h*d));if(cg){const t=g?1024:2048;sol.shadow.mapSize.set(t,t);if(sol.shadow.map){sol.shadow.map.dispose();sol.shadow.map=null;}}},
+    // d: puntos que se pintan por punto de la página; dp: los que tiene la pantalla; g: gráficos bajos; bl: resplandor; tx: lado del mapa de sombras
+    tamano(w,h,d,g,dp=d,bl=!g,tx=g?1024:2048){if(w===W&&h===H&&d===D&&dp===DP&&rd.uso===motor){gfx=g;motor.post=bl;sombra(tx);return;}const li=rd.uso!==motor||w!==W||h!==H||dp!==DP;rd.uso=motor;W=w;H=h;D=d;DP=dp;gfx=g;motor.post=bl;cam.aspect=w/h;if(li){rd.setPixelRatio(dp);rd.setSize(w,h,false);}objetivos(Math.round(w*d),Math.round(h*d));sombra(tx);},
     // construye el circuito y los coches de la carrera actual
     async prepara(){const k=[G.opt.track,G.opt.rails,G.CARS.length,G.NCARS,G.KL.id].join('|'),kc=G.cars.map(c=>c.name).join();motor.listo=false;
       if(k!==clave||!pista){if(pista){esc.remove(pista.g);pista.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)for(const m of [o.material].flat()){for(const k of ['map','normalMap','emissiveMap'])if(m[k]&&m[k].isCanvasTexture)m[k].dispose();m.dispose();}if(o.isInstancedMesh)o.dispose();});pista=null;}
@@ -124,8 +128,8 @@ c*=1.0-0.34*smoothstep(0.45,1.05,r);c+=(fract(sin(dot(vUv+ti,vec2(12.9898,78.233
       const R=Math.pow(1.18,Math.ceil(Math.log(V.R+9)/Math.log(1.18))),tx=sol.shadow.mapSize.x,c=sol.shadow.camera,fx=V.x,fz=V.z;
       if(c.right!==R){c.left=-R;c.right=R;c.top=R;c.bottom=-R;c.near=1;c.far=R*2.4+120;c.updateProjectionMatrix();}const paso=2*R/tx;ej.set(-dirS.z,0,dirS.x).normalize();const ey=pv.crossVectors(dirS,ej);let a=fx*ej.x+fz*ej.z,b=fx*ey.x+fz*ey.z;const da=Math.round(a/paso)*paso-a,db=Math.round(b/paso)*paso-b;sol.target.position.set(fx+ej.x*da+ey.x*db,ey.y*db,fz+ej.z*da+ey.z*db);sol.position.copy(sol.target.position).addScaledVector(dirS,R*1.2+60);
       rd.info.reset();
-      if(motor.post){const tm=rd.toneMapping;rd.toneMapping=T.NoToneMapping;rd.setRenderTarget(rt);rd.render(esc,cam);const px=1/rt.width,py=1/rt.height;mBr.uniforms.t.value=rt.texture;mBr.uniforms.p.value.set(px,py);pasa(mBr,b1);const bl=(a,b)=>{mDe.uniforms.t.value=a.texture;mDe.uniforms.d.value.set(1/a.width,0);pasa(mDe,b);mDe.uniforms.t.value=b.texture;mDe.uniforms.d.value.set(0,1/a.height);pasa(mDe,a);};bl(b1,b2);mDe.uniforms.t.value=b1.texture;mDe.uniforms.d.value.set(1/b1.width,0);pasa(mDe,b3);bl(b3,b4);bl(b3,b4);
-        const u=mFi.uniforms;u.t.value=rt.texture;u.g.value=b1.texture;u.h.value=b3.texture;u.ex.value=ex;u.ti.value=U.t.value%7;u.as.value=cam.aspect;u.ve.value=0;pasa(mFi,null);rd.toneMapping=tm;}
-      else{rd.setRenderTarget(null);rd.render(esc,cam);}
+      rd.setRenderTarget(rt);rd.render(esc,cam);const px=1/rt.width,py=1/rt.height;
+      if(motor.post){mBr.uniforms.t.value=rt.texture;mBr.uniforms.p.value.set(px,py);pasa(mBr,b1);const bl=(a,b)=>{mDe.uniforms.t.value=a.texture;mDe.uniforms.d.value.set(1/a.width,0);pasa(mDe,b);mDe.uniforms.t.value=b.texture;mDe.uniforms.d.value.set(0,1/a.height);pasa(mDe,a);};bl(b1,b2);mDe.uniforms.t.value=b1.texture;mDe.uniforms.d.value.set(1/b1.width,0);pasa(mDe,b3);bl(b3,b4);bl(b3,b4);}
+      const u=mFi.uniforms;u.t.value=rt.texture;u.g.value=b1.texture;u.h.value=b3.texture;u.bl.value=motor.post?1:0;u.p.value.set(px,py);u.ni.value=D>=DP?0.12:lim(0.2+(1-D/DP)*0.9,0.2,0.55);u.ti.value=U.t.value%7;u.as.value=cam.aspect;pasa(mFi,null);
       return true;}};
   const ej=new T.Vector3();return motor;}

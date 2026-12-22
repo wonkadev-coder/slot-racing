@@ -1,6 +1,6 @@
 // Estudio de los menús: plató oscuro con pantalla LED, tubos de luz, suelo de espejo y el coche elegido sobre una plataforma.
 // Solo dibuja; index.html le dice qué coche enseñar, qué poner en la pantalla y en qué hueco de la página encuadrarlo.
-import {T,lim,mez,RUIDO,lienzoGL} from './util.js';
+import {T,lim,mez,RUIDO,RU,lienzoGL} from './util.js';
 import {RUE,cargaModelo,cargaTex,matCarroceria,matRueda,capas} from './coches.js';
 
 const VERT='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}';
@@ -24,7 +24,7 @@ export function crear(rd){
 
   // ---- pantalla LED del fondo ----
   const nada=document.createElement('canvas');nada.width=nada.height=4;const tP=[new T.CanvasTexture(nada),new T.CanvasTexture(nada)];tP.forEach(t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;});
-  const led=new T.ShaderMaterial({uniforms:{a:{value:tP[0]},b:{value:tP[1]},m:{value:1},t:t0,c:uT},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+  const led=new T.ShaderMaterial({uniforms:{uRu:RU,a:{value:tP[0]},b:{value:tP[1]},m:{value:1},t:t0,c:uT},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
     fragmentShader:`varying vec2 u;uniform sampler2D a,b;uniform float m,t;uniform vec3 c;${RUIDO}
 void main(){vec2 px=vec2(512.0,144.0),g=fract(u*px),q=(floor(u*px)+0.5)/px;float fila=floor(u.y*24.0),ro=step(hz(vec2(fila,floor(t*22.0))),(1.0-m)*0.5)*(1.0-m)*0.12;q.x+=ro;
 float cor=smoothstep(-0.05,0.05,m*1.25-0.1-(u.x+(u.y-0.5)*0.22));vec3 im=mix(texture2D(a,q).rgb,texture2D(b,q).rgb,cor);im+=c*0.9*exp(-pow((m*1.25-0.1-(u.x+(u.y-0.5)*0.22))*26.0,2.0))*step(m,0.999);
@@ -53,7 +53,7 @@ im*=0.96+0.04*sin(t*3.0+u.y*40.0);gl_FragColor=vec4(im*1.3,1.0);
 
   // ---- suelo de resina con reflejo ----
   const rR=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType}),rS=new T.WebGLRenderTarget(256,256),rS2=rS.clone(),mR=new T.Matrix4();
-  const suelo=new T.ShaderMaterial({uniforms:{r:{value:rR.texture},s:{value:rS2.texture},mr:{value:mR},gi:{value:0},c:uT,t:t0,R:{value:3.3},on:{value:0},px:{value:new T.Vector2(1,1)}},vertexShader:'varying vec3 w;varying vec4 p;uniform mat4 mr;void main(){vec4 q=modelMatrix*vec4(position,1.0);w=q.xyz;p=mr*q;gl_Position=projectionMatrix*viewMatrix*q;}',
+  const suelo=new T.ShaderMaterial({uniforms:{uRu:RU,r:{value:rR.texture},s:{value:rS2.texture},mr:{value:mR},gi:{value:0},c:uT,t:t0,R:{value:3.3},on:{value:0},px:{value:new T.Vector2(1,1)}},vertexShader:'varying vec3 w;varying vec4 p;uniform mat4 mr;void main(){vec4 q=modelMatrix*vec4(position,1.0);w=q.xyz;p=mr*q;gl_Position=projectionMatrix*viewMatrix*q;}',
     fragmentShader:`varying vec3 w;varying vec4 p;uniform sampler2D r,s;uniform vec3 c;uniform float gi,t,R,on;uniform vec2 px;${RUIDO}
 void main(){vec3 v=normalize(cameraPosition-w);float d=length(w.xz),n=fz(w.xz*1.7),disco=1.0-smoothstep(R-0.015,R+0.015,d);
 float fr=mix(0.13,0.95,pow(1.0-max(v.y,0.0),4.0)),ra=mix(5.0,2.2,disco)*(0.7+0.6*n);vec2 q=p.xy/p.w;q+=(vec2(vz(w.xz*2.1),vz(w.xz*2.1+9.0))-0.5)*0.004*(1.0-disco);
