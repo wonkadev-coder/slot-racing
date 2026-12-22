@@ -10,6 +10,10 @@ export const lienzo=(w,h,f)=>{const c=document.createElement('canvas');c.width=w
 export const col=(c)=>new T.Color(c);
 export const rgb=a=>new T.Color().setRGB(a[0]/255,a[1]/255,a[2]/255,T.SRGBColorSpace);
 
+// el mismo lienzo (y el mismo contexto gráfico) sirve para la pista y para el estudio de los menús
+export function lienzoGL(cv){const rd=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance',stencil:false});
+  rd.outputColorSpace=T.SRGBColorSpace;rd.toneMapping=T.ACESFilmicToneMapping;rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;rd.info.autoReset=false;return rd;}
+
 const cargador=new T.TextureLoader();
 export function textura(url,o={}){return new Promise((ok,mal)=>cargador.load(BASE+url,t=>{ajusta(t,o);ok(t);},undefined,()=>mal(new Error('no carga '+url))));}
 export function ajusta(t,o={}){if(o.srgb)t.colorSpace=T.SRGBColorSpace;if(o.rep){t.wrapS=t.wrapT=T.RepeatWrapping;}t.flipY=!!o.flip;t.anisotropy=o.an||8;t.needsUpdate=true;return t;}

@@ -3,14 +3,14 @@ import {T,M,BASE,lienzo,textura,wrapA,lim,rng} from './util.js';
 export const ESC=1;                         // mismo tamaño que en la vista clásica
 const gl=new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
 const modelos={};
-const RUE=['rueda_di','rueda_dd','rueda_ti','rueda_td'];
+export const RUE=['rueda_di','rueda_dd','rueda_ti','rueda_td'];
 export function cargaModelo(id,niv){const k=id+niv;return modelos[k]||(modelos[k]=gl.loadAsync(BASE+'coches/'+id+'-'+niv+'.glb').then(g=>{const r={};let y0=1e9;g.scene.updateMatrixWorld(true);
   g.scene.traverse(o=>{if(!o.isMesh)return;const b=new T.Box3().setFromBufferAttribute(o.geometry.attributes.position).applyMatrix4(o.matrixWorld);y0=Math.min(y0,b.min.y);r[o.name]={g:o.geometry,p:o.position.clone(),s:o.scale.x,rad:(b.max.y-b.min.y)/2,hub:b.getCenter(new T.Vector3())};});
   r.y0=y0;return r;}));}
 export const texCoche={};
 export const cargaTex=id=>texCoche[id]||(texCoche[id]=Promise.all([textura('coches/'+id+'-c.webp',{srgb:1}),textura('coches/'+id+'-n.webp'),textura('coches/'+id+'-r.webp')]));
 
-function matCarroceria(tx,deco,alta,verts){
+export function matCarroceria(tx,deco,alta,verts){
   const m=alta&&!verts?new T.MeshPhysicalMaterial({clearcoat:1,clearcoatRoughness:0.06}):new T.MeshStandardMaterial();
   if(verts)m.vertexColors=true;else{m.map=tx[0];m.normalMap=tx[1];m.roughnessMap=m.metalnessMap=tx[2];}
   m.roughness=1;m.metalness=1;m.envMapIntensity=1.15;
@@ -28,7 +28,7 @@ vec3 p=mix(vEq.rgb,d.rgb,d.a)*clamp(l/0.86,0.3,1.08);diffuseColor.rgb=mix(q,p,vP
     if(alta&&!verts)s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=mix(0.15,1.0,vPin);');
     if(verts)s.fragmentShader=s.fragmentShader.replace('metalnessFactor=mix(min(metalnessFactor,0.7)','metalnessFactor=mix(0.1').replace('mix(max(roughnessFactor,0.35)','mix(0.55');};
   m.customProgramCacheKey=()=>'coche'+alta+verts;return m;}
-function matRueda(tx,verts,banda){const m=new T.MeshStandardMaterial();if(verts)m.vertexColors=true;else{m.map=tx[0];m.normalMap=tx[1];m.roughnessMap=m.metalnessMap=tx[2];}m.roughness=1;m.metalness=verts?0.1:0.7;
+export function matRueda(tx,verts,banda){const m=new T.MeshStandardMaterial();if(verts)m.vertexColors=true;else{m.map=tx[0];m.normalMap=tx[1];m.roughnessMap=m.metalnessMap=tx[2];}m.roughness=1;m.metalness=verts?0.1:0.7;
   m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aEq;varying vec4 vEq;varying vec3 vMod;').replace('#include <begin_vertex>','#include <begin_vertex>\nvEq=aEq;vMod=position;');
     // franja de color del compuesto en el flanco, y goma sin brillo
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vEq;varying vec3 vMod;float vGo;').replace('#include <color_fragment>',`#include <color_fragment>
@@ -38,7 +38,7 @@ float a=atan(vMod.y,vMod.x),b=smoothstep(0.735,0.75,r)*(1.0-smoothstep(0.8,0.815
   m.customProgramCacheKey=()=>'rueda'+verts+banda;return m;}
 
 // capa de la decoración de cada coche: el diseño del equipo más su dorsal
-async function capas(G,W,H){const cs=[...G.cars,...G.CARS.map((t,i)=>({liv:i,sin:1}))],id=G.KL.id,n=cs.length,D=new Uint8Array(W*H*4*n),im={};
+export async function capas(G,W,H){const cs=[...G.cars,...G.CARS.map((t,i)=>({liv:i,sin:1}))],id=G.KL.id,n=cs.length,D=new Uint8Array(W*H*4*n),im={};
   await Promise.all([...new Set(cs.map(c=>c.liv))].map(l=>new Promise(ok=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{im[l]=i;ok();};i.onerror=ok;i.src=BASE+'deco/'+id+'-'+l+'.webp';})));
   const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});
   cs.forEach((k,i)=>{g.clearRect(0,0,W,H);if(im[k.liv])g.drawImage(im[k.liv],0,0,W,H);

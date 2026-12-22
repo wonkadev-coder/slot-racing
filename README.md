@@ -879,3 +879,13 @@ La v190 cambió la cámara y no era lo pedido. El juego vuelve a su vista cenita
 - **Entorno**: tejados con pretil, máquinas y claraboyas; casas de teja; campos con surcos; hierba con pasadas de siega; mar con oleaje sin repetición; gradas sin cubierta para ver al público; asfalto con parches, vetas y rodada.
 - **Cascos**: el de cada piloto, con el diseño del editor o el del rival, como en la vista clásica.
 - **Ajustes → Aspecto**: Realista o Clásico (el dibujo 2D anterior).
+
+## v192 · menús de estudio
+
+Todas las pantallas rediseñadas como las de un juego de consola, con un plató 3D en vivo detrás.
+
+- **Plató** (`m3d/estudio.js`): los mismos modelos de la pista sobre una plataforma con anillo de luz, pantalla LED curva, tubos de techo, conos de luz, suelo de resina con reflejo real, sombra de contacto y resplandor. Comparte lienzo y contexto gráfico con el motor de carrera (`lienzoGL` en `util.js`).
+- **Qué enseña** (`EST` en `index.html`): `dato()` decide coche, dorsal y encuadre según la pantalla; las luces y los filos (`--eq`) toman el color del equipo; `pared()` dibuja la pantalla LED (circuito, equipo, piloto o podio). `mide()` busca el hueco libre de la página y encuadra ahí el coche. Se gira arrastrando.
+- **Pantallas anchas** (`body.wide`): paneles a la izquierda, secciones arriba, coche a la derecha, rótulo del piloto y teclado (Q/E, flechas, Intro, Escape). En vertical, el coche ocupa el hueco que dejan los paneles.
+- **Paneles**: cristal oscuro con esquina cortada y filo de luz, barrido al cambiar de pantalla, entradas escalonadas y sonidos nuevos. Se respeta «reducir movimiento».
+- **Rendimiento**: 30 imágenes por segundo en reposo; si el dispositivo no llega baja nitidez y efectos (`slot.ne`) y, en último caso, se queda quieto. Sin WebGL queda la foto fija `img/estudio-h.webp` / `-v.webp`.

@@ -1,15 +1,13 @@
 // Motor 3D de Motorsport Driver. Dibuja lo que el juego simula: no toca la física ni las reglas.
-import {T,M,BASE,rng,lim,mez,suave,wrapA,lienzo,textura,texLienzo,geo,RUIDO} from './util.js';
+import {T,M,BASE,rng,lim,mez,suave,wrapA,lienzo,textura,texLienzo,geo,RUIDO,lienzoGL} from './util.js';
 import {Coches,safety,cargaModelo,cargaTex,ESC} from './coches.js';
 import {construye,recursos} from './pista.js';
 
 const SOL_U=0.584,SOL_E=47.9*Math.PI/180;      // dónde está el sol en la foto del cielo
 const VERT='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}';
 
-export async function crear(cv,G,avisa=()=>{}){
+export async function crear(cv,G,avisa=()=>{},rd=lienzoGL(cv)){
   const movil=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches;
-  const rd=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance',stencil:false});
-  rd.outputColorSpace=T.SRGBColorSpace;rd.toneMapping=T.ACESFilmicToneMapping;rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;rd.info.autoReset=false;
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();motor.roto=true;});
   const esc=new T.Scene(),cam=new T.PerspectiveCamera(50,1,0.25,7000),U={agua:{value:0},t:{value:0}};
   esc.fog=new T.FogExp2(0xb9cbdb,0.00034);
@@ -112,7 +110,7 @@ c*=1.0-0.34*smoothstep(0.45,1.05,r);c+=(fract(sin(dot(vUv+ti,vec2(12.9898,78.233
 
   let W=1,H=1,D=1,ex=0.8,prep=null;
   const motor={listo:false,roto:false,rd,esc,cam3:cam,
-    tamano(w,h,d,g){if(w===W&&h===H&&d===D&&g===gfx)return;W=w;H=h;D=d;const cg=g!==gfx;gfx=g;cam.aspect=w/h;rd.setPixelRatio(d);rd.setSize(w,h,false);motor.post=!movil&&!g;if(motor.post)objetivos(Math.round(w*d),Math.round(h*d));if(cg){const t=g?1024:2048;sol.shadow.mapSize.set(t,t);if(sol.shadow.map){sol.shadow.map.dispose();sol.shadow.map=null;}}},
+    tamano(w,h,d,g){if(w===W&&h===H&&d===D&&g===gfx&&rd.uso===motor)return;rd.uso=motor;W=w;H=h;D=d;const cg=g!==gfx;gfx=g;cam.aspect=w/h;rd.setPixelRatio(d);rd.setSize(w,h,false);motor.post=!movil&&!g;if(motor.post)objetivos(Math.round(w*d),Math.round(h*d));if(cg){const t=g?1024:2048;sol.shadow.mapSize.set(t,t);if(sol.shadow.map){sol.shadow.map.dispose();sol.shadow.map=null;}}},
     // construye el circuito y los coches de la carrera actual
     async prepara(){const k=[G.opt.track,G.opt.rails,G.CARS.length,G.NCARS,G.KL.id].join('|'),kc=G.cars.map(c=>c.name).join();motor.listo=false;
       if(k!==clave||!pista){if(pista){esc.remove(pista.g);pista.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)for(const m of [o.material].flat()){for(const k of ['map','normalMap','emissiveMap'])if(m[k]&&m[k].isCanvasTexture)m[k].dispose();m.dispose();}if(o.isInstancedMesh)o.dispose();});pista=null;}
