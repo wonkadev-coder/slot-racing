@@ -68,7 +68,7 @@ export async function capas(G,W,H){const cs=[...G.cars,...G.CARS.map((t,i)=>({li
 
 const _m=new T.Matrix4(),_w=new T.Matrix4(),_q=new T.Quaternion(),_e=new T.Euler(),_p=new T.Vector3(),_s=new T.Vector3(),_r=new T.Matrix4(),_c=new T.Color();
 export class Coches{
-  constructor(escena,alta){this.esc=escena;this.alta=alta;this.grupo=new T.Group();escena.add(this.grupo);this.est=new WeakMap();}
+  constructor(escena,alta,escS){this.gS=new T.Group();escS.add(this.gS);this.esc=escena;this.alta=alta;this.grupo=new T.Group();escena.add(this.grupo);this.est=new WeakMap();}
   async prepara(G){const id=G.KL.id,n=Math.max(G.cars.length,G.NCARS)+4,clave=id+n+G.cars.map(c=>c.liv+':'+c.name).join()+(G.KL.hx!=null&&G.me&&G.propio?G.casco(G.me).toDataURL().length:'');this.capa=new WeakMap(G.cars.map((c,i)=>[c,i]));if(clave===this.clave)return;
     const [tx,...ni]=await Promise.all([cargaTex(id),cargaModelo(id,0),cargaModelo(id,1),cargaModelo(id,2)]),W=this.alta?1024:512,deco=await capas(G,W,W/2);
     this.limpia();this.clave=clave;this.nc=G.cars.length;this.id=id;this.n=n;this.niv=ni;this.deco=deco;this.y0=ni[0].y0;this.k=5.4*G.KL.clen/38*ESC/1.9*(id==='kart'?0.86:1);
@@ -78,7 +78,7 @@ export class Coches{
       const ban=id!=='gt'&&id!=='kart',mr=RUE.map(r=>{const m=matRueda(tx,verts,ban,id==='kart');m.userData.rad=N[r].rad/N[r].s;return m;});
       return {eq,er,caja:crea('carroceria',mc,eq),ru:RUE.map((r,i)=>crea(r,mr[i],er)),c:0};});
     // la sombra la da el modelo más sencillo: desde arriba es la misma y cuesta la tercera parte con la parrilla llena
-    const S=ni[2],ms=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false});this.som=['carroceria',...RUE].map(k=>{const q=new T.InstancedMesh(S[k].g.clone(),ms,n);q.count=0;q.frustumCulled=false;q.castShadow=true;q.renderOrder=-300;q.instanceMatrix.setUsage(T.DynamicDrawUsage);q.userData.o=S[k];q.onBeforeRender=()=>{q.count=0;};this.grupo.add(q);return q;});this.cascos(G);}
+    const S=ni[2],ms=new T.MeshBasicMaterial();this.som=['carroceria',...RUE].map(k=>{const q=new T.InstancedMesh(S[k].g.clone(),ms,n);q.count=0;q.frustumCulled=false;q.castShadow=true;q.instanceMatrix.setUsage(T.DynamicDrawUsage);q.userData.o=S[k];this.gS.add(q);return q;});this.cascos(G);}
   // casco de cada piloto con su diseño (el del editor o el del rival), en el mismo sitio y tamaño que en la vista clásica
   cascos(G){this.cas=null;const KL=G.KL;if(KL.hx==null)return;const N=this.niv[0],B=N.carroceria,k=this.k,a=B.g.attributes.position,px=(KL.hx*56/128)*M;let top=0;const v=new T.Vector3();
     for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).multiplyScalar(B.s).add(B.p).multiplyScalar(k);if(Math.hypot(-v.x-px,v.z)<0.2)top=Math.max(top,v.y-this.y0*k);}
@@ -89,7 +89,7 @@ export class Coches{
     const m=new T.MeshPhysicalMaterial({roughness:0.3,clearcoat:this.alta?1:0,clearcoatRoughness:0.05});m.onBeforeCompile=s=>{s.uniforms.uCa={value:t};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aCa;varying vec3 vCa;').replace('#include <begin_vertex>','#include <begin_vertex>\nvCa=vec3(position.xz/'+(2*r*1.04).toFixed(4)+'+0.5,aCa);');
       s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nprecision highp sampler2DArray;uniform sampler2DArray uCa;varying vec3 vCa;').replace('#include <color_fragment>','vec4 cC=texture(uCa,vCa);diffuseColor.rgb=cC.rgb/max(cC.a,0.3);');};m.customProgramCacheKey=()=>'casco';
     const o=new T.InstancedMesh(G2,m,this.n);o.count=0;o.frustumCulled=false;o.castShadow=true;this.grupo.add(o);this.cas=o;this.casA=ca;this.casX=px;this.casY=Math.max(0.35,top-r*0.62);}
-  limpia(){if(this.casT){this.casT.dispose();this.casT=null;}this.cas=null;for(const o of [...this.grupo.children]){this.grupo.remove(o);o.geometry.dispose();o.material.dispose();o.dispose();}if(this.deco)this.deco.dispose();this.L=null;this.som=[];this.clave='';}
+  limpia(){if(this.casT){this.casT.dispose();this.casT=null;}this.cas=null;for(const o of [...this.grupo.children,...this.gS.children]){o.removeFromParent();o.geometry.dispose();o.material.dispose();o.dispose();}if(this.deco)this.deco.dispose();this.L=null;this.som=[];this.clave='';}
   // posición, balanceo y giro de ruedas de cada coche; devuelve los datos por si hacen falta luces o humo
   actualiza(G,dt,V,ligero){if(!this.L)return;for(const l of this.L)l.c=0;let nc=0,ns=0;PEQ.value=lim((95-5*V.ppm)/60,0,1);const off=G.KL.off*M,TY=G.TY;
     G.cars.forEach((c,i)=>{if(i>=this.n)return;let e=this.est.get(c);if(!e){e={v:c.v,h:c.h,gi:0,cab:0,bal:0,dir:0};this.est.set(c,e);}

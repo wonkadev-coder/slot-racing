@@ -2,6 +2,7 @@
 import {T,M,BASE,rng,lim,mez,suave,wrapA,lienzo,textura,texLienzo,geo,RUIDO,RU,lienzoGL} from './util.js';
 import {Coches,safety,cargaModelo,cargaTex,ESC} from './coches.js';
 import {construye,recursos} from './pista.js';
+import {baldosas,CS} from './baldosas.js';
 
 const SOL_U=0.584,SOL_E=47.9*Math.PI/180;      // dónde está el sol en la foto del cielo
 const VERT='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}';
@@ -13,7 +14,8 @@ export async function crear(cv,G,avisa=()=>{},rd=lienzoGL(cv)){
   esc.fog=new T.FogExp2(0xb9cbdb,0.00034);
   const sol=new T.DirectionalLight(0xfff1dc,3.6);sol.castShadow=true;sol.shadow.bias=-0.0004;sol.shadow.normalBias=0.035;esc.add(sol,sol.target);
   const cielo=await luzCielo();
-  const coches=new Coches(esc,!movil);let sc=null,pista=null,clave='',alta=!movil,gfx=-1;
+  const dirS=new T.Vector3(0,1,0),BA=baldosas({rd,esc,sol,dir:dirS});cam.layers.enable(CS);
+  const coches=new Coches(esc,!movil,BA.escS);let sc=null,pista=null,clave='',alta=!movil,gfx=-1;
 
   // ---- cielo ----
   const domo=new T.Mesh(new T.SphereGeometry(5200,48,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,depthTest:false,fog:false,uniforms:{m:{value:cielo.fondo},g:{value:0},ll:U.agua,ho:{value:new T.Color()}},
@@ -23,6 +25,9 @@ float l=dot(c,vec3(0.3,0.6,0.1));c=mix(c,vec3(0.30,0.33,0.37)*(0.55+0.6*l),ll*0.
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`}));domo.renderOrder=-1000;domo.frustumCulled=false;esc.add(domo);
+
+  // las sombras del coche de seguridad y de los mecánicos también van a la máscara: comparten figura y posición con los de verdad
+  let gE=null,gC=null;function gemelos(){if(gE)gE.removeFromParent();if(gC)gC.removeFromParent();gE=gC=null;const q=pista&&pista.equipo;if(q){gE=new T.InstancedMesh(q.geometry,q.material,q.instanceMatrix.count);gE.instanceMatrix=q.instanceMatrix;gE.frustumCulled=false;BA.escS.add(gE);}if(sc&&sc.isObject3D){gC=new T.Group();for(const o of sc.children)if(o.castShadow){const k=new T.Mesh(o.geometry,o.material);k.position.copy(o.position);k.quaternion.copy(o.quaternion);k.scale.copy(o.scale);k.frustumCulled=false;gC.add(k);}BA.escS.add(gC);}}
 
   // ---- efectos: humo, chispas, marcas, sombras de contacto, calcas ----
   const NP=260,pg=new T.InstancedBufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));pg.setIndex([0,1,2,1,3,2]);const pA=new T.InstancedBufferAttribute(new Float32Array(NP*4),4),pB=new T.InstancedBufferAttribute(new Float32Array(NP*4),4);pg.setAttribute('a',pA);pg.setAttribute('b',pB);
@@ -73,13 +78,15 @@ c*=1.0-0.3*smoothstep(0.45,1.05,r);c+=(fract(sin(dot(vUv+ti,vec2(12.9898,78.233)
   const zona=(w,h)=>{rt.viewport.set(0,0,w,h);rt.scissor.set(0,0,w,h);rt.scissorTest=true;for(const m of [mBr,mFi]){m.uniforms.k.value.set(w/rt.width,h/rt.height);m.uniforms.p.value.set(1/rt.width,1/rt.height);}};
 
   // ---- sombras: las del circuito no cambian, así que se guardan y solo se rehacen cuando la vista se sale de lo guardado; en cada fotograma se copian y se añaden las de los coches ----
-  let sombraN=1,copia=null;const pinS=rd.shadowMap.render,dinam=()=>[coches.grupo,sc,pista&&pista.equipo].filter(Boolean);
-  rd.shadowMap.render=function(l,s,c){if(s!==esc||!l.length||l[0]!==sol)return pinS.call(this,l,s,c);const S=sol.shadow,di=dinam(),gl=rd.getContext(),borra=rd.clear;
+  let sombraN=1,copia=null,limpio=0;const pinS=rd.shadowMap.render,dinam=()=>[coches.grupo,sc,pista&&pista.equipo].filter(Boolean),SM=[];let dinS=true;
+  rd.shadowMap.render=function(l,s,c){if(s!==esc||!l.length||l[0]!==sol)return pinS.call(this,l,s,c);if(c===BA.camT){const di=dinam(),v=di.map(o=>o.visible);di.forEach(o=>{o.visible=false;});pinS.call(this,l,s,cam);di.forEach((o,i)=>{o.visible=v[i];});return;}
+    if(!dinS&&!sombraN&&limpio)return;const S=sol.shadow,di=dinam(),gl=rd.getContext(),borra=rd.clear;
     const copiaA=(a,b)=>{const f=t=>rd.properties.get(t).__webglFramebuffer,x=a.width,y=a.height;rd.state.setScissorTest(false);rd.state.bindFramebuffer(gl.READ_FRAMEBUFFER,f(a));rd.state.bindFramebuffer(gl.DRAW_FRAMEBUFFER,f(b));gl.blitFramebuffer(0,0,x,y,0,0,x,y,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT,gl.NEAREST);rd.state.bindFramebuffer(gl.READ_FRAMEBUFFER,null);};
     if(sombraN||!S.map||!copia){sombraN=0;motor.rehechas++;const v=di.map(o=>o.visible);di.forEach(o=>{o.visible=false;});pinS.call(this,l,s,c);di.forEach((o,i)=>{o.visible=v[i];});
       if(!copia||copia.width!==S.map.width){if(copia)copia.dispose();copia=new T.WebGLRenderTarget(S.map.width,S.map.height,{minFilter:T.NearestFilter,magFilter:T.NearestFilter});rd.initRenderTarget(copia);}copiaA(S.map,copia);}
-    else copiaA(copia,S.map);
-    const d=rd.getRenderTarget();rd.clear=()=>{};try{for(const o of di)if(o.visible)pinS.call(this,l,o,c);}finally{rd.clear=borra;}rd.setRenderTarget(d);};
+    else if(!limpio)copiaA(copia,S.map);
+    const d=rd.getRenderTarget();limpio=1;if(!dinS){rd.setRenderTarget(d);return;}limpio=0;
+    rd.clear=()=>{};try{for(const o of [BA.escS,...di])if(o.visible)pinS.call(this,l,o,c);}finally{rd.clear=borra;}rd.setRenderTarget(d);};
 
   async function luzCielo(){const [a,b,fondo]=await Promise.all([textura('tex/cielo-luz.png'),textura('tex/cielo-exp.png'),textura('tex/cielo.webp',{srgb:1})]);fondo.generateMipmaps=false;fondo.minFilter=T.LinearFilter;fondo.wrapS=T.RepeatWrapping;
     const lee=t=>{const i=t.image,c=lienzo(i.width,i.height,g=>g.drawImage(i,0,0));return c.getContext('2d').getImageData(0,0,i.width,i.height).data;},m=lee(a),e=lee(b),W=a.image.width,H=a.image.height;return {m,e,W,H,fondo};}
@@ -88,7 +95,6 @@ c*=1.0-0.3*smoothstep(0.45,1.05,r);c+=(fract(sin(dot(vUv+ti,vec2(12.9898,78.233)
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=(y*W+x)*4,q=((H-1-y)*W+(x+ds)%W)*4,k=Math.pow(2,e[o]-128)/255;D[q]=m[o]*k;D[q+1]=m[o+1]*k;D[q+2]=m[o+2]*k;D[q+3]=1;}
     const t=new T.DataTexture(D,W,H,T.RGBAFormat,T.FloatType);t.mapping=T.EquirectangularReflectionMapping;t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;const pm=new T.PMREMGenerator(rd),r=pm.fromEquirectangular(t);if(env)env.dispose();env=r;esc.environment=r.texture;pm.dispose();t.dispose();
     domo.material.uniforms.g.value=g;dirS.set(Math.cos(az)*Math.cos(SOL_E),Math.sin(SOL_E),Math.sin(az)*Math.cos(SOL_E));}
-  const dirS=new T.Vector3(0,1,0);
 
   // ---- cámara: la vista desde arriba del juego, tal cual (mismo punto, giro, zum y anclaje en pantalla) ----
   const V={x:0,z:0,R:60,h:88,ppm:8};
@@ -129,15 +135,15 @@ c*=1.0-0.3*smoothstep(0.45,1.05,r);c+=(fract(sin(dot(vUv+ti,vec2(12.9898,78.233)
     const me=G.cars[0];flecha.visible=!!(me&&me.want&&me.state==='slot');if(flecha.visible){const w=me.want,co=Math.cos(me.h),si=Math.sin(me.h);flecha.position.set(me.x*M-co*off-si*w*2.1,0.25,me.y*M-si*off+co*w*2.1);flecha.rotation.y=-me.h+(w>0?Math.PI:0);flecha.material.opacity=0.65+0.3*Math.sin(U.t.value*9);}}
 
   let DA=0,TX=0;let W=1,H=1,D=1,DP=1,ex=0.8;const sombra=t=>{if(sol.shadow.mapSize.x===t)return;sombraN=1;sol.shadow.mapSize.set(t,t);if(sol.shadow.map){sol.shadow.map.dispose();sol.shadow.map=null;}};
-  const motor={listo:false,roto:false,rehechas:0,encaja:1,rd,esc,cam3:cam,
+  const motor={listo:false,roto:false,rehechas:0,BA,get nit(){return D;},encaja:1,rd,esc,cam3:cam,
     // d: puntos que se pintan por punto de la página; dp: los que tiene la pantalla; g: gráficos bajos; bl: resplandor; tx: lado del mapa de sombras
     tamano(w,h,d,g,dp=d,bl=!g,tx=g?1024:2048){const li=rd.uso!==motor||w!==W||h!==H||dp!==DP,re=li||motor.encaja||d>DA+0.001||g!==gfx||!rt;motor.post=bl;if(!re&&d===D)return;rd.uso=motor;W=w;H=h;D=d;DP=dp;gfx=g;cam.aspect=w/h;if(li){rd.setPixelRatio(dp);rd.setSize(w,h,false);}
       if(re){motor.encaja=0;DA=d;objetivos(Math.round(w*d),Math.round(h*d));sombra(tx);}zona(Math.round(w*d),Math.round(h*d));},
     // construye el circuito y los coches de la carrera actual
     async prepara(){const k=[G.opt.track,G.opt.rails,G.CARS.length,G.NCARS,G.KL.id].join('|'),kc=G.cars.map(c=>c.name).join();motor.listo=false;
       if(k!==clave||!pista){if(pista){esc.remove(pista.g);pista.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)for(const m of [o.material].flat()){for(const k of ['map','normalMap','emissiveMap'])if(m[k]&&m[k].isCanvasTexture)m[k].dispose();m.dispose();}if(o.isInstancedMesh)o.dispose();});pista=null;}
-        const [p]=await Promise.all([construye(G,U,!movil&&!G.opt.gfx,v=>avisa(v*0.6)),cargaTex(G.KL.id),cargaModelo(G.KL.id,0)]);pista=p;esc.add(p.g);clave=k;ilumina();}
-      if(!sc)try{sc=await safety();esc.add(sc);}catch(e){sc=null;}sombraN=1;centro=null;
+        const [p]=await Promise.all([construye(G,U,!movil&&!G.opt.gfx,v=>avisa(v*0.6)),cargaTex(G.KL.id),cargaModelo(G.KL.id,0)]);pista=p;esc.add(p.g);p.g.traverse(o=>{if(o.isMesh&&o.renderOrder<=-30&&o.renderOrder>-200)o.layers.set(CS);});gemelos();clave=k;ilumina();}BA.vacia();
+      if(!sc)try{sc=await safety();esc.add(sc);gemelos();}catch(e){sc=null;}sombraN=1;centro=null;
       avisa(0.75);await coches.prepara(G);avisa(0.9);await new Promise(r=>setTimeout(r));calienta();await new Promise(r=>setTimeout(r));motor.fotograma(0,true);motor.listo=true;avisa(1);},
     fotograma(dt,prueba){if(!pista||motor.roto||!prueba&&!motor.listo)return false;U.t.value+=dt;const w=G.WX.w;U.agua.value=w;const llu=w>0.03;
       camara();coches.actualiza(G,dt,V,movil||gfx);efectos(dt);mecanicos();for(const f of pista.anim)f(U.t.value);
@@ -148,14 +154,18 @@ c*=1.0-0.3*smoothstep(0.45,1.05,r);c+=(fract(sin(dot(vUv+ti,vec2(12.9898,78.233)
       if(!centro||Math.hypot(V.x-centro.x,V.z-centro.z)+nec>R||R>nec*1.75){R=Math.pow(1.12,Math.ceil(Math.log(nec*1.28)/Math.log(1.12)));let vx=V.x-(ant?ant.x:V.x),vz=V.z-(ant?ant.z:V.z);const vl=Math.hypot(vx,vz),ad=vl>0.02&&vl<8?(R-nec)*0.8/vl:0,fx=V.x+vx*ad,fz=V.z+vz*ad;centro={x:fx,z:fz};sombraN=1;
         if(c.right!==R){c.left=-R;c.right=R;c.top=R;c.bottom=-R;c.near=1;c.far=R*2.4+120;c.updateProjectionMatrix();}const paso=2*R/tx;ej.set(-dirS.z,0,dirS.x).normalize();const ey=pv.crossVectors(dirS,ej);let a=fx*ej.x+fz*ej.z,b=fx*ey.x+fz*ey.z;const da=Math.round(a/paso)*paso-a,db=Math.round(b/paso)*paso-b;sol.target.position.set(fx+ej.x*da+ey.x*db,ey.y*db,fz+ej.z*da+ey.z*db);sol.position.copy(sol.target.position).addScaledVector(dirS,R*1.2+60);}
       ant={x:V.x,z:V.z};
+      if(gE){gE.visible=pista.equipo.visible;gE.count=pista.equipo.count;}if(gC){gC.visible=sc.visible;gC.position.copy(sc.position);gC.quaternion.copy(sc.quaternion);gC.scale.copy(sc.scale);}
       rd.info.reset();
+      // suelo guardado: si cubre la pantalla, el de verdad no se pinta
+      const C=G.vista;vb.x=V.x;vb.z=V.z;vb.rot=C.rot;vb.sc=C.sc;vb.W=W;vb.H=H;vb.ppm=C.sc/M*DA;vb.vx=vis?V.x-vis.x:0;vb.vz=vis?V.z-vis.z:0;if(Math.hypot(vb.vx,vb.vz)>8)vb.vx=vb.vz=0;vis={x:V.x,z:V.z};
+      const ba=!motor.directo&&BA.prepara(vb,w);if(ba){cam.layers.disable(CS);BA.sombra(w);}else cam.layers.enable(CS);dinS=!ba||!movil&&!gfx;
       rd.setRenderTarget(rt);rd.render(esc,cam);
       if(motor.post){mBr.uniforms.t.value=rt.texture;pasa(mBr,b1);const bl=(a,b)=>{mDe.uniforms.t.value=a.texture;mDe.uniforms.d.value.set(1/a.width,0);pasa(mDe,b);mDe.uniforms.t.value=b.texture;mDe.uniforms.d.value.set(0,1/a.height);pasa(mDe,a);};bl(b1,b2);mDe.uniforms.t.value=b1.texture;mDe.uniforms.d.value.set(1/b1.width,0);pasa(mDe,b3);bl(b3,b4);bl(b3,b4);}
       const u=mFi.uniforms;u.t.value=rt.texture;u.g.value=b1.texture;u.h.value=b3.texture;u.bl.value=motor.post?1:0;u.ni.value=D>=DP?0.12:lim(0.2+(1-D/DP)*0.9,0.2,0.55);u.ti.value=U.t.value%7;u.as.value=cam.aspect;pasa(mFi,null);
       return true;}};
-  const ej=new T.Vector3();let centro=null,ant=null;
+  const ej=new T.Vector3();let centro=null,ant=null,vis=null;const vb={};
   // Antes de salir se pinta todo una vez en un rincón: humo, chispas, lluvia, coche de seguridad, zonas que aún no se ven… Así ningún programa ni textura se prepara en plena carrera.
-  function calienta(){if(!rt)return;const L=[],p=motor.post;motor.fotograma(0,true);
+  function calienta(){if(!rt)return;const L=[],p=motor.post;motor.fotograma(0,true);BA.vacia();BA.calienta();BA.sombra(0);cam.layers.enable(CS);dinS=true;limpio=0;
     esc.traverse(o=>{const q={o,v:o.visible,f:o.frustumCulled,c:o.count,b:o.onBeforeRender};L.push(q);o.visible=true;o.frustumCulled=false;if(o.isInstancedMesh){o.count=Math.max(1,o.count);o.onBeforeRender=()=>{};}});
     const gi=[pg,gg].map(g=>g.instanceCount),dr=[chG,skG].map(g=>g.drawRange.count);pg.instanceCount=gg.instanceCount=1;chG.setDrawRange(0,2);skG.setDrawRange(0,6);const w=rt.viewport.z,h=rt.viewport.w;zona(16,16);
     try{rd.setRenderTarget(rt);sombraN=1;rd.render(esc,cam);}finally{for(const q of L){q.o.visible=q.v;q.o.frustumCulled=q.f;if(q.o.isInstancedMesh){q.o.count=q.c;q.o.onBeforeRender=q.b;}}pg.instanceCount=gi[0];gg.instanceCount=gi[1];chG.setDrawRange(0,dr[0]);skG.setDrawRange(0,dr[1]);zona(w,h);sombraN=1;}

@@ -909,3 +909,24 @@ Todas las pantallas rediseñadas como las de un juego de consola, con un plató 
 - **Más definición**: escalón superior nuevo (hasta 2,5 puntos por píxel en móvil y 1,9 en ordenador) y pantalla a su resolución real en móviles de 3x.
 - **Coches** (`coches.js`): cuatro lecturas de textura por píxel, normales más suaves de lejos y sombra de contacto más ligera. En los karts, piloto con su mono, motor en metal, chasis visible y dorsal sobre el morro.
 - **Marcas de goma**: solo se envían las nuevas.
+
+## v195 · Suelo por baldosas (más nítido y ligero) y neumáticos y gasolina a la medida de la distancia
+
+**Imagen y fluidez**
+
+- **Suelo por baldosas** (`m3d/baldosas.js`): asfalto, hierba, pianos y sombras fijas se pintan una vez en baldosas de 512 px y luego solo se copian. El fotograma cuesta la mitad (medido por software: de 1150 a 575 ms) y las sombras del suelo salen más definidas. Se preparan por delante del coche y se rehacen poco a poco si cambia la lluvia. `motor.directo=1` fuerza el camino anterior para comparar.
+- Las sombras de coches, mecánicos y safety car van en una máscara aparte (`escS`) para no oscurecer dos veces.
+- Escalón de calidad máxima a 1,34; la calidad sube antes y se vuelve a probar en cada carrera. La calidad guardada de versiones anteriores se olvida (`slot.n6`).
+- El Medidor enseña nivel, nitidez real, si el suelo va por baldosas y los Hz de la pantalla.
+- El agua ya no se mueve: forma parte del suelo pintado.
+
+**Neumáticos y gasolina**
+
+- El desgaste se mide en partes de carrera a cualquier distancia (`wearK`): con desgaste medio, el blando dura algo más de un tercio de la carrera, el medio más de la mitad y el duro cerca del 90 %. A 3 vueltas es un esprint, sin parada obligada.
+- `GASTO`: exigencia real medida en los 38 circuitos y las 5 categorías, para que la duración que anuncia la estrategia sea la que sale en pista.
+- También van con la duración de la carrera el gasto por derrapar, el riesgo de pinchazo, los avisos de radio y el uso del mapa de ataque.
+- El duro agarra menos (0,955) y gasta un poco más (0,70): ya no es la mejor opción para todo.
+- `planes()` calcula las estrategias posibles con el coste real de parar (`pitLoss`). Tu plan propuesto es la mejor; cada rival elige entre las buenas, con vueltas de parada repartidas, y espera si boxes está lleno.
+- Gasolina: todos salen con un 5 % de más. Da para unas dos décimas partes de carrera en modo ataque; si abusas, toca ahorrar.
+- En carreras cortas la duración del neumático y el margen de gasolina se enseñan con decimales.
+- Medido con carreras simuladas: a 5 vueltas y al 25-50 %, lo normal es una o dos paradas, cambiando al 70-85 % de gasto y acabando con un 2-6 % de gasolina.
