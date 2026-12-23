@@ -13,16 +13,20 @@ export function cargaModelo(id,niv){const k=id+niv;return modelos[k]||(modelos[k
 export const texCoche={};
 export const cargaTex=id=>texCoche[id]||(texCoche[id]=Promise.all([textura('coches/'+id+'-c.webp',{srgb:1}),textura('coches/'+id+'-n.webp'),textura('coches/'+id+'-r.webp')]));
 
-export function matCarroceria(tx,deco,alta,verts,kart=false){
+export function matCarroceria(tx,deco,alta,verts,kart=false,alas=false){
   const m=alta&&!verts?new T.MeshPhysicalMaterial({clearcoat:1,clearcoatRoughness:0.06}):new T.MeshStandardMaterial();
   if(verts)m.vertexColors=true;else{m.map=tx[0];m.normalMap=tx[1];m.roughnessMap=m.metalnessMap=tx[2];}
   m.roughness=1;m.metalness=1;m.envMapIntensity=1.15;
   m.onBeforeCompile=s=>{s.uniforms.uDeco={value:deco};
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aEq;varying vec4 vEq;varying vec3 vMod;uniform mat4 uMod;').replace('#include <begin_vertex>','#include <begin_vertex>\nvEq=aEq;vMod=(uMod*vec4(position,1.0)).xyz;');
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aEq;varying vec4 vEq;varying vec3 vMod;varying float vDa;uniform mat4 uMod;').replace('#include <begin_vertex>','#include <begin_vertex>\nvEq=aEq;vEq.w=floor(aEq.w+0.01);vDa=floor(fract(aEq.w+0.01)*8.0);vMod=(uMod*vec4(position,1.0)).xyz;if(vDa>3.5){vec3 q=vMod*vec3(7.0,9.0,8.0)+aEq.w;transformed+=vec3(sin(q.y+q.z*1.7),0.8*sin(q.x*1.3+q.z),sin(q.x*1.9+q.y))*0.026*(0.35+abs(vMod.x))/length(uMod[0].xyz);}');
     s.uniforms.uMod={value:m.userData.mod};s.uniforms.uPeq=m.userData.peq||{value:0};
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nprecision highp sampler2DArray;uniform sampler2DArray uDeco;varying vec4 vEq;varying vec3 vMod;uniform float uPeq;float vPin;')
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nprecision highp sampler2DArray;uniform sampler2DArray uDeco;varying vec4 vEq;varying vec3 vMod;varying float vDa;uniform float uPeq;float vPin;')
      .replace('#include <color_fragment>',`#include <color_fragment>
-{vec3 aP=vec3(0.0),aQ=vec3(0.0);vPin=0.0;float met=0.0;
+{float da=floor(vDa+0.5);
+#ifdef ALAS
+if(mod(da,2.0)>0.5&&vMod.x<-0.80)discard;if(mod(floor(da*0.5),2.0)>0.5&&vMod.x>0.80)discard;
+#endif
+vec3 aP=vec3(0.0),aQ=vec3(0.0);vPin=0.0;float met=0.0;
 vec2 dU=vec2((vMod.x*18.5+20.0)/40.0,(vMod.z*18.5+10.0)/20.0),dx=dFdx(dU)*0.62,dy=dFdy(dU)*0.62;vec4 d=textureGrad(uDeco,vec3(dU,vEq.w),dx,dy);vec3 base=mix(vEq.rgb,d.rgb,d.a);
 #ifdef KART
 // el piloto lleva su mono, no la decoración del kart: hombros y piernas del color del equipo y el resto claro
@@ -40,14 +44,15 @@ vec3 q=diffuseColor.rgb;
 #endif
 float l=dot(q,vec3(0.2126,0.7152,0.0722)),mx=max(q.r,max(q.g,q.b)),mn=min(q.r,min(q.g,q.b)),sa=mx>0.001?(mx-mn)/mx:0.0;l=pow(l,0.4545);
 float pi=smoothstep(0.3,0.62,l)*(1.0-smoothstep(0.1,0.28,sa))*(1.0-met);q=mix(q,q*0.55,met);vPin+=pi;aQ+=mix(q+vec3(0.030,0.032,0.036)*LEV,base*clamp(l/0.86,0.3,1.08),pi);}
-vPin/=float(TAPS);diffuseColor.rgb=aQ/float(TAPS);}`)
+vPin/=float(TAPS);diffuseColor.rgb=aQ/float(TAPS);
+if(da>3.5){vec3 q=vMod*14.0;float n=sin(q.x*1.7+sin(q.z*2.3)*1.4)*sin(q.z*1.9+sin(q.x*1.3+q.y)*1.7),r=smoothstep(0.30,0.75,n),e=smoothstep(0.35,1.0,abs(vMod.x));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.018,0.017,0.016),r*(0.45+0.5*e));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*0.7+vec3(0.035,0.027,0.018),0.6);vPin*=0.25;}}`)
      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(max(roughnessFactor,0.35),0.3,vPin);roughnessFactor=mix(roughnessFactor,max(roughnessFactor,0.52),uPeq);')
      .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(min(metalnessFactor,0.7),0.12,vPin);');
     // el color sale de cuatro lecturas repartidas por el píxel: de lejos las piezas pequeñas no se mezclan con sus vecinas de la textura
-    s.fragmentShader='#define TAPS '+(verts?1:4)+(kart?'\n#define KART\n#define LEV 1.7':'\n#define LEV uPeq')+'\n'+s.fragmentShader.replace('#include <map_fragment>',verts?'':'').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+(verts?'':'normal=normalize(mix(normal,nonPerturbedNormal,uPeq*0.55));'));
+    s.fragmentShader='#define TAPS '+(verts?1:4)+(alas?'\n#define ALAS':'')+(kart?'\n#define KART\n#define LEV 1.7':'\n#define LEV uPeq')+'\n'+s.fragmentShader.replace('#include <map_fragment>',verts?'':'').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+(verts?'':'normal=normalize(mix(normal,nonPerturbedNormal,uPeq*0.55));'));
     if(alta&&!verts)s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=mix(0.15,1.0,vPin);');
     if(verts)s.fragmentShader=s.fragmentShader.replace('metalnessFactor=mix(min(metalnessFactor,0.7)','metalnessFactor=mix(0.1').replace('mix(max(roughnessFactor,0.35)','mix(0.55');};
-  m.customProgramCacheKey=()=>'coche'+alta+verts+kart;return m;}
+  m.customProgramCacheKey=()=>'coche'+alta+verts+kart+alas;return m;}
 export function matRueda(tx,verts,banda,kart=false){const goma=kart?'0.45':'0.66';const m=new T.MeshStandardMaterial();if(verts)m.vertexColors=true;else{m.map=tx[0];m.normalMap=tx[1];m.roughnessMap=m.metalnessMap=tx[2];}m.roughness=1;m.metalness=verts?0.1:0.7;
   m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aEq;varying vec4 vEq;varying vec3 vMod;').replace('#include <begin_vertex>','#include <begin_vertex>\nvEq=aEq;vMod=position;');
     // franja de color del compuesto en el flanco, y goma sin brillo
@@ -75,7 +80,7 @@ export class Coches{
     this.limpia();this.clave=clave;this.nc=G.cars.length;this.id=id;this.n=n;this.niv=ni;this.deco=deco;this.y0=ni[0].y0;this.k=5.4*G.KL.clen/38*ESC/1.9*(id==='kart'?0.86:1);
     this.L=ni.map((N,l)=>{const verts=!!N.carroceria.g.attributes.color,eq=new T.InstancedBufferAttribute(new Float32Array(n*4),4),er=new T.InstancedBufferAttribute(new Float32Array(n*4),4);eq.setUsage(T.DynamicDrawUsage);er.setUsage(T.DynamicDrawUsage);
       const crea=(nom,mat,at)=>{const o=N[nom],g=o.g.clone();g.setAttribute('aEq',at);const q=new T.InstancedMesh(g,mat,n);q.count=0;q.frustumCulled=false;q.castShadow=false;q.receiveShadow=true;q.instanceMatrix.setUsage(T.DynamicDrawUsage);q.userData.o=o;this.grupo.add(q);return q;};
-      const B=N.carroceria,mc=matCarroceria(tx,deco,this.alta&&l===0,verts,id==='kart');mc.userData.peq=PEQ;mc.userData.mod=new T.Matrix4().compose(B.p,new T.Quaternion(),new T.Vector3(B.s,B.s,B.s));
+      const B=N.carroceria,mc=matCarroceria(tx,deco,this.alta&&l===0,verts,id==='kart',id==='f1'||id==='f4'||id==='indy');mc.userData.peq=PEQ;mc.userData.mod=new T.Matrix4().compose(B.p,new T.Quaternion(),new T.Vector3(B.s,B.s,B.s));
       const ban=id!=='gt'&&id!=='kart',mr=RUE.map(r=>{const m=matRueda(tx,verts,ban,id==='kart');m.userData.rad=N[r].rad/N[r].s;return m;});
       return {eq,er,caja:crea('carroceria',mc,eq),ru:RUE.map((r,i)=>crea(r,mr[i],er)),c:0};});
     // la sombra la da el modelo más sencillo: desde arriba es la misma y cuesta la tercera parte con la parrilla llena
@@ -98,15 +103,16 @@ export class Coches{
       if(dt>0){const ac=lim((c.v-e.v)/dt,-500,300),gi=lim(wrapA(c.h-e.h)/dt,-3,3),k=1-Math.exp(-8*dt);e.v=c.v;e.h=c.h;e.cab+=(ac*0.00006-e.cab)*k;e.bal+=(lim(gi*c.v*0.00012,-0.045,0.045)-e.bal)*k;e.dir+=(lim(gi*(c.v>5?90/Math.max(c.v,60):0),-0.4,0.4)-e.dir)*k;}
       if(c.state==='wait'&&G.phase==='menu')return;
       const d=Math.hypot(x-V.x,z-V.z);e.d=d;if(d>V.R+12)return;const lp=5*V.ppm,l=lp>(ligero?c===G.me?90:170:c===G.me?70:100)?0:lp>13?1:2,L=this.L[l],N=this.niv[l],j=L.c++,k=this.k;
-      _e.set(e.bal,Math.PI-c.h,-e.cab,'YXZ');_q.setFromEuler(_e);_m.compose(_p.set(x,-this.y0*k,z),_q,_s.set(k,k,k));
-      if(this.cas&&lp>9){_m.compose(_p.set(c.x*M+ux*(this.casX-off),this.casY,c.y*M+uz*(this.casX-off)),_q.setFromAxisAngle(_s.set(0,1,0),-c.h),_s.set(1,1,1));this.cas.setMatrixAt(nc,_m);this.casA.setX(nc++,i);_q.setFromEuler(_e);_m.compose(_p.set(x,-this.y0*k,z),_q,_s.set(k,k,k));}
+      const ru=c.rl2|0,da=c.da|0,cj=(ru&1?0.028:0)+(ru&2?0.028:0),ct=(ru&4?0.03:0)+(ru&8?0.03:0),la=((ru&2?1:0)+(ru&8?1:0)-(ru&1?1:0)-(ru&4?1:0))*0.03;_e.set(e.bal+la,Math.PI-c.h,-e.cab+cj-ct,'YXZ');_q.setFromEuler(_e);_m.compose(_p.set(x,-this.y0*k,z),_q,_s.set(k,k,k));
+      if(this.cas&&lp>9&&!(this.vacios&&this.vacios.has(c))){_m.compose(_p.set(c.x*M+ux*(this.casX-off),this.casY,c.y*M+uz*(this.casX-off)),_q.setFromAxisAngle(_s.set(0,1,0),-c.h),_s.set(1,1,1));this.cas.setMatrixAt(nc,_m);this.casA.setX(nc++,i);_q.setFromEuler(_e);_m.compose(_p.set(x,-this.y0*k,z),_q,_s.set(k,k,k));}
       const pit=c.state==='pit'&&c.pph!=null&&(c.pph===3?!(c.gar>0):c.pph<2?c.pbx-c.pd<230:c.pd-c.pbx<60)&&l<2,A=pit?(c._av=avance(c,G)):null,alza=A&&!A.golpe?sube(A.g):0;_m.elements[13]+=alza;
       const vib=c.v>40?Math.sin(performance.now()*0.05+i)*0.0025:0;_m.elements[13]+=vib;
       const B=N.carroceria;_r.compose(B.p,_q.identity(),_s.setScalar(B.s));_w.multiplyMatrices(_m,_r);L.caja.setMatrixAt(j,_w);{const o=this.som[0].userData.o;_r.compose(o.p,_q.identity(),_s.setScalar(o.s));this.som[0].setMatrixAt(ns,_w.multiplyMatrices(_m,_r));}
-      _c.set(c.color||'#888');L.eq.setXYZW(j,_c.r,_c.g,_c.b,this.capa.has(c)?this.capa.get(c):this.nc+c.liv);const gom=t=>TY[t]?TY[t].col:'#fff';_c.set(gom(A&&A.s?c.tyO:c.ty));L.er.setXYZW(j,_c.r,_c.g,_c.b,0);
+      _c.set(c.color||'#888');L.eq.setXYZW(j,_c.r,_c.g,_c.b,(this.capa.has(c)?this.capa.get(c):this.nc+c.liv)+da/8);const gom=t=>TY[t]?TY[t].col:'#fff';_c.set(gom(A&&A.s?c.tyO:c.ty));L.er.setXYZW(j,_c.r,_c.g,_c.b,0);
       e.gi=(e.gi+c.v*M*dt/(N[RUE[0]].rad*k))%(Math.PI*2);
       _m.compose(_p.set(x,-this.y0*k+alza,z),_q.setFromAxisAngle(_s.set(0,1,0),Math.PI-c.h),_s.setScalar(k));
-      for(let w=0;w<4;w++){const o=N[RUE[w]];_q.setFromEuler(_e.set(0,w<2?-e.dir:0,e.gi,'YXZ'));_r.compose(o.p,_q,_s.setScalar(o.s));_w.multiplyMatrices(_m,_r);L.ru[w].setMatrixAt(j,_w);const u=this.som[w+1].userData.o;_r.compose(u.p,_q,_s.setScalar(u.s));this.som[w+1].setMatrixAt(ns,_w.multiplyMatrices(_m,_r));}ns++;
+      for(let w=0;w<4;w++){const o=N[RUE[w]];if(ru>>w&1){// rueda arrancada: va por su cuenta
+        const p=G.PZS&&G.PZS.find(p=>p.own===c&&p.k==='r'&&p.w===w),u=this.som[w+1].userData.o;_q.setFromEuler(_e.set(p?p.t:0,Math.PI-(p?p.rg||0:0),p?p.h*3:0,'YXZ'));const h=p?Math.min(1,p.l/2):0;_p.set(p?p.x*M:0,p?Math.max(p.z*M,0.02):-9,p?p.y*M:0);_w.compose(_p,_q,_s.setScalar(k*o.s*h+1e-5));L.ru[w].setMatrixAt(j,_w);_w.compose(_p,_q,_s.setScalar(k*u.s*h+1e-5));this.som[w+1].setMatrixAt(ns,_w);continue;}_q.setFromEuler(_e.set(0,w<2?-e.dir:0,e.gi,'YXZ'));_r.compose(o.p,_q,_s.setScalar(o.s));_w.multiplyMatrices(_m,_r);L.ru[w].setMatrixAt(j,_w);const u=this.som[w+1].userData.o;_r.compose(u.p,_q,_s.setScalar(u.s));this.som[w+1].setMatrixAt(ns,_w.multiplyMatrices(_m,_r));}ns++;
       // parada: las que llevaba salen hacia fuera y las nuevas (un juego de más, sin carrocería) entran
       if(A){const PI=G.pitInfo(),b=G.sample(G.center,(PI.sE+c.pbx)%G.center.len),bx=(b.x-Math.sin(b.a)*PI.side*PI.PB)*M-Math.cos(b.a)*off,bz=(b.y+Math.cos(b.a)*PI.side*PI.PB)*M-Math.sin(b.a)*off,j2=L.c++,f2=ns++;
         _w.makeScale(0,0,0);L.caja.setMatrixAt(j2,_w);this.som[0].setMatrixAt(f2,_w);L.eq.setXYZW(j2,0,0,0,0);_c.set(gom(A.sale?c.tyO:A.s?c.ty:c.pit>=0?c.pit:c.ty));L.er.setXYZW(j2,_c.r,_c.g,_c.b,0);
