@@ -1178,7 +1178,7 @@ function stepCar(c,dt){
     if(d>=P.L){c.lane=P.side>0?NL-1:0;c.offS=(P.sE+P.L)%len;if(rejoinOK(c)){c.state='slot';c.lat=LAT[c.lane];c.yw=0;c.vl=0;c.cp=null;c.s=c.offS;placeCar(c);return;}d=P.L-0.5;c.v=0;}
     c.pd=d;const sN=((P.sE+d)%len+len)%len,wrap=sN<c.s-len/2;c.s=sN;if(wrap&&phase==='race')onLine(c);
     if(c.pph===3&&c.at>6)c.gar=Math.min(1,(c.gar||0)+dt/6);const e=Math.min(1,(d+PE)/(P.R+PE)),x=Math.min(1,(P.L-d)/P.R),bx=Math.max(0,1-Math.abs(d-c.pbx)/55);let lt=P.side*(P.P+(P.PB-P.P)*sm(bx));
-    if(e<1)lt=c.lat0+(lt-c.lat0)*sm(e);else if(x<1){const ed=LAT[P.side>0?NL-1:0];lt=ed+(lt-ed)*sm(x);}if(c.gar)lt+=P.side*(PRO()?48:22)*sm(c.gar);
+    if(e<1)lt=c.lat0+(lt-c.lat0)*sm(e);else if(x<1){const ed=LAT[P.side>0?NL-1:0];lt=ed+(lt-ed)*sm(x);}if(c.gar)lt+=P.side*22*sm(c.gar);
     c.lat=lt;c.thr=0.3;c.braking=c.pph===0&&(c.pbx-c.pd<90||c.v>vl+4);placeCar(c);
     // el morro sigue la trayectoria real (antes el coche se desplazaba de lado sin girar)
     {const h0=c.h,hx=c.x-px,hy=c.y-py;if(c.pph===1||c.pph===3||c.pph===0&&c.pbx-c.pd<14)c.pth+=wrapA(h0-c.pth)*Math.min(1,dt*9);else if(hx*hx+hy*hy>0.02)c.pth+=wrapA(Math.atan2(hy,hx)-c.pth)*Math.min(1,dt*14);c.h=c.pth;}
