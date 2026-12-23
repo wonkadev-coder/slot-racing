@@ -976,3 +976,25 @@ Todas las pantallas rediseñadas como las de un juego de consola, con un plató 
 
 - Un garaje por equipo, abierto por delante: herramientas, neumáticos, repuestos y pantallas; azotea con su nombre, puesto de mando en el muro, camión y zona de invitados. GT e IndyCar llevan además surtidor.
 - La calle es más ancha y los cajones van más separados (`PRO()` en `pitInfo`). Los mecánicos esperan dentro y salen corriendo. Kart y F4 siguen con carpas o el edificio de siempre.
+
+## v198 · Marcador nuevo, cambio de carril y joystick, tests por objetivos y contratos negociables
+
+**Marcador** (`<style id="hudcss">`, `hud()`)
+
+- Una pastilla arriba con puesto, vuelta y tiempos; torre corta con el líder y los coches que tienes cerca, con las diferencias medidas desde ti; y un panel de coche con velocidad, marcha, carril, arco de agarre y aros de neumático, combustible y estado. Los botones de sonido y cámara están en la pausa.
+- El minimapa es el mismo (`#mm`) con y sin 3D.
+
+**Cambio de carril** (`LCW`, `JSN`, `jDer`, `swipe`)
+
+- Tarda unos 0,6 s en el 90 % del recorrido (antes 0,4 s; en la v195, cerca de 1 s o más).
+- El dedo tiene que recorrer 46 px (64 en Suave, 32 en Rápida: Ajustes › Control). Volver al centro no cambia de carril y el centro sigue al dedo si se desplaza despacio. Se dibuja un joystick bajo el dedo.
+
+**Tests** (`tRef`, `tPts`, `testGo`, `renderBrief`, `showTest`)
+
+- Todos son de tres vueltas y puntúan ritmo (60 %), regularidad (22 %) y limpieza (18 %). Antes de salir hay un programa; en pista, un panel con los tres objetivos; al acabar, un informe con vueltas y sectores.
+- 76 puntos: segundo asiento. 90: primer piloto. 58: probador (menos en karting).
+
+**Contratos** (`ngOf`, `ngTol`, `ngGo`, `renderContract`, `firmaPad`)
+
+- Se negocian sueldo, duración, primas y cláusula de salida en tres propuestas. El equipo acepta, contraoferta o rechaza según tu papel, tu nota del test, tu afición y tu mánager. Lo ya pactado no se pierde.
+- Se firma con el dedo; la firma se guarda en `SV.sig`. La cláusula pactada va en `SV.ct.cl` (0,5 en partidas antiguas).
