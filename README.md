@@ -930,3 +930,27 @@ Todas las pantallas rediseñadas como las de un juego de consola, con un plató 
 - Gasolina: todos salen con un 5 % de más. Da para unas dos décimas partes de carrera en modo ataque; si abusas, toca ahorrar.
 - En carreras cortas la duración del neumático y el margen de gasolina se enseñan con decimales.
 - Medido con carreras simuladas: a 5 vueltas y al 25-50 %, lo normal es una o dos paradas, cambiando al 70-85 % de gasto y acabando con un 2-6 % de gasolina.
+
+## v196 · Pistas a la medida de cada categoría, llegada con podio y logo nuevo
+
+**Conducción**
+
+- **Tamaño de pista por categoría** (`WS`): anchura y longitud crecen con el coche (Fórmula 1 e IndyCar ×1,41, GT ×1,37, F4 ×1,26, kart ×1) y la velocidad las acompaña. Todos los coches se ven igual de grandes sobre la pista, y las vueltas de las categorías mayores son algo más largas.
+- **Cambio de carril inmediato**: un gesto corto basta, se puede encadenar otro o arrepentirse a medias. Con «1 dedo» también vale tocar ese lado con un segundo dedo. Si el hueco está ocupado, el coche espera y el rival cede.
+- **Ayudas** en tres pasos (No, Marca, Todas). «Todas» viene puesta: frena solo si te pasas del punto de frenada y da algo más de margen.
+
+**Boxes** (`m3d/parada.js`, `m3d/gente.js`)
+
+- Mecánicos animados con gatos, pistolas y ruedas que salen y entran; semáforo rojo y verde, y cronómetro. La cámara se acerca un poco mientras el coche está parado en el cajón.
+- Las personas salen de MakeHuman (cuerpo CC0), preparadas con `herramientas/personas`. Los grupos se mueven con una textura de posturas: una sola orden de dibujo para todos.
+
+**Llegada** (`m3d/final.js`)
+
+- Al acabar una carrera con tres coches o más: parque cerrado, podio con trofeos, confeti y champán. Se puede saltar, y se quita en Ajustes › Imagen y sonido › «Llegada y podio». El resultado se calcula y se guarda antes de empezar la escena.
+- Es la única parte con cámaras de televisión: en carrera la vista sigue siendo la de siempre.
+
+**Trofeos** (`m3d/trofeos.js`): 38 modelos, uno por circuito, con su trazado, su motivo y sus colores, en oro, plata y bronce. Salen en el podio, en la vitrina (agrupados por circuito) y en la ficha del circuito.
+
+**Fondo** (`m3d/pista.js`): hierba segada a franjas que siguen la pista (mapa de distancias al asfalto), hierba alta, calvas de tierra, flores, matas, piedras y arbustos; losas, adoquín y acera en los urbanos; palmeras con hojas de verdad. Todo va dentro de las baldosas del suelo, así que no añade trabajo por fotograma; la carga del circuito sube en torno a un 10 %.
+
+**Logo**: emblema MD dibujado como un trazo de pista (`app/logo.svg`), en la portada, los iconos, las pestañas, el pórtico y el podio.
