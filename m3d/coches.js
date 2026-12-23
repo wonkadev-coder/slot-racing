@@ -100,7 +100,7 @@ export class Coches{
       const d=Math.hypot(x-V.x,z-V.z);e.d=d;if(d>V.R+12)return;const lp=5*V.ppm,l=lp>(ligero?c===G.me?90:170:c===G.me?70:100)?0:lp>13?1:2,L=this.L[l],N=this.niv[l],j=L.c++,k=this.k;
       _e.set(e.bal,Math.PI-c.h,-e.cab,'YXZ');_q.setFromEuler(_e);_m.compose(_p.set(x,-this.y0*k,z),_q,_s.set(k,k,k));
       if(this.cas&&lp>9){_m.compose(_p.set(c.x*M+ux*(this.casX-off),this.casY,c.y*M+uz*(this.casX-off)),_q.setFromAxisAngle(_s.set(0,1,0),-c.h),_s.set(1,1,1));this.cas.setMatrixAt(nc,_m);this.casA.setX(nc++,i);_q.setFromEuler(_e);_m.compose(_p.set(x,-this.y0*k,z),_q,_s.set(k,k,k));}
-      const pit=c.state==='pit'&&c.pph!=null&&(c.pph<2?c.pbx-c.pd<230:c.pd-c.pbx<60)&&l<2,A=pit?(c._av=avance(c,G)):null,alza=A?sube(A.g):0;_m.elements[13]+=alza;
+      const pit=c.state==='pit'&&c.pph!=null&&(c.pph===3?!(c.gar>0):c.pph<2?c.pbx-c.pd<230:c.pd-c.pbx<60)&&l<2,A=pit?(c._av=avance(c,G)):null,alza=A&&!A.golpe?sube(A.g):0;_m.elements[13]+=alza;
       const vib=c.v>40?Math.sin(performance.now()*0.05+i)*0.0025:0;_m.elements[13]+=vib;
       const B=N.carroceria;_r.compose(B.p,_q.identity(),_s.setScalar(B.s));_w.multiplyMatrices(_m,_r);L.caja.setMatrixAt(j,_w);{const o=this.som[0].userData.o;_r.compose(o.p,_q.identity(),_s.setScalar(o.s));this.som[0].setMatrixAt(ns,_w.multiplyMatrices(_m,_r));}
       _c.set(c.color||'#888');L.eq.setXYZW(j,_c.r,_c.g,_c.b,this.capa.has(c)?this.capa.get(c):this.nc+c.liv);const gom=t=>TY[t]?TY[t].col:'#fff';_c.set(gom(A&&A.s?c.tyO:c.ty));L.er.setXYZW(j,_c.r,_c.g,_c.b,0);
