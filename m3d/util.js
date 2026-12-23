@@ -48,3 +48,7 @@ float hz(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p
 float vz(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.0-2.0*f);return textureLod(uRu,(i+f+0.5)/256.0,0.0).r;}
 float fz(vec2 p){return vz(p)*0.55+vz(p*2.13+7.1)*0.3+vz(p*4.7+3.3)*0.15;}
 `;
+
+// emblema del juego (M y D como un solo trazo de pista), centrado en x, y con alto h
+export function emblema(g,x,y,h){const k=h/100;g.save();g.translate(x-62*k,y-h/2);g.scale(k,k);g.transform(1,0,-0.231,1,0,0);let q=g.createLinearGradient(0,0,73,100);q.addColorStop(0,'#ff6a1f');q.addColorStop(0.5,'#ec0b1c');q.addColorStop(1,'#a80010');g.fillStyle=q;g.fill(new Path2D('M0 100V0H23L48 42L73 0V40L48 82L21 37V100Z'));g.fillStyle='#f2f4f7';g.fill(new Path2D('M77 0H106C137 0 148 23 148 50C148 77 137 100 106 100H77ZM98 21V79H106C121 79 126 66 126 50C126 34 121 21 106 21Z'),'evenodd');
+  if(h>60){g.lineWidth=2;g.setLineDash([7.5,6]);g.strokeStyle='#fff';g.stroke(new Path2D('M10.5 97V16M15 12L48 62L71 24'));g.strokeStyle='#d4101c';g.stroke(new Path2D('M87.5 97V10.5H106C129 10.5 137 28 137 50C137 72 129 89.5 106 89.5H94'));}g.restore();}
