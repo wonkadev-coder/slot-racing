@@ -7,6 +7,15 @@ const VERT='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0
 // encuadres: giro de la cámara, altura del ojo, cuánto se acerca, hacia dónde mira (0 centro, + zaga) y giro del coche
 const TOMAS={inicio:[-0.5,0.15,0.9,0.02,0],carrera:[-0.55,0.2,0.92,0,0.35],coche:[-0.4,0.24,0.9,0,-0.55],piloto:[-0.3,0.2,0.8,0.05,0.75],casco:[0.3,0.36,0.78,0.02,0.9],equipo:[0.45,0.2,0.92,0,2.35],mundo:[-0.6,0.13,1.1,0,0.1],ajustes:[0.5,0.26,1,0,1.9],gala:[-0.12,0.12,0.95,0,0.6]};
 
+// un coche suelto con su decoración y su dorsal (menús y escenas de llegada)
+export async function monta(q){const [tx,N,deco]=await Promise.all([cargaTex(q.id),cargaModelo(q.id,0),capas({cars:[{liv:q.liv,num:String(q.num||1)}],CARS:[],KL:{id:q.id},numStyle:()=>q.ns,frente:1},1024,512)]);
+    const g=new T.Group(),k=5.4*q.clen/38/1.9*(q.id==='kart'?0.86:1),eq=(c)=>{const a=new T.Color(c);return new T.InstancedBufferAttribute(new Float32Array([a.r,a.g,a.b,0]),4);},B=N.carroceria,un=new T.Matrix4();
+    const crea=(o,m,c)=>{const ge=o.g.clone();ge.setAttribute('aEq',eq(c));const i=new T.InstancedMesh(ge,m,1);i.setMatrixAt(0,un);i.position.copy(o.p);i.scale.setScalar(o.s);i.castShadow=i.receiveShadow=true;i.frustumCulled=false;g.add(i);return i;};
+    const mc=matCarroceria(tx,deco,true,false);mc.envMapIntensity=1.25;mc.userData.mod=new T.Matrix4().compose(B.p,new T.Quaternion(),new T.Vector3(B.s,B.s,B.s));crea(B,mc,q.col);
+    const ban=q.id!=='gt'&&q.id!=='kart';RUE.forEach((r,w)=>{const m=matRueda(tx,false,ban);m.userData.rad=N[r].rad/N[r].s;const o=crea(N[r],m,'#ffd400');o.rotation.order='YXZ';if(w<2)o.rotation.y=0.16;});
+    g.scale.setScalar(k);g.position.y=-N.y0*k;g.userData={deco,L:5.4*q.clen/38};return g;}
+export const limpia=g=>{g.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();o.dispose();}});g.userData.deco.dispose();};
+
 export function crear(rd){
   const esc=new T.Scene(),cam=new T.PerspectiveCamera(26,1,0.1,80),cam2=new T.PerspectiveCamera(),t0={value:0};esc.background=new T.Color(0x05060a);
   const tono=new T.Color('#e10600'),tonoF=new T.Color('#e10600'),uT={value:tono};
@@ -78,13 +87,6 @@ o*=1.0-smoothstep(9.0,18.0,d)*0.85;gl_FragColor=vec4(o,1.0);
 
   // ---- coche ----
   const mesa=new T.Group();esc.add(mesa);let coche=null,pedido=0,Lc=5.4,actual='';
-  async function monta(q){const [tx,N,deco]=await Promise.all([cargaTex(q.id),cargaModelo(q.id,0),capas({cars:[{liv:q.liv,num:String(q.num||1)}],CARS:[],KL:{id:q.id},numStyle:()=>q.ns},1024,512)]);
-    const g=new T.Group(),k=5.4*q.clen/38/1.9*(q.id==='kart'?0.86:1),eq=(c)=>{const a=new T.Color(c);return new T.InstancedBufferAttribute(new Float32Array([a.r,a.g,a.b,0]),4);},B=N.carroceria,un=new T.Matrix4();
-    const crea=(o,m,c)=>{const ge=o.g.clone();ge.setAttribute('aEq',eq(c));const i=new T.InstancedMesh(ge,m,1);i.setMatrixAt(0,un);i.position.copy(o.p);i.scale.setScalar(o.s);i.castShadow=i.receiveShadow=true;i.frustumCulled=false;g.add(i);return i;};
-    const mc=matCarroceria(tx,deco,true,false);mc.envMapIntensity=1.25;mc.userData.mod=new T.Matrix4().compose(B.p,new T.Quaternion(),new T.Vector3(B.s,B.s,B.s));crea(B,mc,q.col);
-    const ban=q.id!=='gt'&&q.id!=='kart';RUE.forEach((r,w)=>{const m=matRueda(tx,false,ban);m.userData.rad=N[r].rad/N[r].s;const o=crea(N[r],m,'#ffd400');o.rotation.order='YXZ';if(w<2)o.rotation.y=0.16;});
-    g.scale.setScalar(k);g.position.y=-N.y0*k;g.userData={deco,L:5.4*q.clen/38};return g;}
-  const limpia=g=>{g.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();o.dispose();}});g.userData.deco.dispose();};
   // sombra de contacto: el coche visto desde abajo, en negro y desenfocado
   const oS=new T.OrthographicCamera(-3.8,3.8,3.8,-3.8,0,1.1);oS.position.y=-0.02;oS.up.set(0,0,-1);oS.lookAt(0,1,0);
   const mS=new T.ShaderMaterial({side:T.DoubleSide,vertexShader:'varying float y;void main(){vec4 p=modelMatrix*vec4(position,1.0);y=p.y;gl_Position=projectionMatrix*viewMatrix*p;}',fragmentShader:'varying float y;void main(){gl_FragColor=vec4(vec3(1.0-smoothstep(0.0,0.75,y)*0.75),1.0);}'});

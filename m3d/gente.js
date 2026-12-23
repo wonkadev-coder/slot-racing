@@ -47,7 +47,7 @@ export const estado=c=>({R:c.nb.map(()=>new Q4()),P:c.nb.map(()=>new V3()),M:c.n
 const PINTA=`
 vec3 mono(vec3 p,vec3 c1,vec3 c2,float pz,out float ru,out float cap){ru=0.78;cap=0.0;float ax=abs(p.x);
 if(pz<0.5){vec3 c=c1;float n=vz(p.xy*vec2(150.0,150.0)+p.z*90.0);
- c=mix(c,c2,step(1.395,p.y)*step(0.075,ax)*step(ax,0.30));                                  // hombros
+ c=mix(c,c2,step(1.36+0.10*smoothstep(0.17,0.05,ax),p.y)*step(ax,0.30));                                  // hombros
  c=mix(c,c2,step(abs(p.z+0.02),0.018)*step(p.y,1.30)*step(0.12,ax)*step(ax,0.4));                                   // costados
  c=mix(c,c2*0.7,step(abs(p.y-0.985),0.021)*step(ax,0.23));c=mix(c,vec3(0.7),step(abs(p.y-0.985),0.016)*step(ax,0.024)*step(0.0,p.z));           // cinturón y hebilla
  c=mix(c,c*0.45,smoothstep(0.0035,0.0015,ax)*step(1.0,p.y)*step(0.0,p.z));                                                                       // cremallera
@@ -64,15 +64,15 @@ if(pz<8.5){ru=0.22;cap=1.0;float a=atan(p.x,p.z+0.05);vec3 c=mix(c1,c2,step(abs(
 ru=0.06;cap=1.0;return vec3(0.012,0.014,0.02);}
 `;
 // retrato y rótulos (solo en el modelo con detalle): se proyectan de frente y de espaldas sobre el mono
-export function matPersona(o={}){const m=new T.MeshPhysicalMaterial({roughness:0.7,clearcoat:o.basico?0:1,clearcoatRoughness:0.06});const u={uC1:{value:new T.Color(o.c1||'#c00')},uC2:{value:new T.Color(o.c2||'#fff')},uPi:{value:new T.Color(o.piel||'#c68863')},uRo:{value:o.rotulo||null},uTe:{value:o.tex||null},uTi:{value:0},uCa:{value:o.casco||null}};m.userData.u=u;
+export function matPersona(o={}){const m=new T.MeshPhysicalMaterial({roughness:0.7,clearcoat:o.basico?0:1,clearcoatRoughness:0.06});const u={uC1:{value:new T.Color(o.c1||'#c00')},uC2:{value:new T.Color(o.c2||'#fff')},uPi:{value:new T.Color(o.piel||'#c68863')},uPe:{value:new T.Color(o.pelo||'#1c120b')},uK1:{value:new T.Color(o.k1||o.c1||'#c00')},uK2:{value:new T.Color(o.k2||o.c2||'#fff')},uRo:{value:o.rotulo||null},uTe:{value:o.tex||null},uTi:{value:0},uCa:{value:o.casco||null}};m.userData.u=u;
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,u,{uRu:RU});const V=o.tex;
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aPz;varying vec3 vRe;varying vec3 vNr;varying float vPz;'+(V?'uniform sampler2D uTe;attribute vec4 aPo;attribute vec3 aC1,aC2;varying vec3 vC1,vC2;vec3 lee(float p,int n){return texelFetch(uTe,ivec2(gl_VertexID%'+V.image.width+',int(p)*'+V.userData.alto+'*2+n*'+V.userData.alto+'+gl_VertexID/'+V.image.width+'),0).xyz;}':''))
       .replace('#include <beginnormal_vertex>',V?'vec3 objectNormal=normalize(mix(lee(aPo.x,1),lee(aPo.y,1),aPo.z));':'#include <beginnormal_vertex>')
       .replace('#include <begin_vertex>',(V?'vec3 transformed=mix(lee(aPo.x,0),lee(aPo.y,0),aPo.z);vC1=aC1;vC2=aC2;':'#include <begin_vertex>')+'\nvRe=position;vNr=normal;vPz=aPz;');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vRe;varying vec3 vNr;varying float vPz;uniform vec3 uC1,uC2,uPi;'+(V?'varying vec3 vC1,vC2;':'')+(o.rotulo?'uniform sampler2D uRo;':'')+RUIDO+PINTA)
-      .replace('#include <color_fragment>',`float ruP,caP;float pz=floor(vPz+0.5);vec3 k1=${V?'vC1':'uC1'},k2=${V?'vC2':'uC2'};diffuseColor.rgb=mono(vRe,k1,k2,pz,ruP,caP);
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vRe;varying vec3 vNr;varying float vPz;uniform vec3 uC1,uC2,uPi,uPe,uK1,uK2;'+(V?'varying vec3 vC1,vC2;':'')+(o.rotulo?'uniform sampler2D uRo;':'')+RUIDO+PINTA)
+      .replace('#include <color_fragment>',`float ruP,caP;float pz=floor(vPz+0.5);vec3 k1=${V?'vC1':'uC1'},k2=${V?'vC2':'uC2'};${V?'':'if(pz==8.0){k1=uK1;k2=uK2;}'}diffuseColor.rgb=mono(vRe,k1,k2,pz,ruP,caP);${V?'':'if(pz==4.0)diffuseColor.rgb=uPe*(0.55+0.9*vz(vRe.xz*vec2(260.0,60.0)));'}
 if(pz==3.0){float c=vz(vRe.xy*70.0)*0.6+vz(vRe.xy*190.0)*0.4;vec3 p=uPi*(0.88+0.2*c);float cara=step(0.0,vRe.z);p=mix(p,p*vec3(1.05,0.62,0.55),cara*smoothstep(0.034,0.010,abs(vRe.x))*smoothstep(0.0075,0.003,abs(vRe.y-1.5955)));p*=1.0-0.28*cara*smoothstep(0.075,0.05,length(vec2(vRe.x*0.9,vRe.y-1.575)))*vz(vRe.xy*520.0);diffuseColor.rgb=p;}
-if(pz==5.0){vec2 q=vec2(abs(vRe.x)-0.0318,vRe.y-1.668);float r=length(q);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.10,0.055,0.03),smoothstep(0.0066,0.0058,r));diffuseColor.rgb*=smoothstep(0.0024,0.0031,r);}
+if(pz==5.0){vec2 q=vec2(abs(vRe.x)-0.0296,vRe.y-1.6622);float r=length(q);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.10,0.055,0.03),smoothstep(0.0066,0.0058,r));diffuseColor.rgb*=smoothstep(0.0024,0.0031,r);}
 ${o.rotulo?`if(pz<0.5&&abs(vNr.z)>0.25){float fr=step(0.0,vNr.z);vec2 q=vec2((vRe.x*(fr*2.0-1.0)+0.17)/0.34,(vRe.y-1.04)/0.34);if(q.x>0.0&&q.x<1.0&&q.y>0.0&&q.y<1.0){vec4 t=texture2D(uRo,vec2(q.x*0.5+(1.0-fr)*0.5,q.y));diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb,t.a);}}`:''}`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=ruP;');
     if(!o.basico)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(pz<0.5){vec3 g=vec3(0.0);float e=0.004;vec3 q=vRe*vec3(22.0,34.0,22.0);float h0=fz(q.xy+q.z),hx=fz(q.xy+q.z+vec2(0.12,0.0)),hy=fz(q.xy+q.z+vec2(0.0,0.12));normal=normalize(normal+vec3(h0-hx,h0-hy,0.0)*1.5);}')

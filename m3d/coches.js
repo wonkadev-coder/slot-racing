@@ -63,7 +63,7 @@ export async function capas(G,W,H){const cs=[...G.cars,...G.CARS.map((t,i)=>({li
   const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});
   cs.forEach((k,i)=>{g.clearRect(0,0,W,H);if(im[k.liv])g.drawImage(im[k.liv],0,0,W,H);
     if(k.sin){D.set(g.getImageData(0,0,W,H).data,i*W*H*4);return;}if(k.num==null)G.numAssign();const q=k===G.me&&G.propio?G.myNs():G.numStyle(k),kt=id==='kart',x=W*(kt?0.285:id==='gt'?0.30:0.24),r=H*(kt?0.105:id==='gt'?0.15:0.075);
-    g.save();g.translate(x,H/2);g.rotate(kt?-Math.PI/2:-Math.PI/2);g.fillStyle=kt?'#f5cc12':q.b;g.beginPath();if(kt)g.rect(-r*1.5,-r*0.95,r*3,r*1.9);else g.arc(0,0,r,0,7);g.fill();g.fillStyle=kt?'#0c0c0e':q.a;g.font='800 '+r*1.45+'px "Barlow Condensed","Arial Narrow",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(k.num),0,r*0.08,r*1.8);g.restore();
+    g.save();g.translate(x,H/2);g.rotate(G.frente?Math.PI/2:-Math.PI/2);g.fillStyle=kt?'#f5cc12':q.b;g.beginPath();if(kt)g.rect(-r*1.5,-r*0.95,r*3,r*1.9);else g.arc(0,0,r,0,7);g.fill();g.fillStyle=kt?'#0c0c0e':q.a;g.font='800 '+r*1.45+'px "Barlow Condensed","Arial Narrow",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(k.num),0,r*0.08,r*1.8);g.restore();
     D.set(g.getImageData(0,0,W,H).data,i*W*H*4);});
   const t=new T.DataArrayTexture(D,W,H,n);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;t.colorSpace=T.SRGBColorSpace;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t;}
 
