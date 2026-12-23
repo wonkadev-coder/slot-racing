@@ -1,5 +1,6 @@
 // Coches: una malla instanciada por nivel de detalle, pintura con laca, decoración de equipo con dorsal, ruedas que giran y dirección.
 import {T,M,BASE,lienzo,textura,wrapA,lim,rng} from './util.js';
+import {avance,sube,rueda} from './parada.js';
 export const ESC=1;                         // mismo tamaño que en la vista clásica
 const gl=new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder);
 const modelos={};
@@ -69,7 +70,7 @@ export async function capas(G,W,H){const cs=[...G.cars,...G.CARS.map((t,i)=>({li
 const _m=new T.Matrix4(),_w=new T.Matrix4(),_q=new T.Quaternion(),_e=new T.Euler(),_p=new T.Vector3(),_s=new T.Vector3(),_r=new T.Matrix4(),_c=new T.Color();
 export class Coches{
   constructor(escena,alta,escS){this.gS=new T.Group();escS.add(this.gS);this.esc=escena;this.alta=alta;this.grupo=new T.Group();escena.add(this.grupo);this.est=new WeakMap();}
-  async prepara(G){const id=G.KL.id,n=Math.max(G.cars.length,G.NCARS)+4,clave=id+n+G.cars.map(c=>c.liv+':'+c.name).join()+(G.KL.hx!=null&&G.me&&G.propio?G.casco(G.me).toDataURL().length:'');this.capa=new WeakMap(G.cars.map((c,i)=>[c,i]));if(clave===this.clave)return;
+  async prepara(G){const id=G.KL.id,n=Math.max(G.cars.length,G.NCARS)+10,clave=id+n+G.cars.map(c=>c.liv+':'+c.name).join()+(G.KL.hx!=null&&G.me&&G.propio?G.casco(G.me).toDataURL().length:'');this.capa=new WeakMap(G.cars.map((c,i)=>[c,i]));if(clave===this.clave)return;
     const [tx,...ni]=await Promise.all([cargaTex(id),cargaModelo(id,0),cargaModelo(id,1),cargaModelo(id,2)]),W=this.alta?1024:512,deco=await capas(G,W,W/2);
     this.limpia();this.clave=clave;this.nc=G.cars.length;this.id=id;this.n=n;this.niv=ni;this.deco=deco;this.y0=ni[0].y0;this.k=5.4*G.KL.clen/38*ESC/1.9*(id==='kart'?0.86:1);
     this.L=ni.map((N,l)=>{const verts=!!N.carroceria.g.attributes.color,eq=new T.InstancedBufferAttribute(new Float32Array(n*4),4),er=new T.InstancedBufferAttribute(new Float32Array(n*4),4);eq.setUsage(T.DynamicDrawUsage);er.setUsage(T.DynamicDrawUsage);
@@ -99,17 +100,25 @@ export class Coches{
       const d=Math.hypot(x-V.x,z-V.z);e.d=d;if(d>V.R+12)return;const lp=5*V.ppm,l=lp>(ligero?c===G.me?90:170:c===G.me?70:100)?0:lp>13?1:2,L=this.L[l],N=this.niv[l],j=L.c++,k=this.k;
       _e.set(e.bal,Math.PI-c.h,-e.cab,'YXZ');_q.setFromEuler(_e);_m.compose(_p.set(x,-this.y0*k,z),_q,_s.set(k,k,k));
       if(this.cas&&lp>9){_m.compose(_p.set(c.x*M+ux*(this.casX-off),this.casY,c.y*M+uz*(this.casX-off)),_q.setFromAxisAngle(_s.set(0,1,0),-c.h),_s.set(1,1,1));this.cas.setMatrixAt(nc,_m);this.casA.setX(nc++,i);_q.setFromEuler(_e);_m.compose(_p.set(x,-this.y0*k,z),_q,_s.set(k,k,k));}
+      const pit=c.state==='pit'&&c.pph!=null&&(c.pph<2?c.pbx-c.pd<230:c.pd-c.pbx<60)&&l<2,A=pit?(c._av=avance(c,G)):null,alza=A?sube(A.g):0;_m.elements[13]+=alza;
       const vib=c.v>40?Math.sin(performance.now()*0.05+i)*0.0025:0;_m.elements[13]+=vib;
       const B=N.carroceria;_r.compose(B.p,_q.identity(),_s.setScalar(B.s));_w.multiplyMatrices(_m,_r);L.caja.setMatrixAt(j,_w);{const o=this.som[0].userData.o;_r.compose(o.p,_q.identity(),_s.setScalar(o.s));this.som[0].setMatrixAt(ns,_w.multiplyMatrices(_m,_r));}
-      _c.set(c.color||'#888');L.eq.setXYZW(j,_c.r,_c.g,_c.b,this.capa.has(c)?this.capa.get(c):this.nc+c.liv);_c.set(TY[c.ty]?TY[c.ty].col:'#fff');L.er.setXYZW(j,_c.r,_c.g,_c.b,0);
+      _c.set(c.color||'#888');L.eq.setXYZW(j,_c.r,_c.g,_c.b,this.capa.has(c)?this.capa.get(c):this.nc+c.liv);const gom=t=>TY[t]?TY[t].col:'#fff';_c.set(gom(A&&A.s?c.tyO:c.ty));L.er.setXYZW(j,_c.r,_c.g,_c.b,0);
       e.gi=(e.gi+c.v*M*dt/(N[RUE[0]].rad*k))%(Math.PI*2);
-      _m.compose(_p.set(x,-this.y0*k,z),_q.setFromAxisAngle(_s.set(0,1,0),Math.PI-c.h),_s.setScalar(k));
-      for(let w=0;w<4;w++){const o=N[RUE[w]];_q.setFromEuler(_e.set(0,w<2?-e.dir:0,e.gi,'YXZ'));_r.compose(o.p,_q,_s.setScalar(o.s));_w.multiplyMatrices(_m,_r);L.ru[w].setMatrixAt(j,_w);const u=this.som[w+1].userData.o;_r.compose(u.p,_q,_s.setScalar(u.s));this.som[w+1].setMatrixAt(ns,_w.multiplyMatrices(_m,_r));}ns++;});
+      _m.compose(_p.set(x,-this.y0*k+alza,z),_q.setFromAxisAngle(_s.set(0,1,0),Math.PI-c.h),_s.setScalar(k));
+      for(let w=0;w<4;w++){const o=N[RUE[w]];_q.setFromEuler(_e.set(0,w<2?-e.dir:0,e.gi,'YXZ'));_r.compose(o.p,_q,_s.setScalar(o.s));_w.multiplyMatrices(_m,_r);L.ru[w].setMatrixAt(j,_w);const u=this.som[w+1].userData.o;_r.compose(u.p,_q,_s.setScalar(u.s));this.som[w+1].setMatrixAt(ns,_w.multiplyMatrices(_m,_r));}ns++;
+      // parada: las que llevaba salen hacia fuera y las nuevas (un juego de más, sin carrocería) entran
+      if(A){const PI=G.pitInfo(),b=G.sample(G.center,(PI.sE+c.pbx)%G.center.len),bx=(b.x-Math.sin(b.a)*PI.side*PI.PB)*M-Math.cos(b.a)*off,bz=(b.y+Math.cos(b.a)*PI.side*PI.PB)*M-Math.sin(b.a)*off,j2=L.c++,f2=ns++;
+        _w.makeScale(0,0,0);L.caja.setMatrixAt(j2,_w);this.som[0].setMatrixAt(f2,_w);L.eq.setXYZW(j2,0,0,0,0);_c.set(gom(A.sale?c.tyO:A.s?c.ty:c.pit>=0?c.pit:c.ty));L.er.setXYZW(j2,_c.r,_c.g,_c.b,0);
+        for(let v=0;v<2;v++)for(let w=0;w<4;w++){if(!v&&!A.s)continue;const d=rueda(c,G,w,v),o=N[RUE[w]],sz=Math.sign(o.p.z)||1,mt=(o2,L2,i2)=>{_m.compose(_p.set(v?bx:x,-this.y0*k+(v?(A.s?alza:0):alza),v?bz:z),_q.setFromAxisAngle(_s.set(0,1,0),Math.PI-(v?b.a:c.h)),_s.setScalar(k));_q.setFromEuler(_e.set(sz*d[3],0,v?0:e.gi,'YXZ'));_r.compose(_p.set(o2.p.x-d[0]/k,o2.p.y+d[2]/k,o2.p.z+sz*d[1]/k),_q,_s.setScalar(o2.s));L2.setMatrixAt(i2,_w.multiplyMatrices(_m,_r));};
+          mt(o,L.ru[w],v?j2:j);mt(this.som[w+1].userData.o,this.som[w+1],v?f2:ns-2);}}});
     for(const q of this.som){q.count=ns;q.visible=ns>0;q.instanceMatrix.needsUpdate=true;}
     if(this.cas){this.cas.count=nc;this.cas.visible=nc>0;this.cas.instanceMatrix.needsUpdate=true;this.casA.needsUpdate=true;}
     for(const L of this.L){for(const q of [L.caja,...L.ru]){q.count=L.c;q.visible=L.c>0;q.instanceMatrix.needsUpdate=true;}L.eq.needsUpdate=L.er.needsUpdate=true;}}
 }
 // coche de seguridad
+// sitio de cada rueda en metros desde el centro del coche: [hacia el morro, hacia el lado]
+export const ejes=(N,k)=>RUE.map(r=>[-N[r].p.x*k,Math.abs(N[r].p.z)*k]);
 export async function safety(){const N=await cargaModelo('sc',0),tx=await cargaTex('sc'),g=new T.Group(),m=new T.MeshPhysicalMaterial({map:tx[0],normalMap:tx[1],roughnessMap:tx[2],metalnessMap:tx[2],roughness:1,metalness:0.6,clearcoat:0.9,clearcoatRoughness:0.08});g.userData.ru=[];
   for(const k in N){if(k==='y0')continue;const o=new T.Mesh(N[k].g,m);o.position.copy(N[k].p);o.scale.setScalar(N[k].s);o.castShadow=o.receiveShadow=true;if(k!=='carroceria')g.userData.ru.push(o);g.add(o);}
   const k=5*ESC/1.9;g.scale.setScalar(k);g.position.y=-N.y0*k;

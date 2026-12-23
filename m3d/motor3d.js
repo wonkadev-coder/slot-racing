@@ -1,8 +1,9 @@
 // Motor 3D de Motorsport Driver. Dibuja lo que el juego simula: no toca la física ni las reglas.
 import {T,M,BASE,rng,lim,mez,suave,wrapA,lienzo,textura,texLienzo,geo,RUIDO,RU,lienzoGL} from './util.js';
-import {Coches,safety,cargaModelo,cargaTex,ESC} from './coches.js';
+import {Coches,ejes,safety,cargaModelo,cargaTex,ESC} from './coches.js';
 import {construye,recursos} from './pista.js';
 import {baldosas,CS} from './baldosas.js';
+import {equipos} from './parada.js';
 
 const SOL_U=0.584,SOL_E=47.9*Math.PI/180;      // dónde está el sol en la foto del cielo
 const VERT='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}';
@@ -27,7 +28,7 @@ float l=dot(c,vec3(0.3,0.6,0.1));c=mix(c,vec3(0.30,0.33,0.37)*(0.55+0.6*l),ll*0.
 }`}));domo.renderOrder=-1000;domo.frustumCulled=false;esc.add(domo);
 
   // las sombras del coche de seguridad y de los mecánicos también van a la máscara: comparten figura y posición con los de verdad
-  let gE=null,gC=null;function gemelos(){if(gE)gE.removeFromParent();if(gC)gC.removeFromParent();gE=gC=null;const q=pista&&pista.equipo;if(q){gE=new T.InstancedMesh(q.geometry,q.material,q.instanceMatrix.count);gE.instanceMatrix=q.instanceMatrix;gE.frustumCulled=false;BA.escS.add(gE);}if(sc&&sc.isObject3D){gC=new T.Group();for(const o of sc.children)if(o.castShadow){const k=new T.Mesh(o.geometry,o.material);k.position.copy(o.position);k.quaternion.copy(o.quaternion);k.scale.copy(o.scale);k.frustumCulled=false;gC.add(k);}BA.escS.add(gC);}}
+  let gE=null,gC=null;function gemelos(){if(gE)gE.removeFromParent();if(gC)gC.removeFromParent();gE=gC=null;const q=pista&&pista.equipo;if(q){gE=new T.Group();for(const o of q.children)if(o.castShadow){const k=new T.InstancedMesh(o.geometry,o.material,o.instanceMatrix.count);k.instanceMatrix=o.instanceMatrix;k.frustumCulled=false;k.castShadow=true;if(o.customDepthMaterial)k.customDepthMaterial=o.customDepthMaterial;k.userData.o=o;gE.add(k);}BA.escS.add(gE);}if(sc&&sc.isObject3D){gC=new T.Group();for(const o of sc.children)if(o.castShadow){const k=new T.Mesh(o.geometry,o.material);k.position.copy(o.position);k.quaternion.copy(o.quaternion);k.scale.copy(o.scale);k.frustumCulled=false;gC.add(k);}BA.escS.add(gC);}}
 
   // ---- efectos: humo, chispas, marcas, sombras de contacto, calcas ----
   const NP=260,pg=new T.InstancedBufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));pg.setIndex([0,1,2,1,3,2]);const pA=new T.InstancedBufferAttribute(new Float32Array(NP*4),4),pB=new T.InstancedBufferAttribute(new Float32Array(NP*4),4);pg.setAttribute('a',pA);pg.setAttribute('b',pB);
@@ -102,14 +103,10 @@ c*=1.0-0.3*smoothstep(0.45,1.05,r);c+=(fract(sin(dot(vUv+ti,vec2(12.9898,78.233)
     V.x=u*M;V.z=v*M;V.R=Math.hypot(W,H)/2/C.sc*M;V.h=Math.max(99,V.R*1.9);V.ppm=C.sc/M*D;
     cam.position.set(V.x,V.h,V.z);cam.up.set(-si,0,-co);cam.lookAt(V.x,0,V.z);cam.fov=2*Math.atan(H/2/C.sc*M/V.h)*180/Math.PI;cam.near=V.h*0.3;cam.far=V.h+60;cam.updateProjectionMatrix();}
 
-  // ---- mecánicos de boxes (como en la vista 2D: esperan en fila y rodean el coche en la parada) ----
-  const mt=new T.Matrix4(),qt=new T.Quaternion(),eY=new T.Vector3(0,1,0),pv=new T.Vector3(),sv=new T.Vector3(1,1,1),cc=new T.Color(),gris=new T.Color(0.1,0.1,0.1);
-  function mecanicos(){const q=pista.equipo;if(!q)return;const PI=G.pitInfo(),C=G.center,TT=G.CARS;let k=0;const me=G.cars[0],cerca=me?Math.min(...[0,0.5,1].map(t=>{const p=G.sample(C,(PI.sE+PI.L*t)%C.len);return Math.hypot(p.x-me.x,p.y-me.y);}))<1600:true;q.visible=cerca;if(!cerca)return;
-    const sp=[[11,-9],[11,9],[-11,-9],[-11,9],[22,0],[-20,11]];
-    TT.forEach((t,i)=>{const b=PI.box[i%PI.box.length],e=G.sample(C,(PI.sE+b)%C.len),car=G.cars.find(c=>c.state==='pit'&&c.liv===i&&c.pph<2&&c.pbx-c.pd<200),stop=car&&car.pph===1,co=Math.cos(e.a),si=Math.sin(e.a),of=G.KL.off;
-      sp.forEach(([x,y],j)=>{let px,py,ro;if(!car){px=-13.5+j*5.4;py=9;ro=Math.PI;}else if(!stop){px=-of+x*0.9+(j>3?(x>0?7:-7):0);py=y+(y>0?7:y<0?-7:0);ro=y>0?Math.PI:0;}else{px=x*0.85-of;py=y*0.95;ro=y>0?Math.PI:y<0?0:x>0?-Math.PI/2:Math.PI/2;}
-        const L=PI.side*PI.PB+py*PI.side,X=e.x+co*px-si*L,Y=e.y+si*px+co*L;pv.set(X*M,0,Y*M);qt.setFromAxisAngle(eY,-e.a+(PI.side>0?ro:Math.PI-ro)+(j*0.7%0.5-0.25)*(car?0:1));sv.set(1,stop&&j<4?0.66:0.98+(j%3)*0.03,1);mt.compose(pv,qt,sv);q.setMatrixAt(k,mt);cc.set(j===5?t.c2:t.col).lerp(gris,0.25);q.setColorAt(k,cc);k++;});});
-    q.count=k;q.instanceMatrix.needsUpdate=true;q.instanceColor.needsUpdate=true;}
+  // ---- boxes: mecánicos, gatos, pistolas y semáforo de cada equipo (parada.js) ----
+  const mt=new T.Matrix4(),qt=new T.Quaternion(),eY=new T.Vector3(0,1,0),pv=new T.Vector3(),sv=new T.Vector3(1,1,1),cc=new T.Color(),luces=[];
+  function mecanicos(){const q=pista.equipo;luces.length=0;if(!q)return;const PI=G.pitInfo(),C=G.center,me=G.cars[0];q.visible=me?Math.min(...[0,0.5,1].map(t=>{const p=G.sample(C,(PI.sE+PI.L*t)%C.len);return Math.hypot(p.x-me.x,p.y-me.y);}))<1600:true;
+    if(q.visible)q.userData.actualiza(G,U.t.value,(x,y,z,v,k)=>luces.push([x,y,z,v,k]));}
 
   function efectos(dt){let n=0;const L=G.smoke;for(const s of L){if(n>=NP)break;const w=s.w,al=lim(s.l,0,1)*(w?0.3:s.d?0.24:0.24),r=s.r*M*(w?2.0:2.1);pA.setXYZW(n,s.x*M,r*0.55+(1-lim(s.l,0,1))*(w?0.5:0.8),s.y*M,r);w?pB.setXYZW(n,0.62,0.66,0.72,al):s.d?pB.setXYZW(n,0.5,0.4,0.25,al):pB.setXYZW(n,0.72,0.72,0.74,al);n++;}pg.instanceCount=n;humo.visible=n>0;pA.needsUpdate=pB.needsUpdate=true;
     n=0;for(const s of G.sparks){if(n>=NC)break;const y=0.05+Math.max(0,Math.sin(lim(s.l*3,0,3.1)))*0.35;chP.setXYZ(n*2,s.x*M,y,s.y*M);chP.setXYZ(n*2+1,(s.x-s.vx*0.035)*M,y*0.7,(s.y-s.vy*0.035)*M);n++;}chG.setDrawRange(0,n*2);chis.visible=n>0;chP.needsUpdate=true;
@@ -125,6 +122,7 @@ c*=1.0-0.3*smoothstep(0.45,1.05,r);c+=(fract(sin(dot(vUv+ti,vec2(12.9898,78.233)
     // coche de seguridad
     const S=G.SC,vs=S.on&&S.vis&&G.phase==='race';if(sc){sc.visible=vs;if(vs){const q=G.sample(G.center,S.s);sc.position.x=(q.x-Math.sin(q.a)*S.lat)*M;sc.position.z=(q.y+Math.cos(q.a)*S.lat)*M;sc.rotation.y=Math.PI-q.a;for(const r of sc.userData.ru)r.rotation.z+=S.v*M*dt/0.33;const bl=Math.floor(U.t.value*5.5)%2;sc.userData.luz.forEach((l,i)=>{l.material.color.setRGB(i===bl?9:0.5,i===bl?4:0.2,0);const z=(i?1:-1)*0.25;if(i===bl){gA.setXYZW(g,sc.position.x-Math.cos(q.a)*0.3-Math.sin(q.a)*z,1.42,sc.position.z-Math.sin(q.a)*0.3+Math.cos(q.a)*z,0.9);gB.setXYZW(g,1,0.5,0.05,1);g++;}});}}
     if(pista.luces){const on=G.phase==='lights'?Math.min(5,Math.floor(G.lightsT/0.68)):0;for(const l of pista.luces){const e=l.userData.i<on;l.material.color.setRGB(e?7:0.03,e?0.35:0.008,e?0.15:0.006);if(e&&g<NG){gA.setXYZW(g,l.position.x,l.position.y,l.position.z,0.7);gB.setXYZW(g,1,0.06,0.03,0.5);g++;}}}
+    for(const [x,y,z,v,k] of luces){if(g>=NG)break;gA.setXYZW(g,x,y,z,1.5*k);v?gB.setXYZW(g,0.05,1,0.25,0.8):gB.setXYZW(g,1,0.06,0.03,0.7);g++;}
     gg.instanceCount=g;brillo.visible=g>0;gA.needsUpdate=gB.needsUpdate=true;
     // aceite, restos y marca de frenada
     let m=0;const pt=(x,y,sx,sz,r,c)=>{if(m>=420)return;qt.setFromAxisAngle(eY,-r);mt.compose(pv.set(x*M,0,y*M),qt,sv.set(sx*M,1,sz*M));mancha.setMatrixAt(m,mt);mancha.setColorAt(m,cc.set(c));m++;},C=G.center;
@@ -141,12 +139,12 @@ c*=1.0-0.3*smoothstep(0.45,1.05,r);c+=(fract(sin(dot(vUv+ti,vec2(12.9898,78.233)
       if(re){motor.encaja=0;DA=d;objetivos(Math.round(w*d),Math.round(h*d));sombra(tx);}zona(Math.round(w*d),Math.round(h*d));},
     // construye el circuito y los coches de la carrera actual
     async prepara(){const k=[G.opt.track,G.opt.rails,G.CARS.length,G.NCARS,G.KL.id].join('|'),kc=G.cars.map(c=>c.name).join();motor.listo=false;
-      if(k!==clave||!pista){if(pista){esc.remove(pista.g);pista.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)for(const m of [o.material].flat()){for(const k of ['map','normalMap','emissiveMap'])if(m[k]&&m[k].isCanvasTexture)m[k].dispose();m.dispose();}if(o.isInstancedMesh)o.dispose();});pista=null;}
-        const [p]=await Promise.all([construye(G,U,!movil&&!G.opt.gfx,v=>avisa(v*0.6)),cargaTex(G.KL.id),cargaModelo(G.KL.id,0)]);pista=p;esc.add(p.g);p.g.traverse(o=>{if(o.isMesh&&o.renderOrder<=-30&&o.renderOrder>-200)o.layers.set(CS);});gemelos();clave=k;ilumina();}BA.vacia();
+      if(k!==clave||!pista){if(pista){esc.remove(pista.g);if(pista.equipo){esc.remove(pista.equipo);pista.equipo.userData.tira();}pista.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)for(const m of [o.material].flat()){for(const k of ['map','normalMap','emissiveMap'])if(m[k]&&m[k].isCanvasTexture)m[k].dispose();m.dispose();}if(o.isInstancedMesh)o.dispose();});pista=null;}
+        const [p]=await Promise.all([construye(G,U,!movil&&!G.opt.gfx,v=>avisa(v*0.6)),cargaTex(G.KL.id),cargaModelo(G.KL.id,0)]);p.equipo=await equipos(G);{const N=await cargaModelo(G.KL.id,0);p.equipo.userData.ruedas(ejes(N,5.4*G.KL.clen/38*ESC/1.9*(G.KL.id==='kart'?0.86:1)));}pista=p;esc.add(p.g,p.equipo);p.g.traverse(o=>{if(o.isMesh&&o.renderOrder<=-30&&o.renderOrder>-200)o.layers.set(CS);});gemelos();clave=k;ilumina();}BA.vacia();
       if(!sc)try{sc=await safety();esc.add(sc);gemelos();}catch(e){sc=null;}sombraN=1;centro=null;
       avisa(0.75);await coches.prepara(G);avisa(0.9);await new Promise(r=>setTimeout(r));calienta();await new Promise(r=>setTimeout(r));motor.fotograma(0,true);motor.listo=true;avisa(1);},
     fotograma(dt,prueba){if(!pista||motor.roto||!prueba&&!motor.listo)return false;U.t.value+=dt;const w=G.WX.w;U.agua.value=w;const llu=w>0.03;
-      camara();coches.actualiza(G,dt,V,movil||gfx);efectos(dt);mecanicos();for(const f of pista.anim)f(U.t.value);
+      camara();coches.actualiza(G,dt,V,movil||gfx);mecanicos();efectos(dt);for(const f of pista.anim)f(U.t.value);
       sol.intensity=4.3*(1-0.93*w);esc.environmentIntensity=0.95*(1-0.3*w);ex=0.86+0.42*w;rd.toneMappingExposure=ex;esc.fog.color.setRGB(mez(0.47,0.33,w),mez(0.58,0.37,w),mez(0.70,0.42,w));esc.fog.density=0;domo.material.uniforms.ho.value.copy(esc.fog.color);domo.position.copy(cam.position);humo.material.uniforms.luz.value=1.0-0.45*w;
       lluvia.visible=llu;
       // el mapa de sombras abarca algo más de lo que se ve, adelantado hacia donde se avanza, y se ajusta a la rejilla para que no tiemble
@@ -154,7 +152,7 @@ c*=1.0-0.3*smoothstep(0.45,1.05,r);c+=(fract(sin(dot(vUv+ti,vec2(12.9898,78.233)
       if(!centro||Math.hypot(V.x-centro.x,V.z-centro.z)+nec>R||R>nec*1.75){R=Math.pow(1.12,Math.ceil(Math.log(nec*1.28)/Math.log(1.12)));let vx=V.x-(ant?ant.x:V.x),vz=V.z-(ant?ant.z:V.z);const vl=Math.hypot(vx,vz),ad=vl>0.02&&vl<8?(R-nec)*0.8/vl:0,fx=V.x+vx*ad,fz=V.z+vz*ad;centro={x:fx,z:fz};sombraN=1;
         if(c.right!==R){c.left=-R;c.right=R;c.top=R;c.bottom=-R;c.near=1;c.far=R*2.4+120;c.updateProjectionMatrix();}const paso=2*R/tx;ej.set(-dirS.z,0,dirS.x).normalize();const ey=pv.crossVectors(dirS,ej);let a=fx*ej.x+fz*ej.z,b=fx*ey.x+fz*ey.z;const da=Math.round(a/paso)*paso-a,db=Math.round(b/paso)*paso-b;sol.target.position.set(fx+ej.x*da+ey.x*db,ey.y*db,fz+ej.z*da+ey.z*db);sol.position.copy(sol.target.position).addScaledVector(dirS,R*1.2+60);}
       ant={x:V.x,z:V.z};
-      if(gE){gE.visible=pista.equipo.visible;gE.count=pista.equipo.count;}if(gC){gC.visible=sc.visible;gC.position.copy(sc.position);gC.quaternion.copy(sc.quaternion);gC.scale.copy(sc.scale);}
+      if(gE){gE.visible=pista.equipo.visible;for(const k of gE.children)k.count=k.userData.o.count;}if(gC){gC.visible=sc.visible;gC.position.copy(sc.position);gC.quaternion.copy(sc.quaternion);gC.scale.copy(sc.scale);}
       rd.info.reset();
       // suelo guardado: si cubre la pantalla, el de verdad no se pinta
       const C=G.vista;vb.x=V.x;vb.z=V.z;vb.rot=C.rot;vb.sc=C.sc;vb.W=W;vb.H=H;vb.ppm=C.sc/M*DA;vb.vx=vis?V.x-vis.x:0;vb.vz=vis?V.z-vis.z:0;if(Math.hypot(vb.vx,vb.vz)>8)vb.vx=vb.vz=0;vis={x:V.x,z:V.z};
