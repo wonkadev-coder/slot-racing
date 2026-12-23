@@ -954,3 +954,25 @@ Todas las pantallas rediseñadas como las de un juego de consola, con un plató 
 **Fondo** (`m3d/pista.js`): hierba segada a franjas que siguen la pista (mapa de distancias al asfalto), hierba alta, calvas de tierra, flores, matas, piedras y arbustos; losas, adoquín y acera en los urbanos; palmeras con hojas de verdad. Todo va dentro de las baldosas del suelo, así que no añade trabajo por fotograma; la carga del circuito sube en torno a un 10 %.
 
 **Logo**: emblema MD dibujado como un trazo de pista (`app/logo.svg`), en la portada, los iconos, las pestañas, el pórtico y el podio.
+
+## v197 · Salida de boxes a mano, accidentes con física, sala de prensa y garajes de equipo
+
+**Parada en boxes** (`pitStop`, `pitGo`, `pitHit` en `index.html`)
+
+- La parada sale con cronómetro y semáforo, y el coche lo arrancas tú: hay que soltar el gas al parar y pisarlo en verde. Cada décima de más cuenta.
+- Antes de tiempo: hasta 0,3 s cuesta 0,7 s; hasta 1 s (1,3 con todas las ayudas), una rueda sin apretar (+1,4 s o más); y si es más, atropellas al mecánico de delante y abandonas. La primera vez es solo un susto (+2,5 s).
+
+**Accidentes** (`golpe`, `pasoFuera`, `pasoTrozos` en `index.html`; `m3d/accidente.js`)
+
+- El coche derrapa, gira y rebota según el muro o los neumáticos que encuentre. Se rompen alerones, saltan ruedas y piezas, la carrocería se arruga y quedan marcas. Si puede seguir, vuelve a la pista rodando; si no, salen los comisarios.
+- Al quedarte fuera, la cámara se aleja un poco para que se vea el accidente.
+
+**Sala de prensa** (`m3d/prensa.js`, objeto `SALA`)
+
+- La rueda de prensa y la entrevista pasan en una sala 3D: mesa con micrófonos, panel de patrocinadores y periodistas en sus sillas. Cuando te preguntan, la cámara está en tu asiento. Sin 3D, o si la sala no carga en 9 s, salen las pantallas de texto.
+- `m3d/gente/piloto-2.glb`: el mismo cuerpo con menos detalle, para el público de la sala.
+
+**Boxes de F1, GT e IndyCar** (`m3d/garajes.js`)
+
+- Un garaje por equipo, abierto por delante: herramientas, neumáticos, repuestos y pantallas; azotea con su nombre, puesto de mando en el muro, camión y zona de invitados. GT e IndyCar llevan además surtidor.
+- La calle es más ancha y los cajones van más separados (`PRO()` en `pitInfo`). Los mecánicos esperan dentro y salen corriendo. Kart y F4 siguen con carpas o el edificio de siempre.
