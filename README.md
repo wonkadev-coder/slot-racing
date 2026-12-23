@@ -899,3 +899,13 @@ Todas las pantallas rediseñadas como las de un juego de consola, con un plató 
 - **Pausa** (`pausa`, botón, P o Escape, y al salir de la aplicación): continuar, empezar de nuevo (modo libre), sonido, cámara, control y abandonar con confirmación. Antes la ✕ sacaba de la carrera sin preguntar.
 - **Botones de carrera** con icono, estado y tecla; vibración al tocar en Android. En ordenador el marcador va a la izquierda sin tapar la pista.
 - **Ajustes** en tres pestañas, con botones grandes y una explicación por opción.
+
+## v194 · sin tirones y coches con más definición
+
+- **Calentamiento** (`calienta`, `motor3d.js`): antes de salir se pinta todo una vez en un rincón (humo, chispas, lluvia, coche de seguridad, zonas lejanas). Antes se compilaban 4 o 5 programas en plena carrera.
+- **Sombras guardadas**: las del circuito se calculan una vez por zona y se copian en cada fotograma; solo se vuelven a dibujar las de coches, mecánicos y coche de seguridad.
+- **Nitidez sin parones** (`zona`): cambiar de escalón usa una parte del mismo lienzo en vez de rehacerlo.
+- **Ritmo** (`g3.mide`): cuenta los fotogramas que llegan tarde para la frecuencia de cada pantalla; antes, entre 45 y 55 por segundo iba a saltos y no reaccionaba. El escalón que falla se recuerda.
+- **Más definición**: escalón superior nuevo (hasta 2,5 puntos por píxel en móvil y 1,9 en ordenador) y pantalla a su resolución real en móviles de 3x.
+- **Coches** (`coches.js`): cuatro lecturas de textura por píxel, normales más suaves de lejos y sombra de contacto más ligera. En los karts, piloto con su mono, motor en metal, chasis visible y dorsal sobre el morro.
+- **Marcas de goma**: solo se envían las nuevas.

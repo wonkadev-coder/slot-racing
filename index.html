@@ -2149,7 +2149,7 @@ function trackMap(i,zn){const T=TRACKS[i],Q=T.pts,N=Q.length,P0=[];let Z=null;
    '<g class="tn">'+lab+'</g></svg>';}
 // ---- Inicio y ajustes
 function renderHome(){$('hVer').textContent='Versión '+VER+(cloud.ref?' · cuenta conectada':'');$('hCar').textContent=SV?'Continuar partida':'Trayectoria';{const b=bakGet();$('hRec').style.display=b?'':'none';if(b)$('hRecS').textContent=CATS[b.cat].name+' · carrera '+Math.min(b.race+1,NR)+' de '+NR+(SV?' · la actual queda guardada':'');}{const b=$('hNew');b.style.display=SV?'':'none';b.firstChild.textContent='Nueva partida';ACT.newgame.sure=0;}$('hCarS').textContent=SV&&SV.pre&&SV.pre.start?'Continuar · tests con los equipos':SV?'Continuar · '+CATS[SV.cat].name+' · carrera '+Math.min(SV.race+1,NR)+' de '+NR:'Empieza en el karting y llega a lo más alto';}
-const VER="193";
+const VER="194";
 const SETS=[['lang','Idioma',['Español','English']],['lvl','Dificultad',['Fácil','Medio','Difícil']],['dist','Distancia de carrera',['3 v.','5 v.','25 %','50 %','100 %']],['ctrl','Control',['1 dedo','Gas + freno']],['cam','Cámara',['Girada','Fija','Completa']],['aid','Frenada',['No','Sí']],['snd','Sonido',['No','Sí','Voz']],['rails','Guías',['No','Sí']],['gfx','Gráficos',['Alta','Baja']]],SET3=['v2d','Aspecto',['Realista','Clásico']];let setFrom='Home';
 function renderSet(){let h='<div class="top"><h2>Ajustes</h2><button class="lnk" data-a="go" data-v="'+setFrom+'">‹ Volver</button></div>';
   const D={lang:'',lvl:'Lo rápido que corren tus rivales',dist:'Vueltas, o parte de la distancia real',rails:'Raíles dibujados sobre el asfalto',aid:'Marca en la pista dónde soltar',ctrl:opt.ctrl?'Gas a la derecha y freno a la izquierda':'Pulsa para acelerar; suelta y frena',cam:['Sigue al coche y gira con él','Sigue al coche sin girar','Se ve el circuito entero'][opt.cam],gfx:'Pon «Baja» si el juego va a tirones',v2d:'Circuito y coches con volumen, o dibujados',snd:'«Voz» lee los mensajes del ingeniero'},T=Object.fromEntries([...SETS,SET3].map(q=>[q[0],q]));
@@ -3328,28 +3328,31 @@ let dtS=1/60;
 const G3={get vista(){return cam;},casco:c=>helmTop(c===me&&SV&&(mode==='career'||mode==='test')?myHelm():(c.hm||(c.hm=rivHelm(c)))),get SHX(){return SHX;},get SHY(){return SHY;},get center(){return center;},get scn(){needScn();return scn;},get cars(){return cars;},get me(){return me;},get phase(){return phase;},get TRACK_W(){return TRACK_W;},get LAT(){return LAT;},get KL(){return KL;},get TH(){return TH;},get CARS(){return CARS;},get NCARS(){return NCARS;},get RUB(){return RUB;},get skids(){return skids;},get smoke(){return smoke;},get sparks(){return sparks;},get lightsT(){return lightsT;},get markS(){return markS;},get bounds(){return bounds;},get SHK(){return SHK;},get nombre(){return TRACKS[opt.track].name;},get propio(){return !!(SV&&(mode==='career'||mode==='test'));},SC,WX,OIL,DEB,TY,opt,GRID0,GRIDSP,gridLane,pitInfo,sample,numAssign,numStyle,myNs};
 // niveles de calidad: [nitidez, posproceso]. Baja solo si el dispositivo no llega a ~42 fps de forma sostenida, y lo recuerda
 // escalones de calidad: [nitidez, resplandor, sombras]. Primero se quita lo que menos se nota; la nitidez nunca baja del mínimo (N3m) y vuelve a subir en cuanto sobra potencia
-const N3=[[1,1,2048],[0.86,1,2048],[0.86,0,1536],[0.74,0,1536],[0.66,0,1024],[0.6,0,1024]],N3k='slot.n4';
+const N3=[[1.25,1,2048],[1,1,2048],[0.86,1,2048],[0.86,0,1536],[0.74,0,1536],[0.66,0,1024],[0.6,0,1024]],N3k='slot.n5',N3u=N3.length-1;
 const g3={m:null,car:0,mal:0,pr:null,n:0,c:0,t:0,w:60,mmN:0,fb:0,n0:0,nada:0,fijo:0,mal2:0,tope:0,bien:0,
   on(){return !opt.v2d&&!this.mal&&!!this.m;},
-  reset(){this.n=0;this.c=this.t=0;this.w=60;try{localStorage.removeItem(N3k);}catch(e){}},
+  reset(){this.n=1;this.fijo=this.fb=0;this.vac();this.tope=0;this.w=60;try{localStorage.removeItem(N3k);localStorage.removeItem(N3k+'t');}catch(e){}},
   falla(e){console.warn('3D',e);this.mal=1;this.car=0;this.cartel(-1);document.body.classList.remove('g3');$('c3').style.display='none';if(W)resize();toast('Este dispositivo no puede con los gráficos realistas: seguimos con los clásicos');},
   cartel(p){const E=$('g3l');E.classList.toggle('on',p>=0);if(p>=0){E.children[0].textContent=TRACKS[opt.track].name;E.children[1].textContent='Preparando el circuito…';E.querySelector('u').style.width=Math.round(p*100)+'%';}},
   baja(){return this.pr||(this.pr=import(new URL('m3d/motor3d.js',document.baseURI).href));},
   // se llama al entrar en pista: descarga el motor si hace falta y construye circuito y coches
   async abre(){if(opt.v2d||this.mal){document.body.classList.remove('g3');$('c3').style.display='none';return;}this.ped=(this.ped||0)+1;if(this.car)return;this.car=1;this.cartel(0.02);
-    try{if(!this.m){const k=await this.baja();try{this.n=Math.max(0,Math.min(5,+localStorage.getItem(N3k)||0));}catch(e){}this.m=await k.crear($('c3'),G3,p=>this.cartel(p),EST.rd||undefined);if(!EST.rd)EST.rd=this.m.rd;}
-      const z=()=>{$('c3').style.display='block';document.body.classList.add('g3');this.talla();};z();let q;do{q=this.ped;await this.m.prepara();}while(q!==this.ped);this.w=60;this.c=this.t=0;this.fb=this.nada=this.fijo=this.mal2=this.tope=this.bien=0;if(window.__n3==null&&this.n>0)this.n--;this.car=0;this.cartel(-1);if(!cars.length)return;}
+    try{if(!this.m){const k=await this.baja();try{const v=localStorage.getItem(N3k);this.n=v==null?1:Math.max(0,Math.min(N3u,+v||0));this.tope=Math.max(0,Math.min(N3u,+localStorage.getItem(N3k+'t')||0));}catch(e){}this.m=await k.crear($('c3'),G3,p=>this.cartel(p),EST.rd||undefined);if(!EST.rd)EST.rd=this.m.rd;}
+      const z=()=>{this.fin=0;this.m.encaja=1;$('c3').style.display='block';document.body.classList.add('g3');this.talla();};z();let q;do{q=this.ped;await this.m.prepara();}while(q!==this.ped);this.w=60;this.vac();this.fb=this.nada=this.mal2=this.bien=0;this.car=0;this.cartel(-1);if(!cars.length)return;}
     catch(e){this.falla(e);}},
   espera(){return !!this.car&&!opt.v2d;},
-  // en pantallas de ordenador se pinta con 1,5 puntos por píxel (los coches se ven pequeños y así no hacen dientes de sierra); en móviles, hasta 2
-  talla(){const q=N3[this.n],dp=Math.min(window.devicePixelRatio||1,2),fin=dp>=1.5,G=opt.gfx?1:0,al=G?(fin?1.4:1):(fin?dp:1.5),mi=this.n>=5?(fin?1.15:0.85):fin?1.3:1;this.m.tamano(innerWidth,innerHeight,Math.round(Math.max(Math.min(al,mi),al*q[0])*100)/100,G,dp,!G&&!!q[1],G?1024:q[2]);},
-  // Cada 50 fotogramas se mira el ritmo. Si no llega, baja un escalón; si dos bajadas seguidas no lo mejoran, la culpa no es de los gráficos y se recupera la calidad.
-  // Si va sobrado un rato, sube, salvo al escalón que ya falló en esta carrera.
-  pon(n){this.n=n;this.w=30;this.c=this.t=0;this.bien=0;try{localStorage.setItem(N3k,n);}catch(e){}},
-  mide(r){if(window.__n3!=null){this.n=window.__n3;return;}if(document.hidden||phase==='menu')return;if(this.w>0){this.w--;return;}this.c++;this.t+=Math.min(r,0.2);if(this.c<50)return;const f=this.c/this.t;this.c=this.t=0;
-    if(this.fb&&this.n>this.n0){if(f<this.fb*1.07){if(++this.nada>=2){this.fijo=1;this.fb=0;this.pon(this.n0);return;}}else{this.nada=0;this.fb=0;}}
-    if(this.fijo)return;if(f<44){this.bien=0;if(++this.mal2<2&&f>26)return;this.mal2=0;if(this.n<5){if(!this.fb){this.fb=f;this.n0=this.n;this.nada=0;}this.tope=Math.max(this.tope||0,this.n+1);this.pon(this.n+1);}}
-    else{this.mal2=0;if(f>56&&this.n>(this.tope||0)){if(++this.bien>=6)this.pon(this.n-1);}else this.bien=0;}},
+  // en pantallas de ordenador se pinta con 1,5 puntos por píxel o más (los coches se ven pequeños y así no hacen dientes de sierra); en móviles, entre 2 y 2,5.
+  // La pantalla se usa a su resolución completa si el dispositivo va bien al empezar la carrera; eso no cambia a mitad.
+  talla(){const q=N3[this.n],re=window.devicePixelRatio||1,G=opt.gfx?1:0;if(!this.fin)this.fin=Math.min(re,G||this.n>3?2:3);const dp=this.fin,fi=dp>=1.5,al=G?(fi?1.4:1):(fi?Math.min(dp,2):1.5),mi=this.n>=N3u?(fi?1.15:0.85):fi?1.3:1;this.m.tamano(innerWidth,innerHeight,Math.round(Math.max(Math.min(al,mi),fi&&!G?Math.min(re,al*q[0]):al*q[0])*100)/100,G,dp,!G&&!!q[1],G?1024:q[2]);},
+  // Ritmo: cada 45 fotogramas se cuenta cuántos llegan tarde para esa pantalla (o por debajo de 60 por segundo). Si son demasiados, baja un escalón, que ya no cuesta un parón.
+  // Si ni en el último escalón mejora, la culpa no es de los gráficos y se recupera la calidad. Si va sobrado un rato, sube; el escalón que falló se recuerda y no se vuelve a probar.
+  L:[],ref:1,vac(){this.L.length=0;},
+  pon(n){this.n=n;this.w=12;this.vac();this.bien=0;try{localStorage.setItem(N3k,n);localStorage.setItem(N3k+'t',this.tope);}catch(e){}},
+  mide(r){if(window.__n3!=null){this.n=window.__n3;return;}if(document.hidden||phase==='menu')return;if(this.w>0){this.w--;return;}if(r>0.15)return;const L=this.L;L.push(r);if(L.length<45)return;
+    const o=[...L].sort((a,b)=>a-b),m=L.reduce((a,b)=>a+b)/45,ref=this.ref=Math.min(this.ref,Math.max(o[9],1/144)),lim=Math.max(ref*1.45,0.0215);this.vac();const t=m>0.0205?1:o.filter(x=>x>lim).length/45;
+    if(this.fb&&this.n>this.n0){if(m>this.fb*0.94&&t>this.ft*0.7){this.nada++;if(this.n>=N3u){this.fijo=1;this.mf=m;this.fb=0;this.tope=this.top0;this.pon(this.n0);return;}}else{this.nada=0;this.fb=0;}}
+    if(this.fijo){if(m<this.mf*1.2)return;this.fijo=0;}if(t>0.12){this.bien=0;if(++this.mal2<2&&m<0.03)return;this.mal2=0;if(this.n<N3u){if(!this.fb){this.fb=m;this.ft=t;this.n0=this.n;this.nada=0;this.top0=this.tope;}this.tope=Math.max(this.tope,this.n+1);this.pon(this.n+1);}}
+    else{this.mal2=0;if(t<0.045&&this.n>this.tope){if(++this.bien>=7)this.pon(this.n-1);}else this.bien=0;}},
   pinta(dt){if(!this.on()||this.car)return false;try{this.talla();if(!this.m.fotograma(dt)){if(this.m.roto){this.falla('contexto perdido');return false;}return true;}}catch(e){this.falla(e);return false;}
     if(++this.mmN%2===0)this.mini();return true;},
   mini(){const c=$('mm'),ma=opt.cam<2?camBlend:0;c.style.opacity=ma;if(ma<0.02)return;const q=Math.min(2,window.devicePixelRatio||1),w=mini.w+12,h=mini.h+12,k=c.getContext('2d');if(c.width!==Math.round(w*q)||c.height!==Math.round(h*q)){c.width=Math.round(w*q);c.height=Math.round(h*q);c.style.width=w+'px';c.style.height=h+'px';}
