@@ -1008,3 +1008,8 @@ Todas las pantallas rediseñadas como las de un juego de consola, con un plató 
 ## v200 · Gesto cerca del borde
 
 - Si el dedo que acelera está cerca del borde, hacia ese lado basta con mover la mitad de lo que queda de pantalla (`gMin`: de 28 px a 9 px). Si el dedo se sale por el borde, también cuenta (`gFin`). Hacia el otro lado el gesto es el de siempre.
+
+## v201 · Desgaste real en los tests y gesto más sensible
+
+- **Tests**: el blando se gasta como en carrera (distancia, agarre que exprimes, derrapes y asfalto del circuito; `TWT`, `tAbr`). Tras las tres vueltas queda entre un 25 y un 50 %. La regularidad descuenta lo que pierde la goma (`tRef(...).deg`), y las vueltas de referencia se simulan siempre de una en una (`SIM`).
+- **Cambio de carril**: el gesto baja de 28 a 22 px (`GPX`), y se admite un poco más lento (`GLE`).
