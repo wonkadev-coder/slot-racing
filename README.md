@@ -998,3 +998,9 @@ Todas las pantallas rediseñadas como las de un juego de consola, con un plató 
 
 - Se negocian sueldo, duración, primas y cláusula de salida en tres propuestas. El equipo acepta, contraoferta o rechaza según tu papel, tu nota del test, tu afición y tu mánager. Lo ya pactado no se pierde.
 - Se firma con el dedo; la firma se guarda en `SV.sig`. La cláusula pactada va en `SV.ct.cl` (0,5 en partidas antiguas).
+
+## v199 · Datos arriba y cambio de carril con un gesto
+
+- **Marcador**: nada de información en la mitad de abajo, donde van los dedos. La velocidad va en la pastilla de arriba y debajo hay una línea (`#cl`) con agarre, neumático, gasolina y coche, o tus tiempos si no es carrera. El tiempo que hace está bajo el mapa (`#wxb`). La parada en boxes (`#pbx`) sale arriba, en el sitio de la torre.
+- **Cambio de carril** (`swipe`, `GPX`, `GLE`): un gesto corto hacia un lado es un carril. Se mide el movimiento, no la posición: no hay centro ni palanca dibujada, lo lento no cuenta y la vuelta rápida del dedo tras un gesto tampoco. Sustituye al joystick y a su ajuste de sensibilidad.
+- **Flechas** (`opt.cc`, Ajustes › Control): dos botones abajo; con pedales van entre el freno y el gas.
