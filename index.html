@@ -2175,22 +2175,25 @@ padEl.addEventListener('pointerdown',e=>{initAudio();
 // Cuenta el movimiento, no la posición: lo lento (menos de unos 70 px/s) no suma. Tras un cambio, la vuelta rápida del dedo a su sitio no cambia nada,
 // salvo que pase de largo; y otro carril hacia el mismo lado pide otro gesto (parar un instante y repetir).
 const GPX=28,GLE=70,jIni=e=>{const t=e.timeStamp||performance.now(),x=e.clientX;return {x,t,r:x,a:x,z:0,l:0,o:x,pk:x,px:x,pt:t,tc:-1e9};};
+// Cerca del borde de la pantalla no hay sitio para el gesto entero: hacia ese lado basta con menos (la mitad de lo que queda), y si el dedo se sale también cuenta.
+const gSit=(x,n)=>n>0?innerWidth-x:x,gMin=(x,n)=>Math.max(9,Math.min(GPX,(gSit(x,n)-12)*0.5));
+function gFin(q,e){if(opt.cc||!q||q.z)return;const x=e.type==='pointercancel'?q.x:e.clientX,t=e.timeStamp||performance.now(),n=x>innerWidth/2?1:-1;if(t-q.tc>450&&gSit(x,n)<=8&&(x-q.r)*n-Math.max(0,t-q.t)/1000*GLE*0.32>=4)lane(n);}
 function swipe(q,e){if(opt.cc)return;const x=e.clientX,t=e.timeStamp||performance.now(),dt=t-q.t,fr=t-q.tc<450,go=(n,o)=>{lane(n);q.z=q.l=n;q.o=o;q.pk=q.r=q.px=x;q.pt=q.tc=t;};
   if(q.z&&(dt>90||Math.abs(x-q.px)<=6&&t-q.pt>90)){q.z=0;q.r=q.a=q.x;}
   if(Math.abs(x-q.px)>6){q.px=x;q.pt=t;}if((x-q.pk)*q.l>0)q.pk=x;
   if(fr){if((x-q.o)*q.l<-12)go(-q.l,q.pk);else if((x-q.r)*q.l<0)q.r=x;}
   else if(q.z&&(x-q.pk)*q.z<-6){q.z=0;q.r=q.pk;}
-  if(!q.z){const d=x-q.r,m=dt/1000*GLE;q.r+=Math.sign(d)*Math.min(Math.abs(d),m);if(Math.abs(x-q.r)<3)q.a=x;if(Math.abs(x-q.r)>=GPX)go(Math.sign(d),q.a);}
+  if(!q.z){const d=x-q.r,T=gMin(q.a,d),m=dt/1000*GLE*T/GPX;q.r+=Math.sign(d)*Math.min(Math.abs(d),m);if(Math.abs(x-q.r)<3)q.a=x;if(Math.abs(x-q.r)>=T)go(Math.sign(d),q.a);}
   q.x=x;q.t=t;}
 for(const [id,n] of [['bIz',-1],['bDe',1]])$(id).addEventListener('pointerdown',e=>{initAudio();lane(n);e.preventDefault();e.stopPropagation();});
 padEl.addEventListener('pointermove',e=>{if(opt.ctrl===0&&held.has(e.pointerId))swipe(held.get(e.pointerId),e);});
-const padRel=e=>{held.delete(e.pointerId);if(opt.ctrl===0&&!held.size)input.gas=false;};
+const padRel=e=>{gFin(held.get(e.pointerId),e);held.delete(e.pointerId);if(opt.ctrl===0&&!held.size)input.gas=false;};
 padEl.addEventListener('pointerup',padRel);padEl.addEventListener('pointercancel',padRel);
 function hold(id,key){const el=$(id);let pid=null,q=null;
   const pick=e=>{if(key==='gas'&&q)swipe(q,e);};
   el.addEventListener('pointerdown',e=>{initAudio();pid=e.pointerId;el.setPointerCapture(pid);input[key]=true;q=jIni(e);e.preventDefault();});
   el.addEventListener('pointermove',e=>{if(pid===e.pointerId)pick(e);});
-  const r=e=>{if(pid===e.pointerId){pid=null;input[key]=false;}};el.addEventListener('pointerup',r);el.addEventListener('pointercancel',r);}
+  const r=e=>{if(pid===e.pointerId){if(key==='gas')gFin(q,e);pid=null;input[key]=false;}};el.addEventListener('pointerup',r);el.addEventListener('pointercancel',r);}
 hold('bGas','gas');hold('bBrk','brk');
 {const B=$('bSp'),dn=e=>{initAudio();input.sp=true;if(me)me.spReq=true;e.preventDefault();e.stopPropagation();},up=()=>{input.sp=false;};
  B.addEventListener('pointerdown',e=>{B.setPointerCapture(e.pointerId);dn(e);});B.addEventListener('pointerup',up);B.addEventListener('pointercancel',up);}
@@ -2268,7 +2271,7 @@ function trackMap(i,zn){const T=TRACKS[i],Q=T.pts,N=Q.length,P0=[];let Z=null;
    '<g class="tn">'+lab+'</g></svg>';}
 // ---- Inicio y ajustes
 function renderHome(){$('hVer').textContent='Versión '+VER+(cloud.ref?' · cuenta conectada':'');$('hCar').textContent=SV?'Continuar partida':'Trayectoria';{const b=bakGet();$('hRec').style.display=b?'':'none';if(b)$('hRecS').textContent=CATS[b.cat].name+' · carrera '+Math.min(b.race+1,NR)+' de '+NR+(SV?' · la actual queda guardada':'');}{const b=$('hNew');b.style.display=SV?'':'none';b.firstChild.textContent='Nueva partida';ACT.newgame.sure=0;}$('hCarS').textContent=SV&&SV.pre&&SV.pre.start?'Continuar · tests con los equipos':SV?'Continuar · '+CATS[SV.cat].name+' · carrera '+Math.min(SV.race+1,NR)+' de '+NR:'Empieza en el karting y llega a lo más alto';}
-const VER="199";
+const VER="200";
 const SETS=[['lang','Idioma',['Español','English']],['lvl','Dificultad',['Fácil','Medio','Difícil']],['dist','Distancia de carrera',['3 v.','5 v.','25 %','50 %','100 %']],['ctrl','Control',['1 dedo','Gas + freno']],['cam','Cámara',['Girada','Fija','Completa']],['aid','Ayudas',['No','Marca','Todas']],['snd','Sonido',['No','Sí','Voz']],['cc','Cambio de carril',['Gesto','Flechas']],['rails','Guías',['No','Sí']],['gfx','Gráficos',['Alta','Baja']]],SET3=['v2d','Aspecto',['Realista','Clásico']],SET4=['nocine','Llegada y podio',['Sí','No']];let setFrom='Home';
 function renderSet(){let h='<div class="top"><h2>Ajustes</h2><button class="lnk" data-a="go" data-v="'+setFrom+'">‹ Volver</button></div>';
   const D={lang:'',lvl:'Lo rápido que corren tus rivales',dist:'Vueltas, o parte de la distancia real',rails:'Raíles dibujados sobre el asfalto',cc:opt.cc?'Dos botones abajo a la izquierda: un toque, un carril':'Un gesto corto hacia un lado, un carril',aid:['Sin marcas ni ayudas','Marca en la pista dónde soltar','Marca, freno automático si te pasas y más margen'][opt.aid],ctrl:opt.ctrl?'Gas a la derecha y freno a la izquierda':'Pulsa para acelerar; suelta y frena',cam:['Sigue al coche y gira con él','Sigue al coche sin girar','Se ve el circuito entero'][opt.cam],gfx:'Pon «Baja» si el juego va a tirones',v2d:'Circuito y coches con volumen, o dibujados',nocine:'Escena del parque cerrado y el podio al acabar',snd:'«Voz» lee los mensajes del ingeniero'},T=Object.fromEntries([...SETS,SET3,SET4].map(q=>[q[0],q]));

@@ -1004,3 +1004,7 @@ Todas las pantallas rediseñadas como las de un juego de consola, con un plató 
 - **Marcador**: nada de información en la mitad de abajo, donde van los dedos. La velocidad va en la pastilla de arriba y debajo hay una línea (`#cl`) con agarre, neumático, gasolina y coche, o tus tiempos si no es carrera. El tiempo que hace está bajo el mapa (`#wxb`). La parada en boxes (`#pbx`) sale arriba, en el sitio de la torre.
 - **Cambio de carril** (`swipe`, `GPX`, `GLE`): un gesto corto hacia un lado es un carril. Se mide el movimiento, no la posición: no hay centro ni palanca dibujada, lo lento no cuenta y la vuelta rápida del dedo tras un gesto tampoco. Sustituye al joystick y a su ajuste de sensibilidad.
 - **Flechas** (`opt.cc`, Ajustes › Control): dos botones abajo; con pedales van entre el freno y el gas.
+
+## v200 · Gesto cerca del borde
+
+- Si el dedo que acelera está cerca del borde, hacia ese lado basta con mover la mitad de lo que queda de pantalla (`gMin`: de 28 px a 9 px). Si el dedo se sale por el borde, también cuenta (`gFin`). Hacia el otro lado el gesto es el de siempre.
