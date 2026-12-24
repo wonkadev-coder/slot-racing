@@ -1030,3 +1030,10 @@ Todas las pantallas rediseñadas como las de un juego de consola, con un plató 
 - Si el móvil no va fluido se baja primero la resolución y luego `nivel` (1 sin desenfoque ni sombra de contacto, 2 dibujo directo). «Gráficos bajos» empieza en 2.
 - Los archivos de las escenas se bajan durante la carrera (`bajaGente`).
 - Cuerpos, caras, pelo y ropa: MakeHuman (CC0), con los guiones de `herramientas/personas/v202/`. Cielo: «Skidpan» de Poly Haven (CC0), con `herramientas/texturas/paddock.py`.
+
+## v203 · Difícil más reñido
+
+- **Causa**: ir por el interior de las curvas vale por vuelta un 5 % en karts, un 2,5 % en promoción y cerca de un 2 % en el resto, y los rivales no lo hacían.
+- **Rivales** (`aiLinea`, `c.lin`): en difícil buscan el carril de dentro si está libre; los mejores pilotos se dejan menos curvas. También en su vuelta de clasificación.
+- **Ritmo por circuito** (`calG`, `calQ`, `TECHO`): se simula la vuelta de un jugador muy fino (`c.yo`) con un coche medio y el mejor rival queda a su altura. En fácil y medio solo actúa como techo: en circuitos rápidos el nivel medio era más duro que lo que puede hacer un jugador.
+- **Afinado** (`ajRace`, `ajDe`, `SV.aj`): solo en la trayectoria y en difícil. Tras cada carrera mira la diferencia en meta, la vuelta rápida y la clasificación, y sube hasta un 0,5 % o baja hasta un 0,2 % el ritmo de los rivales (entre −0,6 y +2 % en total). No baja si acabas o te clasificas entre los seis primeros, y respeta la mitad de la ventaja de tu coche. Al cambiar de categoría se reduce a la mitad.

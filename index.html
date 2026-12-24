@@ -789,7 +789,35 @@ function placeCar(c){const [i,f]=idxAt(center,c.s),j=(i+1)%center.n;const nx=cen
 const baseUp=t=>t.car?{m:t.car[0],a:t.car[1],c:t.car[2],t:t.car[3]}:{m:0,a:0,c:0,t:0};   // nivel de partida del coche de un equipo
 // Ritmo de un rival: su habilidad y el nivel de dificultad se traducen en agarre, tracción y punta (q ≈ tanto por uno de tiempo por vuelta).
 // Solo con la trazada, entre el peor y el mejor piloto había tres décimas; así la ficha del piloto y la dificultad se notan de verdad.
-const PACE=[-0.004,0.005,0.012];function pace(c){const q=((c.skill+(c.qsk||c.skill))/2-0.95)*0.1+(mode==='free'?[-0.01,0.003,0.012][opt.diff]:PACE[opt.lvl]);for(const k of ['kaF','kaS','kc'])c[k]*=1+5*q;c.kv*=1+0.6*q;return c;}
+const PACE=[-0.004,0.005,0.012];function pace(c){const q=(c.qx||0)+((c.skill+(c.qsk||c.skill))/2-0.95)*0.1+(mode==='free'?[-0.01,0.003,0.012][opt.diff]:PACE[opt.lvl]);for(const k of ['kaF','kaS','kc'])c[k]*=1+5*q;c.kv*=1+0.6*q;return c;}
+// Difícil: los rivales también buscan el interior de las curvas, como tú (aiLinea). Cortar por dentro vale por vuelta un 5 % en karts, un 2,5 % en promoción
+// y cerca de un 2 % en el resto. calQ mide en cada circuito la vuelta de un jugador muy fino (yo) con un coche medio y pone ahí al mejor rival, sea el circuito que sea.
+// En fácil y medio solo actúa como techo: el mejor rival nunca queda por encima de lo que puede hacer un jugador en ese nivel.
+const nivR=()=>mode==='free'?opt.diff:opt.lvl,duro=()=>nivR()===2,TECHO=[0.022,0.01,-0.003],linDe=sk=>Math.max(0.55,Math.min(1,0.8+(sk-0.93)*2.2)),CALQ={k:'',q:0};
+function calQ(){const G=calG();let e;do e=G.next();while(!e.done);return e.value;}
+function* calG(){const cr=mode==='career',lv=nivR(),key=[mode,lv,opt.track,KL.id,VMAX,opt.ctrl,NL,opt.rails,cr?SV.season+'.'+SV.race+'.'+SV.liv:''].join();if(CALQ.k===key)return CALQ.q;
+  let Z=0;{
+    const U=CARS.map((t,i)=>cr?i===SV.liv?SV.up:teamUps()[i]:baseUp(t)),av={},top=U.slice().sort((a,b)=>upSum(b)-upSum(a))[0];for(const k of 'mact')av[k]=U.reduce((a,u)=>a+(u[k]||0),0)/U.length;
+    const W=(worldNow()[CATKEY[KL.id]]||[]).filter(Boolean),f=v=>Math.min(1.005,SKF(v)+(cr?LVL[lv]:[-0.04,0,0.03][lv])),bd=W.slice().sort((a,b)=>b[2]+b[3]-a[2]-a[3])[0],sk=bd?[f(bd[2]),f(bd[3])]:[0.95,0.95];
+    const fija=(c,qb)=>{const rnd=Math.random;Math.random=()=>0.5;try{return simLap(c,qb);}finally{Math.random=rnd;}},lap=q=>{const c=makeCar(0,'',true);c.skill=sk[0];c.qsk=sk[1];c.amp=0;Object.assign(c,perfOf(top));c.qx=q;if(lv===2)c.lin=linDe(sk[0]);pace(c);return fija(c,1);};
+    const y=makeCar(0,'',false);y.yo=1;y.lin=1;y.skill=y.qsk=0.98;y.amp=0;Object.assign(y,perfOf(av));const ref=fija(y)*(1+TECHO[lv]);yield 0;
+    if(ref<300){let q=0;for(let i=0;i<3;i++){const t=lap(q);yield 0;if(!(t<399))break;q+=t/ref-1;if(lv<2&&q>=0){q=0;break;}}Z=Math.max(-0.06,Math.min(0.03,q));}
+  }CALQ.k=key;return CALQ.q=Z;}
+// Difícil en la trayectoria: tras cada carrera el nivel se afina un poco con lo que ha pasado (diferencia en meta, vuelta rápida y clasificación), para que siga reñido.
+// La mitad de la ventaja que te dé tu coche se respeta: mejorar el coche sigue sirviendo.
+function ajDe(){const a=SV.aj;if(!a)return 0;if(a.c!==SV.cat){a.c=SV.cat;a.v*=0.5;}return a.v;}
+function ajRace(ord,pos){if(opt.lvl!==2||me.out||!me.done||!(me.best>0))return;const T=c=>c.finishT+(c.pen||0),R=ord.filter(c=>c!==me&&!c.out),tot=T(me),
+  F=R.filter(c=>!c.done||c.laps===me.laps).map(c=>c.done?T(c):raceT+Math.max(0,me.laps-progress(c))*center.len/(VMAX*0.77)+(c.pen||0));   // quien aún no ha llegado cuenta con lo que le falta
+  let s=0,w=0;const ad=(x,p)=>{if(isFinite(x)){s+=Math.max(-0.04,Math.min(0.04,x))*p;w+=p;}};
+  if(F.length)ad((Math.min(...F)-tot)/tot,2);let gq=99;const fl=R.filter(c=>c.best>0).map(c=>c.best);if(fl.length)ad(Math.min(...fl)/me.best-1,1);
+  if(Q&&Q.t&&Q.t[0]<399){const q=Object.keys(Q.t).filter(k=>+k&&Q.t[k]<399).map(k=>Q.t[k]);if(q.length){ad(Math.min(...q)/Q.t[0]-1,1);gq=q.filter(x=>x<Q.t[0]).length+1;}}
+  if(!w)return;const tu=teamUps(),ven=(upSum(SV.up)-Math.max(...tu.filter((_,i)=>i!==SV.liv).map(upSum)))*0.0012,x=s/w-0.0005-Math.max(0,ven);let d=Math.max(-0.002,Math.min(0.005,x*0.5));if(d<0&&Math.min(pos,gq)<=6)d=0;
+  const v=ajDe()+d;SV.aj={c:SV.cat,v:+Math.max(-0.006,Math.min(0.02,v)).toFixed(5)};}
+// en cada curva, si el carril de dentro está libre, el rival va hacia él; cuanto mejor es el piloto (lin), menos curvas se deja
+function aiLinea(c){if(!c.lin||RL||opt.rails||c.want||c.chg||c.err>0||c.pit>=0||SC.on||!c.started)return;const n=center.n,i0=idxAt(center,c.s)[0],ds=center.len/n;let sd=0,at=0;
+  for(let u=0,L=60*WS+c.v*0.25;u<=L;u+=8){const j=(i0+Math.round(u/ds))%n,k=center.k[j];if(Math.abs(k)>0.0022){sd=k>0?1:-1;at=j;break;}}
+  if(!sd){c.lcs=0;return;}if(c.lcs!==sd){c.lcs=sd;c.lok=Math.random()<c.lin;}if(!c.lok)return;
+  const l=c.lane+sd;if(l<0||l>=NL||!laneFree(c,l,CLEN*1.5,CLEN*1.15))return;c.want=sd;c.wantT=0.5;}
 function makeRival(i){const liv=[opt.car,...CARS.map((_,j)=>j).filter(j=>j!==opt.car)],KS=SPTC[KL.id],tm=liv[Math.floor((i+1)/KS)],wd=worldNow()[CATKEY[KL.id]][tm*KS+(i+1)%KS],c=makeCar(tm,wd?wd[0]:CARS[tm].drv[(i+1)%KS]||'Piloto',true),r=DIFF[opt.diff];
   c.di=i+1;c.skill=mode==='career'?SV.sk[i]:Q?Q.sk[i]:r[0]+(r[1]-r[0])*Math.random();
   // ficha del piloto [edad, ritmo, qualy, regularidad, adelantamiento]: el ritmo y la qualy fijan lo cerca del límite que rueda,
@@ -798,15 +826,16 @@ function makeRival(i){const liv=[opt.car,...CARS.map((_,j)=>j).filter(j=>j!==opt
   if(st){const f=v=>Math.min(1.005,SKF(v)+(mode==='career'?LVL[opt.lvl]:[-0.04,0,0.03][opt.diff]));c.st=st;c.skill=f(st[1]);c.qsk=f(st[2]);c.amp=0.012+(90-st[3])*0.0013;c.agg=Math.max(0.01,Math.min(0.2,0.01+(st[4]-60)*0.006));}
   if(mode==='career'&&SV.riv&&SV.riv[c.name]>=3){c.rival=1;c.agg=Math.min(0.35,(c.agg||0.05)*2.5);}   // tus rivales se defienden y atacan con más ganas
   if(mode==='career')Object.assign(c,perfOf(tm===SV.liv?SV.up:teamUps()[tm]));else Object.assign(c,perfOf(baseUp(CARS[tm])));   // tu compañero lleva tu coche; cada rival, el desarrollo de su equipo
+  c.qx=calQ();if(duro()){c.lin=linDe(c.skill);if(mode==='career')c.qx+=ajDe();}
   return pace(c);}
 // vuelta lanzada: la clasificación sale de dentro de la última curva, para cruzar la meta ya en velocidad
 function qStart(){const n=center.n,k=center.k;let d=0;while(d<n/2&&Math.abs(k[n-1-d])<1/400/WS)d++;return Math.max(350,Math.min(3000*WS,d*2+110));}
 // vuelta de clasificación de un rival: se simula su vuelta en solitario con la misma física que la carrera
 // qb: en la clasificación de verdad los rivales exprimen el coche a una vuelta (QBST ≈ tanto por uno de tiempo), para que la qualy cueste lo mismo que la carrera
 let SIM=0;const QBST=0.007;function simLap(c,qb){SIM=1;if(qb){for(const k of ['kaF','kaS','kc'])c[k]*=1+5*QBST;c.kv*=1+0.6*QBST;}const K=[cars,phase,raceT,finishOrder,smoke,skids,resultTimer,quali];cars=[c];phase='race';raceT=0;finishOrder=[];quali=true;
-  c.react=0.1;if(c.qsk){c.skill=c.qsk;c.amp*=0.5;}newMargin(c);c.lane=gridLane(0);c.lat=LAT[c.lane];c.yw=0;c.vl=0;c.cp=null;c.s=center.len-qStart();placeCar(c);const dec=(opt.ctrl===0?REL1:BRK2)*0.85,dt=1/60;
+  c.react=0.1;if(c.qsk){c.skill=c.qsk;c.amp*=0.5;}newMargin(c);c.lane=gridLane(0);c.lat=LAT[c.lane];c.yw=0;c.vl=0;c.cp=null;c.s=center.len-qStart();placeCar(c);const dec=(opt.ctrl===0?REL1:BRK2)*(c.yo?0.92:0.85),dt=1/60;
   let sk=-1,ts=0;const sec=[];
-  for(let n=0;n<60*400&&!c.done;n++){raceT+=dt;if(c.state==='slot')c.al=look(c,dec,c.margin).al;for(let i=0;i<3;i++)stepCar(c,dt/3);
+  for(let n=0;n<60*400&&!c.done;n++){raceT+=dt;if(c.state==='slot'){c.al=look(c,dec,c.margin).al;aiLinea(c);}for(let i=0;i<3;i++)stepCar(c,dt/3);
     if(c.started&&!c.done){if(sk<0){sk=0;ts=c.lapT0;}const k=Math.min(2,Math.floor(c.s/center.len*3));if(k>sk){sec.push(raceT-ts);ts=raceT;sk=k;}}}
   const t=c.done?c.last:400;c.sec=c.done&&sec.length===2?[sec[0],sec[1],t-sec[0]-sec[1]]:null;[cars,phase,raceT,finishOrder,smoke,skids,resultTimer,quali]=K;SIM=0;return t;}
 function startRace(){CINE.hecha=0;setTimeout(bajaGente,5000);useTrack(opt.track);{const e=$('hHelm'),on=!!(SV&&(mode==='career'||mode==='test'));e.hidden=!on;$('hud').classList.toggle('hm',on);e.innerHTML=on?helmet(myHelm(),42):'';if(on){const t=catTeams()[SV.liv];e.style.setProperty('--tc',t&&!(SV.pre&&SV.pre.start&&!SV.pre.done)?t.col+'66':'#3a404c');}}
@@ -981,7 +1010,7 @@ function avisaFin(c,why){if(c===me)c.cart=why==='Motor roto'?1.2:2.6;toast(c===m
 
 const MAPT=['Ahorro','Normal','Ataque'],MAPN=['AHORRO','NORMAL','ATAQUE'],MAPP=[0.985,1,1.015],MAPA=[0.9,1,1.1],MAPF=[0.82,1,1.22],strat={ty:1,stops:1,plan:[1,2,1]};
 const fuelOn=()=>KL.id!=='kart'&&!quali&&!opt.solo;
-function special(c,dt){const sp=KL.sp,bot=c.ai||!!window.__auto;c.bo=1;c.spOn=false;c.spOK=false;c.pw=1;c.pa=1;
+function special(c,dt){const sp=KL.sp,bot=c.ai||c.yo||!!window.__auto;c.bo=1;c.spOn=false;c.spOK=false;c.pw=1;c.pa=1;
   if(fuelOn()){c.fm=c.fuel*opt.laps-(opt.laps-(c.started?c.laps+c.s/center.len:0));if(bot)c.map=c.fm<0?0:c.fm>opt.laps*0.012&&c.gapA<220?2:1;
     if(c.fuel<=0){c.pw=0.9;c.pa=0.6;}else{c.pw=MAPP[c.map];c.pa=MAPA[c.map];}}
   if(!sp)return;const z=center.drs[idxAt(center,c.s)[0]];
@@ -1135,7 +1164,7 @@ function stepCar(c,dt){
     const racing=phase==='race';
     if(!racing){c.v=0;c.thr=0;}
     else if(c.done){c.v+=(VMAX*0.45-c.v)*(1-Math.exp(-3*dt));c.thr=0.3;}
-    else{const v0=c.v;special(c,dt);drive(c,dt,c.ai||!!window.__auto);c.braking=c.v<v0-100*dt;}
+    else{const v0=c.v;special(c,dt);drive(c,dt,c.ai||c.yo||!!window.__auto);c.braking=c.v<v0-100*dt;}
     const i=idxAt(center,c.s)[0],k=center.k[i],kl=RL?rlVal(RL.k,c.lat,i):k/(1-k*c.lat*0.5),oil=(OIL.length?oilF(c.s,c.lat):1)*(RL&&c.lane!==1?0.955:1),load=c.v*c.v*Math.abs(kl)/(AMAX*grip(c,Math.abs(kl))*oil);c.load=load;c.oil=oil;if(oil<0.95&&c===me&&!c.oilT){c.oilT=1;toast('¡Aceite! Resbala');}else if(oil>=0.95)c.oilT=0;
     // zona de derrape: por encima del 100 % de agarre el coche colea y pierde velocidad; solo se sale si entra muy pasado o insiste
     if(load>1)c.sliding=true;else if(load<0.88)c.sliding=false;
@@ -1158,14 +1187,14 @@ function stepCar(c,dt){
     const slipT=Math.sign(kl)*(Math.max(0,(load-0.6)/0.4)*0.25+(c.sliding?0.35:0))*KL.sv+(c.punc?c.punc*(0.16+0.07*Math.sin(raceT*9+c.di)):0);
     c.slip+=(slipT-c.slip)*(1-Math.exp(-9*dt));
     // cambio de carril: solo en zona y con hueco; si no, la petición espera unos segundos y caduca
-    if(c.want){c.wantT-=dt;const l=c.lane+c.want;if(l<0||l>=NL||c.wantT<=0)c.want=0;else if(!c.chg&&(!opt.rails||center.zone[i])&&(RL&&l===1?laneFree(c,l,CLEN*0.92,c.offT>3?CLEN*0.55:CLEN*0.9):c===me?laneFree(c,l,CLEN*0.84,CLEN*0.84):laneFree(c,l,CLEN*0.92,CLEN*0.95))){const l2=l+c.want;c.lane=c.dbl&&l2>=0&&l2<NL&&laneFree(c,l2,CLEN*0.92,CLEN*0.95)?l2:l;c.dbl=0;c.chg=c===me?0:c.want;c.want=0;c.cp=null;}else if(c===me&&!c.chg)hueco(c,l,dt);}
+    if(c.want){c.wantT-=dt;const l=c.lane+c.want;if(l<0||l>=NL||c.wantT<=0)c.want=0;else if(!c.chg&&(!opt.rails||center.zone[i])&&(RL&&l===1?laneFree(c,l,CLEN*0.92,c.offT>3?CLEN*0.55:CLEN*0.9):c===me?laneFree(c,l,CLEN*0.84,CLEN*0.84):laneFree(c,l,CLEN*0.92,CLEN*0.95))){const l2=l+c.want;c.lane=c.dbl&&l2>=0&&l2<NL&&laneFree(c,l2,CLEN*0.92,CLEN*0.95)?l2:l;c.dbl=0;c.chg=c===me||c.yo?0:c.want;c.want=0;c.cp=null;}else if(c===me&&!c.chg)hueco(c,l,dt);}
     // cambio de carril como un piloto de verdad: una sola maniobra suave medida en metros, no en segundos (si frena a mitad, la curva no cambia).
     // La línea es de tirón mínimo: el volante entra poco a poco, el kart cruza y se endereza sin rebotes. El morro apunta siempre justo
     // hacia donde avanza el kart (la tangente del camino), así que nunca se ve deslizar de lado.
     // El tuyo puede cambiar de idea a mitad: va hacia el carril pedido como un muelle amortiguado. Tarda unos 0,6 s (algo menos en recta, algo más despacio),
     // a medio camino entre la maniobra larga de los rivales y un salto; arranca suave (am) y frena con más autoridad para no pasarse.
     {const ln=RL?RL.lat[c.lane][i]:LAT[c.lane],e=c.lat-ln;
-      if(c===me&&!c.ai){const w=LCW[0]+LCW[1]*Math.min(1,c.v/VMAX),v=c.vl||0,mx=0.3*c.v+22*WS,nv=(v-w*w*e*dt)/(1+1.9*w*dt),am=(Math.abs(nv)>Math.abs(v)?LCW[2]:1500)*WS*dt;c.vl=Math.max(-mx,v-am,Math.min(mx,v+am,nv));c.lat+=c.vl*dt;c.yw=Math.atan2(c.vl,Math.max(c.v,150));if(Math.abs(e)<0.05&&Math.abs(c.vl)<0.5){c.lat=ln;c.vl=0;c.yw=0;}}
+      if((c===me||c.yo)&&!c.ai){const w=LCW[0]+LCW[1]*Math.min(1,c.v/VMAX),v=c.vl||0,mx=0.3*c.v+22*WS,nv=(v-w*w*e*dt)/(1+1.9*w*dt),am=(Math.abs(nv)>Math.abs(v)?LCW[2]:1500)*WS*dt;c.vl=Math.max(-mx,v-am,Math.min(mx,v+am,nv));c.lat+=c.vl*dt;c.yw=Math.atan2(c.vl,Math.max(c.v,150));if(Math.abs(e)<0.05&&Math.abs(c.vl)<0.5){c.lat=ln;c.vl=0;c.yw=0;}}
       else{if((c.cp==null||c.cp>=1)&&Math.abs(e)>0.3){c.cp=0;c.e0=e;c.Dl=Math.max(Math.max(c.v,150)*LT*Math.min(1,0.45+Math.abs(e)/LSP*0.55),(Math.abs(e)>LSP*1.5?8:11)*Math.abs(e));}
       if(c.cp!=null&&c.cp<1){c.cp=Math.min(1,c.cp+c.v*dt/c.Dl);const p=c.cp,S=p*p*p*(10+p*(6*p-15)),dS=30*p*p*(1-p)*(1-p);
         c.lat=ln+c.e0*(1-S);c.yw=Math.atan(-c.e0*dS/c.Dl);}
@@ -2316,7 +2345,7 @@ function trackMap(i,zn){const T=TRACKS[i],Q=T.pts,N=Q.length,P0=[];let Z=null;
    '<g class="tn">'+lab+'</g></svg>';}
 // ---- Inicio y ajustes
 function renderHome(){$('hVer').textContent='Versión '+VER+(cloud.ref?' · cuenta conectada':'');$('hCar').textContent=SV?'Continuar partida':'Trayectoria';{const b=bakGet();$('hRec').style.display=b?'':'none';if(b)$('hRecS').textContent=CATS[b.cat].name+' · carrera '+Math.min(b.race+1,NR)+' de '+NR+(SV?' · la actual queda guardada':'');}{const b=$('hNew');b.style.display=SV?'':'none';b.firstChild.textContent='Nueva partida';ACT.newgame.sure=0;}$('hCarS').textContent=SV&&SV.pre&&SV.pre.start?'Continuar · tests con los equipos':SV?'Continuar · '+CATS[SV.cat].name+' · carrera '+Math.min(SV.race+1,NR)+' de '+NR:'Empieza en el karting y llega a lo más alto';}
-const VER="202";
+const VER="203";
 const SETS=[['lang','Idioma',['Español','English']],['lvl','Dificultad',['Fácil','Medio','Difícil']],['dist','Distancia de carrera',['3 v.','5 v.','25 %','50 %','100 %']],['ctrl','Control',['1 dedo','Gas + freno']],['cam','Cámara',['Girada','Fija','Completa']],['aid','Ayudas',['No','Marca','Todas']],['snd','Sonido',['No','Sí','Voz']],['cc','Cambio de carril',['Gesto','Flechas']],['rails','Guías',['No','Sí']],['gfx','Gráficos',['Alta','Baja']]],SET3=['v2d','Aspecto',['Realista','Clásico']],SET4=['nocine','Llegada y podio',['Sí','No']];let setFrom='Home';
 function renderSet(){let h='<div class="top"><h2>Ajustes</h2><button class="lnk" data-a="go" data-v="'+setFrom+'">‹ Volver</button></div>';
   const D={lang:'',lvl:'Lo rápido que corren tus rivales',dist:'Vueltas, o parte de la distancia real',rails:'Raíles dibujados sobre el asfalto',cc:opt.cc?'Dos botones abajo a la izquierda: un toque, un carril':'Un gesto corto hacia un lado, un carril',aid:['Sin marcas ni ayudas','Marca en la pista dónde soltar','Marca, freno automático si te pasas y más margen'][opt.aid],ctrl:opt.ctrl?'Gas a la derecha y freno a la izquierda':'Pulsa para acelerar; suelta y frena',cam:['Sigue al coche y gira con él','Sigue al coche sin girar','Se ve el circuito entero'][opt.cam],gfx:'Pon «Baja» si el juego va a tirones',v2d:'Circuito y coches con volumen, o dibujados',nocine:'Escena del parque cerrado y el podio al acabar',snd:'«Voz» lee los mensajes del ingeniero'},T=Object.fromEntries([...SETS,SET3,SET4].map(q=>[q[0],q]));
@@ -2397,7 +2426,7 @@ function goRace(){useTrack(opt.track);if(document.body.classList.contains('pau')
 let QS=null;
 const QNAMES={f1:['Q1','Q2','Q3'],indy:['Grupo 1','Fast 12','Fast 6'],oval:['Clasificación'],one:['Clasificación']},qFmt=()=>KL.id==='f1'?'f1':KL.id==='indy'?(opt.track===31?'oval':'indy'):'one';
 // Las vueltas de los rivales se simulan unas pocas por fotograma (ms: tiempo que se puede gastar en cada uno; sin él, todas de golpe)
-function* qSim(){const S=QS,f=S.fmt,list=f==='indy'&&S.stage===0?[...S.grp[0],...S.grp[1]]:S.in,best=[9e9,9e9,9e9];let pole=null,n=0;S.cache={};
+function* qSim(){const S=QS,f=S.fmt,list=f==='indy'&&S.stage===0?[...S.grp[0],...S.grp[1]]:S.in,best=[9e9,9e9,9e9];let pole=null,n=0;S.cache={};if(list.length>1)yield* calG();
   for(const di of list){n++;if(di===0)continue;const c=makeRival(di-1);S.nm[di]=[c.name,c.liv];const t=simLap(c,1)*(f==='oval'?1+(Math.random()-0.5)*0.004:1);S.cache[di]=t;if(c.sec){c.sec.forEach((x,i)=>{if(x<best[i])best[i]=x;});if(!pole||t<pole.t)pole={t,sec:c.sec};}yield n/list.length;}
   S.best=best;S.ref=pole?pole.sec:null;S.pb=S.pb||[];S.live=1;}
 // Sectores de tu vuelta, como en la tele: morado si es el mejor de la sesión, verde si mejora tu mejor sector y amarillo si no; al lado, la diferencia con la pole provisional
@@ -3347,7 +3376,7 @@ function showResults(){
       // lo que ha pasado en la carrera, para que la entrevista pregunte por ello
       {const mc=ord.find(c=>c.di===1),rs=ord.filter(c=>c.rival),rb=rs.find(c=>!c.out&&(me.out||ord.indexOf(c)<pos-1)),rw=rs.find(c=>!me.out&&!c.out&&ord.indexOf(c)>pos-1),ro=rs.find(c=>c.out);
        SV.last.ev={o:me.out||0,mo:mc&&mc.out||0,gp:Q&&Q.t?Q.t[0]:0,pen:me.pen||0,des:me.deslots||0,fl:!me.out&&me.best!=null&&ord.every(c=>c===me||c.best==null||me.best<=c.best)?1:0,wet:WX.w>0.5?1:0,sc:SC.n||0,led:me.led||0,st:me.stops||0,rb:rb?rb.name:0,rw:rw?rw.name:0,ro:ro?[ro.name,ro.out]:0,n:ord.length,w1:pos===1&&!me.out&&(SV.wins||0)===1?1:0};}
-      cntAdd('race');if(ord.length>=3)SV.last.pod=ord.slice(0,3).map(c=>[c.name,c.liv,c===me?1:0,c.di]);if(!me.out&&pos<=3){(SV.tro=SV.tro||[]).push([pos,SV.cat,SV.season,opt.track]);cntAdd('pod');if(pos===1)cntAdd('win');}
+      ajRace(ord,pos);cntAdd('race');if(ord.length>=3)SV.last.pod=ord.slice(0,3).map(c=>[c.name,c.liv,c===me?1:0,c.di]);if(!me.out&&pos<=3){(SV.tro=SV.tro||[]).push([pos,SV.cat,SV.season,opt.track]);cntAdd('pod');if(pos===1)cntAdd('win');}
       {const adj=[ord[pos-2],ord[pos]].filter(c=>c&&c.ai&&!c.out).map(c=>c.name);for(const n of adj)if((SV.adj||[]).includes(n))rivAdd(n,1);SV.adj=adj;const H=SV.h2h=SV.h2h||{};
        for(const n of rivals()){const k=ord.findIndex(c=>c.name===n);if(k>=0){H[n]=H[n]||[0,0];H[n][k+1>pos?0:1]++;}}const nw=rivals().filter(n=>!rv0.includes(n));if(nw.length)SV.last.nrv=nw[0];}
       {const fl=!me.out&&me.best!=null&&ord.every(c=>c===me||c.best==null||me.best<=c.best),gp=Q&&Q.t?Q.t[0]:0;achCheck({hat:!me.out&&pos===1&&gp===1&&fl,rem:!me.out&&pos===1&&gp>=10,wetWin:!me.out&&pos===1&&WX.w>0.5});}if(me.out==='Accidente'&&Math.random()<(me.crI||0.003)*(has('fis')?0.6:1)){SV.inj=has('fis')||Math.random()<0.65?1:2;SV.last.inj=SV.inj;}}(SV.rp=SV.rp||[])[SV.race]=me.out?-1:pos;(SV.myres=SV.myres||[])[SV.race]=ord.slice(0,3).map(c=>[c.name,c.liv]);worldRound();SV.race++;persist();
@@ -3625,7 +3654,7 @@ function tick(dt){
       if(me&&me.out&&resultTimer<0&&cars.every(c=>c.done||c.out||c.state==='out'))resultTimer=1.5;
       if(me&&me.tgt!=null&&me.state==='slot'&&!me.done&&!me.chg){me.want=Math.sign(me.tgt-me.lane);me.wantT=40;me.dbl=Math.abs(me.tgt-me.lane)>1;}
       if(RL)for(const c of cars)backToLine(c,dt);
-      for(const c of cars)if(c.state==='slot'&&!c.done&&(c.ai||window.__auto)){c.al=look(c,dec,(c.ai?c.margin:0.95)*(c.err>0?1.7:1)).al;if(c.lift)c.al*=0.9;aiTraffic(c);}}
+      for(const c of cars)if(c.state==='slot'&&!c.done&&(c.ai||window.__auto)){c.al=look(c,dec,(c.ai?c.margin:0.95)*(c.err>0?1.7:1)).al;if(c.lift)c.al*=0.9;aiTraffic(c);if(c.lin&&!quali)aiLinea(c);}}
     if(KL.sp==='drs'&&phase==='race'){const a=cars.filter(c=>c.state==='slot'&&!c.done).sort((x,y)=>x.s-y.s);
       a.forEach((c,k)=>{const f=a[(k+1)%a.length],d=((f.s-c.s)%center.len+center.len)%center.len;c.drsOK=a.length>1&&d>0&&d<Math.max(c.v,120);});}
     for(let i=0;i<3;i++){for(const c of cars)stepCar(c,dt/3);pairs();}choques();if(PZS.length)pasoTrozos(dt);for(const c of cars)if(c.out&&c.oT<60)c.oT+=dt;if(me&&me.cart>0&&(me.cart-=dt)<=0)outBanner(me.out);
