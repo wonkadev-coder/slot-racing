@@ -1,11 +1,14 @@
 // Personas: pilotos, mecánicos y público. Un cuerpo con mono, botas, guantes, casco o gorra; se coloca por objetivos (dónde van manos, pies y cadera) y no hueso a hueso.
 // Hay dos formas de dibujarlo: con esqueleto (los pilotos de las escenas de llegada) y en grupo, con las posturas ya calculadas en una textura (mecánicos y público: una sola orden de dibujo).
-import {T,BASE,RUIDO,RU,lim} from './util.js';
+import {T,BASE,RUIDO,RU,lim,textura} from './util.js';
+import {cara,caraDe,pielDe} from './cara.js';
+import {arte,pliegues,matPiloto} from './mono.js';
+const GORRA=1.70;       // altura a la que empieza la gorra: el pelo de encima no se dibuja
 const V3=T.Vector3,Q4=T.Quaternion,gl=new T.GLTFLoader();gl.setMeshoptDecoder(T.MeshoptDecoder);
-export const PIE={traje:0,bota_l:1,bota_r:1,manos:2,cabeza:3,pelo:4,ojos:5,gorra:6,visera_gorra:7,casco:8,visera:9};
+export const PIE={traje:0,bota_l:1,bota_r:1,manos:2,cabeza:3,pelo:4,ojos:5,gorra:6,visera_gorra:7,casco:8,visera:9,cuello:10,civpiel_a:11,civpiel_b:11,civpiel_c:11,civtinte:12,civropa:13,civropa_z:13,civpelo:14,civpelo_c:14,civojos:15};
 const cache={};
 // deja el modelo en una sola malla por nivel: posiciones en metros en la postura de partida, a qué hueso va cada punto y qué pieza es
-export const cuerpo=niv=>cache[niv]||(cache[niv]=gl.loadAsync(BASE+'gente/piloto-'+niv+'.glb').then(g=>{g.scene.updateMatrixWorld(true);const ms=[];g.scene.traverse(o=>{if(o.isSkinnedMesh)ms.push(o);});
+export const cuerpo=niv=>cache[niv]||(cache[niv]=gl.loadAsync(BASE+'gente/'+(isNaN(niv)?niv:'piloto-'+niv)+'.glb').then(g=>{g.scene.updateMatrixWorld(true);const ms=[];g.scene.traverse(o=>{if(o.isSkinnedMesh)ms.push(o);});
   const nb=[],ix=new Map(),b0=ms[0].skeleton.bones;for(const b of b0){ix.set(b.name,nb.length);nb.push(b.name);}
   const H=b0.map(b=>new V3().setFromMatrixPosition(b.matrixWorld)),pa=b0.map(b=>b.parent&&ix.has(b.parent.name)?ix.get(b.parent.name):-1),P=[],N=[],U=[],SI=[],SW=[],PZ=[],I=[],v=new V3(),n=new V3(),mm=new T.Matrix4(),mt=new T.Matrix4();
   for(const m of ms){const a=m.geometry.attributes,o=P.length/3,q=m.name.replace(/\d+$/,'').replace(/_$/,''),pz=PIE[q]??PIE[m.name]??0,mapa=m.skeleton.bones.map(b=>ix.get(b.name));
@@ -85,20 +88,35 @@ ${o.rotulo?`if(pz<0.5&&abs(vNr.z)>0.25){float fr=step(0.0,vNr.z);vec2 q=vec2((vR
       .replace('#include <clearcoat_normal_fragment_maps>','#include <clearcoat_normal_fragment_maps>\nmaterial_cc=caP;').replace('void main() {','float material_cc=0.0;\nvoid main() {').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=material_cc;');};
   m.customProgramCacheKey=()=>'pers'+(o.tex?'v'+o.tex.userData.alto:'')+(o.rotulo?'r':'')+(o.basico?'b':'')+(o.civil?'c':'')+(o.manos?'m':'');return m;}
 
+// gente de calle (periodistas, público, equipo): ropa, piel y pelo salen de una sola imagen por persona; la prenda de arriba coge el color que se le dé
+function matCivil(tex,piel){const m=new T.MeshStandardMaterial({map:piel,roughness:0.8,alphaTest:0.5,side:T.DoubleSide}),A=tex.image.width,al=tex.userData.alto;m.onBeforeCompile=s=>{s.uniforms.uTe={value:tex};s.uniforms.uRu=RU;
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aPz;varying vec3 vRe;varying vec3 vNr;varying float vPz;uniform sampler2D uTe;attribute vec4 aPo;attribute vec3 aC1,aC2;varying vec3 vC1,vC2;vec3 lee(float p,int n){return texelFetch(uTe,ivec2(gl_VertexID%'+A+',int(p)*'+al+'*2+n*'+al+'+gl_VertexID/'+A+'),0).xyz;}')
+   .replace('#include <beginnormal_vertex>','vec3 objectNormal=normalize(mix(lee(aPo.x,1),lee(aPo.y,1),aPo.z));').replace('#include <begin_vertex>','vec3 transformed=mix(lee(aPo.x,0),lee(aPo.y,0),aPo.z);vC1=aC1;vC2=aC2;vRe=position;vNr=normal;vPz=aPz;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vRe;varying vec3 vNr;varying float vPz;varying vec3 vC1,vC2;'+RUIDO).replace('#include <map_fragment>',`#include <map_fragment>
+float pz=floor(vPz+0.5),fr=step(0.0,vNr.z),ax=abs(vRe.x);if(pz<13.5)diffuseColor.a=1.0;if(pz==14.0)diffuseColor.a*=1.5;if(pz==11.0)diffuseColor.rgb*=vec3(0.92,0.83,0.77);if(pz==15.0)diffuseColor.rgb*=0.75;
+if(pz==12.0){diffuseColor.rgb*=vC1*1.35;}
+if(pz==12.0||pz==13.0){float z=vC2.r;if(z>0.5&&fr>0.5){float w=0.045*smoothstep(1.17,1.42,vRe.y);float d=abs(ax-w);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.02,0.13,0.5),(1.0-smoothstep(0.004,0.0055,d))*step(1.17,vRe.y)*step(vRe.y,1.43));vec2 q=vec2(ax/0.036,(vRe.y-1.115)/0.058);if(max(q.x,abs(q.y))<1.0){vec3 k=vec3(0.86);k=mix(k,vec3(0.75,0.03,0.02),step(0.55,q.y));k=mix(k,vec3(0.25),step(0.5,fract(q.y*4.0))*step(q.y,-0.1)*step(ax,0.024));diffuseColor.rgb=k;}}}`)
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=pz<11.5?0.55:pz>14.5?0.12:pz>13.5?0.5:0.85;');};m.customProgramCacheKey=()=>'civil'+al;return m;}
 // ---- grupo: posturas en textura ----
 export async function grupo(n,posturas,quita,o={}){const c=await cuerpo(o.niv??1),g=geoDe(c,quita),S=estado(c),nv=g.attributes.position.count,A=256,al=Math.ceil(nv/A),k=posturas.length,D=new Float32Array(A*al*2*k*4),p=g.attributes.position,no=g.attributes.normal,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,v=new V3(),w=new V3(),r=new V3();
   posturas.forEach((q,j)=>{calcula(c,q,S);for(let i=0;i<nv;i++)for(let f=0;f<2;f++){v.fromBufferAttribute(f?no:p,i);r.set(0,0,0);for(let h=0;h<4;h++){const x=sw.getComponent(i,h);if(!x)continue;w.copy(v);f?w.applyQuaternion(S.R[si.getComponent(i,h)]):w.applyMatrix4(S.M[si.getComponent(i,h)]);r.addScaledVector(w,x);}const e=((j*2+f)*al*A+i)*4;D[e]=r.x;D[e+1]=r.y;D[e+2]=r.z;}});
   const t=new T.DataTexture(D,A,al*2*k,T.RGBAFormat,T.FloatType);t.magFilter=t.minFilter=T.NearestFilter;t.generateMipmaps=false;t.userData.alto=al;t.needsUpdate=true;g.deleteAttribute('skinIndex');g.deleteAttribute('skinWeight');
-  const at=(q,m)=>{const a=new T.InstancedBufferAttribute(new Float32Array(n*m),m);a.setUsage(T.DynamicDrawUsage);g.setAttribute(q,a);return a;},po=at('aPo',4),c1=at('aC1',3),c2=at('aC2',3),mat=matPersona({tex:t,basico:1,piel:o.piel,civil:o.civil}),q=new T.InstancedMesh(g,mat,n);
+  const at=(q,m)=>{const a=new T.InstancedBufferAttribute(new Float32Array(n*m),m);a.setUsage(T.DynamicDrawUsage);g.setAttribute(q,a);return a;},po=at('aPo',4),c1=at('aC1',3),c2=at('aC2',3),mat=o.mapa?matCivil(t,o.mapa):matPersona({tex:t,basico:1,piel:o.piel,civil:o.civil}),q=new T.InstancedMesh(g,mat,n);
   q.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});q.customDepthMaterial.onBeforeCompile=s=>{s.uniforms.uTe={value:t};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform sampler2D uTe;attribute vec4 aPo;vec3 lee(float p){return texelFetch(uTe,ivec2(gl_VertexID%'+A+',int(p)*'+al*2+'+gl_VertexID/'+A+'),0).xyz;}').replace('#include <begin_vertex>','vec3 transformed=mix(lee(aPo.x),lee(aPo.y),aPo.z);');};
   q.frustumCulled=false;q.castShadow=true;q.receiveShadow=true;q.count=0;q.instanceMatrix.setUsage(T.DynamicDrawUsage);const m4=new T.Matrix4(),e=new V3(),qq=new Q4(),s1=new V3(1,1,1),Y=new V3(0,1,0),cc=new T.Color();
   // pon(i, x, z, giro, postura A, postura B, mezcla, color 1, color 2)
   q.userData.pon=(i,x,z,r,a,b,t,k1,k2,y=0,s=1)=>{m4.compose(e.set(x,y,z),qq.setFromAxisAngle(Y,r),s1.set(s,s,s));q.setMatrixAt(i,m4);po.setXYZW(i,a,b,t,0);if(k1!=null){cc.set(k1);c1.setXYZ(i,cc.r,cc.g,cc.b);cc.set(k2);c2.setXYZ(i,cc.r,cc.g,cc.b);}};
   q.userData.sube=k=>{q.count=k;q.instanceMatrix.needsUpdate=po.needsUpdate=c1.needsUpdate=c2.needsUpdate=true;};q.userData.tira=()=>{t.dispose();g.dispose();mat.dispose();q.dispose();};return q;}
 
-// ---- piloto con esqueleto ----
-export async function piloto(o){const c=await cuerpo(0),S=estado(c),g=geoDe(c,o.quita||(o.casco?['gorra','visera_gorra','pelo','cabeza','ojos']:['casco','visera']));const huesos=c.nb.map(()=>{const b=new T.Bone();b.matrixAutoUpdate=false;return b;}),mat=matPersona(o),q=new T.SkinnedMesh(g,mat),raiz=new T.Group();
+// varias personas distintas repartidas en grupos: se colocan por orden y cada una coge siempre el mismo cuerpo
+export async function multitud(n,posturas,o={}){const V=o.variantes||[0,1,2,3,4,5],k=V.length,N=V.map((_,i)=>Math.ceil((n-i)/k)),tx=await Promise.all(V.map(v=>textura('gente/civ-'+v+'.webp',{srgb:1}))),q=await Promise.all(V.map((v,i)=>grupo(Math.max(1,N[i]),posturas,[],{niv:'civ-'+v,mapa:tx[i]}))),G=new T.Group();q.forEach(a=>G.add(a));
+  G.userData={max:n,pon:(i,...a)=>q[i%k].userData.pon((i/k)|0,...a),sube:m=>q.forEach((a,i)=>a.userData.sube(Math.max(0,Math.ceil((m-i)/k)))),tira(){q.forEach(a=>a.userData.tira());tx.forEach(t=>t.dispose());}};return G;}
+
+// ---- piloto con esqueleto: mono con pliegues, y cara de verdad cuando no lleva casco ----
+// o: {c1,c2,k1,k2,equipo,num,nombre,piel,pelo,casco,gorra(1),manos(1: sin guantes),dentro(1: solo el cuerpo, visto desde la cabeza)}
+export async function piloto(o){const k=caraDe(o.piel,o.nombre),[c,pt,at]=await Promise.all([cuerpo(0),pliegues(),o.manos?pielDe(k):null]),S=estado(c),go=o.gorra??1,g=geoDe(c,o.casco?['gorra','visera_gorra']:['casco','visera'].concat(go&&!o.dentro?[]:['gorra','visera_gorra'])),huesos=c.nb.map(()=>{const b=new T.Bone();b.matrixAutoUpdate=false;return b;}),ar=arte(o),mat=matPiloto({...o,manos:at&&at.a,tono:at&&at.tono},ar,pt),q=new T.SkinnedMesh(g,mat),raiz=new T.Group();
   const sk=new T.Skeleton(huesos,c.nb.map(()=>new T.Matrix4()));for(const b of huesos)raiz.add(b);raiz.add(q);q.bind(sk,new T.Matrix4());q.bindMode='detached';q.frustumCulled=false;q.castShadow=q.receiveShadow=true;
-  const up=q.updateMatrixWorld;raiz.userData={malla:q,mat,S,c,postura:p=>{calcula(c,p,S);for(let j=0;j<huesos.length;j++)huesos[j].matrix.copy(S.M[j]);},mano:(s,v)=>v.copy(S.P[c.ix.get('hand_'+s)]),tira(){g.dispose();mat.dispose();sk.dispose();}};
+  const ca=o.casco||o.dentro?null:await cara(c.ix,sk,{cara:k,pelo:o.pelo,gorra:go?GORRA:0});if(ca)raiz.add(ca);
+  raiz.userData={malla:q,mat,S,c,cara:ca&&ca.userData,postura:p=>{calcula(c,p,S);for(let j=0;j<huesos.length;j++)huesos[j].matrix.copy(S.M[j]);},mano:(s,v)=>v.copy(S.P[c.ix.get('hand_'+s)]),tira(){g.dispose();mat.dispose();ar.dispose();sk.dispose();if(ca)ca.userData.tira();}};
   // los huesos viven en el sistema del propio piloto: la malla se dibuja con la matriz del grupo
-  q.bindMatrixInverse.identity();q.updateMatrixWorld=function(f){up.call(this,f);};sk.update=function(){for(let i=0;i<huesos.length;i++)huesos[i].matrix.toArray(this.boneMatrices,i*16);if(this.boneTexture)this.boneTexture.needsUpdate=true;};return raiz;}
+  q.bindMatrixInverse.identity();sk.update=function(){for(let i=0;i<huesos.length;i++)huesos[i].matrix.toArray(this.boneMatrices,i*16);if(this.boneTexture)this.boneTexture.needsUpdate=true;};return raiz;}
