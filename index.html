@@ -809,7 +809,7 @@ let SIM=0;const QBST=0.007;function simLap(c,qb){SIM=1;if(qb){for(const k of ['k
   for(let n=0;n<60*400&&!c.done;n++){raceT+=dt;if(c.state==='slot')c.al=look(c,dec,c.margin).al;for(let i=0;i<3;i++)stepCar(c,dt/3);
     if(c.started&&!c.done){if(sk<0){sk=0;ts=c.lapT0;}const k=Math.min(2,Math.floor(c.s/center.len*3));if(k>sk){sec.push(raceT-ts);ts=raceT;sk=k;}}}
   const t=c.done?c.last:400;c.sec=c.done&&sec.length===2?[sec[0],sec[1],t-sec[0]-sec[1]]:null;[cars,phase,raceT,finishOrder,smoke,skids,resultTimer,quali]=K;SIM=0;return t;}
-function startRace(){CINE.hecha=0;useTrack(opt.track);{const e=$('hHelm'),on=!!(SV&&(mode==='career'||mode==='test'));e.hidden=!on;$('hud').classList.toggle('hm',on);e.innerHTML=on?helmet(myHelm(),42):'';if(on){const t=catTeams()[SV.liv];e.style.setProperty('--tc',t&&!(SV.pre&&SV.pre.start&&!SV.pre.done)?t.col+'66':'#3a404c');}}
+function startRace(){CINE.hecha=0;setTimeout(bajaGente,5000);useTrack(opt.track);{const e=$('hHelm'),on=!!(SV&&(mode==='career'||mode==='test'));e.hidden=!on;$('hud').classList.toggle('hm',on);e.innerHTML=on?helmet(myHelm(),42):'';if(on){const t=catTeams()[SV.liv];e.style.setProperty('--tc',t&&!(SV.pre&&SV.pre.start&&!SV.pre.done)?t.col+'66':'#3a404c');}}
   rv0=mode==='career'&&SV?rivals():[];$('outb').style.display='none';$('outK').textContent='Ver resultado';tick.skip=0;
   const car=mode==='career',r=DIFF[opt.diff],liv=[opt.car,...CARS.map((_,i)=>i).filter(i=>i!==opt.car)],ai=[];
   me=makeCar(opt.car,car?SV.name:'Tú',false);me.tag=car?SV.name.slice(0,3).toUpperCase():'TÚ';Object.assign(me,car||(mode==='test'&&TEST&&TEST.ps)?perf():perfOf(baseUp(CARS[opt.car])));
@@ -3307,6 +3307,9 @@ const CINE={on:0,e:null,mal:0,hecha:0,h:'',dp:0,n:0,s:0,
     if(e.t<0.1&&Math.abs(e.t)<1e-9)cheer=1;const c0=e.t<10,ok=e.fotograma(Math.min(0.05,dt));if(c0&&e.t>=10||e.t>13.6&&e.t-dt<=13.6||e.t>20.6&&e.t-dt<=20.6)cheer=1;this.letras();const C=$('cine'),f=e.t<0.5?1-e.t*2:e.t>9.7&&e.t<10.3?1-Math.abs(e.t-10)/0.3:e.t>e.fin-0.5?1-(e.fin-e.t)*2:0;C.style.setProperty('--f',Math.max(0,Math.min(1,f)).toFixed(2));if(!ok)this.cierra();},
   salta(){if(this.e)this.e.salta();else if(this.on)this.cierra();},
   cierra(){this.on=0;this.hecha=1;const e=this.e;this.e=null;$('cine').style.display='none';$('cineT').innerHTML='';document.body.classList.remove('cine');EST.pon();if(e)setTimeout(()=>{try{e.tira();}catch(x){}},60);}};
+// Las personas de estas escenas pesan unos megas: se bajan a la caché del navegador con la carrera en marcha, sin tocar el hilo del juego, para que al acabar ya estén.
+let bajado=0;const bajaGente=()=>{if(bajado||opt.v2d||CINE.mal||!g3.m)return;bajado=1;const L=['final.js','prensa.js','cine.js','decorado.js','cara.js','mono.js','gente/piloto-0.glb','gente/pliegues.webp','tex/paddock.webp','tex/paddock-luz.png'];for(let i=0;i<6;i++)L.push('gente/civ-'+i+'.glb','gente/civ-'+i+'.webp','gente/cab-'+i+'.glb','gente/cab-'+i+'.webp','gente/cab-'+i+'-p.webp');
+  const sig=()=>{const f=L.shift();if(f)fetch(new URL('m3d/'+f,document.baseURI).href,{priority:'low'}).then(r=>r.arrayBuffer()).catch(()=>0).then(()=>setTimeout(sig,60));};sig();};
 // ---------- Sala de prensa ----------
 // La rueda de prensa y tu entrevista pasan en una sala 3D (m3d/prensa.js): cuando te preguntan, la cámara está en tu silla, con el micro delante y los periodistas enfrente.
 const SALA={on:0,e:null,mal:0,L:null,i:0,tm:0,n:0,s:0,dp:1,
@@ -3315,7 +3318,7 @@ const SALA={on:0,e:null,mal:0,L:null,i:0,tm:0,n:0,s:0,dp:1,
   // sillas: fichas de izquierda a derecha; L: pasos [plano, silla, quién habla, html, segundos (0 = espera al botón)]
   async abre(sillas,L){const D=document.body;this.cierra(1);const v=this.v=(this.v||0)+1;this.on=1;this.L=L;this.i=-1;D.classList.add('sala0');$('intBody').innerHTML='';show('Int');
     // si la sala no carga (o tarda demasiado) las preguntas salen igualmente, sin escena
-    const plano=()=>{this.cierra();this.v++;this.va(Math.max(0,L.findIndex(q=>q[0]!=='sala')));};setTimeout(()=>{if(this.on&&v===this.v&&!this.e)plano();},9000);
+    const plano=()=>{this.cierra();this.v++;this.va(Math.max(0,L.findIndex(q=>q[0]!=='sala')));};setTimeout(()=>{if(this.on&&v===this.v&&!this.e)plano();},14000);
     try{const [m]=await Promise.all([import(new URL('m3d/prensa.js',document.baseURI).href),document.fonts.load('italic 800 60px "Barlow Condensed"').catch(()=>0)]);const T=TRACKS[opt.track],yo=sillas.find(q=>q.yo)||sillas[sillas.length>>1],rd=EST.rd||g3.m.rd;
       const e=await m.crear(rd,{circuito:opt.track,nombre:T.name,pts:T.pts,serie:CLASSES[CATS[SV.cat].cls].name,cop:tr('Rueda de prensa').toUpperCase(),luz:yo.luz,basico:opt.gfx?1:0,sillas},innerWidth<700||opt.gfx?1:0);
       if(!this.on||v!==this.v){e.tira();return;}this.e=e;this.dp=Math.min(devicePixelRatio||1,opt.gfx?1:2);this.n=this.s=0;D.classList.add('sala');D.classList.remove('sala0');this.va(0);}
@@ -3742,7 +3745,7 @@ $('cineS').addEventListener('click',e=>{e.stopPropagation();CINE.salta();});addE
 function loop(now){const rdt=(now-last)/1000;let dt=Math.min(0.05,rdt);last=now;if(Math.abs(dt-dtS)<0.009){dtS+=(dt-dtS)*0.2;dt=dtS;}else dtS=dt;
   if(CINE.on){audio();CINE.cuadro(rdt);requestAnimationFrame(loop);return;}
   if(SALA.on&&SALA.e){if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}audio();SALA.cuadro(rdt);requestAnimationFrame(loop);return;}
-  if(!document.body.classList.contains('ingame')){if(toastT>0){toastT-=dt;if(toastT<=0){$('toast').style.opacity=0;$('toast').classList.remove('sh');}}audio();EST.cuadro(rdt);requestAnimationFrame(loop);return;}   // en los menús no se simula ni se dibuja la pista
+  if(!document.body.classList.contains('ingame')){if(toastT>0){toastT-=dt;if(toastT<=0){$('toast').style.opacity=0;$('toast').classList.remove('sh');}}audio();if(!SALA.on)EST.cuadro(rdt);requestAnimationFrame(loop);return;}   // en los menús no se simula ni se dibuja la pista
   if(tick.skip&&me&&me.out)for(let i=0;i<80&&phase==='race';i++)tick(1/60);
   if(PAU){audio();const q=innerWidth+'x'+innerHeight;if(q!==pauW){pauW=q;if(!g3.pinta(0))render();}requestAnimationFrame(loop);return;}
   if(g3.espera()){requestAnimationFrame(loop);return;}   // la carrera no empieza hasta que el circuito 3D está listo

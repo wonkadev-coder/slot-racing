@@ -98,7 +98,7 @@ export async function crear(rd,D,ligero=0){const esc=new T.Scene(),cam=new T.Per
     [20.6,5.4,'B',k=>[0,2.75,-0.5,mez(-0.2,0.12,k),mez(0.03,0.14,k),mez(5.2,8.6,suave(k)),mez(3.4,5.6,suave(k))]]];
   const FIN=26,LLEGA=[[0.0,3.0],[3.0,2.6],[3.7,2.6]],SITIO=[[0,0],[-3.7,-0.9],[3.7,-1.6]];let t=0,plano=-1,W=0,H=0,v=new V3(),v2=new V3(),mir=new V3();const cl=x=>lim(x,0,1);
   const mez3=(L,k)=>{const n=L.length-1,q=lim(k,0,0.9999)*n,i=Math.floor(q);return mezcla(P[L[i]],P[L[i+1]],suave(q-i));};
-  const rv=revelado(rd,{toma:ligero?16:26}),AB=[1.0,0.55,1.5,0.7,1.9,1.0,0.8],EX=[1.0,1.0,1.0,0.92,0.92,0.92,0.92];const yo={nivel:D.basico||!rv.puede?2:0,get t(){return t;},fin:FIN,PL,esc,cam,get plano(){return plano;},
+  const rv=revelado(rd,{toma:ligero?16:26}),AB=[1.0,0.55,1.5,0.7,1.9,1.0,0.8],EX=[1.0,1.0,1.0,0.92,0.84,0.92,0.92];const yo={nivel:D.basico||!rv.puede?2:0,get t(){return t;},fin:FIN,PL,esc,cam,get plano(){return plano;},
     tamano(w2,h2,d){if(w2===W&&h2===H&&d===yo.d)return;W=w2;H=h2;yo.d=d;rd.setPixelRatio(d);rd.setSize(W,H,false);cam.aspect=W/H;},
     // al tocar se pasa al siguiente bloque: del parque cerrado al podio, y del podio al resultado
     salta(){t=t<10?10:FIN;},

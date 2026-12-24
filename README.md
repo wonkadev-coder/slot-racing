@@ -1013,3 +1013,20 @@ Todas las pantallas rediseñadas como las de un juego de consola, con un plató 
 
 - **Tests**: el blando se gasta como en carrera (distancia, agarre que exprimes, derrapes y asfalto del circuito; `TWT`, `tAbr`). Tras las tres vueltas queda entre un 25 y un 50 %. La regularidad descuenta lo que pierde la goma (`tRef(...).deg`), y las vueltas de referencia se simulan siempre de una en una (`SIM`).
 - **Cambio de carril**: el gesto baja de 28 a 22 px (`GPX`), y se admite un poco más lento (`GLE`).
+
+## v202 · Neutralizaciones con delta real, clasificación fluida y escenas con personas de verdad
+
+**Coche de seguridad y virtual** (`SC`, `scTick`, `#dlt`)
+
+- Los coches siguen un ritmo objetivo con un regulador suave en vez de acelerar y frenar a golpes.
+- El delta son segundos de verdad frente a una vuelta de referencia, por minisectores. Positivo: vas por encima del tiempo mínimo. Pasar por debajo de forma repetida o terminar por debajo son 5 s.
+- Relanzadas: se apagan las luces del coche de seguridad, el líder marca el ritmo con amagos y el de delante puede frenar para pillarte. No se adelanta hasta la línea (5 s). Si lideras, el ritmo lo pones tú.
+
+**Pantalla de tiempos de la clasificación** (`garMonta`): solo cambia lo que cambia y la tabla se repinta cuando alguien marca un tiempo. El decorado 3D queda quieto mientras está abierta.
+
+**Parque cerrado, podio y prensa**
+
+- `m3d/cara.js` (caras con gestos, parpadeo y mirada), `m3d/mono.js` (monos con pliegues y patrocinadores inventados), `multitud` en `m3d/gente.js` (seis personas de calle), `m3d/decorado.js` (cielo, edificio, camiones, focos, banderas, pantallas), `m3d/cine.js` (revelado: sombra de contacto, desenfoque, resplandor, color).
+- Si el móvil no va fluido se baja primero la resolución y luego `nivel` (1 sin desenfoque ni sombra de contacto, 2 dibujo directo). «Gráficos bajos» empieza en 2.
+- Los archivos de las escenas se bajan durante la carrera (`bajaGente`).
+- Cuerpos, caras, pelo y ropa: MakeHuman (CC0), con los guiones de `herramientas/personas/v202/`. Cielo: «Skidpan» de Poly Haven (CC0), con `herramientas/texturas/paddock.py`.
