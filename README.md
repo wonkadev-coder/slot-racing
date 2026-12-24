@@ -1037,3 +1037,9 @@ Todas las pantallas rediseñadas como las de un juego de consola, con un plató 
 - **Rivales** (`aiLinea`, `c.lin`): en difícil buscan el carril de dentro si está libre; los mejores pilotos se dejan menos curvas. También en su vuelta de clasificación.
 - **Ritmo por circuito** (`calG`, `calQ`, `TECHO`): se simula la vuelta de un jugador muy fino (`c.yo`) con un coche medio y el mejor rival queda a su altura. En fácil y medio solo actúa como techo: en circuitos rápidos el nivel medio era más duro que lo que puede hacer un jugador.
 - **Afinado** (`ajRace`, `ajDe`, `SV.aj`): solo en la trayectoria y en difícil. Tras cada carrera mira la diferencia en meta, la vuelta rápida y la clasificación, y sube hasta un 0,5 % o baja hasta un 0,2 % el ritmo de los rivales (entre −0,6 y +2 % en total). No baja si acabas o te clasificas entre los seis primeros, y respeta la mitad de la ventaja de tu coche. Al cambiar de categoría se reduce a la mitad.
+
+## v204 · Clasificación en difícil ajustada
+
+- La vuelta de referencia (`calG`) era la de un piloto que no pasaba del 98 % del agarre; exprimiendo hasta el 110 % se gana hasta un 1 % por vuelta, sobre todo en karts. Ahora se usa esa vuelta: en difícil, una vuelta perfecta pelea la pole y una normal queda por detrás.
+- `ajQuali`: el ajuste usa los tiempos reales de la clasificación (la v203 leía los puestos) y se nota ya en la carrera del mismo fin de semana. Cada clasificación cuenta una vez. `ajRace` queda para la diferencia en meta y la vuelta rápida.
+- Márgenes respecto a la vuelta de referencia (`TECHO`): fácil +2,4 %, medio +1,1 % (ambos solo como techo) y difícil −0,7 %.
