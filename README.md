@@ -1043,3 +1043,9 @@ Todas las pantallas rediseñadas como las de un juego de consola, con un plató 
 - La vuelta de referencia (`calG`) era la de un piloto que no pasaba del 98 % del agarre; exprimiendo hasta el 110 % se gana hasta un 1 % por vuelta, sobre todo en karts. Ahora se usa esa vuelta: en difícil, una vuelta perfecta pelea la pole y una normal queda por detrás.
 - `ajQuali`: el ajuste usa los tiempos reales de la clasificación (la v203 leía los puestos) y se nota ya en la carrera del mismo fin de semana. Cada clasificación cuenta una vez. `ajRace` queda para la diferencia en meta y la vuelta rápida.
 - Márgenes respecto a la vuelta de referencia (`TECHO`): fácil +2,4 %, medio +1,1 % (ambos solo como techo) y difícil −0,7 %.
+
+## v205 · Desgaste en la clasificación y difícil más equilibrado
+
+- **Desgaste**: el neumático blando se gasta también en la clasificación, para ti y para los rivales (entre un 15 y un 40 % en la vuelta según el circuito y lo que derrapes; en los óvalos, menos por vuelta). El marcador enseña lo que queda; antes ponía siempre 100 %.
+- **Difícil** (`TECHO`): el mejor rival queda un 0,1 % por delante de la vuelta de referencia (0,4 % en F1 e IndyCar); en la v204 era un 0,7 %. Medio: +1,2 %.
+- **Afinado** (`ajQuali`, `ajRace`): sube menos de golpe y baja antes, en cuanto quedas por detrás del sexto. Los ajustes guardados por versiones anteriores se descartan (`SV.aj.g`).

@@ -793,7 +793,7 @@ const PACE=[-0.004,0.005,0.012];function pace(c){const q=(c.qx||0)+((c.skill+(c.
 // Difícil: los rivales también buscan el interior de las curvas, como tú (aiLinea). Cortar por dentro vale por vuelta un 5 % en karts, un 2,5 % en promoción
 // y cerca de un 2 % en el resto. calQ mide en cada circuito la vuelta de un jugador muy fino (yo) con un coche medio y pone ahí al mejor rival, sea el circuito que sea.
 // En fácil y medio solo actúa como techo: el mejor rival nunca queda por encima de lo que puede hacer un jugador en ese nivel.
-const nivR=()=>mode==='free'?opt.diff:opt.lvl,duro=()=>nivR()===2,TECHO=[0.024,0.011,-0.007],linDe=sk=>Math.max(0.55,Math.min(1,0.8+(sk-0.93)*2.2)),CALQ={k:'',q:0};
+const nivR=()=>mode==='free'?opt.diff:opt.lvl,duro=()=>nivR()===2,TECHO=[0.024,0.012,-0.001],linDe=sk=>Math.max(0.55,Math.min(1,0.8+(sk-0.93)*2.2)),CALQ={k:'',q:0};
 function calQ(){const G=calG();let e;do e=G.next();while(!e.done);return e.value;}
 function* calG(){const cr=mode==='career',lv=nivR(),key=[mode,lv,opt.track,KL.id,VMAX,opt.ctrl,NL,opt.rails,cr?SV.season+'.'+SV.race+'.'+SV.liv:''].join();if(CALQ.k===key)return CALQ.q;
   let Z=0;{
@@ -801,24 +801,25 @@ function* calG(){const cr=mode==='career',lv=nivR(),key=[mode,lv,opt.track,KL.id
     const W=(worldNow()[CATKEY[KL.id]]||[]).filter(Boolean),f=v=>Math.min(1.005,SKF(v)+(cr?LVL[lv]:[-0.04,0,0.03][lv])),bd=W.slice().sort((a,b)=>b[2]+b[3]-a[2]-a[3])[0],sk=bd?[f(bd[2]),f(bd[3])]:[0.95,0.95];
     const fija=(c,qb)=>{const rnd=Math.random;Math.random=()=>0.5;try{return simLap(c,qb);}finally{Math.random=rnd;}},lap=q=>{const c=makeCar(0,'',true);c.skill=sk[0];c.qsk=sk[1];c.amp=0;Object.assign(c,perfOf(top));c.qx=q;if(lv===2)c.lin=linDe(sk[0]);pace(c);return fija(c,1);};
     // el jugador: entra por dentro en todas y exprime el agarre un poco por encima del límite, derrapando lo justo (1,1); donde eso no compensa, se queda en el límite
-    let ref=999;for(const m of [1.1,1]){const y=makeCar(0,'',false);y.yo=1;y.lin=1;y.skill=y.qsk=m;y.amp=0;Object.assign(y,perfOf(av));ref=Math.min(ref,fija(y));yield 0;}ref*=1+TECHO[lv];
+    let ref=999;for(const m of [1.1,1]){const y=makeCar(0,'',false);y.yo=1;y.lin=1;y.skill=y.qsk=m;y.amp=0;Object.assign(y,perfOf(av));ref=Math.min(ref,fija(y));yield 0;}ref*=1+TECHO[lv]-(lv===2&&(KL.id==='f1'||KL.id==='indy')?0.003:0);
     if(ref<300){let q=0;for(let i=0;i<3;i++){const t=lap(q);yield 0;if(!(t<399))break;q+=t/ref-1;if(lv<2&&q>=0){q=0;break;}}Z=Math.max(-0.06,Math.min(0.03,q));}
   }CALQ.k=key;return CALQ.q=Z;}
 // Difícil en la trayectoria: tras cada carrera el nivel se afina un poco con lo que ha pasado (diferencia en meta, vuelta rápida y clasificación), para que siga reñido.
 // La mitad de la ventaja que te dé tu coche se respeta: mejorar el coche sigue sirviendo.
-function ajDe(){const a=SV.aj;if(!a)return 0;if(a.c!==SV.cat){a.c=SV.cat;a.v*=0.5;}return a.v;}
+function ajDe(){const a=SV.aj;if(!a||a.g!==5)return 0;   // g: los ajustes de versiones anteriores no valen, se medían con otra referencia
+  if(a.c!==SV.cat){a.c=SV.cat;a.v*=0.5;}return a.v;}
 function ajRace(ord,pos){if(opt.lvl!==2||me.out||!me.done||!(me.best>0))return;const T=c=>c.finishT+(c.pen||0),R=ord.filter(c=>c!==me&&!c.out),tot=T(me),
   F=R.filter(c=>!c.done||c.laps===me.laps).map(c=>c.done?T(c):raceT+Math.max(0,me.laps-progress(c))*center.len/(VMAX*0.77)+(c.pen||0));   // quien aún no ha llegado cuenta con lo que le falta
   let s=0,w=0;const ad=(x,p)=>{if(isFinite(x)){s+=Math.max(-0.04,Math.min(0.04,x))*p;w+=p;}};
   if(F.length)ad((Math.min(...F)-tot)/tot,2);const fl=R.filter(c=>c.best>0).map(c=>c.best);if(fl.length)ad(Math.min(...fl)/me.best-1,1);
-  if(!w)return;const x=s/w-0.0005-ajVen();ajPon(x<0&&pos<=5?0:Math.max(-0.002,Math.min(0.005,x*0.5)));}
+  if(!w)return;const x=s/w-0.0005-ajVen();ajPon(x<0&&pos<=6?0:Math.max(-0.003,Math.min(0.004,x*0.5)));}
 const ajVen=()=>Math.max(0,(upSum(SV.up)-Math.max(...teamUps().filter((_,i)=>i!==SV.liv).map(upSum)))*0.0012),   // lo que se respeta de la ventaja de tu coche
- ajPon=(d,q)=>{const v=ajDe()+d,a=SV.aj;SV.aj={c:SV.cat,v:+Math.max(-0.006,Math.min(0.03,v)).toFixed(5),q:q||a&&a.q};};
+ ajPon=(d,q)=>{const v=ajDe()+d,a=SV.aj;SV.aj={g:5,c:SV.cat,v:+Math.max(-0.01,Math.min(0.025,v)).toFixed(5),q:q||a&&a.q};};
 // Clasificación: si sacas ventaja a la pole de los rivales, ya lo notan en la carrera de ese mismo fin de semana. Cada clasificación cuenta una sola vez.
 function ajQuali(tm){const k=SV.season+'.'+SV.race+'.'+SV.cat;if(opt.lvl!==2||SV.aj&&SV.aj.q===k)return;
-  if(!tm){if(SV.qres.pos===1)ajPon(0.005,k);return;}   // clasificación guardada por una versión anterior: solo se sabe el puesto
+  if(!tm){if(SV.qres.pos===1)ajPon(0.003,k);return;}   // clasificación guardada por una versión anterior: solo se sabe el puesto
   const t0=tm[0],q=Object.keys(tm).filter(i=>+i&&tm[i]<399).map(i=>tm[i]);if(!(t0<399)||!q.length)return;
-  const x=Math.min(...q)/t0-1-ajVen(),p=q.filter(t=>t<t0).length+1;ajPon(x>0?Math.min(0.012,x*0.85):p>10?Math.max(-0.002,x*0.2):0,k);}
+  const x=Math.min(...q)/t0-1-ajVen(),p=q.filter(t=>t<t0).length+1;ajPon(x>0?Math.min(0.006,x*0.6):p>6?Math.max(-0.005,x*0.5):0,k);}
 // en cada curva, si el carril de dentro está libre, el rival va hacia él; cuanto mejor es el piloto (lin), menos curvas se deja
 function aiLinea(c){if(!c.lin||RL||opt.rails||c.want||c.chg||c.err>0||c.pit>=0||SC.on||!c.started)return;const n=center.n,i0=idxAt(center,c.s)[0],ds=center.len/n;let sd=0,at=0;
   for(let u=0,L=60*WS+c.v*(c.yo?0.8:0.25);u<=L;u+=8){const j=(i0+Math.round(u/ds))%n,k=center.k[j];if(Math.abs(k)>0.0022){sd=k>0?1:-1;at=j;break;}}
@@ -1175,10 +1176,10 @@ function stepCar(c,dt){
     // zona de derrape: por encima del 100 % de agarre el coche colea y pierde velocidad; solo se sale si entra muy pasado o insiste
     if(load>1)c.sliding=true;else if(load<0.88)c.sliding=false;
     // neumáticos y gasolina: el desgaste sube con la distancia y con lo que exprimes el agarre; la gasolina, con la distancia y el mapa de motor
-    if(racing&&!c.done){if(quali&&mode==='test'){// test: neumático blando que se gasta como en carrera (distancia, agarre que exprimes, derrapes y abrasión del circuito): tras las 3 vueltas queda algo menos de la mitad,
+    if(racing&&!c.done){if(quali){// tests y clasificación: neumático blando que se gasta como en carrera (distancia, agarre que exprimes, derrapes y abrasión del circuito): en clasificación, entre un 15 y un 40 % en la vuelta según lo que derrapes; en los óvalos, a cuatro vueltas, menos por vuelta,
         // así tu vuelta y la vuelta simulada de cada rival se comparan con el mismo neumático
-        const T=TY[0],l=Math.min(load,1.3);c.tw=Math.min(1.6,c.tw+TWT*tAbr()*c.v*dt/center.len*(0.45+1.4*l*l)+(c.sliding?dt*0.02:0));c.tg=T.g*(1-0.3*c.tw*c.tw);}
-      else if(quali||opt.solo)c.tg=TY[quali?0:c.ty].g;else{const ds=c.v*dt/(opt.laps*center.len),T=TY[c.ty],l=Math.min(load,1.3);
+        const T=TY[0],l=Math.min(load,1.3);c.tw=Math.min(1.6,c.tw+TWT*(mode==='test'?1:QS&&QS.fmt==='oval'?0.35:0.75)*tAbr()*c.v*dt/center.len*(0.45+1.4*l*l)+(c.sliding?dt*0.02:0));c.tg=T.g*(1-0.3*c.tw*c.tw);}
+      else if(opt.solo)c.tg=TY[c.ty].g;else{const ds=c.v*dt/(opt.laps*center.len),T=TY[c.ty],l=Math.min(load,1.3);
       const w=WX.w,wm=wearK()*c.wr*0.8/gastoK()*(c.ty===3?(w<0.3?3:1):w>0.5?0.6:1);
       c.tw=Math.min(1.6,c.tw+T.r*wm*ds*(0.45+1.4*l*l)+(c.sliding?dt*1.1*T.r/raceSec():0));c.tg=(c.ty===3?T.g-0.22*w:T.g*(1-0.55*w))*(1-0.3*c.tw*c.tw)*(c.tw>1?1-0.4*Math.min(1,(c.tw-1)/0.2):1)*(1-0.2*(c.dmg||0));
       if(c.punc)c.tg*=0.72;else if(c.tw>0.95&&Math.random()<dt*1.5/raceSec()*Math.min(3,(c.tw-0.95)/0.1))puncture(c);
@@ -2152,7 +2153,7 @@ function hud(){
   const m=opt.ctrl,P=$('pill');
   // la ayuda del dedo solo sale en la parrilla, al empezar y si te quedas parado
   if(m===0){const no=!(phase==='lights'||phase==='race'&&(raceT<6||!input.gas&&me.v<VMAX*0.2&&me.state==='slot'&&!me.done&&!me.out)),k=input.gas?1+opt.cc*2:2;if(hud.pn!==no){hud.pn=no;P.className=no?'no':'';}if(hud.pk!==k){hud.pk=k;P.textContent=input.gas?(opt.cc?'Toca las flechas para cambiar de carril':'Un gesto corto hacia un lado cambia de carril'):'Mantén pulsado para acelerar';}}
-  {const on=!quali&&!opt.solo,fu=on&&KL.id!=='kart',live=phase==='race'||phase==='lights';$('xTy').style.display=on||quali?'':'none';if(quali){const lf=mode==='test'?Math.max(0,1-(me.tw||0)):1;ht('hTy',Math.round(lf*100)+'%');hh('hTyC',tyChip({ty:0}));aro('xTy',lf,TY[0].col);}{const ok=1-(me.dmg||0);$('xCar').style.display=on?'':'none';ht('hCar',Math.round(ok*100)+'%');aro('xCar',ok,ok<0.6?'#ff4a3d':ok<0.85?'#ffc52e':'#2fe07a');}$('xFu').style.display=fu?'':'none';$('bMap').style.display=fu&&live?'':'none';
+  {const on=!quali&&!opt.solo,fu=on&&KL.id!=='kart',live=phase==='race'||phase==='lights';$('xTy').style.display=on||quali?'':'none';if(quali){const lf=Math.max(0,1-(me.tw||0));ht('hTy',Math.round(lf*100)+'%');hh('hTyC',tyChip({ty:0}));aro('xTy',lf,TY[0].col);}{const ok=1-(me.dmg||0);$('xCar').style.display=on?'':'none';ht('hCar',Math.round(ok*100)+'%');aro('xCar',ok,ok<0.6?'#ff4a3d':ok<0.85?'#ffc52e':'#2fe07a');}$('xFu').style.display=fu?'':'none';$('bMap').style.display=fu&&live?'':'none';
    {const B=$('bBox');B.style.display=on&&live?'':'none';btC(B,'box','Boxes',me.state==='pit'?'Dentro':me.pit>=0?TY[me.pit].n:'Box','B',me.pit>=0?TY[me.pit].col:'');B.className='cb'+(me.pit>=0||me.state==='pit'?' on':'');}
    if(on){const lf=Math.max(0,1-me.tw);ht('hTy',me.punc?tr('Pinch.'):Math.round(lf*100)+'%');hh('hTyC',tyChip(me));aro('xTy',lf,me.punc||lf<0.2?'#ff4a3d':TY[me.ty].col);}
    if(fu){ht('hFu',me.fuel<=0?tr('¡vacío!'):(me.fm>=0?'+':'−')+Math.abs(me.fm).toFixed(1)+' v');aro('xFu',Math.min(1,me.fuel),me.fm<0?'#ff4a3d':'#dfe4ec');$('hFu').style.color=me.fm<0?'#ff7a70':'';const B=$('bMap');btC(B,'map','Motor',MAPT[me.map],'M');B.className='cb m'+me.map;}}
@@ -2351,7 +2352,7 @@ function trackMap(i,zn){const T=TRACKS[i],Q=T.pts,N=Q.length,P0=[];let Z=null;
    '<g class="tn">'+lab+'</g></svg>';}
 // ---- Inicio y ajustes
 function renderHome(){$('hVer').textContent='Versión '+VER+(cloud.ref?' · cuenta conectada':'');$('hCar').textContent=SV?'Continuar partida':'Trayectoria';{const b=bakGet();$('hRec').style.display=b?'':'none';if(b)$('hRecS').textContent=CATS[b.cat].name+' · carrera '+Math.min(b.race+1,NR)+' de '+NR+(SV?' · la actual queda guardada':'');}{const b=$('hNew');b.style.display=SV?'':'none';b.firstChild.textContent='Nueva partida';ACT.newgame.sure=0;}$('hCarS').textContent=SV&&SV.pre&&SV.pre.start?'Continuar · tests con los equipos':SV?'Continuar · '+CATS[SV.cat].name+' · carrera '+Math.min(SV.race+1,NR)+' de '+NR:'Empieza en el karting y llega a lo más alto';}
-const VER="204";
+const VER="205";
 const SETS=[['lang','Idioma',['Español','English']],['lvl','Dificultad',['Fácil','Medio','Difícil']],['dist','Distancia de carrera',['3 v.','5 v.','25 %','50 %','100 %']],['ctrl','Control',['1 dedo','Gas + freno']],['cam','Cámara',['Girada','Fija','Completa']],['aid','Ayudas',['No','Marca','Todas']],['snd','Sonido',['No','Sí','Voz']],['cc','Cambio de carril',['Gesto','Flechas']],['rails','Guías',['No','Sí']],['gfx','Gráficos',['Alta','Baja']]],SET3=['v2d','Aspecto',['Realista','Clásico']],SET4=['nocine','Llegada y podio',['Sí','No']];let setFrom='Home';
 function renderSet(){let h='<div class="top"><h2>Ajustes</h2><button class="lnk" data-a="go" data-v="'+setFrom+'">‹ Volver</button></div>';
   const D={lang:'',lvl:'Lo rápido que corren tus rivales',dist:'Vueltas, o parte de la distancia real',rails:'Raíles dibujados sobre el asfalto',cc:opt.cc?'Dos botones abajo a la izquierda: un toque, un carril':'Un gesto corto hacia un lado, un carril',aid:['Sin marcas ni ayudas','Marca en la pista dónde soltar','Marca, freno automático si te pasas y más margen'][opt.aid],ctrl:opt.ctrl?'Gas a la derecha y freno a la izquierda':'Pulsa para acelerar; suelta y frena',cam:['Sigue al coche y gira con él','Sigue al coche sin girar','Se ve el circuito entero'][opt.cam],gfx:'Pon «Baja» si el juego va a tirones',v2d:'Circuito y coches con volumen, o dibujados',nocine:'Escena del parque cerrado y el podio al acabar',snd:'«Voz» lee los mensajes del ingeniero'},T=Object.fromEntries([...SETS,SET3,SET4].map(q=>[q[0],q]));
