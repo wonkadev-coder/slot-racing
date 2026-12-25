@@ -1,0 +1,135 @@
+// Personas: pilotos, mecánicos y público. Un cuerpo con mono, botas, guantes, casco o gorra; se coloca por objetivos (dónde van manos, pies y cadera) y no hueso a hueso.
+// Hay dos formas de dibujarlo: con esqueleto (los pilotos de las escenas de llegada) y en grupo, con las posturas ya calculadas en una textura (mecánicos y público: una sola orden de dibujo).
+import {T,BASE,RUIDO,RU,lim,textura} from './util.js';
+import {cara,caraDe,pielDe} from './cara.js';
+import {arte,pliegues,matPiloto} from './mono.js';
+import {refina,ejeMano,casco,aplauso} from './ropa.js';
+export {agarraTrofeo,agarraBotella,palma,aplauso} from './ropa.js';
+const GORRA=1.70;       // altura a la que empieza la gorra: el pelo de encima no se dibuja
+const V3=T.Vector3,Q4=T.Quaternion,gl=new T.GLTFLoader();gl.setMeshoptDecoder(T.MeshoptDecoder);
+export const PIE={traje:0,bota_l:1,bota_r:1,manos:2,cabeza:3,pelo:4,ojos:5,gorra:6,visera_gorra:7,casco:8,visera:9,cuello:10,civpiel_a:11,civpiel_b:11,civpiel_c:11,civtinte:12,civropa:13,civropa_z:13,civpelo:14,civpelo_c:14,civojos:15,cinturon:16,punos:17,hans:18};
+const cache={};
+// deja el modelo en una sola malla por nivel: posiciones en metros en la postura de partida, a qué hueso va cada punto y qué pieza es
+export const cuerpo=niv=>cache[niv]||(cache[niv]=gl.loadAsync(BASE+'gente/'+(isNaN(niv)?niv:'piloto-'+niv)+'.glb').then(g=>{g.scene.updateMatrixWorld(true);const ms=[];g.scene.traverse(o=>{if(o.isSkinnedMesh)ms.push(o);});
+  const nb=[],ix=new Map(),b0=ms[0].skeleton.bones;for(const b of b0){ix.set(b.name,nb.length);nb.push(b.name);}
+  const H=b0.map(b=>new V3().setFromMatrixPosition(b.matrixWorld)),pa=b0.map(b=>b.parent&&ix.has(b.parent.name)?ix.get(b.parent.name):-1),P=[],N=[],U=[],SI=[],SW=[],PZ=[],I=[],v=new V3(),n=new V3(),mm=new T.Matrix4(),mt=new T.Matrix4();
+  for(const m of ms){const a=m.geometry.attributes,o=P.length/3,q=m.name.replace(/\d+$/,'').replace(/_$/,''),pz=PIE[q]??PIE[m.name]??0,mapa=m.skeleton.bones.map(b=>ix.get(b.name));
+    for(let i=0;i<a.position.count;i++){v.fromBufferAttribute(a.position,i);m.applyBoneTransform(i,v);v.applyMatrix4(m.matrixWorld);P.push(v.x,v.y,v.z);
+      n.fromBufferAttribute(a.normal,i);let w0=-1,b=0;for(let k=0;k<4;k++){const w=a.skinWeight.getComponent(i,k);SI.push(mapa[a.skinIndex.getComponent(i,k)]);SW.push(w);if(w>w0){w0=w;b=a.skinIndex.getComponent(i,k);}}
+      const s=m.skeleton;mt.multiplyMatrices(s.bones[b].matrixWorld,s.boneInverses[b]).multiply(m.bindMatrix);n.transformDirection(mt);N.push(n.x,n.y,n.z);U.push(a.uv?a.uv.getX(i):0,a.uv?a.uv.getY(i):0);PZ.push(pz);}
+    const id=m.geometry.index;for(let i=0;i<id.count;i++)I.push(o+id.getX(i));}
+  const c={nb,ix,H,pa,P,N,U,SI,SW,PZ,I};if(niv===0)refina(c);else c.mano={l:ejeMano(c,'l'),r:ejeMano(c,'r')};return c;}));
+export function geoDe(c,quita){const g=new T.BufferGeometry(),fuera=new Set(quita.map(k=>PIE[k])),I=[];for(let i=0;i<c.I.length;i+=3)if(!fuera.has(c.PZ[c.I[i]]))I.push(c.I[i],c.I[i+1],c.I[i+2]);
+  const m=new Map(),J=I.map(k=>{if(!m.has(k))m.set(k,m.size);return m.get(k);}),K=[...m.keys()],f=(A,n)=>{const r=new Float32Array(K.length*n);K.forEach((k,i)=>{for(let j=0;j<n;j++)r[i*n+j]=A[k*n+j];});return new T.BufferAttribute(r,n);};
+  g.setAttribute('position',f(c.P,3));g.setAttribute('normal',f(c.N,3));g.setAttribute('uv',f(c.U,2));g.setAttribute('aPz',f(c.PZ,1));g.setAttribute('skinIndex',new T.BufferAttribute(new Uint16Array(f(c.SI,4).array),4));g.setAttribute('skinWeight',f(c.SW,4));g.setIndex(J);return g;}
+
+// ---- posturas: la cadera, hacia dónde va la espalda, manos y pies en metros (x: su izquierda, y: arriba, z: hacia delante) ----
+const LADO=[['l',1],['r',-1]],_a=new V3(),_b=new V3(),_c=new V3(),_d=new V3(),_q=new Q4(),_m1=new T.Matrix4(),_m2=new T.Matrix4(),PI=Math.PI;
+// dos huesos que llegan a un punto doblando hacia un lado
+function alcanza(o,t,l1,l2,polo,m,f){_a.subVectors(t,o);const d=lim(_a.length(),Math.abs(l1-l2)+0.01,l1+l2-0.004);_a.normalize();const x=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-x*x));_b.copy(polo).addScaledVector(_a,-polo.dot(_a)).normalize();m.copy(o).addScaledVector(_a,x).addScaledVector(_b,h);f.copy(o).addScaledVector(_a,d);}
+export const REP={cad:[0,0.95,0],esp:[0,1,0.03],giro:0,cab:[0,0,1],mi:[0.3,0.88,0.1],md:[-0.3,0.88,0.1],pi:[0.12,0.09,-0.02],pd:[-0.12,0.09,-0.02],ci:[0.6,-0.3,-0.75],cd:[-0.6,-0.3,-0.75],ri:[0.18,0,1],rd:[-0.18,0,1],puno:0.35,plano:0,pui:null,pud:null,ini:0,ind:0,oi:[0,0,0,0,0,0,0],od:[0,0,0,0,0,0,0]};
+// pui y pud: puño de cada mano si no es el mismo; ini e ind: índice estirado; oi y od: mano orientada [dedos xyz, palma xyz, cuánto manda]
+export const mezcla=(A,B,t)=>{const r={},pu=k=>k==='pui'||k==='pud';for(const k in REP){const a=A[k]??(pu(k)?A.puno:null)??REP[k]??REP.puno,b=B[k]??(pu(k)?B.puno:null)??REP[k]??REP.puno;r[k]=Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*t):a+(b-a)*t;}return r;};
+// matrices de cada hueso (respecto a la postura de partida) para una postura
+export function calcula(c,p,S){const {H,ix,pa,nb}=c,n=nb.length,R=S.R,P=S.P,i=k=>ix.get(k),g=k=>p[k]??REP[k];
+  const hijo=k=>H[i(k)],dir0=(a,b)=>new V3().subVectors(hijo(b),hijo(a)).normalize(),lon=(a,b)=>hijo(a).distanceTo(hijo(b)),hecho=S.hecho;hecho.fill(0);
+  const pon=(k,q,pos)=>{const j=i(k);R[j].copy(q);P[j].copy(pos);hecho[j]=1;},hereda=(k,q)=>{const j=i(k),a=pa[j];P[j].subVectors(H[j],H[a]).applyQuaternion(R[a]).add(P[a]);R[j].copy(q||R[a]);hecho[j]=1;};
+  const yaw=new Q4().setFromAxisAngle(_c.set(0,1,0),g('giro')),up=new V3(...g('esp')).normalize(),incl=new Q4().setFromUnitVectors(_c.set(0,1,0),up),tor=incl.clone().multiply(yaw),cad=new V3(...g('cad')),me=new Q4().slerp(tor,0.45);
+  pon('Root',new Q4(),H[i('Root')]);{const j=i('pelvis');P[j].copy(cad).add(_c.set(0,H[j].y-0.95,H[j].z).applyQuaternion(me));R[j].copy(me);hecho[j]=1;}
+  hereda('spine_01',new Q4().copy(me).slerp(tor,0.4));hereda('spine_02',new Q4().copy(me).slerp(tor,0.8));hereda('spine_03',tor);
+  const mira=new V3(...g('cab')).normalize(),qc=new Q4().setFromUnitVectors(_c.set(0,0,1),new V3(mira.x,0,mira.z).normalize()).multiply(new Q4().setFromAxisAngle(_d.set(1,0,0),-Math.asin(lim(mira.y,-1,1))));hereda('neck_01',new Q4().copy(tor).slerp(qc,0.5));hereda('head',qc);
+  const gira=(de,a,b,ref)=>new Q4().setFromUnitVectors(_c.copy(dir0(a,b)).applyQuaternion(ref),de).multiply(ref);
+  for(const [s,z] of LADO){hereda('clavicle_'+s);const ua='upperarm_'+s,la='lowerarm_'+s,ma='hand_'+s,t=new V3(...g(z>0?'mi':'md')),m=new V3(),f=new V3();hereda(ua);
+      // la clavícula acompaña al brazo: sube con él y se adelanta cuando cruza el pecho
+      {const d=_c.subVectors(t,P[i(ua)]),l=d.length()||1;d.applyQuaternion(_q.copy(tor).invert());const su=lim((d.y/l+0.05)*0.62,-0.06,0.56),ad=lim(d.z/l*0.30-z*d.x/l*0.12,-0.12,0.34);R[i('clavicle_'+s)].copy(tor).multiply(_q.setFromEuler(new T.Euler(0,-z*ad,z*su)));hereda(ua);}
+      const o=P[i(ua)].clone();alcanza(o,t,lon(ua,la),lon(la,ma),new V3(...g(z>0?'ci':'cd')),m,f);
+      R[i(ua)].copy(gira(new V3().subVectors(m,o).normalize(),ua,la,tor));hereda(la);R[i(la)].copy(gira(new V3().subVectors(f,m).normalize(),la,ma,R[i(ua)]));hereda(ma);
+      const E=c.mano[s],OR=g(z>0?'oi':'od');
+      // mano orientada: dedos y palma hacia donde se pida; el antebrazo reparte el giro para que la muñeca no se retuerza
+      if(OR[6]>0.001){const F=new V3(OR[0],OR[1],OR[2]).normalize(),Pa=new V3(OR[3],OR[4],OR[5]);Pa.addScaledVector(F,-Pa.dot(F)).normalize();const M1=_m1.makeBasis(E.F,E.P,_c.crossVectors(E.F,E.P)),M2=_m2.makeBasis(F,Pa,_d.crossVectors(F,Pa)),Q=new Q4().setFromRotationMatrix(M2.multiply(M1.transpose())),q=R[i(la)].clone().slerp(Q,Math.min(1,OR[6]));
+        const ax=_c.subVectors(f,m).normalize(),re=q.clone().multiply(_q.copy(R[i(la)]).invert()),tw=2*Math.atan2(re.x*ax.x+re.y*ax.y+re.z*ax.z,re.w),t2=tw>PI?tw-2*PI:tw<-PI?tw+2*PI:tw;R[i(la)].premultiply(_q.setFromAxisAngle(ax,t2*0.55));R[i(ma)].copy(q);}
+      // dedos: cierran hacia la palma; el pulgar cruza por delante
+      const pl=g('plano'),pu=p[z>0?'pui':'pud']??g('puno'),es=g(z>0?'ini':'ind'),RM=R[i(ma)],cu=_a.crossVectors(E.F,E.P).normalize(),pul=[[0.9,0.12,0.0],[0.40,0.12,0.9],[-0.05,-0.15,1]];
+      for(const d of ['index','middle','ring','pinky','thumb'])for(const e of [1,2,3]){const y=d==='thumb',k=d+'_0'+e+'_'+s,v=pu*(d==='index'?1-es:1)*[0,1.42,3.05,4.15][e];if(y||pl){const u=y?(pl?[[0.74,-0.12,-0.66],[0.88,0.0,-0.47],[0.94,0.02,-0.34]]:pul)[e-1]:[1,-0.02,d==='index'?-0.10:d==='pinky'?0.14:d==='ring'?0.04:0],de=_d.subVectors(hijo(d+'_0'+Math.min(3,e+1)+'_'+s),hijo(d+'_0'+Math.min(2,e)+'_'+s)).normalize(),ha=_c.set(0,0,0).addScaledVector(E.F,u[0]).addScaledVector(E.P,u[1]).addScaledVector(E.lado,u[2]).normalize();hereda(k,RM.clone().multiply(new Q4().slerp(_q.setFromUnitVectors(de,ha),lim(y&&!pl?pu:pl,0,1))));}else hereda(k,RM.clone().multiply(new Q4().setFromAxisAngle(cu,v)));}
+    const th='thigh_'+s,ca='calf_'+s,fo='foot_'+s;hereda(th);const o2=P[i(th)].clone(),t2=new V3(...g(z>0?'pi':'pd')),rd=new V3(...g(z>0?'ri':'rd'));t2.y=Math.max(t2.y,0.09);alcanza(o2,t2,lon(th,ca),lon(ca,fo),rd,m,f);
+      R[i(th)].copy(gira(new V3().subVectors(m,o2).normalize(),th,ca,me));hereda(ca);R[i(ca)].copy(gira(new V3().subVectors(f,m).normalize(),ca,fo,R[i(th)]));
+      const pie=new Q4().setFromAxisAngle(_c.set(0,1,0),Math.atan2(rd.x,Math.max(0.05,rd.z))*0.7);if(t2.y>0.12)pie.multiply(new Q4().setFromAxisAngle(_d.set(1,0,0),lim((t2.y-0.09)*4,0,1.2)));hereda(fo,pie);hereda('ball_'+s,t2.y>0.12?new Q4().setFromAxisAngle(_c.set(0,1,0),0):pie);}
+  for(let j=0;j<n;j++)if(!hecho[j])hereda(nb[j]);
+  for(let j=0;j<n;j++){const M=S.M[j];M.makeRotationFromQuaternion(R[j]);_c.copy(H[j]).applyMatrix4(M);M.setPosition(P[j].x-_c.x,P[j].y-_c.y,P[j].z-_c.z);}return S;}
+export const estado=c=>({R:c.nb.map(()=>new Q4()),P:c.nb.map(()=>new V3()),M:c.nb.map(()=>new T.Matrix4()),hecho:new Uint8Array(c.nb.length)});
+
+// ---- mono, casco y piel: el color sale de la pieza y de dónde cae en el cuerpo (el mismo sombreador para los dos modos) ----
+const PINTA=`
+vec3 mono(vec3 p,vec3 c1,vec3 c2,float pz,out float ru,out float cap){ru=0.78;cap=0.0;float ax=abs(p.x);
+if(pz<0.5){vec3 c=c1;float n=vz(p.xy*vec2(150.0,150.0)+p.z*90.0);
+ c=mix(c,c2,step(1.36+0.10*smoothstep(0.17,0.05,ax),p.y)*step(ax,0.30));                                  // hombros
+ c=mix(c,c2,step(abs(p.z+0.02),0.018)*step(p.y,1.30)*step(0.12,ax)*step(ax,0.4));                                   // costados
+ c=mix(c,c2*0.7,step(abs(p.y-0.985),0.021)*step(ax,0.23));c=mix(c,vec3(0.7),step(abs(p.y-0.985),0.016)*step(ax,0.024)*step(0.0,p.z));           // cinturón y hebilla
+ c=mix(c,c*0.45,smoothstep(0.0035,0.0015,ax)*step(1.0,p.y)*step(0.0,p.z));                                                                       // cremallera
+ c=mix(c,c2,step(1.462,p.y)*step(ax,0.10));                                                                                                     // cuello
+ return c*(0.86+0.2*n);}
+if(pz<1.5){ru=0.6;return p.y<0.022?vec3(0.5):mix(vec3(0.02),c2*0.5,step(abs(p.y-0.155),0.012));}
+if(pz<2.5){ru=0.85;return vec3(0.025);}
+if(pz<3.5){ru=0.55;return vec3(0.0);}
+if(pz<4.5){ru=0.7;return vec3(0.03,0.018,0.011)*(0.6+0.8*vz(p.xz*vec2(260.0,60.0)));}
+if(pz<5.5){ru=0.08;return vec3(0.75);}
+if(pz<6.5){ru=0.82;return mix(c1,c1*0.6,smoothstep(0.004,0.001,abs(fract(atan(p.x,p.z+0.055)*0.9549+0.5)-0.5)/0.9549*0.09))*(0.9+0.15*vz(p.xy*300.0));}
+if(pz<7.5){ru=0.82;return c2*0.9;}
+if(pz<8.5){ru=0.22;cap=1.0;float a=atan(p.x,p.z+0.05);vec3 c=mix(c1,c2,step(abs(ax-0.036),0.012)*step(1.66,p.y));c=mix(c,c2,step(p.y,1.600));c=mix(c,vec3(0.9),step(abs(p.y-1.604),0.004));return c;}
+ru=0.06;cap=1.0;return vec3(0.012,0.014,0.02);}
+`;
+// retrato y rótulos (solo en el modelo con detalle): se proyectan de frente y de espaldas sobre el mono
+export function matPersona(o={}){const m=new T.MeshPhysicalMaterial({roughness:0.7,clearcoat:o.basico?0:1,clearcoatRoughness:0.06});const u={uC1:{value:new T.Color(o.c1||'#c00')},uC2:{value:new T.Color(o.c2||'#fff')},uPi:{value:new T.Color(o.piel||'#c68863')},uPe:{value:new T.Color(o.pelo||'#1c120b')},uK1:{value:new T.Color(o.k1||o.c1||'#c00')},uK2:{value:new T.Color(o.k2||o.c2||'#fff')},uRo:{value:o.rotulo||null},uTe:{value:o.tex||null},uTi:{value:0},uCa:{value:o.casco||null}};m.userData.u=u;
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u,{uRu:RU});const V=o.tex;
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aPz;varying vec3 vRe;varying vec3 vNr;varying float vPz;'+(V?'uniform sampler2D uTe;attribute vec4 aPo;attribute vec3 aC1,aC2;varying vec3 vC1,vC2;vec3 lee(float p,int n){return texelFetch(uTe,ivec2(gl_VertexID%'+V.image.width+',int(p)*'+V.userData.alto+'*2+n*'+V.userData.alto+'+gl_VertexID/'+V.image.width+'),0).xyz;}':''))
+      .replace('#include <beginnormal_vertex>',V?'vec3 objectNormal=normalize(mix(lee(aPo.x,1),lee(aPo.y,1),aPo.z));':'#include <beginnormal_vertex>')
+      .replace('#include <begin_vertex>',(V?'vec3 transformed=mix(lee(aPo.x,0),lee(aPo.y,0),aPo.z);vC1=aC1;vC2=aC2;':'#include <begin_vertex>')+'\nvRe=position;vNr=normal;vPz=aPz;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vRe;varying vec3 vNr;varying float vPz;uniform vec3 uC1,uC2,uPi,uPe,uK1,uK2;'+(V?'varying vec3 vC1,vC2;':'')+(o.rotulo?'uniform sampler2D uRo;':'')+RUIDO+PINTA)
+      .replace('#include <color_fragment>',`float ruP,caP;float pz=floor(vPz+0.5);vec3 k1=${V?'vC1':'uC1'},k2=${V?'vC2':'uC2'};${V?'':'if(pz==8.0){k1=uK1;k2=uK2;}'}diffuseColor.rgb=mono(vRe,k1,k2,pz,ruP,caP);${V?'':'if(pz==4.0)diffuseColor.rgb=uPe*(0.55+0.9*vz(vRe.xz*vec2(260.0,60.0)));'}
+${o.civil?`float hP=fract(dot(k1+k2*1.7,vec3(12.98,78.23,37.71))*43.7);vec3 tP=mix(vec3(1.12,1.10,1.06),vec3(0.42,0.33,0.28),smoothstep(0.55,1.0,hP));
+if(pz<0.5){float ax=abs(vRe.x),fr=step(0.0,vNr.z),n=vz(vRe.xy*vec2(150.0,150.0)+vRe.z*90.0),to=max(step(0.965,vRe.y),step(0.27,ax));vec3 pn=mix(vec3(0.022,0.026,0.036),vec3(0.05,0.045,0.04),step(0.5,fract(hP*7.0)));vec3 cc=mix(pn,k1,to);float ch=step(0.38,fract(hP*5.0)),v=step(ax,0.018+0.055*smoothstep(1.14,1.44,vRe.y))*step(1.14,vRe.y)*fr;cc=mix(cc,k2,v*ch*to);cc=mix(cc,cc*0.45,smoothstep(0.004,0.002,abs(ax-0.018-0.055*smoothstep(1.14,1.44,vRe.y)))*ch*fr*step(1.0,vRe.y)*step(ax,0.09));
+ cc=mix(cc,k2,smoothstep(1.482,1.486,vRe.y+0.02*fr-ax*0.12)*step(ax,0.12));cc=mix(cc,vec3(0.02,0.16,0.55),step(abs(ax-0.045*smoothstep(1.20,1.42,vRe.y)),0.006)*step(1.20,vRe.y)*step(vRe.y,1.44)*fr);cc=mix(cc,vec3(0.86),step(ax,0.034)*step(1.10,vRe.y)*step(vRe.y,1.20)*fr);cc=mix(cc,vec3(0.75,0.03,0.02),step(ax,0.034)*step(1.175,vRe.y)*step(vRe.y,1.20)*fr);
+ diffuseColor.rgb=cc*(0.84+0.24*n);ruP=0.88;}
+if(pz==1.0)diffuseColor.rgb=vec3(0.018,0.015,0.013);
+if(pz==2.0)diffuseColor.rgb=uPi*tP*0.95;`:''}if(pz==3.0){float c=vz(vRe.xy*70.0)*0.6+vz(vRe.xy*190.0)*0.4;vec3 p=uPi*${o.civil?'tP*':''}(0.88+0.2*c);float cara=step(0.0,vRe.z);p=mix(p,p*vec3(1.05,0.62,0.55),cara*smoothstep(0.034,0.010,abs(vRe.x))*smoothstep(0.0075,0.003,abs(vRe.y-1.5955)));p*=1.0-0.28*cara*smoothstep(0.075,0.05,length(vec2(vRe.x*0.9,vRe.y-1.575)))*vz(vRe.xy*520.0);diffuseColor.rgb=p;}
+${o.manos?'if(pz==2.0)diffuseColor.rgb=uPi*0.95;':''}${o.civil&&V?'if(pz==4.0)diffuseColor.rgb=mix(mix(vec3(0.012,0.009,0.007),vec3(0.10,0.055,0.022),fract(hP*11.0)),vec3(0.32,0.31,0.30),step(0.86,fract(hP*17.0)))*(0.55+0.9*vz(vRe.xz*vec2(260.0,60.0)));':''}
+if(pz==5.0){vec2 q=vec2(abs(vRe.x)-0.0296,vRe.y-1.6622);float r=length(q);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.10,0.055,0.03),smoothstep(0.0066,0.0058,r));diffuseColor.rgb*=smoothstep(0.0024,0.0031,r);}
+${o.rotulo?`if(pz<0.5&&abs(vNr.z)>0.25){float fr=step(0.0,vNr.z);vec2 q=vec2((vRe.x*(fr*2.0-1.0)+0.17)/0.34,(vRe.y-1.04)/0.34);if(q.x>0.0&&q.x<1.0&&q.y>0.0&&q.y<1.0){vec4 t=texture2D(uRo,vec2(q.x*0.5+(1.0-fr)*0.5,q.y));diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb,t.a);}}`:''}`)
+      .replace('#include <roughnessmap_fragment>','float roughnessFactor=ruP;');
+    if(!o.basico)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(pz<0.5){vec3 g=vec3(0.0);float e=0.004;vec3 q=vRe*vec3(22.0,34.0,22.0);float h0=fz(q.xy+q.z),hx=fz(q.xy+q.z+vec2(0.12,0.0)),hy=fz(q.xy+q.z+vec2(0.0,0.12));normal=normalize(normal+vec3(h0-hx,h0-hy,0.0)*1.5);}')
+      .replace('#include <clearcoat_normal_fragment_maps>','#include <clearcoat_normal_fragment_maps>\nmaterial_cc=caP;').replace('void main() {','float material_cc=0.0;\nvoid main() {').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=material_cc;');};
+  m.customProgramCacheKey=()=>'pers'+(o.tex?'v'+o.tex.userData.alto:'')+(o.rotulo?'r':'')+(o.basico?'b':'')+(o.civil?'c':'')+(o.manos?'m':'');return m;}
+
+// gente de calle (periodistas, público, equipo): ropa, piel y pelo salen de una sola imagen por persona; la prenda de arriba coge el color que se le dé
+function matCivil(tex,piel){const m=new T.MeshStandardMaterial({map:piel,roughness:0.8,alphaTest:0.5,side:T.DoubleSide}),A=tex.image.width,al=tex.userData.alto;m.onBeforeCompile=s=>{s.uniforms.uTe={value:tex};s.uniforms.uRu=RU;
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aPz;varying vec3 vRe;varying vec3 vNr;varying float vPz;uniform sampler2D uTe;attribute vec4 aPo;attribute vec3 aC1,aC2;varying vec3 vC1,vC2;vec3 lee(float p,int n){return texelFetch(uTe,ivec2(gl_VertexID%'+A+',int(p)*'+al+'*2+n*'+al+'+gl_VertexID/'+A+'),0).xyz;}')
+   .replace('#include <beginnormal_vertex>','vec3 objectNormal=normalize(mix(lee(aPo.x,1),lee(aPo.y,1),aPo.z));').replace('#include <begin_vertex>','vec3 transformed=mix(lee(aPo.x,0),lee(aPo.y,0),aPo.z);vC1=aC1;vC2=aC2;vRe=position;vNr=normal;vPz=aPz;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vRe;varying vec3 vNr;varying float vPz;varying vec3 vC1,vC2;'+RUIDO).replace('#include <map_fragment>',`#include <map_fragment>
+float pz=floor(vPz+0.5),fr=step(0.0,vNr.z),ax=abs(vRe.x);if(pz<13.5)diffuseColor.a=1.0;if(pz==14.0)diffuseColor.a*=1.5;if(pz==11.0)diffuseColor.rgb*=vec3(0.92,0.83,0.77);if(pz==15.0)diffuseColor.rgb*=0.75;
+if(pz==12.0){diffuseColor.rgb*=vC1*1.35;}
+if(vC2.g>0.9&&vC2.r<0.1&&pz!=11.0&&pz<13.5&&vRe.y<1.02&&ax<0.33)diffuseColor.rgb=vec3(0.012,0.013,0.017)+dot(diffuseColor.rgb,vec3(0.33))*0.10;
+if(pz==12.0||pz==13.0){float z=vC2.r;if(z>0.5&&fr>0.5){float w=0.045*smoothstep(1.17,1.42,vRe.y);float d=abs(ax-w);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.02,0.13,0.5),(1.0-smoothstep(0.004,0.0055,d))*step(1.17,vRe.y)*step(vRe.y,1.43));vec2 q=vec2(ax/0.036,(vRe.y-1.115)/0.058);if(max(q.x,abs(q.y))<1.0){vec3 k=vec3(0.86);k=mix(k,vec3(0.75,0.03,0.02),step(0.55,q.y));k=mix(k,vec3(0.25),step(0.5,fract(q.y*4.0))*step(q.y,-0.1)*step(ax,0.024));diffuseColor.rgb=k;}}}`)
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=pz<11.5?0.55:pz>14.5?0.12:pz>13.5?0.5:0.85;');};m.customProgramCacheKey=()=>'civil'+al;return m;}
+// ---- grupo: posturas en textura ----
+export async function grupo(n,posturas,quita,o={}){const c=await cuerpo(o.niv??1),g=geoDe(c,quita),S=estado(c),nv=g.attributes.position.count,A=256,al=Math.ceil(nv/A),k=posturas.length,D=new Float32Array(A*al*2*k*4),p=g.attributes.position,no=g.attributes.normal,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,v=new V3(),w=new V3(),r=new V3();
+  posturas.forEach((q,j)=>{calcula(c,q.ap?aplauso(c,q):q,S);for(let i=0;i<nv;i++)for(let f=0;f<2;f++){v.fromBufferAttribute(f?no:p,i);r.set(0,0,0);for(let h=0;h<4;h++){const x=sw.getComponent(i,h);if(!x)continue;w.copy(v);f?w.applyQuaternion(S.R[si.getComponent(i,h)]):w.applyMatrix4(S.M[si.getComponent(i,h)]);r.addScaledVector(w,x);}const e=((j*2+f)*al*A+i)*4;D[e]=r.x;D[e+1]=r.y;D[e+2]=r.z;}});
+  const t=new T.DataTexture(D,A,al*2*k,T.RGBAFormat,T.FloatType);t.magFilter=t.minFilter=T.NearestFilter;t.generateMipmaps=false;t.userData.alto=al;t.needsUpdate=true;g.deleteAttribute('skinIndex');g.deleteAttribute('skinWeight');
+  const at=(q,m)=>{const a=new T.InstancedBufferAttribute(new Float32Array(n*m),m);a.setUsage(T.DynamicDrawUsage);g.setAttribute(q,a);return a;},po=at('aPo',4),c1=at('aC1',3),c2=at('aC2',3),mat=o.mapa?matCivil(t,o.mapa):matPersona({tex:t,basico:1,piel:o.piel,civil:o.civil}),q=new T.InstancedMesh(g,mat,n);
+  q.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});q.customDepthMaterial.onBeforeCompile=s=>{s.uniforms.uTe={value:t};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform sampler2D uTe;attribute vec4 aPo;vec3 lee(float p){return texelFetch(uTe,ivec2(gl_VertexID%'+A+',int(p)*'+al*2+'+gl_VertexID/'+A+'),0).xyz;}').replace('#include <begin_vertex>','vec3 transformed=mix(lee(aPo.x),lee(aPo.y),aPo.z);');};
+  q.frustumCulled=false;q.castShadow=true;q.receiveShadow=true;q.count=0;q.instanceMatrix.setUsage(T.DynamicDrawUsage);const m4=new T.Matrix4(),e=new V3(),qq=new Q4(),s1=new V3(1,1,1),Y=new V3(0,1,0),cc=new T.Color();
+  // pon(i, x, z, giro, postura A, postura B, mezcla, color 1, color 2)
+  q.userData.pon=(i,x,z,r,a,b,t,k1,k2,y=0,s=1)=>{m4.compose(e.set(x,y,z),qq.setFromAxisAngle(Y,r),s1.set(s,s,s));q.setMatrixAt(i,m4);po.setXYZW(i,a,b,t,0);if(k1!=null){cc.set(k1);c1.setXYZ(i,cc.r,cc.g,cc.b);cc.set(k2);c2.setXYZ(i,cc.r,cc.g,cc.b);}};
+  q.userData.sube=k=>{q.count=k;q.instanceMatrix.needsUpdate=po.needsUpdate=c1.needsUpdate=c2.needsUpdate=true;};q.userData.tira=()=>{t.dispose();g.dispose();mat.dispose();q.dispose();};return q;}
+
+// varias personas distintas repartidas en grupos: se colocan por orden y cada una coge siempre el mismo cuerpo
+export async function multitud(n,posturas,o={}){const V=o.variantes||[0,1,2,3,4,5],k=V.length,N=V.map((_,i)=>Math.ceil((n-i)/k)),tx=await Promise.all(V.map(v=>textura('gente/civ-'+v+'.webp',{srgb:1}))),q=await Promise.all(V.map((v,i)=>grupo(Math.max(1,N[i]),posturas,[],{niv:'civ-'+v,mapa:tx[i]}))),G=new T.Group();q.forEach(a=>G.add(a));
+  G.userData={max:n,pon:(i,...a)=>q[i%k].userData.pon((i/k)|0,...a),sube:m=>q.forEach((a,i)=>a.userData.sube(Math.max(0,Math.ceil((m-i)/k)))),tira(){q.forEach(a=>a.userData.tira());tx.forEach(t=>t.dispose());}};return G;}
+
+// ---- piloto con esqueleto: mono con pliegues, y cara de verdad cuando no lleva casco ----
+// o: {c1,c2,k1,k2,equipo,num,nombre,piel,pelo,casco,gorra(1),manos(1: sin guantes),dentro(1: solo el cuerpo, visto desde la cabeza)}
+export async function piloto(o){const k=caraDe(o.piel,o.nombre),[c,pt,at]=await Promise.all([cuerpo(0),pliegues(),o.manos?pielDe(k):null]),S=estado(c),go=o.gorra??1,kc=o.casco?await casco({dib:o.dib,k1:o.k1,k2:o.k2,hans:o.hans}):null,g=geoDe(c,o.casco?['gorra','visera_gorra','casco','visera'].concat(o.hans?[]:['hans']):['casco','visera','hans'].concat(go&&!o.dentro?[]:['gorra','visera_gorra'])),huesos=c.nb.map(()=>{const b=new T.Bone();b.matrixAutoUpdate=false;return b;}),ar=arte(o),mat=matPiloto({...o,manos:at&&at.a,tono:at&&at.tono},ar,pt),q=new T.SkinnedMesh(g,mat),raiz=new T.Group();
+  const sk=new T.Skeleton(huesos,c.nb.map(()=>new T.Matrix4()));for(const b of huesos)raiz.add(b);raiz.add(q);q.bind(sk,new T.Matrix4());q.bindMode='detached';q.frustumCulled=false;q.castShadow=q.receiveShadow=true;
+  const ca=o.casco||o.dentro?null:await cara(c.ix,sk,{cara:k,pelo:o.pelo,gorra:go?GORRA:0});if(ca)raiz.add(ca);if(kc)raiz.add(kc.cab);
+  raiz.userData={malla:q,mat,S,c,cara:ca&&ca.userData,postura:p=>{calcula(c,p,S);for(let j=0;j<huesos.length;j++)huesos[j].matrix.copy(S.M[j]);if(kc)kc.mueve(S,c);},mano:(s,v)=>v.copy(S.P[c.ix.get('hand_'+s)]),tira(){g.dispose();mat.dispose();ar.dispose();sk.dispose();if(ca)ca.userData.tira();if(kc)kc.tira();}};
+  // los huesos viven en el sistema del propio piloto: la malla se dibuja con la matriz del grupo
+  q.bindMatrixInverse.identity();sk.update=function(){for(let i=0;i<huesos.length;i++)huesos[i].matrix.toArray(this.boneMatrices,i*16);if(this.boneTexture)this.boneTexture.needsUpdate=true;};return raiz;}
