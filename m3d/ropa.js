@@ -37,12 +37,15 @@ export function refina(c){const {P,N,U,SI,SW,PZ,I,H,ix}=c,n=P.length/3,B=c.nb.le
   // ---- mano: hacia dónde miran dedos y palma en la postura de partida, y cuánto sobresale la palma del hueso ----
   c.mano={};for(const s of ['l','r'])c.mano[s]=ejeMano(c,s);return c;}
 export function ejeMano(c,s){const h=k=>c.H[c.ix.get(k+'_'+s)],o=h('hand'),f=h('middle_01').clone().sub(o),i=h('index_01').clone().sub(o),p=h('pinky_01').clone().sub(o),pal=i.clone().cross(p).normalize();if(s==='l')pal.negate();const F=f.clone().normalize();pal.addScaledVector(F,-pal.dot(F)).normalize();
-  const la=f.length(),cen=o.clone().addScaledVector(F,la*0.86),v=new V3();let d=0.012;for(let k=0;k<c.PZ.length;k++){if(c.PZ[k]!==2)continue;v.set(c.P[k*3],c.P[k*3+1],c.P[k*3+2]).sub(cen);const a=v.dot(pal);v.addScaledVector(pal,-a);if(v.length()<0.030)d=Math.max(d,a);}
+  const la=f.length(),cen=o.clone().addScaledVector(F,la*0.86),v=new V3();let d=0.012;for(let k=0;k<c.PZ.length;k++){if(c.PZ[k]!==2&&c.PZ[k]!==11)continue;v.set(c.P[k*3],c.P[k*3+1],c.P[k*3+2]).sub(cen);const a=v.dot(pal);v.addScaledVector(pal,-a);if(v.length()<0.030)d=Math.max(d,a);}
   return {F,P:pal,largo:la*0.86,fondo:d,lado:p.clone().sub(i).normalize()};}
 
 // ---- agarres: la mano se coloca por la palma, no por la muñeca, así nada atraviesa lo que se sujeta ----
 // c: cuerpo; s: 'l' o 'r'; pu: punto de contacto; pa: hacia dónde mira la palma; de: hacia dónde van los dedos (todo en el sistema del piloto)
 export function palma(c,s,o,pu,pa,de,puno=0){const E=c.mano[s],F=de.clone().normalize(),A=pa.clone();A.addScaledVector(F,-A.dot(F)).normalize();const m=pu.clone().addScaledVector(F,-E.largo).addScaledVector(A,-E.fondo-0.003),z=s==='l';o[z?'mi':'md']=[m.x,m.y,m.z];o[z?'oi':'od']=[F.x,F.y,F.z,A.x,A.y,A.z,1];o[z?'pui':'pud']=puno;return o;}
+// aplauso: q.ap=[separación entre palmas, altura, delante]. Las palmas se miran y se tocan justo por la piel; una mano va algo girada y más alta que la otra,
+// como al aplaudir de verdad, y los dedos quedan rectos para que no se metan en la mano contraria
+export function aplauso(c,q){const o={...q},[ab,y,z]=q.ap,h=(c.civil??=c.PZ.includes(11))?-0.0025:0.0005;delete o.ap;for(const [s,k] of [['l',1],['r',-1]])palma(c,s,o,new V3(k*(ab/2+h),y+k*0.012+ab*0.10,z-ab*0.12),new V3(-k,0,-0.10*ab),new V3(-k*0.02,k>0?0.86:0.62,k>0?0.50:0.78),0.02);o.plano=1;o.ci=[1,-0.75,-0.1];o.cd=[-1,-0.75,-0.1];return o;}
 // trofeo por los dos lados de la peana; an: cuánto se inclinan los dedos hacia delante (0 = hacia arriba)
 export function agarraTrofeo(po,q,tr,an=0.4){const o={...po},c=q.userData.c,inv=new T.Matrix4().copy(q.matrixWorld).invert().multiply(tr.matrixWorld),r=new T.Matrix3().setFromMatrix4(inv),{ancho=0.131,alto=0.034}=tr.userData.asa||{};for(const [s,z] of [['l',1],['r',-1]]){const p=new V3(z*ancho,alto,0).applyMatrix4(inv),a=new V3(-z,0,0).applyMatrix3(r).normalize(),d=new V3(0,Math.cos(an),Math.sin(an)).applyMatrix3(r);palma(c,s,o,p,a,d,0.02);}return o;}
 // botella: la derecha abraza el cuerpo y la izquierda el cuello

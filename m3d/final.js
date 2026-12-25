@@ -1,7 +1,7 @@
 // Llegada en directo: los tres primeros aparcan en el parque cerrado y suben al podio. Aquí sí hay cámaras de televisión; en carrera la vista sigue siendo la de siempre.
 import {T,lim,mez,suave,lienzo,rng,textura,instancias,matTinte,caja,cil,une,pinta,emblema} from './util.js';
 import {monta,limpia} from './estudio.js';
-import {piloto,multitud,mezcla,REP,agarraTrofeo,agarraBotella} from './gente.js';
+import {piloto,multitud,mezcla,REP,agarraTrofeo,agarraBotella,aplauso} from './gente.js';
 import {revelado} from './cine.js';
 import {MARCAS} from './mono.js';
 import {cielo360,facha,focoHaz,bandera,camion,enseres,led as pantalla} from './decorado.js';
@@ -138,7 +138,7 @@ export async function crear(rd,D,ligero=0){const esc=new T.Scene(),cam=new T.Per
           else{tg.position.set(XS[j]+0.56,Y0+HT[j],-0.25);tg.rotation.set(0,-0.15,0);
             if(b.visible){const ag=t<sp?Math.sin(t*20+j):0,f=tr(t,sp-0.1,sp+0.25);mir.set(0.10*Math.sin(t*2.2)*f,mez(0.95,0.74,f),mez(0.22,0.66,f)).normalize();b.position.set(lado,mez(1.10,1.16,f),mez(0.33,0.36,f)).addScaledVector(mir,ag*0.055);b.quaternion.setFromUnitVectors(v2.set(0,1,0),mir);b.updateMatrix();b.matrix.premultiply(p.matrixWorld);b.matrix.decompose(b.position,b.quaternion,b.scale);b.updateMatrixWorld(true);o=agarraBotella({...P.pb,esp:[0,1,mez(0.10,-0.06,f)+ag*0.02],cab:[0,mez(-0.10,0.18,f),1]},p,b);
               const uu=ch[j].material.uniforms;uu.i.value=t>=sp?sp:-1;uu.o.value.set(0,0.37,0).applyMatrix4(b.matrixWorld);uu.d.value.copy(mir).transformDirection(p.matrixWorld);}
-            else o=mezcla(P[j===0?'saluda1':'palma1'],P[j===0?'saluda2':'palma2'],Math.sin(t*(j?11+j:7))*0.5+0.5);}
+            else if(j){const m=Math.sin(t*(11+j))*0.5+0.5;o=aplauso(p.userData.c,{ap:[0.22*m*m,1.24,0.33]});}else o=mezcla(P.saluda1,P.saluda2,Math.sin(t*7)*0.5+0.5);}
           o={...o,cad:[(o.cad||REP.cad)[0]+lado,(o.cad||REP.cad)[1],(o.cad||REP.cad)[2]]};p.userData.postura(o);p.updateMatrixWorld(true);
           {const fe=su,ri=t>cha?1:0,gr=Math.sin(t*2.1+j*2)*0.5+0.5;p.userData.cara.gesto(t+j*0.7,{sonrie:0.55+0.25*gr*(1-fe)+0.2*fe,rie:0.26*fe+ri*(0.12+0.18*gr),abre:0,cejas:0.05},j===0?Math.sin(t*0.8)*0.25:(j===1?0.22:-0.22)*(t<17?1:0.3)+Math.sin(t*0.9+j)*0.12,0.04+fe*0.12);}
           
