@@ -1075,3 +1075,9 @@ Todas las pantallas rediseñadas como las de un juego de consola, con un plató 
 - **Academias** (`ACS`, `SV.ac`): seis, de los equipos de Fórmula 1 del juego, para karting y promoción hasta los 20 años. Te valoran desde la tercera carrera y al acabar el año (`acSc()`). Dan una beca, entrenamientos a mitad de precio, la promoción con 30 puntos (y acabando entre los cinco primeros) y valoración al empezar cada año. Piden un puesto: la confianza cambia en cada carrera (`acRace()`) y al cerrar la temporada (`acEnd()`); por debajo de 30 te echan.
 - **De la academia a la F1**: con licencia y 70 de confianza, asiento en su equipo; con 40, en un equipo cliente; con la mitad de los puntos y 55 de confianza, probador. `acMove()` te gradúa (`SV.acG`).
 - **Día de Fórmula 1** (`acDay()`): en promoción, tras la tercera carrera y con 50 de confianza, tres vueltas con el F1 de la academia.
+
+## v209 · Nombres propios para las dos categorías grandes
+
+- «Fórmula 1» e «IndyCar» son marcas registradas de terceros. En el juego pasan a ser **Fórmula Mundial** y **Serie Americana** (en inglés, *Global Formula* y *American Series*), también en noticias, academias, logros, vitrina y descripción de la página.
+- `migrate()` cambia los nombres antiguos en las noticias guardadas de partidas anteriores. Las claves internas (`gp`, `indy`, `f1`) y los nombres de los archivos no cambian.
+- Las secciones anteriores de este documento conservan los nombres de su momento.

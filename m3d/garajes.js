@@ -1,4 +1,4 @@
-// Boxes de las categorías grandes (Fórmula 1, GT e IndyCar): garaje de cada equipo abierto por delante, con su color, herramientas, neumáticos con mantas y pantallas;
+// Boxes de las categorías grandes (Fórmula Mundial, GT y Serie Americana): garaje de cada equipo abierto por delante, con su color, herramientas, neumáticos con mantas y pantallas;
 // edificio detrás con el nombre en la azotea, puesto de mando en el muro, camión y zona de invitados. Se ve desde arriba, así que la parte de delante no lleva techo.
 import {T,M,rng,lienzo,texLienzo,caja,cil,bola,une,matTinte,instancias,geo,pinta} from './util.js';
 const FU='"Barlow Condensed","Arial Narrow",Arial,sans-serif';
