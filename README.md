@@ -1135,3 +1135,7 @@ Un Worker de Cloudflare con un Durable Object (SQLite). Sirve también la web de
 - Opcional: `npx wrangler secret put CLAVE_ADMIN` permite retirar a un jugador (`POST /api/v1/modera` con `{"clave":"…","u":número}`; el número sale en `/api/v1/tabla?k=8_kart`).
 - `servidor/vuelta.js` comprueba cada vuelta: duración, recorrido completo, velocidad posible en cada tramo y tiempo mínimo de `servidor/pistas.json`. Descarta los tiempos inventados y las grabaciones muy aceleradas; **no** detiene a quien fabrique con cuidado una grabación creíble.
 - Si cambian la física, un circuito o los calendarios, hay que volver a generar `pistas.json` (`herramientas/ranking/genera.js`) y conviene empezar el ranking de cero.
+
+## v217 · Avisos en contrarreloj
+
+- En contrarreloj ya no sale el aviso del botón PUSH ni el de la regla del DRS: ahí no hay PUSH y el DRS es libre.
