@@ -1095,3 +1095,11 @@ Todas las pantallas rediseñadas como las de un juego de consola, con un plató 
 
 - Se cambian cinco de las siete imágenes de `img/vida/`: enseñaban un deportivo y un yate de marca, un volante con logotipo, un gimnasio con el emblema de una federación y un hotel reconocible.
 - El **simulador** y el **deportivo** son ahora imágenes propias (`herramientas/render-vida`): el volante GT del juego ante tres pantallas y el coche del safety car, sin barra de luces, en una carretera junto al mar. El **gimnasio**, el **ático** y el **yate** son fotos nuevas de Open Images (CC BY 2.0). Los créditos del juego y `img/vida/CREDITOS.md` están al día.
+
+## v213 · Guardado fuera de Claude
+
+- La partida se guarda en `localStorage` (`slot.save`) y, además, en una **segunda copia** en IndexedDB (`SEG`). La segunda se carga sola solo si la principal está estropeada o el navegador no dejó escribirla; si la principal no está, se ofrece en la portada con «Recuperar partida» (en un ordenador compartido podría ser de otra persona).
+- Pantalla **Tu partida** (Ajustes → «Copia de la partida»): guardar una copia en un archivo de texto (en móvil, con el menú de compartir), copiarla como texto y cargar una copia desde un archivo o pegándola. El formato es `MD1:` + JSON comprimido en gzip y base64; también se admite el JSON sin comprimir de antes. Al cargar se valida y se quitan los caracteres que podrían colar etiquetas (`COPIA.limpia`). La partida anterior se puede recuperar desde la portada.
+- La portada avisa si el navegador no deja guardar, y recuerda hacer una copia cuando ha pasado una temporada desde la última. Dentro de Claude, con la cuenta conectada, no hay recordatorio.
+- Se pide al navegador que no borre los datos por falta de espacio (`navigator.storage.persist`), salvo en Firefox, que lo pregunta con un aviso.
+- Sin servidor propio ni portal, la partida no pasa sola de un aparato a otro. CrazyGames respalda `localStorage` por su cuenta (Automatic Progress Save), según su documentación; no está probado allí.
