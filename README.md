@@ -1086,3 +1086,7 @@ Todas las pantallas rediseñadas como las de un juego de consola, con un plató 
 
 - Ajustes tiene una pestaña **Créditos**, accesible desde el menú principal (`CRED` en `index.html`). Cita los modelos 3D de los coches, creados con **Meshy** («Model created with Meshy – CC BY 4.0 License»), y los datos de **OpenStreetMap** (ODbL), que hasta ahora solo se mencionaban en el código. También recoge las fotos (CC BY 2.0), three.js, Phosphor Icons, Poly Haven y MakeHuman.
 - La licencia CC BY y la ODbL obligan a que esos dos textos estén a la vista: no hay que quitarlos.
+
+## v211 · Crédito de Meshy ampliado
+
+- El casco y las copas (`img/copa.png`, `img/trofeo-*.png`) también salen de modelos creados con Meshy: el crédito pasa a «Modelos 3D · Coches, casco y copas» («Models created with Meshy – CC BY 4.0 License»).
