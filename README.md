@@ -1090,3 +1090,8 @@ Todas las pantallas rediseñadas como las de un juego de consola, con un plató 
 ## v211 · Crédito de Meshy ampliado
 
 - El casco y las copas (`img/copa.png`, `img/trofeo-*.png`) también salen de modelos creados con Meshy: el crédito pasa a «Modelos 3D · Coches, casco y copas» («Models created with Meshy – CC BY 4.0 License»).
+
+## v212 · Imágenes de estilo de vida sin marcas
+
+- Se cambian cinco de las siete imágenes de `img/vida/`: enseñaban un deportivo y un yate de marca, un volante con logotipo, un gimnasio con el emblema de una federación y un hotel reconocible.
+- El **simulador** y el **deportivo** son ahora imágenes propias (`herramientas/render-vida`): el volante GT del juego ante tres pantallas y el coche del safety car, sin barra de luces, en una carretera junto al mar. El **gimnasio**, el **ático** y el **yate** son fotos nuevas de Open Images (CC BY 2.0). Los créditos del juego y `img/vida/CREDITOS.md` están al día.
