@@ -1108,5 +1108,12 @@ Todas las pantallas rediseñadas como las de un juego de consola, con un plató 
 
 - La primera vez que alguien sale a pista (normalmente, la jornada de pruebas de karts), un cartel enseña **a acelerar, a frenar antes de la curva y a cambiar de carril**, cada cosa cuando toca (`TUT`). La lección de **boxes** sale en la primera carrera con parada: avisa al empezar la vuelta, al llegar a la entrada y dentro del cajón. Sin parada prevista y con las ruedas gastadas, enseña el botón Box.
 - Cada lección se da por aprendida al hacerla: 1,5 s de gas, dos frenadas a tiempo, un cambio de carril, una parada. Si te sales, si frena la ayuda o si pasa un tiempo sin hacerlo, no se queda atascada. Los textos cambian según el control (1 dedo, gas + freno, flechas de pantalla o teclado).
-- Se guarda en el dispositivo (`slot.tut`, un bit por lección). No sale en partidas ya empezadas ni al empezar otra después de haber tenido una. «Saltar» lo quita del todo y en Ajustes → Control se puede repetir.
+- Se guarda en el dispositivo (`slot.tuto`, un bit por lección). No sale en partidas ya empezadas ni al empezar otra después de haber tenido una. «Saltar» lo quita del todo y en Ajustes → Control se puede repetir.
 - Mientras hay un cartel, la radio del ingeniero espera. Con safety car, una pregunta por radio o la pausa, el cartel se retira.
+
+## v215 · Formato de la temporada
+
+- Antes de la primera carrera de cada temporada (también en karting) sale **Formato de carrera** (`cfHTML`): distancia, con las vueltas y los minutos aproximados de la primera carrera, tipo de clasificación y dificultad. Después siguen la pretemporada y la elección de rival. Se puede cambiar a mitad de temporada en Ajustes → Juego → «Formato de la temporada»; vale desde la sesión siguiente.
+- **Clasificación por tandas o a una vuelta** en las tres categorías mayores: Q1, Q2 y Q3 en Fórmula Mundial y, desde ahora, también en GT; grupos, Fast 12 y Fast 6 en la Serie Americana (cuatro vueltas en el óvalo). En karting y promoción sigue siendo a una vuelta.
+- La elección viaja con la partida: `SV.cf={s, d, q}`. En una temporada empezada antes de esta versión todo sigue igual hasta que se cambie.
+- **Arreglo de la v214:** la marca del tutorial usaba `SV.tu`, que son las mejoras de los equipos rivales. En partidas empezadas, el tutorial podía salir solo y, al acabarlo o saltarlo, los rivales perdían las mejoras de la temporada. Ahora usa `SV.tut` y `slot.tuto`, y `tuRepara` repone las mejoras que falten (aproximadas, según la clasificación del campeonato).
