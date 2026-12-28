@@ -1103,3 +1103,10 @@ Todas las pantallas rediseñadas como las de un juego de consola, con un plató 
 - La portada avisa si el navegador no deja guardar, y recuerda hacer una copia cuando ha pasado una temporada desde la última. Dentro de Claude, con la cuenta conectada, no hay recordatorio.
 - Se pide al navegador que no borre los datos por falta de espacio (`navigator.storage.persist`), salvo en Firefox, que lo pregunta con un aviso.
 - Sin servidor propio ni portal, la partida no pasa sola de un aparato a otro. CrazyGames respalda `localStorage` por su cuenta (Automatic Progress Save), según su documentación; no está probado allí.
+
+## v214 · Tutorial
+
+- La primera vez que alguien sale a pista (normalmente, la jornada de pruebas de karts), un cartel enseña **a acelerar, a frenar antes de la curva y a cambiar de carril**, cada cosa cuando toca (`TUT`). La lección de **boxes** sale en la primera carrera con parada: avisa al empezar la vuelta, al llegar a la entrada y dentro del cajón. Sin parada prevista y con las ruedas gastadas, enseña el botón Box.
+- Cada lección se da por aprendida al hacerla: 1,5 s de gas, dos frenadas a tiempo, un cambio de carril, una parada. Si te sales, si frena la ayuda o si pasa un tiempo sin hacerlo, no se queda atascada. Los textos cambian según el control (1 dedo, gas + freno, flechas de pantalla o teclado).
+- Se guarda en el dispositivo (`slot.tut`, un bit por lección). No sale en partidas ya empezadas ni al empezar otra después de haber tenido una. «Saltar» lo quita del todo y en Ajustes → Control se puede repetir.
+- Mientras hay un cartel, la radio del ingeniero espera. Con safety car, una pregunta por radio o la pausa, el cartel se retira.
