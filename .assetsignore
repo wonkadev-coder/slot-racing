@@ -1,0 +1,20 @@
+# Solo se sube lo que usa el juego
+*
+!index.html
+!manifest.webmanifest
+!sw.js
+!app
+!app/**
+!cars
+!cars/**
+!casco
+!casco/**
+!img
+!img/**
+!m3d
+!m3d/**
+!volantes
+!volantes/**
+!modelos
+modelos/*
+!modelos/f1.glb

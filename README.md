@@ -1117,3 +1117,21 @@ Todas las pantallas rediseñadas como las de un juego de consola, con un plató 
 - **Clasificación por tandas o a una vuelta** en las tres categorías mayores: Q1, Q2 y Q3 en Fórmula Mundial y, desde ahora, también en GT; grupos, Fast 12 y Fast 6 en la Serie Americana (cuatro vueltas en el óvalo). En karting y promoción sigue siendo a una vuelta.
 - La elección viaja con la partida: `SV.cf={s, d, q}`. En una temporada empezada antes de esta versión todo sigue igual hasta que se cambie.
 - **Arreglo de la v214:** la marca del tutorial usaba `SV.tu`, que son las mejoras de los equipos rivales. En partidas empezadas, el tutorial podía salir solo y, al acabarlo o saltarlo, los rivales perdían las mejoras de la temporada. Ahora usa `SV.tut` y `slot.tuto`, y `tuRepara` repone las mejoras que falten (aproximadas, según la clasificación del campeonato).
+
+## v216 · Contrarreloj, fantasmas y ranking
+
+- **Contrarreloj** (portada): vuelta lanzada en solitario, mismo coche para todos y gomas que no se gastan, en los 39 circuitos de los calendarios. Salirse de la pista anula la vuelta. Botón «Repetir» (tecla R) para volver a salir. Tiempos al milisegundo (`SUB` da el instante exacto de meta dentro del fotograma).
+- **Fantasmas**: cada vuelta se graba diez veces por segundo (`VUE`, unos 1–3 KB) y se corre contra ella, con la diferencia en directo. Hay tres medallas con su propio fantasma (`CR.refs`, piloto simulado), tu mejor vuelta, las del ranking y las de tus amigos. En 3D lo pinta `Coches.fantasma`; en la vista clásica, `drawFan`.
+- **Retos por mensaje**: «Copiar mi reto» mete la vuelta entera en un texto (`MDR1:`). No necesita servidor.
+- **Reto de la semana**: un circuito y una categoría iguales para todos; cambia los lunes.
+- **Ranking** (`RED`): usa el servidor propio si la web lo trae (`/api/v1/`) o la base de datos de Claude dentro de Claude. Solo se envía algo si el jugador elige un apodo. Se guardan apodo, tiempo y grabación; se puede borrar todo desde el juego.
+
+### Servidor (`servidor/`, `wrangler.jsonc`, `.assetsignore`)
+
+Un Worker de Cloudflare con un Durable Object (SQLite). Sirve también la web del juego: `.assetsignore` deja fuera todo lo que el juego no usa.
+
+- Probar en local: `npx wrangler dev` y abrir `http://localhost:8787`.
+- Subirlo: `npx wrangler deploy` con una cuenta de Cloudflare.
+- Opcional: `npx wrangler secret put CLAVE_ADMIN` permite retirar a un jugador (`POST /api/v1/modera` con `{"clave":"…","u":número}`; el número sale en `/api/v1/tabla?k=8_kart`).
+- `servidor/vuelta.js` comprueba cada vuelta: duración, recorrido completo, velocidad posible en cada tramo y tiempo mínimo de `servidor/pistas.json`. Descarta los tiempos inventados y las grabaciones muy aceleradas; **no** detiene a quien fabrique con cuidado una grabación creíble.
+- Si cambian la física, un circuito o los calendarios, hay que volver a generar `pistas.json` (`herramientas/ranking/genera.js`) y conviene empezar el ranking de cero.
