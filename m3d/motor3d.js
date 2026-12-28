@@ -12,7 +12,7 @@ const VERT='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0
 export async function crear(cv,G,avisa=()=>{},rd=lienzoGL(cv)){
   const movil=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches;
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();motor.roto=true;});
-  const esc=new T.Scene(),cam=new T.PerspectiveCamera(50,1,0.25,7000),U={agua:{value:0},t:{value:0}};
+  const esc=new T.Scene(),cam=new T.PerspectiveCamera(50,1,0.25,7000),U={agua:{value:0},llu:{value:0},t:{value:0}};
   esc.fog=new T.FogExp2(0xb9cbdb,0.00034);
   const sol=new T.DirectionalLight(0xfff1dc,3.6);sol.castShadow=true;sol.shadow.bias=-0.0004;sol.shadow.normalBias=0.035;esc.add(sol,sol.target);
   const cielo=await luzCielo();
@@ -53,7 +53,7 @@ float l=dot(c,vec3(0.3,0.6,0.1));c=mix(c,vec3(0.30,0.33,0.37)*(0.55+0.6*l),ll*0.
 }`}));brillo.frustumCulled=false;brillo.renderOrder=22;esc.add(brillo);
   // lluvia: trazos finos en diagonal sobre la imagen, como en la vista de siempre
   const NL=420,llA=new Float32Array(NL*6);{const r=rng(5);for(let i=0;i<NL;i++){const x=r(),y=r(),z=r();llA.set([x,y,z,x,y,-1-z],i*6);}}const llG=new T.BufferGeometry();llG.setAttribute('position',new T.BufferAttribute(llA,3));
-  const lluvia=new T.LineSegments(llG,new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,uniforms:{t:U.t,w:U.agua},vertexShader:'uniform float t;varying float a;void main(){float f=step(position.z,-0.5),k=f>0.5?-1.0-position.z:position.z;vec2 p=fract(position.xy+vec2(-0.45,-1.0)*t*(1.5+k))*2.3-1.15;p+=f*vec2(0.012,0.05)*(0.6+k);a=(1.0-f)*(0.35+0.65*k);gl_Position=vec4(p,0.0,1.0);}',fragmentShader:'uniform float w;varying float a;void main(){gl_FragColor=vec4(0.74,0.80,0.88,a*0.42*w);}'}));lluvia.frustumCulled=false;lluvia.renderOrder=30;lluvia.visible=false;esc.add(lluvia);
+  const lluvia=new T.LineSegments(llG,new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,uniforms:{t:U.t,w:U.llu},vertexShader:'uniform float t;varying float a;void main(){float f=step(position.z,-0.5),k=f>0.5?-1.0-position.z:position.z;vec2 p=fract(position.xy+vec2(-0.45,-1.0)*t*(1.5+k))*2.3-1.15;p+=f*vec2(0.012,0.05)*(0.6+k);a=(1.0-f)*(0.35+0.65*k);gl_Position=vec4(p,0.0,1.0);}',fragmentShader:'uniform float w;varying float a;void main(){gl_FragColor=vec4(0.74,0.80,0.88,a*0.42*w);}'}));lluvia.frustumCulled=false;lluvia.renderOrder=30;lluvia.visible=false;esc.add(lluvia);
   // flecha de cambio de carril y marca de frenada
   const flecha=new T.Mesh(geo([0,0,-1, 0.8,0,0, 0.35,0,0, 0.35,0,0.8, -0.35,0,0.8, -0.35,0,0, -0.8,0,0],[0,6,1, 5,4,2, 4,3,2]),new T.MeshBasicMaterial({color:0x2f8bff,transparent:true,opacity:0.85,side:T.DoubleSide,depthWrite:false}));flecha.renderOrder=6;flecha.visible=false;esc.add(flecha);
 
@@ -143,9 +143,9 @@ c*=1.0-0.3*smoothstep(0.45,1.05,r);c+=(fract(sin(dot(vUv+ti,vec2(12.9898,78.233)
         const [p]=await Promise.all([construye(G,U,!movil&&!G.opt.gfx,v=>avisa(v*0.6)),cargaTex(G.KL.id),cargaModelo(G.KL.id,0)]);p.equipo=await equipos(G);{const N=await cargaModelo(G.KL.id,0);p.equipo.userData.ruedas(ejes(N,5.4*G.KL.clen/38*ESC/1.9*(G.KL.id==='kart'?0.86:1)));}pista=p;esc.add(p.g,p.equipo);p.g.traverse(o=>{if(o.isMesh&&o.renderOrder<=-30&&o.renderOrder>-200)o.layers.set(CS);});gemelos();clave=k;ilumina();}BA.vacia();
       if(!ac){ac=await restos();esc.add(ac);gemelos();}if(!sc)try{sc=await safety();esc.add(sc);gemelos();}catch(e){sc=null;}sombraN=1;centro=null;
       avisa(0.75);await coches.prepara(G);avisa(0.9);await new Promise(r=>setTimeout(r));calienta();await new Promise(r=>setTimeout(r));motor.fotograma(0,true);motor.listo=true;avisa(1);},
-    fotograma(dt,prueba){if(!pista||motor.roto||!prueba&&!motor.listo)return false;U.t.value+=dt;const w=G.WX.w;U.agua.value=w;const llu=w>0.03;
+    fotograma(dt,prueba){if(!pista||motor.roto||!prueba&&!motor.listo)return false;U.t.value+=dt;const w=G.WX.w,nu=G.WX.n,luz=nu*0.92+w*0.08;U.agua.value=w;U.llu.value=G.WX.r;const llu=G.WX.r>0.03;
       camara();coches.actualiza(G,dt,V,movil||gfx);mecanicos();if(ac){ac.userData.actualiza(G,U.t.value,dt,V);coches.vacios=ac.userData.sin;}efectos(dt);for(const f of pista.anim)f(U.t.value);
-      sol.intensity=4.3*(1-0.93*w);esc.environmentIntensity=0.95*(1-0.3*w);ex=0.86+0.42*w;rd.toneMappingExposure=ex;esc.fog.color.setRGB(mez(0.47,0.33,w),mez(0.58,0.37,w),mez(0.70,0.42,w));esc.fog.density=0;domo.material.uniforms.ho.value.copy(esc.fog.color);domo.position.copy(cam.position);humo.material.uniforms.luz.value=1.0-0.45*w;
+      sol.intensity=4.3*(1-0.93*luz);esc.environmentIntensity=0.95*(1-0.3*luz);ex=0.86+0.42*luz;rd.toneMappingExposure=ex;esc.fog.color.setRGB(mez(0.47,0.33,luz),mez(0.58,0.37,luz),mez(0.70,0.42,luz));esc.fog.density=0;domo.material.uniforms.ho.value.copy(esc.fog.color);domo.position.copy(cam.position);humo.material.uniforms.luz.value=1.0-0.45*luz;
       lluvia.visible=llu;
       // el mapa de sombras abarca algo más de lo que se ve, adelantado hacia donde se avanza, y se ajusta a la rejilla para que no tiemble
       const nec=V.R+9,c=sol.shadow.camera,tx=sol.shadow.mapSize.x;let R=c.right;
@@ -156,7 +156,7 @@ c*=1.0-0.3*smoothstep(0.45,1.05,r);c+=(fract(sin(dot(vUv+ti,vec2(12.9898,78.233)
       rd.info.reset();
       // suelo guardado: si cubre la pantalla, el de verdad no se pinta
       const C=G.vista;vb.x=V.x;vb.z=V.z;vb.rot=C.rot;vb.sc=C.sc;vb.W=W;vb.H=H;vb.ppm=C.sc/M*DA;vb.vx=vis?V.x-vis.x:0;vb.vz=vis?V.z-vis.z:0;if(Math.hypot(vb.vx,vb.vz)>8)vb.vx=vb.vz=0;vis={x:V.x,z:V.z};
-      const ba=!motor.directo&&BA.prepara(vb,w);if(ba){cam.layers.disable(CS);BA.sombra(w);}else cam.layers.enable(CS);dinS=!ba||!movil&&!gfx;
+      const ba=!motor.directo&&BA.prepara(vb,(w+nu)/2);if(ba){cam.layers.disable(CS);BA.sombra(luz);}else cam.layers.enable(CS);dinS=!ba||!movil&&!gfx;
       rd.setRenderTarget(rt);rd.render(esc,cam);
       if(motor.post){mBr.uniforms.t.value=rt.texture;pasa(mBr,b1);const bl=(a,b)=>{mDe.uniforms.t.value=a.texture;mDe.uniforms.d.value.set(1/a.width,0);pasa(mDe,b);mDe.uniforms.t.value=b.texture;mDe.uniforms.d.value.set(0,1/a.height);pasa(mDe,a);};bl(b1,b2);mDe.uniforms.t.value=b1.texture;mDe.uniforms.d.value.set(1/b1.width,0);pasa(mDe,b3);bl(b3,b4);bl(b3,b4);}
       const u=mFi.uniforms;u.t.value=rt.texture;u.g.value=b1.texture;u.h.value=b3.texture;u.bl.value=motor.post?1:0;u.ni.value=D>=DP?0.12:lim(0.2+(1-D/DP)*0.9,0.2,0.55);u.ti.value=U.t.value%7;u.as.value=cam.aspect;pasa(mFi,null);

@@ -1139,3 +1139,10 @@ Un Worker de Cloudflare con un Durable Object (SQLite). Sirve también la web de
 ## v217 · Avisos en contrarreloj
 
 - En contrarreloj ya no sale el aviso del botón PUSH ni el de la regla del DRS: ahí no hay PUSH y el DRS es libre.
+
+## v218 · La pista tarda en secarse
+
+- El clima guarda tres cosas por separado (`WX`): `r` lo que llueve, `n` lo tapado que está el cielo y `w` lo mojada que está la pista. Al parar, la lluvia cesa en unos 12 s y el cielo se abre en 30 s, pero el asfalto sigue mojado.
+- `WX.seca()`: el secado se mide en vueltas (35 % de la carrera, entre 1,5 y 4,5) y la pista fría tarda más. El último tramo va más lento. Antes eran 14 s fijos. Mojarse sigue siendo rápido (unos 18 s).
+- El neumático de lluvia se castiga poco a poco según queda menos agua. Cada rival pasa a liso con una cantidad de agua distinta (`c.wd`) y nadie monta lluvia si la pista ya se está secando (`WX.agua()`).
+- El marcador muestra 0 % de lluvia cuando ya ha pasado.
