@@ -1081,3 +1081,8 @@ Todas las pantallas rediseñadas como las de un juego de consola, con un plató 
 - «Fórmula 1» e «IndyCar» son marcas registradas de terceros. En el juego pasan a ser **Fórmula Mundial** y **Serie Americana** (en inglés, *Global Formula* y *American Series*), también en noticias, academias, logros, vitrina y descripción de la página.
 - `migrate()` cambia los nombres antiguos en las noticias guardadas de partidas anteriores. Las claves internas (`gp`, `indy`, `f1`) y los nombres de los archivos no cambian.
 - Las secciones anteriores de este documento conservan los nombres de su momento.
+
+## v210 · Créditos
+
+- Ajustes tiene una pestaña **Créditos**, accesible desde el menú principal (`CRED` en `index.html`). Cita los modelos 3D de los coches, creados con **Meshy** («Model created with Meshy – CC BY 4.0 License»), y los datos de **OpenStreetMap** (ODbL), que hasta ahora solo se mencionaban en el código. También recoge las fotos (CC BY 2.0), three.js, Phosphor Icons, Poly Haven y MakeHuman.
+- La licencia CC BY y la ODbL obligan a que esos dos textos estén a la vista: no hay que quitarlos.
