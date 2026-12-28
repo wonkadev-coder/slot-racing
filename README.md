@@ -1131,7 +1131,7 @@ Todas las pantallas rediseñadas como las de un juego de consola, con un plató 
 Un Worker de Cloudflare con un Durable Object (SQLite). Sirve también la web del juego: `.assetsignore` deja fuera todo lo que el juego no usa.
 
 - Probar en local: `npx wrangler dev` y abrir `http://localhost:8787`.
-- Subirlo: `npx wrangler deploy` con una cuenta de Cloudflare.
+- Subirlo: el proyecto `slot-racing` de Cloudflare (Workers Builds) está conectado a este repositorio. Cada `push` a la rama de producción (`claude/continuar-juego-yk1rvb`) ejecuta `npx wrangler deploy`. El `name` de `wrangler.jsonc` tiene que coincidir con el del proyecto. A mano: `npx wrangler deploy` con la cuenta.
 - Opcional: `npx wrangler secret put CLAVE_ADMIN` permite retirar a un jugador (`POST /api/v1/modera` con `{"clave":"…","u":número}`; el número sale en `/api/v1/tabla?k=8_kart`).
 - `servidor/vuelta.js` comprueba cada vuelta: duración, recorrido completo, velocidad posible en cada tramo y tiempo mínimo de `servidor/pistas.json`. Descarta los tiempos inventados y las grabaciones muy aceleradas; **no** detiene a quien fabrique con cuidado una grabación creíble.
 - Si cambian la física, un circuito o los calendarios, hay que volver a generar `pistas.json` (`herramientas/ranking/genera.js`) y conviene empezar el ranking de cero.
