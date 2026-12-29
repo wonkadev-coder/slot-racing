@@ -1213,3 +1213,12 @@ Un Worker de Cloudflare con un Durable Object (SQLite). Sirve también la web de
 - **Quinta parte, Suspensión** (`n`): −9 % de desgaste por nivel (`gomaDe`, `c.ku`). El motor y la tracción gastan algo más; agarrar mejor, algo menos. Los rivales también la desarrollan. Las partidas guardadas empiezan con nivel 0.
 - **Desgaste** (`GOM`, `gasta`): depende de la carga en curva, de ir a fondo en ella y del derrape. Cada piloto rival tiene su mano (`mano`, `c.es`, de 0,84 a 1,18). `GASTO` recalculado: la vida anunciada coincide con la mediana real. El ingeniero avisa si castigas o cuidas el neumático frente a lo previsto (`engLap`).
 - **Mapas** (`MAPP`, `MAPA`, `MAPF`, `MAPG`): ataque +2,8 % de punta y 1,4 vueltas de gasolina por vuelta; ahorro −3,2 % y 0,66. `FUEL0` 1,08. El marcador enseña si ganas o pierdes margen y al cambiar de mapa sale la cifra. Los rivales alternan mapas con histéresis.
+
+## v227 · Parada obligatoria, distancia en el botón del DRS, celebraciones y gala nuevas
+
+- **Parada obligatoria** (`obl`, `falta`, `otraG`, `tocaOb`): a más de cinco vueltas, al menos una parada y dos neumáticos de seco distintos (libre de lo segundo quien monte intermedio o lluvia). Vale para el jugador y los rivales. Sin cumplirlo, 30 s al cruzar la meta (`OBS`). La estrategia no deja elegir «Sin parada», avisa si se repite compuesto y el ingeniero lo recuerda con tiempo y en la última oportunidad. Con sanciones, `order()` coloca a quien aún rueda por su llegada prevista.
+- **Cinco vueltas o menos**: el duro llega al final en casi todos los circuitos (`wearK` 1,6) y los rivales también salen a no parar.
+- **DRS**: el botón enseña en carrera la distancia al coche de delante (`c.drsG`, la misma medida que usa la regla), en verde por debajo de un segundo. La tabla usa el mismo dato para el de delante.
+- **Personas** (`m3d/gente.js`): brazos con longitud real y giro repartido (`brazos`), codos que eligen la postura natural (`calcula`), puños y agarres nuevos, animación por curvas (`pista`), respiración (`vivo`) y andares (`anda`).
+- **Llegada, celebración y podio** (`m3d/final.js`): gestos rehechos; las ruedas giran lo que avanza el coche. `centra` (`m3d/coches.js`) endereza y centra cada rueda sobre su eje: las delanteras iban descentradas un 7 % y por eso daban saltos.
+- **Gala** (`m3d/gala.js`): los tres premiados salen andando de traje (`arteTraje`), reciben la copa en mano, la levantan ante el público y acaban juntos en las peanas. Los rótulos siguen los tiempos de la escena (`S`, `ENT`, `GRUPO`).

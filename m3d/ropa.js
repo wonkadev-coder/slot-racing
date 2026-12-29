@@ -1,6 +1,6 @@
 // Remates del piloto: hombros que no se rasgan al subir los brazos, puños y cinturón que tapan las juntas, y el casco de verdad (el mismo modelo y el mismo dibujo del menú) con su sotocasco y su HANS.
 import {T,BASE,lim} from './util.js';
-const V3=T.Vector3,PI=Math.PI,CN=16,PU=17,HA=18;   // piezas nuevas: cinturón, puños y HANS
+const V3=T.Vector3,PI=Math.PI,CN=16,PU=17,HA=18,FA=19;   // piezas nuevas: cinturón, puños, HANS y faldón de la americana
 const sua=(a,b,x)=>{x=lim((x-a)/(b-a),0,1);return x*x*(3-2*x);};
 export function refina(c){const {P,N,U,SI,SW,PZ,I,H,ix}=c,n=P.length/3,B=c.nb.length,h=k=>H[ix.get(k)];
   // ---- pesos: se reparten entre vecinos alrededor del hombro (y un poco en codo, cintura e ingles) para que la tela acompañe ----
@@ -16,7 +16,7 @@ export function refina(c){const {P,N,U,SI,SW,PZ,I,H,ix}=c,n=P.length/3,B=c.nb.le
   const banda=(o,e,u,vv,secc,nu,pz,piezas,rmax,pesos)=>{const R=[],b0=P.length/3;const pts=[];for(let i=0;i<n;i++)if(piezas.includes(PZ[i])){v.set(P[i*3],P[i*3+1],P[i*3+2]).sub(o);const t=v.dot(e),x=v.dot(u),y=v.dot(vv),r=Math.hypot(x,y);if(r<rmax)pts.push([t,Math.atan2(y,x),r]);}
     for(const [t,g,an] of secc){let q=[];for(let j=0;j<nu;j++){const a=j/nu*2*PI-PI;let r=0;for(const p of pts)if(Math.abs(p[0]-t)<(an||0.014)){let da=Math.abs(p[1]-a);if(da>PI)da=2*PI-da;if(da<2*PI/nu*1.3)r=Math.max(r,p[2]);}q.push(r);}
       for(let j=0;j<nu;j++)if(!q[j]){let a=1;while(!q[(j+a)%nu]&&a<nu)a++;let b=1;while(!q[(j-b+nu*2)%nu]&&b<nu)b++;q[j]=(q[(j+a)%nu]+q[(j-b+nu*2)%nu])/2||0.03;}
-      {const md=[...q].sort((a,b)=>a-b)[nu>>1];q=q.map(x=>Math.min(x,md*1.24));}for(let k=0;k<(pz===PU?6:3);k++)q=q.map((x,j)=>Math.max(x*0.5+(q[(j+1)%nu]+q[(j+nu-1)%nu])*0.25,x*0.0));R.push(q.map(r=>r+g));}
+      {const md=[...q].sort((a,b)=>a-b)[nu>>1];if(pz!==FA)q=q.map(x=>Math.min(x,md*1.24));}for(let k=0;k<(pz===PU?6:3);k++)q=q.map((x,j)=>Math.max(x*0.5+(q[(j+1)%nu]+q[(j+nu-1)%nu])*0.25,x*0.0));R.push(q.map(r=>r+g));}
     secc.forEach(([t],s)=>{for(let j=0;j<=nu;j++){const a=j/nu*2*PI-PI,r=R[s][j%nu];v.copy(o).addScaledVector(e,t).addScaledVector(u,Math.cos(a)*r).addScaledVector(vv,Math.sin(a)*r);P.push(v.x,v.y,v.z);N.push(0,0,0);U.push(j/nu,s/(secc.length-1));PZ.push(pz);let ws=pesos&&pesos(t);if(!ws){const i=cerca(v,0);ws=[0,1,2,3].map(k=>[SI[i*4+k],SW[i*4+k]]);}for(let k=0;k<4;k++){SI.push(ws[k]?ws[k][0]:0);SW.push(ws[k]?ws[k][1]:0);}}});
     const F=[];for(let s=0;s<secc.length-1;s++)for(let j=0;j<nu;j++){const a=b0+s*(nu+1)+j,b=a+1,d=a+nu+1,f=d+1;F.push(a,b,d,b,f,d);}
     // hacia fuera: si salió del revés se le da la vuelta
@@ -24,8 +24,10 @@ export function refina(c){const {P,N,U,SI,SW,PZ,I,H,ix}=c,n=P.length/3,B=c.nb.le
     const na=new Map();for(let i=0;i<F.length;i+=3){const p=A(F[i]),x=A(F[i+1]).sub(p).cross(A(F[i+2]).sub(p));for(let k=0;k<3;k++){const z=F[i+k];(na.get(z)||na.set(z,new V3()).get(z)).add(x);}}for(let s=0;s<secc.length;s++){const a=b0+s*(nu+1),b=a+nu,x=na.get(a).clone().add(na.get(b));na.get(a).copy(x);na.get(b).copy(x);}for(const [z,x] of na){x.normalize();x.toArray(N,z*3);}I.push(...F);};
   // cinturón: tapa la costura entre blusa y pantalón
   banda(new V3(0,0.985,h('pelvis').z),new V3(0,1,0),new V3(1,0,0),new V3(0,0,1),[[-0.026,-0.006],[-0.024,0.0020],[-0.020,0.0040],[0,0.0044],[0.020,0.0040],[0.024,0.0020],[0.026,-0.006]].map(q=>[...q,0.034]),56,CN,[0],0.235);
+  // faldón de la americana (solo lo llevan los trajes de gala): cae desde la cintura por encima de las caderas
+  banda(new V3(0,0.985,h('pelvis').z),new V3(0,1,0),new V3(1,0,0),new V3(0,0,1),[[0.075,-0.004],[0.050,0.004],[0.020,0.008],[-0.020,0.012],[-0.060,0.014],[-0.100,0.017],[-0.140,0.021],[-0.176,0.026],[-0.178,0.020],[-0.130,0.006]].map(q=>[...q,0.022]),64,FA,[0],0.27);
   // puños: del final de la manga al arranque de la mano
-  for(const s of ['l','r']){const a=h('lowerarm_'+s),b=h('hand_'+s),e=b.clone().sub(a),l=e.length();e.normalize();const u=new V3(0,1,0).addScaledVector(e,-e.y).normalize(),vv=e.clone().cross(u),bl=ix.get('lowerarm_'+s),bh=ix.get('hand_'+s),D=[[-0.062,0.000],[-0.060,0.0042],[-0.052,0.0050],[-0.030,0.0036],[-0.008,0.0030],[0.012,0.0026],[0.026,0.0024],[0.030,0.0005]].map(([t,g])=>[t,g,0.016]);
+  for(const s of ['l','r']){const a=h('lowerarm_'+s),b=h('hand_'+s),e=b.clone().sub(a),l=e.length();e.normalize();const u=new V3(0,1,0).addScaledVector(e,-e.y).normalize(),vv=e.clone().cross(u),bl=ix.get('lowerarm_'+s),bh=ix.get('hand_'+s),D=[[-0.046,-0.010],[-0.034,-0.005],[-0.022,0.0016],[-0.012,0.0030],[0.000,0.0034],[0.014,0.0030],[0.027,0.0026],[0.031,0.0005]].map(([t,g])=>[t,g,0.016]);
     banda(b,e,u,vv,D,28,PU,[0,2],0.075,t=>{const k=sua(-0.022,0.028,t);return [[bl,1-k],[bh,k]];});}
   // yugo del HANS: apoya en los hombros, rodea la nuca y baja por delante en dos patas; se posa sobre la tela y se mueve con ella
   {const pl=[[0.070,1.285,0.170],[0.074,1.355,0.158],[0.080,1.415,0.122],[0.090,1.462,0.072],[0.098,1.485,0.020],[0.094,1.502,-0.036],[0.066,1.520,-0.074],[0,1.530,-0.090]],cu=new T.CatmullRomCurve3([...pl,...pl.slice(0,-1).reverse().map(([x,y,z])=>[-x,y,z])].map(q=>new V3(...q))),nS=80,A=cu.getSpacedPoints(nS),NT=[],b0=P.length/3,tg=new V3(),no=new V3(),bi=new V3(),K=12;
@@ -47,7 +49,7 @@ export function palma(c,s,o,pu,pa,de,puno=0){const E=c.mano[s],F=de.clone().norm
 // como al aplaudir de verdad, y los dedos quedan rectos para que no se metan en la mano contraria
 export function aplauso(c,q){const o={...q},[ab,y,z]=q.ap,h=(c.civil??=c.PZ.includes(11))?-0.0025:0.0005;delete o.ap;for(const [s,k] of [['l',1],['r',-1]])palma(c,s,o,new V3(k*(ab/2+h),y+k*0.012+ab*0.10,z-ab*0.12),new V3(-k,0,-0.10*ab),new V3(-k*0.02,k>0?0.86:0.62,k>0?0.50:0.78),0.02);o.plano=1;o.ci=[1,-0.75,-0.1];o.cd=[-1,-0.75,-0.1];return o;}
 // trofeo por los dos lados de la peana; an: cuánto se inclinan los dedos hacia delante (0 = hacia arriba)
-export function agarraTrofeo(po,q,tr,an=0.4){const o={...po},c=q.userData.c,inv=new T.Matrix4().copy(q.matrixWorld).invert().multiply(tr.matrixWorld),r=new T.Matrix3().setFromMatrix4(inv),{ancho=0.131,alto=0.034}=tr.userData.asa||{};for(const [s,z] of [['l',1],['r',-1]]){const p=new V3(z*ancho,alto,0).applyMatrix4(inv),a=new V3(-z,0,0).applyMatrix3(r).normalize(),d=new V3(0,Math.cos(an),Math.sin(an)).applyMatrix3(r);palma(c,s,o,p,a,d,0.02);}return o;}
+export function agarraTrofeo(po,q,tr,an=0.4,asa){const o={...po},c=q.userData.c,inv=new T.Matrix4().copy(q.matrixWorld).invert().multiply(tr.matrixWorld),r=new T.Matrix3().setFromMatrix4(inv),{ancho=0.131,alto=0.034}=asa||tr.userData.asa||{};for(const [s,z] of [['l',1],['r',-1]]){const p=new V3(z*ancho,alto,0).applyMatrix4(inv),a=new V3(-z,0,0).applyMatrix3(r).normalize(),d=new V3(0,Math.cos(an),Math.sin(an)).applyMatrix3(r);palma(c,s,o,p,a,d,0.02);}return o;}
 // botella: la derecha abraza el cuerpo y la izquierda el cuello
 export function agarraBotella(po,q,b){const o={...po},c=q.userData.c,inv=new T.Matrix4().copy(q.matrixWorld).invert().multiply(b.matrixWorld),r=new T.Matrix3().setFromMatrix4(inv),e=new V3(0,1,0).applyMatrix3(r).normalize();for(const [s,z,y,R,pu] of [['r',-1,0.075,0.055,0.50],['l',1,0.300,0.024,0.86]]){const n=new V3(z,0,-0.25);n.addScaledVector(e,-n.dot(e)).normalize();const p=new V3(0,y,0).applyMatrix4(inv).addScaledVector(n,R),d=new V3().crossVectors(e,n);if(d.z<0)d.negate();palma(c,s,o,p,n.clone().negate(),d,pu);}return o;}
 

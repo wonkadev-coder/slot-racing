@@ -1,7 +1,7 @@
 // Llegada en directo: los tres primeros aparcan en el parque cerrado y suben al podio. Aquí sí hay cámaras de televisión; en carrera la vista sigue siendo la de siempre.
 import {T,lim,mez,suave,lienzo,rng,textura,instancias,matTinte,caja,cil,une,pinta,emblema} from './util.js';
 import {monta,limpia} from './estudio.js';
-import {piloto,multitud,mezcla,REP,agarraTrofeo,agarraBotella,aplauso} from './gente.js';
+import {piloto,multitud,mezcla,REP,agarraTrofeo,agarraBotella,aplauso,pista,vivo} from './gente.js';
 import {revelado} from './cine.js';
 import {MARCAS} from './mono.js';
 import {cielo360,facha,focoHaz,bandera,camion,enseres,led as pantalla} from './decorado.js';
@@ -11,26 +11,28 @@ const V3=T.Vector3,PI=Math.PI,tr=(t,a,b)=>suave((t-a)/(b-a)),FU='"Barlow Condens
 const texC=(w,h,f)=>{const t=new T.CanvasTexture(lienzo(w,h,f));t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t;};
 const cabe=(g,n,w,z,p='italic 800')=>{do{g.font=p+' '+z+'px '+FU;z-=2;}while(g.measureText(n).width>w&&z>10);return z;};
 // posturas de los pilotos
-export const POSES={...POS,firme:{mi:[0.25,0.86,0.05],md:[-0.25,0.86,0.05]},saluda1:{mi:[0.52,1.78,0.1],ci:[1,-0.4,0],puno:0},saluda2:{mi:[0.36,1.86,0.12],ci:[1,-0.4,0],puno:0},
+export const POSES={...POS,firme:{mi:[0.25,0.86,0.05],md:[-0.25,0.86,0.05]},saluda1:{mi:[0.56,1.76,0.14],ci:[1,-0.7,0],puno:0.06,oi:[0.45,1,0.05,-0.10,-0.05,1,1]},saluda2:{mi:[0.40,1.86,0.15],ci:[1,-0.7,0],puno:0.06,oi:[-0.20,1,0.05,0.05,-0.05,1,1]},
  pecho:{mi:[0.085,1.16,0.36],md:[-0.085,1.10,0.36],ci:[1,-0.7,0],cd:[-1,-0.7,0],puno:0.75},alza:{cad:[0,0.96,0],esp:[0,1,-0.04],cab:[0,0.32,1],mi:[0.085,1.97,0.20],md:[-0.085,1.91,0.20],ci:[1,0.1,0.3],cd:[-1,0.1,0.3],puno:0.75},
  agita1:{esp:[0,1,0.1],mi:[0.05,1.30,0.44],md:[-0.05,1.10,0.34],ci:[1,-0.4,0],cd:[-1,-0.4,0],puno:1},agita2:{esp:[0,1,0.02],mi:[0.05,1.46,0.42],md:[-0.05,1.26,0.34],ci:[1,-0.4,0],cd:[-1,-0.4,0],puno:1},
  fotoA:{cad:[0,0.42,-0.05],esp:[0,1,0.12],cab:[0,0.12,1],mi:[0.08,1.10,0.32],md:[-0.08,1.10,0.32],ci:[1,-0.5,0.1],cd:[-1,-0.5,0.1],pi:[0.17,0.09,0.24],pd:[-0.15,0.13,-0.34],ri:[0.25,0.6,1],rd:[-0.2,-0.3,1],puno:0.9},fotoB:{esp:[0,1,0.08],mi:[0.08,1.62,0.32],md:[-0.08,1.62,0.32],ci:[1,-0.5,0.1],cd:[-1,-0.5,0.1],puno:0.9},movil:{cab:[0,0.25,1],mi:[0.16,1.90,0.34],md:[-0.02,1.92,0.34],ci:[1,-0.4,0],cd:[-1,-0.4,0],puno:0.7},movil2:{esp:[0.02,1,0.05],cab:[0,0.22,1],mi:[0.16,1.90,0.345],md:[-0.02,1.92,0.345],ci:[1,-0.45,0],cd:[-1,-0.45,0],puno:0.7},camara:{esp:[0,1,0.06],mi:[0.24,1.38,0.36],md:[-0.16,1.44,0.30],ci:[1,-0.5,0],cd:[-1,-0.5,0],pi:[0.14,0.09,0.12],pd:[-0.14,0.09,-0.16],puno:0.8},
  riega:{esp:[0.05,1,-0.06],cab:[0,0.15,1],mi:[0.07,1.52,0.50],md:[-0.06,1.34,0.38],ci:[1,-0.3,0],cd:[-1,-0.3,0],pi:[0.2,0.09,0.12],pd:[-0.2,0.09,-0.14],puno:1}};
 
-// celebración del ganador: [segundo, postura, salto, giro]
-Object.assign(POSES,{c0:{esp:[0,1,0.05],mi:[0.27,0.95,0.16],md:[-0.27,0.95,0.16],puno:0.7,pi:[0.15,0.09,0],pd:[-0.15,0.09,0]},
- c1:{cad:[0,0.80,-0.05],esp:[0,1,0.34],cab:[0,-0.30,1],mi:[0.20,1.02,0.34],md:[-0.20,1.02,0.34],ci:[1,-0.4,-0.5],cd:[-1,-0.4,-0.5],pi:[0.17,0.09,0.02],pd:[-0.17,0.09,0.02],puno:1},
- c2:{cad:[0,0.985,0],esp:[0,1,-0.13],cab:[0,0.38,1],mi:[0.33,1.96,0.05],md:[-0.33,1.96,0.05],ci:[1,0.1,0.1],cd:[-1,0.1,0.1],oi:[0.10,1,0.05,-0.35,0,1,1],od:[-0.10,1,0.05,0.35,0,1,1],pi:[0.16,0.17,-0.10],pd:[-0.16,0.20,-0.16],puno:1},
- c3:{cad:[0,0.90,-0.02],esp:[0,1,0.12],cab:[0,0.05,1],mi:[0.30,1.86,0.12],md:[-0.30,1.86,0.12],ci:[1,0,0.1],cd:[-1,0,0.1],oi:[0.10,1,0.05,-0.35,0,1,1],od:[-0.10,1,0.05,0.35,0,1,1],pi:[0.17,0.09,0.02],pd:[-0.17,0.09,-0.02],puno:1},
- c4:{cad:[0.02,0.90,0],esp:[0.05,1,0.16],cab:[0,-0.04,1],mi:[0.27,1.03,0.24],md:[-0.27,1.20,0.36],ci:[1,-0.5,-0.4],cd:[-1,-0.7,-0.3],od:[-0.05,1,0.2,0.9,0,-0.25,0.9],pi:[0.17,0.09,0.12],pd:[-0.17,0.09,-0.10],puno:1},
- c5:{cad:[-0.02,0.95,0],esp:[-0.04,1,-0.04],cab:[0,0.18,1],mi:[0.27,1.03,0.24],md:[-0.29,1.66,0.30],ci:[1,-0.5,-0.4],cd:[-1,-0.7,-0.1],od:[-0.05,1,0.1,0.9,0,-0.25,0.9],pi:[0.17,0.09,0.12],pd:[-0.17,0.09,-0.10],puno:1},
- c6:{esp:[0.03,1,-0.08],cab:[-0.05,0.42,1],mi:[0.13,1.24,0.30],md:[-0.21,1.99,0.10],ci:[1,-0.6,0],cd:[-1,0,0.2],oi:[-0.95,0.28,-0.10,-0.10,0,-1,1],od:[0.03,1,0.05,0.25,0,1,1],pui:0.06,pud:1,ind:1,pi:[0.14,0.09,0.03],pd:[-0.15,0.09,-0.04],puno:1},
- c7:{esp:[0,1,-0.07],cab:[0,0.10,1],mi:[0.63,1.58,0.18],md:[-0.63,1.58,0.18],ci:[0.4,-1,-0.2],cd:[-0.4,-1,-0.2],oi:[0.75,0.62,0.2,-0.25,0.35,1,1],od:[-0.75,0.62,0.2,0.25,0.35,1,1],puno:0.08,pi:[0.17,0.09,0.04],pd:[-0.17,0.09,-0.02]},
- pt:{cad:[0,0.95,0],esp:[0,1,0],puno:0.1,ci:[1,-0.75,-0.2],cd:[-1,-0.75,-0.2]},pa:{cad:[0,0.96,0],esp:[0,1,-0.05],cab:[0,0.30,1],puno:0.1,ci:[1,0.05,0.25],cd:[-1,0.05,0.25]},
- pb:{esp:[0,1,0.03],ci:[1,-0.55,-0.1],cd:[-1,-0.75,-0.2],pi:[0.17,0.09,0.06],pd:[-0.17,0.09,-0.08]}});
-const CEL=[[0,'c0',0,0.5],[0.5,'c1',0,0.42],[0.78,'c2',0.30,0.3],[1.06,'c3',0,0.2],[1.32,'c2',0.20,0.1],[1.58,'c3',0,0],[1.95,'c5',0,-0.1],[2.18,'c4',0,-0.1],[2.42,'c5',0,-0.05],[2.62,'c4',0,-0.05],[3.15,'c6',0,0.12],[3.95,'c6',0,0.18],[4.45,'c7',0,0],[5.4,'c7',0,-0.2]];
-const guion=(L,t)=>{let i=0;while(i<L.length-2&&t>L[i+1][0])i++;const a=L[i],b=L[i+1],k=lim((t-a[0])/(b[0]-a[0]),0,1),f=suave(k),sube=b[2]>a[2]?1-(1-k)*(1-k):k*k;return {p:mezcla(P[a[1]],P[b[1]],f),y:a[2]+(b[2]-a[2])*sube,g:mez(a[3],b[3],f)};};
-const P=POSES;
+// celebración del ganador: posturas clave
+Object.assign(POSES,{c0:{cad:[0.02,0.945,0],esp:[0,1,0.05],mi:[0.30,1.00,0.12],md:[-0.29,1.02,0.14],ci:[0.7,-0.2,-1],cd:[-0.7,-0.2,-1],puno:0.8,pi:[0.15,0.09,0.02],pd:[-0.15,0.09,-0.02]},
+ c1:{cad:[0,0.79,-0.07],esp:[0,1,0.42],cab:[0,-0.12,1],mi:[0.34,0.98,-0.02],md:[-0.34,0.96,-0.04],ci:[0.7,0.2,-1],cd:[-0.7,0.2,-1],pi:[0.17,0.09,0.02],pd:[-0.17,0.09,-0.02],puno:1},
+ c2:{cad:[0,0.985,0.02],esp:[0,1,-0.14],cab:[0,0.36,1],mi:[0.40,2.00,0.06],md:[-0.35,2.02,0.02],ci:[1,-0.1,0.5],cd:[-1,-0.1,0.5],oi:[0.20,1,0.05,-0.45,0,1,1],od:[-0.16,1,0.05,0.45,0,1,1],pi:[0.15,0.19,-0.12],pd:[-0.16,0.24,-0.22],puno:1},
+ c3:{cad:[0,0.86,-0.03],esp:[0,1,0.16],cab:[0,0.04,1],mi:[0.43,1.80,0.22],md:[-0.40,1.78,0.22],ci:[1,-0.4,0.2],cd:[-1,-0.4,0.2],oi:[0.10,1,0.10,-0.45,0,1,1],od:[-0.10,1,0.10,0.45,0,1,1],pi:[0.18,0.09,0.03],pd:[-0.18,0.09,-0.02],puno:1},
+ c4:{cad:[0.03,0.885,-0.02],esp:[0.03,1,0.22],giro:0.22,cab:[-0.05,-0.02,1],mi:[0.31,1.07,0.16],md:[-0.30,1.16,0.22],ci:[0.8,-0.2,-1],cd:[-0.7,-0.5,-1],od:[0.05,0.9,0.75,0.9,0,-0.25,1],pi:[0.18,0.09,0.13],pd:[-0.18,0.09,-0.10],puno:1},
+ c5:{cad:[-0.02,0.94,0.01],esp:[-0.05,1,-0.06],giro:-0.16,cab:[-0.05,0.20,1],mi:[0.32,1.12,0.12],md:[-0.38,1.86,0.20],ci:[0.8,-0.2,-1],cd:[-1,-0.5,0.2],od:[-0.05,1,0.05,0.75,0,0.6,1],pi:[0.18,0.09,0.13],pd:[-0.18,0.09,-0.10],puno:1},
+ c6:{cad:[0.025,0.95,0.01],esp:[0.05,1,-0.10],cab:[-0.06,0.44,1],mi:[0.150,1.225,0.205],md:[-0.27,2.03,0.05],ci:[1,-0.9,0.1],cd:[-1,-0.1,0.6],oi:[-0.95,0.34,0.02,-0.02,0,-1,1],od:[-0.04,1,0.02,0.45,0,1,1],pui:0.05,pud:1,ind:1,pi:[0.15,0.09,0.05],pd:[-0.15,0.09,-0.06],puno:1},
+ c7:{cad:[0,0.95,0.01],esp:[0,1,-0.09],cab:[0,0.14,1],mi:[0.68,1.63,0.14],md:[-0.68,1.60,0.14],ci:[0.3,-1,-0.35],cd:[-0.3,-1,-0.35],oi:[0.80,0.60,0.12,-0.30,0.45,1,1],od:[-0.80,0.58,0.12,0.30,0.45,1,1],puno:0.10,pi:[0.17,0.09,0.05],pd:[-0.17,0.09,-0.03]},
+ pt:{cad:[0.015,0.95,0],esp:[0,1,0.0],puno:0.1,ci:[1,-0.9,-0.3],cd:[-1,-0.9,-0.3],pi:[0.14,0.09,0.05],pd:[-0.15,0.09,-0.05]},pa:{cad:[0,0.965,0.015],esp:[0,1,-0.09],cab:[0,0.34,1],puno:0.1,ci:[1,0,0.55],cd:[-1,0,0.55],pi:[0.16,0.09,0.05],pd:[-0.17,0.09,-0.06]},
+ pb:{esp:[0,1,0.03],ci:[1,-0.75,-0.2],cd:[-1,-0.75,-0.3],pi:[0.19,0.09,0.09],pd:[-0.19,0.09,-0.10]}});
+const P=POSES,mas=(p,q)=>({...P[p],...q}),SALTOS=[[0.60,0.50,0.30],[1.26,0.34,0.13]],salto=e=>{for(const [a,d,h] of SALTOS){const k=(e-a)/d;if(k>0&&k<1)return 4*h*k*(1-k);}return 0;},
+ CEL=pista([[0,P.c0],[0.40,P.c1],[0.62,mas('c2',{pi:[0.16,0.09,0],pd:[-0.16,0.09,-0.03]})],[0.84,P.c2],[1.08,mas('c3',{cad:[0,0.92,-0.01]})],[1.17,P.c3],[1.28,mas('c2',{pi:[0.17,0.09,0.02],pd:[-0.17,0.09,-0.02],cad:[0,0.96,0]})],[1.44,mas('c2',{mi:[0.44,1.96,0.08],pi:[0.17,0.13,-0.03],pd:[-0.17,0.15,-0.08]})],[1.62,P.c3],[1.98,P.c5],[2.22,P.c4],[2.48,P.c5],[2.72,P.c4],[3.02,mas('c4',{cad:[0,0.93,0],esp:[0,1,0.04],giro:0,md:[-0.30,1.30,0.26]})],[3.42,P.c6],[4.02,mas('c6',{cab:[-0.02,0.38,1],md:[-0.25,2.02,0.07]})],[4.52,P.c7],[4.95,mas('c7',{mi:[0.66,1.69,0.18],md:[-0.68,1.65,0.18],esp:[0,1,-0.11]})],[5.45,mas('c7',{cab:[0.1,0.08,1]})]]),
+ GIRO=e=>mez(mez(0.5,0,tr(e,0.2,1.3)),mez(0.14,-0.16,tr(e,4.1,5.2)),tr(e,2.6,3.4));
+// subir la copa: coge aire bajándola un poco, sube con ganas, se pasa un pelo y la agita dos veces arriba
+export const alza=(t,a,b)=>{const k=(t-a)/(b-a);if(k<=0)return 0;const x=Math.min(1,k),s=x<0.24?-0.05*Math.sin(x/0.24*PI):suave((x-0.24)/0.76)+0.05*Math.sin((x-0.24)/0.76*PI)*((x-0.24)/0.76),v=t-b-0.10,f=(q)=>q>0&&q<0.42?Math.sin(q/0.42*PI)**2:0;return s-0.115*f(v)-0.09*f(v-0.48);};
 // D: {id, clen, circuito, nombre, pts, serie, agua, coches:[{liv,num,ns,col,c2,equipo,nombre,k1,k2,piel,pelo,yo} ×3], tribuna:[colores]}
 export async function crear(rd,D,ligero=0){const esc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,0.1,400),A=new T.Group(),B=new T.Group(),u={value:0},basura=[];esc.add(A,B);B.visible=false;const w=D.agua||0,az=rng(D.circuito*17+5);
   const add=(g,ge,m,x=0,y=0,z=0,f)=>{const o=new T.Mesh(ge,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;if(f)f(o);g.add(o);return o;},st=(c,r=0.6,m=0,o={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o}),luzM=(c,k)=>{const m=new T.MeshBasicMaterial({toneMapped:true});m.color.set(c).multiplyScalar(k);return m;};
@@ -64,7 +66,10 @@ export async function crear(rd,D,ligero=0){const esc=new T.Scene(),cam=new T.Per
    for(const [x,z] of [[-5.9,-1.7],[-6.0,-2.4],[5.9,-3.2],[6.0,-4.0]])gente(gA,x,z,x<0?1.2:-1.2,{t:0,c:(x<0?T3[1]:T3[2]).col,pase:1});
    const ban=gA.filter((e,i)=>Math.abs(e.x)>8.2&&i%5===2).map((e,i)=>{const c=cT[(i*3+1)%cT.length];return {x:e.x,y:2.75,z:e.z,r:i*1.1,s:0.95,c1:c[0],c2:c[1],c3:i%2?'#f4f4f4':c[0]};});A.add(bandera(ban,u));
    A.add(enseres('movil',gA.filter(e=>e.t===6)),enseres('foto',Object.assign(gA.filter(e=>e.t===8),{h:1.14})),enseres('tele',gA.filter(e=>e.t===10)));}
-  co.forEach((g,i)=>{const c=new T.Group();c.add(g);g.rotation.y=-PI/2;c.scale.setScalar(1);A.add(c);c.userData={g,ru:g.children.slice(1)};co[i]=c;});
+  let bar=null;const barrido=id=>{if(!bar){bar=texC(256,256,g=>{const f=id!=='gt'&&id!=='kart',L=[[0.10,'#4a4d53'],[0.20,'#24262a'],[0.42,'#5d6067'],[0.62,'#50535a'],[0.72,'#75787e'],[0.78,'#3a3c40'],[0.80,'#0b0b0c'],[0.885,'#0b0b0c'],[0.90,f?'#a98d0c':'#0b0b0c'],[0.965,f?'#a98d0c':'#0b0b0c'],[0.98,'#0b0b0c'],[1,'#0b0b0c']],q=g.createRadialGradient(128,128,0,128,128,128);for(const [a,b] of L)q.addColorStop(a,b);g.clearRect(0,0,256,256);g.fillStyle=q;g.beginPath();g.arc(128,128,128,0,7);g.fill();});basura.push(bar);}return bar;};
+  co.forEach((g,i)=>{const c=new T.Group();c.add(g);g.rotation.y=-PI/2;c.scale.setScalar(1);A.add(c);const ru=g.children.slice(1),k=g.scale.x;c.userData={g,ru,caja:g.children[0],R:ru.map(r=>r.material.userData.rad*r.scale.x*k)};
+    // a buena velocidad los radios de la llanta no se distinguen: un disco con la llanta ya girada encima, que se va aclarando al frenar
+    c.userData.dis=ru.map(r=>{const z=Math.sign(r.position.z)||1,q=r.geometry.attributes.position,ra=r.material.userData.rad;let h=-9;for(let e=0;e<q.count;e++)if(Math.hypot(q.getX(e),q.getY(e))<ra*0.80)h=Math.max(h,q.getZ(e)*z);const ge=new T.CircleGeometry(ra*0.83,48);if(z<0)ge.rotateY(PI);const o=new T.InstancedMesh(ge,new T.MeshStandardMaterial({map:barrido(D.id),transparent:true,opacity:0,roughness:0.5,metalness:0.45,depthWrite:false}),1);o.setMatrixAt(0,new T.Matrix4());o.position.z=z*(h+ra*0.012);o.frustumCulled=false;o.visible=false;r.add(o);return o;});co[i]=c;});
   // el modelo mira a −x: se comprueba hacia dónde queda el morro con las ruedas delanteras
   // el ganador se baja del kart: su piloto va fundido en el modelo, así que se prepara una copia de los triángulos sin él (debajo están el asiento y los pedales)
   const suelo0=co[0].userData.g.children[0],GK=suelo0.geometry,conP=GK.index;let sinP=conP;
@@ -112,7 +117,7 @@ export async function crear(rd,D,ligero=0){const esc=new T.Scene(),cam=new T.Per
   const KT=D.id==='kart',HX=KT?0:1.62,HZ=KT?1.75:1.0,PL=[[0,3.6,'A',k=>[mez(0.3,0,k),0.55,mez(-3.5,0.4,k),mez(0.42,0.62,k),mez(0.05,0.10,k),mez(5.4,4.0,k),2.6]],
     [3.6,3.4,'A',k=>[mez(-0.6,0.5,k),0.9,-0.4,mez(-0.55,-0.16,k),mez(0.40,0.26,k),mez(10.6,9.6,k),4.6]],
     [7,1.55,'A',k=>[HX,1.12,HZ,KT?mez(0.62,0.34,k):mez(0.75,0.45,k),mez(-0.06,-0.02,k),1.75,2.55]],
-    [8.55,1.45,'A',k=>[HX+mez(-0.03,0.02,k),mez(1.50,1.56,k),HZ,KT?mez(-0.50,-0.24,k):mez(-0.42,-0.16,k),mez(-0.02,-0.07,k),mez(1.12,1.36,k),mez(1.15,1.45,k)]],
+    [8.55,1.45,'A',k=>[HX+mez(-0.03,0.02,k),mez(1.50,1.56,k),HZ,KT?mez(-0.50,-0.24,k):mez(-0.42,-0.16,k),mez(-0.02,-0.07,k),mez(1.12,1.72,suave(k*1.25)),mez(1.15,1.55,k)]],
     [10,3.6,'B',k=>[0,mez(2.3,2.65,k),-0.7,mez(-0.42,-0.1,k),mez(0.30,0.12,k),mez(9.4,6.4,k),mez(6,4.2,k)]],
     [13.6,3.4,'B',k=>[XS[0],Y0+HT[0]+mez(1.32,1.72,suave(k*1.4)),-0.6,mez(0.42,0.08,k),mez(-0.04,-0.10,k),mez(1.25,1.5,k),mez(1.35,1.75,k)]],
     [17,3.6,'B',k=>[0,3.02,-0.7,mez(0.34,-0.22,k),0.02,mez(5.3,5.7,k),3.3]],
@@ -127,20 +132,24 @@ export async function crear(rd,D,ligero=0){const esc=new T.Scene(),cam=new T.Per
     avanza(d){re+=d;t=hist(re);},
     fotograma(dt){re+=dt;t=hist(re);u.value=t;const i=PL.findIndex(q=>t<q[0]+q[1]),q=PL[i<0?PL.length-1:i],k=cl((t-q[0])/q[1]);if(plano!==i&&i>=0)plano=i;const a=q[2]==='A';A.visible=a;B.visible=!a;
       const L=a?gA:gB,pon=pub.userData.pon;if(pub.parent!==(a?A:B))(a?A:B).add(pub);const n=Math.min(L.length,pub.userData.max);for(let j=0;j<n;j++){const e=L[j],s=Math.sin(t*e.v*(e.t===0?2.6:1.15)+e.f)*0.5+0.5;pon(j,e.x,e.z,e.r,e.t,e.t+1,s,e.c,e.c2,0,e.s);}pub.userData.sube(n);
-      if(a){co.forEach((c,j)=>{const [t0,du]=LLEGA[j],f=cl((t-t0)/du),z=1-(1-f)*(1-f),[x,z1]=SITIO[j],de=j?-26:-22,zz=mez(de,z1,z),vel=(z1-de)*2*(1-f)/du*(f<1&&t>=t0?1:0);c.visible=t>=t0-0.01;c.position.set(x*mez(0.35,1,suave(z)),0,zz);c.rotation.x=vel>0?0.006:0.004*Math.exp(-Math.max(0,t-t0-du)*4)*Math.cos((t-t0-du)*14);const s0=c.userData;c.rotation.y=(x?Math.sign(x):0)*Math.sin(z*PI)*0.05;for(const r of s0.ru)r.rotation.z+=vel*dt/0.33;});
-        const e=re-7,G=guion(CEL,e);heroe.visible=t>=6.9;GK.index=heroe.visible?sinP:conP;heroe.position.set(HX,G.y,HZ);heroe.rotation.y=G.g+Math.sin(re*1.3)*0.03;{const o=G.p,q=o.cad;o.cad=[q[0]+Math.sin(re*1.9)*0.008,q[1]+Math.sin(re*3.1)*0.006,q[2]];o.cab=[o.cab[0]+Math.sin(re*1.1)*0.10,o.cab[1]+Math.sin(re*1.7)*0.03,o.cab[2]];heroe.userData.postura(o);}sol.target.position.set(0,0,-2);sol.intensity=4.2*(1-0.9*w);}
+      if(a){co.forEach((c,j)=>{// cada coche llega frenando de forma constante por una curva suave; las ruedas giran justo lo que avanza y las de delante miran hacia donde va
+          const [t0,du]=LLEGA[j],[x,z1]=SITIO[j],de=j?-17:-19,pos=q=>{const f=cl(q),z=1-(1-f)*(1-f);return [x*mez(0.30,1,suave(cl(z*1.12))),mez(de,z1,z),z];},T1=(t-t0)/du,[px,pz]=pos(T1),h=0.02,rum=q=>{const a=pos(q-h),b=pos(q+h),dz=b[1]-a[1];return dz>1e-3?Math.atan2(b[0]-a[0],dz):0;},s0=c.userData,ru0=rum(lim(T1,h,1-h)),anda=T1<1&&t>=t0,vel=anda?(z1-de)*2*(1-T1)/du:0;
+          c.visible=t>=t0-0.01;c.position.set(px,0,pz);c.rotation.set(0,ru0,0);const gd=anda&&T1<0.96?(rum(lim(T1+0.06,h,1-h))-ru0)*3:0,av=pz-z1,p=Math.max(0,t-t0-du),ca=anda?1:Math.exp(-p*5)*Math.cos(p*13);s0.caja.rotation.z=0.007*ca;
+          s0.ru.forEach((r,w)=>{r.rotation.z=av/s0.R[w];r.rotation.y=w<2?lim(gd,-0.35,0.35):0;const o=s0.dis[w],q=lim((vel/s0.R[w]-7)/16,0,1);o.material.opacity=q*0.9;o.visible=q>0.01;});});
+        const e=re-7,ay=salto(e);heroe.visible=t>=6.9;GK.index=heroe.visible?sinP:conP;heroe.position.set(HX,ay,HZ);heroe.rotation.y=GIRO(e)+Math.sin(re*0.9)*0.03;heroe.userData.postura(vivo(CEL(e),re,1,ay>0?0:0.8));sol.target.position.set(0,0,-2);sol.intensity=4.2*(1-0.9*w);}
       else{const e=t-10;sol.target.position.set(0,1,0);sol.intensity=2.3*(1-0.9*w);hz.forEach((h,j)=>{h.rotation.set(0.42+0.30*Math.sin(t*0.9+j*0.9),0,(j-2.5)*0.05+0.34*Math.sin(t*0.65+j*1.7));});cf.material.uniforms.i.value=10.6;
-        pod.forEach((p,j)=>{const m=j===0?[13.7,14.7]:[17.1+j*0.35,18.0+j*0.35],baja=20.3,su=tr(t,...m)*(1-tr(t,baja-0.6,baja)),r=Math.sin(t*1.7+j*2)*0.5+0.5;let o;const cha=20.6+j*0.25,sp=21.6+j*0.3,tg=tf[j],b=bo[j],co2=t>=(j?17:13.6)&&t<cha-0.1;
-          p.rotation.y=t>sp?(j===1?0.55:j===2?-0.55:Math.sin(t*1.6)*0.5)*tr(t,sp,sp+0.6):(j===1?0.1:j===2?-0.1:0)+Math.sin(t*0.7+j)*0.05;p.updateMatrixWorld(true);const lado=Math.sin(t*0.9+j)*0.012;
+        pod.forEach((p,j)=>{const m=j===0?[13.9,15.1]:[17.25+j*0.32,18.4+j*0.32],baja=20.4,cha=20.6+j*0.25,sp=21.6+j*0.3,tg=tf[j],b=bo[j],co2=t>=(j?17:13.6)&&t<cha-0.1;let o;const su=alza(t,...m)*(1-tr(t,baja-0.7,baja)),s1=cl(su);
+          p.rotation.y=t>sp?(j===1?0.55:j===2?-0.55:Math.sin(t*1.6)*0.5)*tr(t,sp,sp+0.6):(j===1?0.1:j===2?-0.1:0)+Math.sin(t*0.6+j)*0.05;p.updateMatrixWorld(true);const lado=Math.sin(t*0.55+j*3)*0.014;
           tg.visible=true;b.visible=t>=cha-0.1;
-          if(co2){// el trofeo sube del pecho a lo alto rodeando la visera de la gorra
-            const a=su*(0.97+0.03*Math.sin(t*5)),h=j?0.95:1;tg.position.set(lado,mez(1.10,1.975,a),mez(0.40,0.20,a)+0.13*Math.sin(a*PI)).applyMatrix4(p.matrixWorld);tg.rotation.set(-0.10*a+0.02*Math.sin(t*2.3),p.rotation.y,0.05*a*Math.sin(t*1.9+j),'YXZ');tg.updateMatrixWorld(true);o=mezcla(P.pt,P.pa,su);o=agarraTrofeo(o,p,tg,mez(1.25,0.42,su));}
+          if(co2){// la copa sube desde el pecho por delante de la cara y acaba encima de la gorra, con los brazos casi estirados
+            const h=j?1.04:1;tg.position.set(lado*(1-s1*0.4),mez(1.13,2.035,su),mez(0.37,0.145,s1)+0.17*Math.sin(s1*PI)*h).applyMatrix4(p.matrixWorld);tg.rotation.set(-0.12*s1+0.05*(1-s1)+0.02*Math.sin(t*2.3),p.rotation.y,0.05*s1*Math.sin(t*1.9+j),'YXZ');tg.updateMatrixWorld(true);
+            o=vivo(mezcla(P.pt,P.pa,s1),t,j*3,1-0.4*s1);const mi=(1-tr(t,m[0]+0.25,m[0]+0.8))*(j?1:0.9),ba=Math.min(0,su<0?su:su>0.7?(su-1)*0.55:0);o.cad=[o.cad[0]+lado,o.cad[1]+ba*0.38,o.cad[2]];o.cab=[o.cab[0]*(1-mi),o.cab[1]*(1-mi)-0.30*mi,1];o=agarraTrofeo(o,p,tg,mez(1.15,0.36,s1));}
           else{tg.position.set(XS[j]+0.56,Y0+HT[j],-0.25);tg.rotation.set(0,-0.15,0);
             if(b.visible){const ag=t<sp?Math.sin(t*20+j):0,f=tr(t,sp-0.1,sp+0.25);mir.set(0.10*Math.sin(t*2.2)*f,mez(0.95,0.74,f),mez(0.22,0.66,f)).normalize();b.position.set(lado,mez(1.10,1.16,f),mez(0.33,0.36,f)).addScaledVector(mir,ag*0.055);b.quaternion.setFromUnitVectors(v2.set(0,1,0),mir);b.updateMatrix();b.matrix.premultiply(p.matrixWorld);b.matrix.decompose(b.position,b.quaternion,b.scale);b.updateMatrixWorld(true);o=agarraBotella({...P.pb,esp:[0,1,mez(0.10,-0.06,f)+ag*0.02],cab:[0,mez(-0.10,0.18,f),1]},p,b);
               const uu=ch[j].material.uniforms;uu.i.value=t>=sp?sp:-1;uu.o.value.set(0,0.37,0).applyMatrix4(b.matrixWorld);uu.d.value.copy(mir).transformDirection(p.matrixWorld);}
-            else if(j){const m=Math.sin(t*(11+j))*0.5+0.5;o=aplauso(p.userData.c,{ap:[0.22*m*m,1.24,0.33]});}else o=mezcla(P.saluda1,P.saluda2,Math.sin(t*7)*0.5+0.5);}
+            else if(j){const m=Math.sin(t*(11+j))*0.5+0.5;o=aplauso(p.userData.c,{ap:[0.22*m*m,1.24,0.33]});}else o=mezcla(P.saluda1,P.saluda2,Math.sin(t*6.2)*0.5+0.5);o=vivo({...o,cad:o.cad||[j===1?0.02:-0.02,0.95,0],pi:[0.14,0.09,0.05],pd:[-0.15,0.09,-0.05]},t,j*3,0.8);}
           o={...o,cad:[(o.cad||REP.cad)[0]+lado,(o.cad||REP.cad)[1],(o.cad||REP.cad)[2]]};p.userData.postura(o);p.updateMatrixWorld(true);
-          {const fe=su,ri=t>cha?1:0,gr=Math.sin(t*2.1+j*2)*0.5+0.5;p.userData.cara.gesto(t+j*0.7,{sonrie:0.55+0.25*gr*(1-fe)+0.2*fe,rie:0.26*fe+ri*(0.12+0.18*gr),abre:0,cejas:0.05},j===0?Math.sin(t*0.8)*0.25:(j===1?0.22:-0.22)*(t<17?1:0.3)+Math.sin(t*0.9+j)*0.12,0.04+fe*0.12);}
+          {const fe=s1,ri=t>cha?1:0,gr=Math.sin(t*2.1+j*2)*0.5+0.5;p.userData.cara.gesto(t+j*0.7,{sonrie:0.55+0.25*gr*(1-fe)+0.2*fe,rie:0.26*fe+ri*(0.12+0.18*gr),abre:0,cejas:0.05},j===0?Math.sin(t*0.8)*0.25:(j===1?0.22:-0.22)*(t<17?1:0.3)+Math.sin(t*0.9+j)*0.12,0.04+fe*0.12);}
           
         });}
       // cámara: distancia justa para que quepa lo que pide el plano, sea el móvil vertical u horizontal

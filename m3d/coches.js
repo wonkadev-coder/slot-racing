@@ -7,9 +7,23 @@ const modelos={};
 // 0…1 según lo pequeño que se ve el coche: de lejos los brillos se ensanchan para que no chispeen píxel a píxel
 export const PEQ={value:0};
 export const RUE=['rueda_di','rueda_dd','rueda_ti','rueda_td'];
+// Las ruedas de los modelos no venían del todo redondas ni con el eje en su centro, y al girar daban botes. Aquí se busca el eje de verdad
+// (centro del borde de la goma y plano del flanco), se pone la rueda recta sobre él, se redondea la goma y se recorta lo que asoma por fuera.
+function centra(m){const g=m.g=m.g.clone(),a0=g.attributes.position,n=a0.count,P=new Float32Array(n*3),N0=g.attributes.normal,N=N0&&new Float32Array(n*3),v=new T.Vector3(),q=new T.Quaternion(),I=g.index,B=72,PI2=Math.PI*2,des=new T.Vector3(),tot=new T.Quaternion();
+  for(let i=0;i<n;i++){v.fromBufferAttribute(a0,i).toArray(P,i*3);if(N)v.fromBufferAttribute(N0,i).toArray(N,i*3);}
+  const med=L=>[...L].sort((x,y)=>x-y)[L.length>>1],bin=(x,y)=>((Math.atan2(y,x)/PI2+0.5)*B|0)%B;let R=1,A;
+  const mide=()=>{const S=[];A=new Float32Array(B);for(let i=0;i<I.count;i+=3){const t=[0,1,2].map(k=>I.getX(i+k)*3),l=Math.max(...[0,1,2].map(k=>Math.hypot(P[t[k]]-P[t[(k+1)%3]],P[t[k]+1]-P[t[(k+1)%3]+1]))),d=Math.min(12,Math.ceil(l/0.06)||1);for(let a=0;a<=d;a++)for(let b=0;a+b<=d;b++){const c=d-a-b,f=k=>(P[t[0]+k]*a+P[t[1]+k]*b+P[t[2]+k]*c)/d;S.push([f(0),f(1),f(2)]);}}
+    for(const s of S){const k=bin(s[0],s[1]);A[k]=Math.max(A[k],Math.hypot(s[0],s[1]));}R=med(A);return S;},
+   onda=(L,m0,to)=>{let c=0,s=0;L.forEach((x,i)=>{x=Math.max(m0-to,Math.min(m0+to,x));const t=(i+0.5)/B*PI2-Math.PI;c+=x*Math.cos(t);s+=x*Math.sin(t);});return [c*2/B,s*2/B];};
+  for(let it=0;it<6;it++){const S=mide(),[cx,cy]=onda(A,R,R*(it<2?0.11:0.05)),L=[1,-1].map(z=>{const Z=new Float32Array(B).fill(-9);for(const s of S){const r=Math.hypot(s[0],s[1])/R;if(r>0.8&&r<0.95){const k=bin(s[0],s[1]);Z[k]=Math.max(Z[k],z*s[2]);}}const o=onda(Z,med(Z),R*(it<2?0.12:0.05));return [z*o[0]/R,z*o[1]/R];}),dz=Math.abs(L[0][0]-L[1][0])+Math.abs(L[0][1]-L[1][1]),b=dz<0.05?[(L[0][0]+L[1][0])/2,(L[0][1]+L[1][1])/2]:Math.hypot(...L[0])<Math.hypot(...L[1])?L[0]:L[1];
+    // plano z = b·(x,y): su normal pasa a ser el eje
+    q.setFromUnitVectors(v.set(-b[0],-b[1],1).normalize(),new T.Vector3(0,0,1));des.applyQuaternion(q).add(v.set(cx,cy,0));tot.premultiply(q);
+    for(let i=0;i<n;i++){v.fromArray(P,i*3).applyQuaternion(q);v.x-=cx;v.y-=cy;v.toArray(P,i*3);if(N)v.fromArray(N,i*3).applyQuaternion(q).toArray(N,i*3);}}
+  mide();const C=Array.from(A,(x,i)=>med([-2,-1,0,1,2].map(k=>A[(i+k+B)%B])));for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],r=Math.hypot(x,y),t=(Math.atan2(y,x)/PI2+0.5)*B-0.5,k=Math.floor(t),f=t-k,c=Math.max(R*0.9,Math.min(R*1.1,C[(k+B)%B]*(1-f)+C[(k+1+B)%B]*f)),w=Math.max(0,Math.min(1,(r/R-0.5)/0.3)),r2=Math.min(R*1.004,r*(1+(R/c-1)*w));if(r>1e-6){P[i*3]=x*r2/r;P[i*3+1]=y*r2/r;}}
+  g.setAttribute('position',new T.BufferAttribute(P,3));if(N)g.setAttribute('normal',new T.BufferAttribute(N,3));m.p=m.p.clone().add(des.applyQuaternion(tot.invert()).multiplyScalar(m.s));m.rad=R*m.s;}
 export function cargaModelo(id,niv){const k=id+niv;return modelos[k]||(modelos[k]=gl.loadAsync(BASE+'coches/'+id+'-'+niv+'.glb').then(g=>{const r={};let y0=1e9;g.scene.updateMatrixWorld(true);
   g.scene.traverse(o=>{if(!o.isMesh)return;const b=new T.Box3().setFromBufferAttribute(o.geometry.attributes.position).applyMatrix4(o.matrixWorld);y0=Math.min(y0,b.min.y);r[o.name]={g:o.geometry,p:o.position.clone(),s:o.scale.x,rad:(b.max.y-b.min.y)/2,hub:b.getCenter(new T.Vector3())};});
-  r.y0=y0;return r;}));}
+  {const L=RUE.map(k=>r[k]).filter(Boolean);L.forEach(centra);if(L.length){y0=Math.min(...L.map(m=>m.p.y-m.rad));for(const m of L)m.p.y=y0+m.rad;}}r.y0=y0;return r;}));}
 export const texCoche={};
 export const cargaTex=id=>texCoche[id]||(texCoche[id]=Promise.all([textura('coches/'+id+'-c.webp',{srgb:1}),textura('coches/'+id+'-n.webp'),textura('coches/'+id+'-r.webp')]));
 
