@@ -950,10 +950,10 @@ const CLEN0=()=>KL.clen||38;
 const softOk=(c,L)=>{for(const i of [0,1,2])if(tyLife(i,c)*0.95>=L)return i;return 2;};
 function pitCall(c){const L=opt.laps-c.laps-1,w=WX.w;if(L<1||finishOrder.length)return false;
   if(c===me&&c.plan&&c.pit<0&&c.stops<c.plan.laps.length&&c.laps+1>=c.plan.laps[c.stops])c.pit=c.plan.c[c.stops];   // parada prevista en tu estrategia
-  const A=planAgua(c),pick=()=>A?A.i:softOk(c,L),comp=cars.filter(o=>o!==c&&o.state==='pit'&&o.liv===c.liv&&o.pph!==2).length;
+  const A=planAgua(c),pick=()=>A?A.i:softOk(c,L),dentro=o=>o!==c&&(o.state==='pit'||o.state==='slot'&&!!o.vaB),comp=cars.filter(o=>dentro(o)&&o.liv===c.liv&&!(o.state==='pit'&&o.pph===2)).length;
   if(c.ai||(window.__auto&&!c.plan)){const pv=c.tw/Math.max(1,c.laps+1-(c.ls||0)),fin=c.tw+pv*L,Q=c.ty<3&&c.pq,k=c.stops,toca=Q&&k<Q.v.length&&c.laps+1>=Q.v[k]&&c.tw>0.25,
       // si hay cola en boxes, o el compañero está dentro, y el neumático aguanta otra vuelta, espera; en el cajón solo cabe uno esperando
-      lleno=c.tw+pv<(opt.laps<9?1.2:1.02)&&L>=2&&!(c.dmg>0.5)&&(cars.filter(o=>o.state==='pit').length>=5||comp>0&&!SC.on);
+      lleno=c.tw+pv<(opt.laps<9?1.2:1.02)&&L>=2&&!(c.dmg>0.5)&&(cars.filter(dentro).length>=5||comp>0&&!SC.on);
     if((comp>1||cars.some(o=>o!==c&&o.state==='pit'&&o.liv===c.liv&&o.ew&&o.pph===0))&&!c.punc)return false;
     if(A&&A.g>0&&(c.ty>2||WX.tgt<0.5||WX.w>((c.wd||0.4)-0.32)*1.3+0.05)){c.pit=A.i;c.pq=null;}else if(lleno);else if(toca)c.pit=!A&&tyLife(Q.q[k+1],c)*1.12>=(Q.v[k+1]||opt.laps)-c.laps-1?Q.q[k+1]:pick();else if(c.tw>0.3&&c.tw+pv>(c.lim||0.95)&&fin>(c.lim||0.95)+0.12||SC.on&&L>=2&&c.tw>0.45||L>=2&&c.dmg>0.5)c.pit=pick();}
   if(c.punc&&c.pit<0)c.pit=A?A.i:c.ty>2?softOk(c,L):c.ty;
@@ -982,7 +982,18 @@ function pitHit(c,dt,P){const a=c.at;c.at+=dt;if(a<0.26)c.v+=430*dt;else c.v=Mat
   if(a<0.14&&c.at>=0.14){crashSound();SHK=1;toca(120);}
   if(a<0.9&&c.at>=0.9){c.out='Atropello en boxes';c.oT=0;for(const o of ['sliding','chg','want'])c[o]=0;if(c===me)toast('Has atropellado a un mecánico: carrera terminada',4);else toast(c.name+' abandona · atropello en boxes');}
   if(c===me&&a<2.4&&c.at>=2.4)outBanner(c.out);if(c===me&&a<5&&c.at>=5)toast('El mecánico está bien: solo ha sido el golpe',3.5);}
-function enterPit(c){const P=pitInfo();c.state='pit';c.ew=c.sal=c.avE=0;c.esp=false;c.limT=0;c.pth=c.h;c.pd=-PE;c.pph=0;c.lat0=c.lat;c.pbx=P.box[c.liv%P.box.length];c.stops++;c.ls=c.laps+1;c.sliding=false;c.chg=0;c.want=0;c.yw=0;c.vl=0;c.cp=null;c.slip=0;if(c===me)toast('Entras en boxes');}
+// Entrar en fila: el que va a parar lo decide antes de llegar (vaB), se pasa al carril de boxes y deja el hueco que hará falta cuando el de delante frene.
+// uB: distancia hasta donde empieza la maniobra (negativa si aún no ha llegado; dentro, lo recorrido).
+const boxAp=()=>Math.min(VMAX*1.8,center.len*0.14);
+function uB(c){if(c.state==='pit')return c.pph===0?c.pd+PE:1e9;return -((((pitInfo().sE-PE-c.s)%center.len)+center.len)%center.len);}
+// velocidad a la que se puede ir sin echarse encima del que entra delante
+function filaB(c,mn){const u=uB(c),P=pitInfo(),ap=boxAp();let g=1e9,f=null;for(const o of cars){if(o===c||!(o.state==='pit'&&o.pph===0&&o.pd<P.R*1.3||o.state==='slot'&&!o.done&&(o.vaB||o===me&&o.pit>=0)))continue;const w=uB(o);if(w<-ap)continue;const d=w-u;if((d>0||d===0&&o.di<c.di)&&d<g){g=d;f=o;}}
+  if(!f)return 1e9;const ne=CLEN+9;return Math.max(mn,f.v+(g-Math.max(ne,ne*f.v/(VMAX*PITV)))*(g<ne?5:2.5));}
+function aBoxes(c){c.al=Math.min(c.al,filaB(c,VMAX*0.2));const t=pitInfo().side>0?NL-1:0,l=c.lane+Math.sign(t-c.lane);if(c.want&&c.lane+c.want!==l)c.want=0;if(l!==c.lane&&!c.chg&&!c.want&&laneFree(c,l,CLEN*0.95,CLEN*1.05)){c.want=l-c.lane;c.wantT=1;}}
+// el que entra desde un carril de dentro no cruza por encima de quien va a su lado: si está por delante le deja pasar, y si es un rival que viene detrás, levanta él
+function ladoB(c,P,dt){if(c.pd>P.R*0.35||c.hB<c.pd+PE-12)return;let q=false;for(const o of cars){if(o===c||o.state!=='slot'||o.done)continue;const l=(o.lat-c.lat)*P.side,d=wrapS(o.s-c.s);if(l<LSP*0.4||l>LSP*(NL-0.5)||Math.abs(d)>CLEN*1.15)continue;q=true;if(d<-CLEN*0.3&&o.ai)o.v=Math.max(c.v*0.7,o.v-500*dt);else c.v=Math.max(60,c.v-420*dt);}
+  if(q)c.hB=c.pd+PE;}
+function enterPit(c){c.vaB=0;c.hB=0;const P=pitInfo();c.state='pit';c.ew=c.sal=c.avE=0;c.esp=false;c.limT=0;c.pth=c.h;c.pd=-PE;c.pph=0;c.lat0=c.lat;c.pbx=P.box[c.liv%P.box.length];c.stops++;c.ls=c.laps+1;c.sliding=false;c.chg=0;c.want=0;c.yw=0;c.vl=0;c.cp=null;c.slip=0;if(c===me)toast('Entras en boxes');}
 // Safety car: sale (no siempre) cuando un coche abandona en pista. Rueda despacio por delante del líder, el pelotón se agrupa detrás en fila y no se puede adelantar.
 // Neutralizaciones. Según lo que se tarde en retirar el coche: virtual safety car (corta) o safety car (larga).
 // Virtual: todos siguen un delta (un ritmo máximo) hasta que termina. Safety car: se sigue el delta hasta alcanzar la fila; el coche sale de boxes
@@ -1104,24 +1115,26 @@ function drive(c,dt,bot){
   else{if(brk)c.v=Math.max(0,c.v-BRK2*KL.brk*c.kb*dt);else if(gas)c.v=acc();else c.v=Math.max(0,c.v-COAST*dt);c.thr=gas&&!brk?1:0;}
 }
 // ---------- Tráfico ----------
-function laneFree(c,l,ahead,back){back=back||CLEN*1.5;for(const o of cars){if(o===c||o.state!=='slot'||o.done)continue;if(Math.abs(o.lat-laneLat(l,o.s))>LSP*0.55&&o.lane!==l)continue;const d=wrapS(o.s-c.s);if(d>-back&&d<ahead)return false;}return true;}
+function laneFree(c,l,ahead,back){back=back||CLEN*1.5;for(const o of cars){if(o===c||o.state!=='slot'&&!entra(o)||o.done)continue;if(Math.abs(o.lat-laneLat(l,o.s))>LSP*0.55&&o.lane!==l)continue;const d=wrapS(o.s-c.s);if(d>-back&&d<ahead)return false;}return true;}
 // si el carril que pides está ocupado, se hace hueco: el que va a tu altura o un poco detrás cede y, si va algo por delante, levantas tú lo justo
 function hueco(c,l,dt){for(const o of cars){if(o===c||o.state!=='slot'||o.done||Math.abs(o.lat-laneLat(l,o.s))>LSP*0.55&&o.lane!==l)continue;const d=wrapS(o.s-c.s);if(d>CLEN*0.84||d<-CLEN*0.95)continue;
   if(d<CLEN*0.6){if(o.ai)o.v=Math.max(o.v-380*dt,c.v*0.75);}else if(c.v>o.v-30)c.v-=170*dt;}}
-function rejoinOK(c){for(const o of cars){if(o===c||o.state!=='slot'||o.done||o.lane!==c.lane)continue;const d=wrapS(o.s-c.offS);if(d>-CLEN*4&&d<CLEN*1.5)return false;}return true;}
+function rejoinOK(c,ya){for(const o of cars){if(o===c||o.state!=='slot'||o.done||o.lane!==c.lane&&Math.abs(o.lat-laneLat(c.lane,o.s))>LSP*0.6)continue;const d=wrapS(o.s-c.offS);if(ya?Math.abs(d)<CLEN*0.9:d>-Math.min(CLEN*7,CLEN*4+Math.max(0,o.v-c.v)*0.25)&&d<CLEN*1.5)return false;}return true;}
 // la IA pide cambiar de carril cuando el de delante le estorba y hay hueco al lado; el cambio se hace al llegar a una zona
-function backToLine(c,dt){c.atkCd=Math.max(0,(c.atkCd||0)-dt);c.lift=0;if(!RL||c.state!=='slot'||c.done||c.chg||(quali&&c!==me)){if(c.chg)c.offT=0;return;}if(c.lane===1){c.offT=0;return;}c.offT=(c.offT||0)+dt;if(c.offT<(c===me?2.2:1.3))return;
+function backToLine(c,dt){c.atkCd=Math.max(0,(c.atkCd||0)-dt);c.lift=0;if(!RL||c.state!=='slot'||c.done||c.vaB||c.chg||(quali&&c!==me)){if(c.chg)c.offT=0;return;}if(c.lane===1){c.offT=0;return;}c.offT=(c.offT||0)+dt;if(c.offT<(c===me?2.2:1.3))return;
   if(laneFree(c,1,CLEN*0.92,c.offT>3?CLEN*0.55:CLEN*0.9)){if(c===me)me.tgt=1;else if(!c.want){c.want=Math.sign(1-c.lane);c.wantT=3;}}else if(c.offT>3)c.lift=1;}
 function aiTraffic(c){const o=c.ahead;if(!o||c.want||c.chg||c.gapA>120||(c.agg&&Math.random()>c.agg))return;
   if(RL){if(c.lane!==1||c.atkCd>0||c.gapA>75||!(o.v<c.al-25))return;const i0=idxAt(center,c.s)[0],n=center.n;let sd=0;for(let d=0;d<220&&!sd;d+=6){const k=RL.k[1][(i0+d)%n];if(Math.abs(k)>0.002)sd=k>0?2:0;}
     const ops=(sd===2?[2,0]:sd===0&&Math.random()<0.5?[0,2]:[0,2]).filter(l=>laneFree(c,l,150));if(ops.length){c.want=ops[0]-1;c.wantT=4;c.atkCd=4;}return;}
   if(o.v<c.al-25||o.v<c.v-10){const ops=[c.lane-1,c.lane+1].filter(l=>l>=0&&l<NL&&laneFree(c,l,150));if(ops.length){c.want=ops[Math.floor(Math.random()*ops.length)]-c.lane;c.wantT=5;}}}
 // quién va delante de quién en cada carril: rebufo, toques y que nadie atraviese a nadie
+const entra=c=>c.state==='pit'&&(c.pph===0?c.pd<pitInfo().R*0.5:c.pph===2&&pitInfo().L-c.pd<pitInfo().R*0.4);
 function pairs(){
   for(const c of cars){c.ahead=null;c.gapA=1e9;}
-  for(let a=0;a<cars.length;a++){const A=cars[a];if(A.state!=='slot'||A.done)continue;
-    for(let b=a+1;b<cars.length;b++){const B=cars[b];if(B.state!=='slot'||B.done||Math.abs(A.lat-B.lat)>LSP*0.6)continue;
+  for(let a=0;a<cars.length;a++){const A=cars[a];if(A.state!=='slot'&&!entra(A)||A.done)continue;
+    for(let b=a+1;b<cars.length;b++){const B=cars[b];if(B.state!=='slot'&&!entra(B)||B.done||Math.abs(A.lat-B.lat)>LSP*0.6)continue;
       const d=wrapS(B.s-A.s),rear=d>0?A:B,front=d>0?B:A,g=Math.abs(d);
+      if(A.state==='pit'||B.state==='pit'){if(rear.ai&&rear.state==='slot'&&front.state==='pit'){if(g<rear.gapA){rear.gapA=g;rear.ahead=front;}if(g<CLEN*1.3)rear.v=Math.min(rear.v,front.v*0.96);}continue;}
       const near=g<rear.gapA;if(near){rear.gapA=g;rear.ahead=front;}
       // rebufo: pleno pegado al de delante y cada vez menor con la distancia, hasta desaparecer a unas 170 unidades
       if(g<170&&Math.abs(A.lat-B.lat)<4&&(near||!(rear.draft>0.28))){rear.draft=0.3;rear.drK=Math.pow(Math.max(0,Math.min(1,1-(g-CLEN)/(170-CLEN))),1.4);}
@@ -1315,7 +1328,7 @@ function stepCar(c,dt){
       wd=c.ai?(1.3*0.011*Math.cos(c.s*0.011+c.liv*2.1)+0.6*0.027*Math.cos(c.s*0.027+c.liv)):0.8*0.013*Math.cos(c.s*0.013),g=Math.min(1,c.v/150);
       {const z=c.wz=(c.wz||0)+((c.wv?1:0)-(c.wz||0))*Math.min(1,dt*1.2);c.vo=(SWY[i]+w)*g+(z>0.02?z*LSP*0.34*Math.sin(c.s*0.021+c.di*1.7):0);c.vz=z>0.02?Math.atan(z*LSP*0.34*0.021*Math.cos(c.s*0.021+c.di*1.7)):0;}c.vh=Math.atan(((SWY[j]-SWY[q])/ds+wd)*g)+c.vz;}else c.vo=c.vh=0;
     const sP=c.s;c.s+=c.v*dt/(RL?rlVal(RL.rat,c.lat,i):1-k*c.lat);
-    if(racing&&!quali&&!opt.solo&&c.started&&!c.done){const P=pitInfo(),s2=((P.sE-PE)%center.len+center.len)%center.len;if(sP<s2&&c.s>=s2&&pitCall(c)){enterPit(c);return;}}
+    if(racing&&!quali&&!opt.solo&&c.started&&!c.done){const P=pitInfo(),s2=((P.sE-PE)%center.len+center.len)%center.len,s1=s2-boxAp();if(c.ai&&s1>0&&sP<s1&&c.s>=s1)c.vaB=pitCall(c)?1:0;if(sP<s2&&c.s>=s2){if(c.vaB||pitCall(c)){enterPit(c);return;}}}
     if(c.s>=center.len){c.s-=center.len;if(racing)onLine(c);}
     placeCar(c);
     // derrape: las ruedas traseras dejan marca en el asfalto y humo
@@ -1331,17 +1344,18 @@ function stepCar(c,dt){
     // si el compañero ocupa el cajón, el destino es el hueco de espera de justo antes; el que ya está metido ahí no estorba a nadie
     const mate=c.pph===0&&P.esp?cars.find(o=>o!==c&&o.state==='pit'&&o.pbx===c.pbx&&(o.pph===0&&o.pd>c.pd||o.pph===1||o.pph===3&&o.at<9||o.pph===2&&o.pd<c.pbx+18)):null;if(mate&&!c.ew&&c.pbx-c.pd>P.esp+60&&!cars.some(o=>o!==c&&o.state==='pit'&&o.pbx===c.pbx&&o.pph===0&&o.ew))c.ew=1;c.esp=c.ew&&!!mate;
     const obj=c.esp?c.pbx-P.esp:c.pbx,dent=o=>o.ew&&o.pph===0&&o.pbx-P.esp-o.pd<20;
-    let gA=1e9;for(const o of cars)if(o!==c&&o.state==='pit'&&!(o.pbx!==c.pbx&&(dent(o)||dent(c)))){const d=o.pd-c.pd;if(d>0&&d<gA&&(o.pbx===c.pbx&&c.pph===0&&!c.ew&&(o.pph<2||o.pph===3&&o.at<9)||o.pph===2||o.pph===0&&o.pbx-o.pd>20))gA=d;}
-    const gm=CLEN+5,vG=gA<gm?0:Math.sqrt(700*(gA-gm));
-    if(c.pph===0){const rem=obj-c.pd,Lin=Math.max(0,Math.min(P.R*0.8,c.pbx-70)),pre=c.pd<Lin,vt=Math.min(pre?Math.min(Math.max(c.v,vl),Math.sqrt(vl*vl+2*430*(Lin-c.pd))):vl,Math.sqrt(900*Math.max(0,rem))+6,c.pd<0?1e9:vG);if(c===me&&!pre&&!c.limT){c.limT=1;toast('Limitador de boxes');}c.v+=Math.sign(vt-c.v)*Math.min(Math.abs(vt-c.v),700*dt);
+    let gA=1e9,vA=0;for(const o of cars)if(o!==c&&o.state==='pit'&&!(o.pbx!==c.pbx&&(dent(o)||dent(c)))){const d=o.pd-c.pd;if(d>0&&d<gA&&(o.pbx===c.pbx&&c.pph===0&&!c.ew&&(o.pph<2||o.pph===3&&o.at<9)||o.pph===2||o.pph===0&&o.pbx-o.pd>20)){gA=d;vA=o.v;}}
+    const gm=CLEN+5,vG=gA<gm?Math.max(0,vA-(gm-gA)*8):Math.sqrt(vA*vA*0.92+700*(gA-gm));
+    if(c.pph===0)ladoB(c,P,dt);
+    if(c.pph===0){const rem=obj-c.pd,Lin=Math.max(0,Math.min(P.R*0.8,c.pbx-70)),pre=c.pd<Lin,vt=Math.min(pre?Math.min(Math.max(c.v,vl),Math.sqrt(vl*vl+2*430*(Lin-c.pd))):vl,Math.sqrt(900*Math.max(0,rem))+6,c.pd<P.R*0.6?Math.min(filaB(c,c.pd<0?25:0),c.pd<0?1e9:vG):vG);if(c===me&&!pre&&!c.limT){c.limT=1;toast('Limitador de boxes');}c.v+=Math.sign(vt-c.v)*Math.min(Math.abs(vt-c.v),700*dt);
       if(c.esp){if(rem<=1.5)c.v=0;if(c===me&&!c.avE&&rem<200){c.avE=1;radio('Tu compañero está en el cajón: espera detrás y entras tú en cuanto salga',4);}}else if(rem<=1.5){c.v=0;c.pph=1;c.vd=0;c.gp=1;c.lur=0;c.pd0=c.pd;c.avT=0;c.pitR=0.1+Math.random()*0.2;{const r=Math.random(),fast=r<0.1,slow=r>0.88?1+Math.random()*3.5:0;c.pitT=(fast?PITT-0.6+Math.random()*0.25:PITT-0.15+Math.random()*0.7)+slow+5*(c.dmg||0);c.pitT0=c.pitT;c.loose=!slow&&Math.random()<0.025?3+Math.random()*4:0;if(c===me){if(slow)radio('Problema con una rueda: la parada se alarga',3.5);else if(fast)c.fastS=1;}}if(c===me){c.gunB=0;gunSound();}if(c.dmg>0.02&&c===me)radio('Reparamos los daños: '+(5*c.dmg).toFixed(1)+' s más de parada',4);c.dmg=0;c.da=0;c.tyO=c.ty;if(c.pit>=0)c.ty=c.pit;c.pit=-1;c.tw=0;c.punc=0;c.w30=c.w10=c.w0=0;}}
     else if(c.pph===1)pitStop(c,dt);
     else if(c.pph===3)pitHit(c,dt,P);
-    else{c.lane=P.side>0?NL-1:0;c.offS=(P.sE+P.L)%len;const rem=P.L-c.pd,vt=Math.min(vG,rem<170&&!rejoinOK(c)?Math.min(vl,Math.sqrt(700*Math.max(0,rem-4))):rem<P.R*0.62?VMAX*0.72:vl);c.v+=Math.sign(vt-c.v)*Math.min(Math.abs(vt-c.v),(vt<c.v?620:420)*dt);}
+    else{c.lane=P.side>0?NL-1:0;c.offS=(P.sE+P.L)%len;const rem=P.L-c.pd,vt=Math.min(vG,rem>P.R*0.45&&rem<P.R*0.5+130&&!rejoinOK(c)?Math.min(vl,Math.sqrt(700*Math.max(0,rem-P.R*0.5))):rem<P.R*0.62?VMAX*0.72:vl);c.v+=Math.sign(vt-c.v)*Math.min(Math.abs(vt-c.v),(vt<c.v?620:420)*dt);}
     const px=c.x,py=c.y;let d=c.pd+c.v*dt;
-    if(d>=P.L){c.lane=P.side>0?NL-1:0;c.offS=(P.sE+P.L)%len;if(rejoinOK(c)){c.state='slot';c.lat=LAT[c.lane];c.yw=0;c.vl=0;c.cp=null;c.s=c.offS;placeCar(c);return;}d=P.L-0.5;c.v=0;}
+    if(d>=P.L){c.lane=P.side>0?NL-1:0;c.offS=(P.sE+P.L)%len;if(rejoinOK(c,1)){c.state='slot';c.lat=LAT[c.lane];c.yw=0;c.vl=0;c.cp=null;c.s=c.offS;placeCar(c);return;}d=P.L-0.5;c.v=0;}
     c.pd=d;const sN=((P.sE+d)%len+len)%len,wrap=sN<c.s-len/2;c.s=sN;if(wrap&&phase==='race')onLine(c);
-    if(c.pph===3&&c.at>6)c.gar=Math.min(1,(c.gar||0)+dt/6);const e=Math.min(1,(d+PE)/(P.R+PE)),x=Math.min(1,(P.L-d)/P.R),dx=d-c.pbx,bx=Math.max(0,1-Math.abs(dx)/(dx>0&&c.sal?40:55)),ew=c.ew&&dx<0?Math.max(0,Math.min(1,1-(-P.esp-dx)/46)):0;let lt=P.side*(P.P+(P.PB-P.P)*sm(Math.max(bx,ew))+(ew?P.gar*sm(ew)*sm(Math.min(1,-dx/P.esp)):0));
+    if(c.pph===3&&c.at>6)c.gar=Math.min(1,(c.gar||0)+dt/6);const e=Math.min(1,Math.max(0,d+PE-(c.hB||0))/(P.R+PE-(c.hB||0))),x=Math.min(1,(P.L-d)/P.R),dx=d-c.pbx,bx=Math.max(0,1-Math.abs(dx)/(dx>0&&c.sal?40:55)),ew=c.ew&&dx<0?Math.max(0,Math.min(1,1-(-P.esp-dx)/46)):0;let lt=P.side*(P.P+(P.PB-P.P)*sm(Math.max(bx,ew))+(ew?P.gar*sm(ew)*sm(Math.min(1,-dx/P.esp)):0));
     if(e<1)lt=c.lat0+(lt-c.lat0)*sm(e);else if(x<1){const ed=LAT[P.side>0?NL-1:0];lt=ed+(lt-ed)*sm(x);}if(c.gar)lt+=P.side*22*sm(c.gar);
     c.lat=lt;c.thr=0.3;c.braking=c.pph===0&&(obj-c.pd<90||c.v>vl+4);placeCar(c);
     // el morro sigue la trayectoria real (antes el coche se desplazaba de lado sin girar)
@@ -2484,7 +2498,7 @@ function trackMap(i,zn){const T=TRACKS[i],Q=T.pts,N=Q.length,P0=[];let Z=null;
    '<g class="tn">'+lab+'</g></svg>';}
 // ---- Inicio y ajustes
 function renderHome(){SG.cfg=0;verTxt();$('hCarT').textContent=SV?'Continuar partida':'Trayectoria';{const b=bakGet();$('hRec').style.display=b?'':'none';if(b)$('hRecS').textContent=CATS[b.cat].name+' · carrera '+Math.min(b.race+1,NR)+' de '+NR+(SV?' · la actual queda guardada':'');}{const b=$('hNew');b.style.display=SV?'':'none';b.firstChild.textContent='Nueva partida';ACT.newgame.sure=0;}$('hCarS').textContent=SV&&SV.pre&&SV.pre.start?'Continuar · tests con los equipos':SV?'Continuar · '+CATS[SV.cat].name+' · carrera '+Math.min(SV.race+1,NR)+' de '+NR:'Empieza en el karting y llega a lo más alto';}
-const VER="219";
+const VER="220";
 const SETS=[['lang','Idioma',['Español','English']],['lvl','Dificultad',['Fácil','Medio','Difícil']],['dist','Distancia de carrera',['3 v.','5 v.','25 %','50 %','100 %']],['ctrl','Control',['1 dedo','Gas + freno']],['cam','Cámara',['Girada','Fija','Completa']],['aid','Ayudas',['No','Marca','Todas']],['snd','Sonido',['No','Sí','Voz']],['cc','Cambio de carril',['Gesto','Flechas']],['rails','Guías',['No','Sí']],['gfx','Gráficos',['Alta','Baja']]],SET3=['v2d','Aspecto',['Realista','Clásico']],SET4=['nocine','Llegada y podio',['Sí','No']];let setFrom='Home';
 // Créditos de lo que no es nuestro. Meshy (CC BY 4.0) y OpenStreetMap (ODbL) obligan a citar a la vista del jugador: no quitar.
 const CRED=[['Modelos 3D','Coches, casco y copas, adaptados','Models created with Meshy – CC BY 4.0 License',[['meshy.ai','https://www.meshy.ai'],['CC BY 4.0','https://creativecommons.org/licenses/by/4.0/']]],
@@ -4086,7 +4100,7 @@ function tick(dt){
       if(me&&me.out&&resultTimer<0&&cars.every(c=>c.done||c.out||c.state==='out'))resultTimer=1.5;
       if(me&&me.tgt!=null&&me.state==='slot'&&!me.done&&!me.chg){me.want=Math.sign(me.tgt-me.lane);me.wantT=40;me.dbl=Math.abs(me.tgt-me.lane)>1;}
       if(RL)for(const c of cars)backToLine(c,dt);
-      for(const c of cars)if(c.state==='slot'&&!c.done&&(c.ai||window.__auto)){c.al=look(c,dec,(c.ai?c.margin:0.95)*(c.err>0?1.7:1)).al;if(c.lift)c.al*=0.9;aiTraffic(c);if(c.lin&&!quali)aiLinea(c);}}
+      for(const c of cars)if(c.state==='slot'&&!c.done&&(c.ai||window.__auto)){c.al=look(c,dec,(c.ai?c.margin:0.95)*(c.err>0?1.7:1)).al;if(c.lift)c.al*=0.9;if(c.vaB)aBoxes(c);else{aiTraffic(c);if(c.lin&&!quali)aiLinea(c);}}}
     if(KL.sp==='drs'&&phase==='race'){const a=cars.filter(c=>c.state==='slot'&&!c.done).sort((x,y)=>x.s-y.s);
       a.forEach((c,k)=>{const f=a[(k+1)%a.length],d=((f.s-c.s)%center.len+center.len)%center.len;c.drsOK=a.length>1&&d>0&&d<Math.max(c.v,120);});}
     for(let i=0;i<3;i++){SUB=dt*(2-i)/3;for(const c of cars)stepCar(c,dt/3);pairs();}SUB=0;if(CR.on&&phase==='race')CR.paso();choques();if(PZS.length)pasoTrozos(dt);for(const c of cars)if(c.out&&c.oT<60)c.oT+=dt;if(me&&me.cart>0&&(me.cart-=dt)<=0)outBanner(me.out);

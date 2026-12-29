@@ -1156,3 +1156,11 @@ Un Worker de Cloudflare con un Durable Object (SQLite). Sirve también la web de
 - **DRS**: zonas pintadas en 3D y en la vista clásica (línea verde, letras, bordes verdes, línea blanca al final) y paneles a los lados; también en verde en el minimapa. Libre en clasificación, libres, tests y contrarreloj (`drsLibre()`). En carrera, desde la vuelta 2 y a menos de 1 s al llegar a la línea (`c.drsZ`); desactivado con la pista mojada (`WX.drs`) y con safety car. Igual para los rivales.
 - **Minimapa**: gira con el mismo ángulo que la cámara, así que la marcha siempre va hacia arriba. Tu coche es una flecha.
 - El trofeo de lluvia y las preguntas de prensa cuentan como carrera mojada desde un 30 % de agua, para que valga la lluvia débil.
+
+## v220 · Los coches ya no se tocan al entrar en boxes
+
+- Antes, dos o tres carriles se juntaban en la entrada sin mirarse. Ahora el que va a parar lo decide antes de llegar (`c.vaB`), se pasa al carril de boxes y deja hueco con el de delante (`aBoxes`, `filaB`).
+- Si entras desde un carril de dentro, no cruzas por encima de quien va a tu lado: esperas en tu carril hasta que haya hueco (`ladoB`), y el rival que viene detrás levanta.
+- Los que siguen en pista ven a los que entran y a los que salen (`entra`). En la calle se sigue al de delante contando su velocidad, así que la cola avanza más fluida.
+- Al salir, se espera el hueco antes de pisar la pista y no en medio del carril.
+- Un equipo no manda un tercer coche a boxes si ya hay dos dentro o llegando.
