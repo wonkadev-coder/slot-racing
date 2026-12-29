@@ -1195,3 +1195,12 @@ Un Worker de Cloudflare con un Durable Object (SQLite). Sirve también la web de
 - **Se va de atrás** (`DRSG`, `c.dA`): con el alerón abierto en curva hay entre un 20 % (lentas) y un 32 % (rápidas) menos de agarre; el coche colea, pierde velocidad y puede salirse si se insiste. El botón se pone rojo («Suelta») y se explica las dos primeras veces. Los rivales lo cierran siempre al final de la zona.
 - **Freno fantasma en recta** (`look`): la ayuda de frenada tomaba la punta normal del coche por una curva y frenaba al superarla con DRS o rebufo. Ahora el DRS bien usado gana entre 0,3 y 1,1 s por vuelta.
 - **Adelantar a quien entra en boxes** (`pairs`): se cuenta el sitio real de los dos coches, tu coche guarda distancia hasta que el otro se ha apartado del todo y, si vais emparejados, se abre un poco.
+
+## v225 · Menús sin el coche detrás, salida con semáforo y Difícil más duro
+
+- **Fondo de los menús**: `#fondo` (grafito, franja diagonal con el color del equipo `--eq` y emblema tenue). El coche 3D ya no va detrás de ningún menú: `EST.conCoche(q)` solo lo deja en pantallas anchas, al lado de los paneles, en las pestañas que tratan del coche. El resto lleva la clase `limpio` en `body` y el plató no se dibuja (menos batería). `EST.rd` se sigue creando: podio, gala y sala de prensa lo usan, y por eso `est` se pone en cuanto existe.
+- **Salida con semáforo** (`LAR`): cinco luces rojas y verde. El coche no se mueve hasta que se pisa (`me.go=0`). Se mide la reacción, el puesto en la parrilla y el récord (`slot.rea`, `SV.rea`, `SV.rea1`). Pisar con las cinco encendidas es salida anticipada: la primera vez avisa (`slot.sal1`), después 5 s. Quien llega con el gas pisado tiene que soltar y pisar. A los 3,2 s arranca solo.
+- **Seis logros** de reacción: 0,40 / 0,30 / 0,25 / 0,20 s, el mejor de la parrilla y diez veces el mejor.
+- **Toques en la primera vuelta**: `enSalida` + `guarda` levantan o frenan antes de dar al de delante (siempre con ayuda completa; en la salida con cualquiera). Daño de contacto ×0,3 y sin sanción en la primera vuelta.
+- **DRS**: se abre solo con el botón y en cada zona de nuevo (`c.zA`); se cierra al soltar el gas.
+- **Difícil**: `TECHO[2]` −0,009, `RIT` 0,022, márgenes de `ajRace`/`ajQuali`, reacciones de los rivales por nivel y `salidaIA` (buscan el hueco libre en la primera vuelta).
