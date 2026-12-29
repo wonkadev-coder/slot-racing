@@ -1172,3 +1172,10 @@ Un Worker de Cloudflare con un Durable Object (SQLite). Sirve también la web de
 - `herramientas/circuitos/descruza.py` hace los dos arreglos: deshace cruces y aparta los tramos que quedan a menos de N anchos de pista.
 - Ningún puesto de comisarios, barrera de neumáticos ni valla puede caer sobre otro tramo (`solo` y `gb` en `buildScenery`, `mg` en `m3d/pista.js`). Pasaba en Rocher, Alabama Hills, Paulista, Buckeye Park, Mie y Lincoln.
 - `vr` en `TRACKS` es la versión del trazado y va en la clave del ranking (`21b_f1`): los tiempos y fantasmas de los cinco circuitos empiezan de cero, los de los demás siguen igual. `servidor/pistas.json` regenerado.
+
+## v222 · Entrada a boxes en karts, DRS discreto, menús más limpios y difícil más duro
+
+- **Entrada a boxes** (`ladoB`, `pairs`, `laneFree`): el que entra mira dónde estarán los demás en el próximo medio segundo y puede quedarse a mitad de cruce; los que siguen en pista le dejan sitio y no se cambian al lado por el que va a pasar. Recupera velocidad en cuanto puede, así estorba menos. Si tiene un coche parado justo delante, se detiene en vez de seguir arrimándose (`filaB`). En karts, el que espera a su compañero gira más tarde hacia su hueco y no recorta la esquina del box de al lado.
+- **DRS**: fuera las letras gigantes y la franja ancha. Queda una línea verde fina donde se abre, trazos verdes en los bordes, línea blanca donde se cierra y un cartel pequeño a cada lado. Las reglas no cambian.
+- **Menús** (`m3d/estudio.js`, `.scr`, `body.tapa`): sin el rótulo gigante en la pared, con tubos, focos y pantalla casi apagados, paneles opacos y el coche más quieto. Si los paneles ocupan toda la pantalla, el plató se queda parado y casi negro. La gala y el podio conservan las luces.
+- **Difícil**: ritmo de carrera +1,3 % (`RIT`, antes 0,8 %), clasificación una décima de punto más rápida (`TECHO`), pelotón más junto, defensa del interior (`cubre`) y un afinado que reacciona antes y llega más lejos (`ajRace`, `ajQuali`). Medido en 10 carreras, los cinco mejores rivales ruedan de media un 0,8 % más rápido. Fácil y medio no se tocan.

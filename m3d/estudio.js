@@ -33,14 +33,14 @@ export function crear(rd){
 
   // ---- pantalla LED del fondo ----
   const nada=document.createElement('canvas');nada.width=nada.height=4;const tP=[new T.CanvasTexture(nada),new T.CanvasTexture(nada)];tP.forEach(t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;});
-  const led=new T.ShaderMaterial({uniforms:{uRu:RU,a:{value:tP[0]},b:{value:tP[1]},m:{value:1},t:t0,c:uT},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-    fragmentShader:`varying vec2 u;uniform sampler2D a,b;uniform float m,t;uniform vec3 c;${RUIDO}
+  const led=new T.ShaderMaterial({uniforms:{uRu:RU,a:{value:tP[0]},b:{value:tP[1]},m:{value:1},li:{value:0.3},t:t0,c:uT},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader:`varying vec2 u;uniform sampler2D a,b;uniform float m,t,li;uniform vec3 c;${RUIDO}
 void main(){vec2 px=vec2(512.0,144.0),g=fract(u*px),q=(floor(u*px)+0.5)/px;float fila=floor(u.y*24.0),ro=step(hz(vec2(fila,floor(t*22.0))),(1.0-m)*0.5)*(1.0-m)*0.12;q.x+=ro;
 float cor=smoothstep(-0.05,0.05,m*1.25-0.1-(u.x+(u.y-0.5)*0.22));vec3 im=mix(texture2D(a,q).rgb,texture2D(b,q).rgb,cor);im+=c*0.9*exp(-pow((m*1.25-0.1-(u.x+(u.y-0.5)*0.22))*26.0,2.0))*step(m,0.999);
 float d=u.x*3.55+(u.y-0.5)*0.55-t*0.16,ch=smoothstep(0.93,0.99,fract(d*1.4))*0.10+smoothstep(0.0,0.5,fract(d*0.35))*smoothstep(1.0,0.5,fract(d*0.35))*0.06;im+=c*ch;
 vec2 dw=fwidth(u*px);float cerca=1.0-smoothstep(0.25,0.7,max(dw.x,dw.y)),pt=smoothstep(0.62,0.3,length(g-0.5))*1.7;im*=mix(1.0,pt,cerca*0.75);
 vec2 mo=abs(fract(u*vec2(8.0,2.0))-0.5);im*=1.0-0.5*smoothstep(0.4965,0.4985,max(mo.x,mo.y*1.0));
-im*=0.96+0.04*sin(t*3.0+u.y*40.0);gl_FragColor=vec4(im*1.3,1.0);
+im*=0.96+0.04*sin(t*3.0+u.y*40.0);gl_FragColor=vec4(im*li,1.0);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`});
@@ -48,8 +48,8 @@ im*=0.96+0.04*sin(t*3.0+u.y*40.0);gl_FragColor=vec4(im*1.3,1.0);
 
   // ---- paredes y techo: paneles oscuros con costuras de luz ----
   const muro=new T.MeshStandardMaterial({color:0x12151c,roughness:0.55,metalness:0.4});
-  const marco=new T.MeshStandardMaterial({color:0x1b1f28,roughness:0.35,metalness:0.8});
-  const tubo=new T.MeshBasicMaterial({color:new T.Color(3.6,3.8,4.2)}),tuboC=new T.ShaderMaterial({uniforms:{c:uT},vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'uniform vec3 c;void main(){gl_FragColor=vec4(c*4.6+0.25,1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
+  const marco=new T.MeshStandardMaterial({color:0x0d1016,roughness:0.85,metalness:0.2});
+  const tubo=new T.MeshBasicMaterial({color:new T.Color(0.13,0.14,0.165)}),tuboC=new T.ShaderMaterial({uniforms:{c:uT},vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'uniform vec3 c;void main(){gl_FragColor=vec4(c*0.9+0.04,1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
   add(new T.BoxGeometry(40,0.2,40),new T.MeshStandardMaterial({color:0x07080c,roughness:0.9}),0,6.6,0);
   for(const s of [-1,1]){for(let i=0;i<3;i++){const w=add(new T.BoxGeometry(0.35,6.6,2.3),muro,s*(9.6+i*0.28),3.3,-3.9+i*2.45);w.rotation.y=s*0.24;const l=add(new T.BoxGeometry(0.05,5.4,0.05),i%2?tubo:tuboC,s*(9.36+i*0.28),3.1,-2.7+i*2.45);l.rotation.x=0.16;}
     const v=add(new T.BoxGeometry(0.4,5.6,0.5),marco,s*(AW/2+0.15),2.8,ZW+2.35);v.rotation.y=s*-0.5;const l=add(new T.BoxGeometry(0.07,5.2,0.07),tubo,s*(AW/2-0.12),2.8,ZW+2.65);}
@@ -57,7 +57,7 @@ im*=0.96+0.04*sin(t*3.0+u.y*40.0);gl_FragColor=vec4(im*1.3,1.0);
   for(let i=0;i<5;i++)for(const s of [-1,1]){const z=-4.4+i*2.1,l=add(new T.BoxGeometry(4.6,0.05,0.1),i===2?tuboC:tubo,s*2.2,5.9,z);l.rotation.y=s*0.3;const b=add(new T.BoxGeometry(4.8,0.16,0.26),marco,s*2.2,6.02,z);b.rotation.y=s*0.3;}
   // conos de luz
   const mC=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{c:uT,t:t0},vertexShader:'varying vec3 n,v;varying float y;void main(){y=uv.y;n=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.0);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',
-    fragmentShader:'varying vec3 n,v;varying float y;uniform vec3 c;void main(){float f=pow(abs(dot(normalize(n),v)),2.2);gl_FragColor=vec4((c*0.55+vec3(0.35,0.38,0.45))*f*y*y*0.12,1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
+    fragmentShader:'varying vec3 n,v;varying float y;uniform vec3 c;void main(){float f=pow(abs(dot(normalize(n),v)),2.2);gl_FragColor=vec4((c*0.55+vec3(0.35,0.38,0.45))*f*y*y*0.05,1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
   const conos=[];for(const [x,z,r] of [[-5.6,-4.6,0.22],[5.6,-4.6,-0.22],[-2.4,-5.0,0.09],[2.4,-5.0,-0.09]]){const g=new T.ConeGeometry(1.25,6,28,1,true);g.translate(0,-3,0);const o=add(g,mC,x,6,z);o.rotation.z=r;o.userData.r=r;conos.push(o);}
 
   // ---- suelo de resina con reflejo ----
@@ -72,10 +72,10 @@ vec2 g=abs(fract(w.xz/2.4+0.5)-0.5)*2.4;float jl=(1.0-smoothstep(0.006,0.02,min(
 float cs=cos(gi),sn=sin(gi);vec2 l=vec2(cs*w.x-sn*w.z,sn*w.x+cs*w.z);float so=texture2D(s,l/7.6*vec2(1.0,-1.0)+0.5).r*on;
 b+=vec3(0.05,0.053,0.06)*exp(-d*d*0.09);vec3 o=b+e*fr*mix(0.72,1.0,disco)*(1.0-0.65*jl);o*=1.0-0.93*so;
 // plataforma: anillo de luz y marcas que giran con ella
-float an2=atan(l.y,l.x),ani=exp(-pow((d-R-0.05)/0.028,2.0));o+=(c*3.6+0.2)*ani;o+=c*0.24*exp(-pow((d-R-0.05)/0.42,2.0))*(0.6+0.4*n);
+float an2=atan(l.y,l.x),ani=exp(-pow((d-R-0.05)/0.028,2.0));o+=(c*1.5+0.08)*ani;o+=c*0.12*exp(-pow((d-R-0.05)/0.42,2.0))*(0.6+0.4*n);
 float mk=step(0.86,fract(an2*60.0/6.28318+0.5))*smoothstep(R-0.2,R-0.19,d)*(1.0-smoothstep(R-0.1,R-0.09,d));o+=vec3(0.28)*mk;
 // flechas de luz en el suelo, hacia la cámara
-float fx=abs(w.x),ff=fract((w.z+fx*0.55)*0.5-t*0.22),fl=smoothstep(0.8,0.84,ff)*(1.0-smoothstep(0.92,0.96,ff))*(1.0-smoothstep(0.6,0.75,fx))*smoothstep(R+0.4,R+1.0,w.z)*(1.0-smoothstep(8.0,11.0,w.z));o+=c*fl*0.55;
+float fx=abs(w.x),ff=fract((w.z+fx*0.55)*0.5-t*0.22),fl=smoothstep(0.8,0.84,ff)*(1.0-smoothstep(0.92,0.96,ff))*(1.0-smoothstep(0.6,0.75,fx))*smoothstep(R+0.4,R+1.0,w.z)*(1.0-smoothstep(8.0,11.0,w.z));o+=c*fl*0.12;
 o*=1.0-smoothstep(9.0,18.0,d)*0.85;gl_FragColor=vec4(o,1.0);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
@@ -83,7 +83,7 @@ o*=1.0-smoothstep(9.0,18.0,d)*0.85;gl_FragColor=vec4(o,1.0);
   const piso=add(new T.PlaneGeometry(44,44).rotateX(-Math.PI/2),suelo);
 
   // polvo en suspensión
-  const NP=90,gp=new T.BufferGeometry(),aP=new Float32Array(NP*3);for(let i=0;i<NP*3;i++)aP[i]=Math.random();gp.setAttribute('position',new T.BufferAttribute(aP,3));const polvo=new T.Points(gp,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{t:t0,c:uT,k:{value:1}},vertexShader:'uniform float t,k;varying float a;void main(){vec3 p=fract(position+vec3(0.007,0.012,0.004)*t*(0.5+position.x))*vec3(12.0,4.5,9.0)-vec3(6.0,0.0,4.5);a=0.35+0.65*abs(sin(t*0.6+position.x*40.0));vec4 q=modelViewMatrix*vec4(p,1.0);gl_PointSize=k*(6.0+18.0*position.y)/-q.z;gl_Position=projectionMatrix*q;}',fragmentShader:'uniform vec3 c;varying float a;void main(){float r=length(gl_PointCoord-0.5)*2.0;if(r>1.0)discard;gl_FragColor=vec4((c*0.4+0.5)*pow(1.0-r,2.0)*a*0.3,1.0);\n#include <colorspace_fragment>\n}'}));polvo.frustumCulled=false;esc.add(polvo);
+  const NP=90,gp=new T.BufferGeometry(),aP=new Float32Array(NP*3);for(let i=0;i<NP*3;i++)aP[i]=Math.random();gp.setAttribute('position',new T.BufferAttribute(aP,3));const polvo=new T.Points(gp,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{t:t0,c:uT,k:{value:1}},vertexShader:'uniform float t,k;varying float a;void main(){vec3 p=fract(position+vec3(0.007,0.012,0.004)*t*(0.5+position.x))*vec3(12.0,4.5,9.0)-vec3(6.0,0.0,4.5);a=0.35+0.65*abs(sin(t*0.6+position.x*40.0));vec4 q=modelViewMatrix*vec4(p,1.0);gl_PointSize=k*(6.0+18.0*position.y)/-q.z;gl_Position=projectionMatrix*q;}',fragmentShader:'uniform vec3 c;varying float a;void main(){float r=length(gl_PointCoord-0.5)*2.0;if(r>1.0)discard;gl_FragColor=vec4((c*0.4+0.5)*pow(1.0-r,2.0)*a*0.12,1.0);\n#include <colorspace_fragment>\n}'}));polvo.frustumCulled=false;esc.add(polvo);
 
   // ---- coche ----
   const mesa=new T.Group();esc.add(mesa);let coche=null,pedido=0,Lc=5.4,actual='';
@@ -118,10 +118,10 @@ o+=(fract(sin(dot(vUv+ti,vec2(12.9898,78.233)))*43758.5453)-0.5)*0.02;gl_FragCol
     pared(cv){const v=led.uniforms,i=v.b.value;v.b.value=v.a.value;v.a.value=i;const t=v.b.value;/* a: lo que había */{const x=v.a.value;v.a.value=t;v.b.value=x;}
       const nu=new T.CanvasTexture(cv);nu.colorSpace=T.SRGBColorSpace;nu.anisotropy=8;v.a.value.dispose();v.a.value=v.b.value;v.b.value=nu;v.m.value=0;},
     arrastra(dx,dy){mano=6;vg=dx*0.0065;giro+=vg;libre=lim(libre+dy*0.0022,-0.1,0.5);},
-    fotograma(dt){if(!est.listo||est.roto)return false;t0.value+=dt;const s=1-Math.exp(-3.4*dt),t=t0.value;tono.lerp(tonoF,s);ri1.color.copy(tono).lerp(new T.Color(1,1,1),0.25);ri2.color.copy(ri1.color);led.uniforms.m.value=Math.min(1,led.uniforms.m.value+dt*1.5);
+    fotograma(dt){if(!est.listo||est.roto)return false;t0.value+=dt;const s=1-Math.exp(-3.4*dt),t=t0.value;tono.lerp(tonoF,s);ri1.color.copy(tono).lerp(new T.Color(1,1,1),0.25);ri2.color.copy(ri1.color);led.uniforms.m.value=Math.min(1,led.uniforms.m.value+dt*1.5);led.uniforms.li.value+=((obj===Z.gala?1.1:obj===Z.inicio?0.5:0.3)-led.uniforms.li.value)*s;
       for(const k of ['x','y','w','h'])F[k]+=(Fo[k]-F[k])*s*1.3;C.os+=(osO-C.os)*s*1.6;C.az+=(obj[0]-C.az)*s;C.el+=(obj[1]+libre-C.el)*s;C.k+=(obj[2]-C.k)*s;C.m+=(obj[3]-C.m)*s;entra=Math.max(0,entra-dt*1.3);
-      vg*=Math.exp(-3*dt);if(mano>0){mano-=dt;giro+=vg*dt*8;if(mano<=0){giro-=Math.round((giro-obj[4])/6.28318)*6.28318;libre*=0.5;}}else giro+=(obj[4]+Math.sin(t*0.16)*0.42-giro)*(1-Math.exp(-1.5*dt));mesa.rotation.y=giro;suelo.uniforms.gi.value=giro;conos.forEach((o,i)=>{o.rotation.z=o.userData.r+Math.sin(t*0.33+i*1.7)*0.12;});
-      cam.fov=W/H<0.8?36:26;const el=C.el,az=C.az+Math.sin(t*0.11)*0.1,th=Math.tan(cam.fov*Math.PI/360),Lq=Math.max(Lc,4.4),an=Lq*1.42,di=Math.max(an/(2*th*cam.aspect*Math.max(0.12,F.w)),Lq*0.62/(2*th*Math.max(0.1,F.h)))*C.k*(1+0.12*entra*entra)+Lq*0.35;
+      vg*=Math.exp(-3*dt);if(mano>0){mano-=dt;giro+=vg*dt*8;if(mano<=0){giro-=Math.round((giro-obj[4])/6.28318)*6.28318;libre*=0.5;}}else giro+=(obj[4]+Math.sin(t*0.1)*0.2-giro)*(1-Math.exp(-1.5*dt));mesa.rotation.y=giro;suelo.uniforms.gi.value=giro;conos.forEach((o,i)=>{o.rotation.z=o.userData.r+Math.sin(t*0.12+i*1.7)*0.03;});
+      cam.fov=W/H<0.8?36:26;const el=C.el,az=C.az+Math.sin(t*0.07)*0.04,th=Math.tan(cam.fov*Math.PI/360),Lq=Math.max(Lc,4.4),an=Lq*1.42,di=Math.max(an/(2*th*cam.aspect*Math.max(0.12,F.w)),Lq*0.62/(2*th*Math.max(0.1,F.h)))*C.k*(1+0.12*entra*entra)+Lq*0.35;
       const y0=0.42,mx=C.m*Lc;cam.position.set(Math.sin(az)*Math.cos(el)*di,Math.max(0.35,y0+Math.sin(el)*di),Math.cos(az)*Math.cos(el)*di);const lz=Math.min(1,15/Math.hypot(cam.position.x,cam.position.z));
       if(lz<1){cam.position.x*=lz;cam.position.z*=lz;cam.position.y=Math.max(0.35,y0+(cam.position.y-y0)*lz);cam.zoom=lz;}else cam.zoom=1;cam.lookAt(mx,y0,0);cam.setViewOffset(W,H,(0.5-F.x)*W,(0.5-F.y)*H,W,H);cam.updateMatrixWorld();
       // reflejo del suelo: la escena vista desde debajo
