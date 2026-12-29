@@ -1146,3 +1146,13 @@ Un Worker de Cloudflare con un Durable Object (SQLite). Sirve también la web de
 - `WX.seca()`: el secado se mide en vueltas (35 % de la carrera, entre 1,5 y 4,5) y la pista fría tarda más. El último tramo va más lento. Antes eran 14 s fijos. Mojarse sigue siendo rápido (unos 18 s).
 - El neumático de lluvia se castiga poco a poco según queda menos agua. Cada rival pasa a liso con una cantidad de agua distinta (`c.wd`) y nadie monta lluvia si la pista ya se está secando (`WX.agua()`).
 - El marcador muestra 0 % de lluvia cuando ya ha pasado.
+
+## v219 · Intermedios, lluvia gradual, doble parada, DRS y minimapa
+
+- **Lluvia**: `WX.fz` es lo fuerte que llueve hoy (1, o entre 0,42 y 0,58 cuando es débil; se sortea en `strat.wx.f`). Primero chispea y luego arrecia; `WX.moja()` mide lo que tarda en mojarse (13 % de la carrera, entre 0,8 y 1,7 vueltas).
+- **Neumático intermedio** (`TY[4]`, letra I, verde): `agarra(i,w)` da el agarre de cada compuesto según el agua. Liso hasta un 20 %, intermedio hasta un 65 %, lluvia desde ahí. En seco se gasta mucho. `TYO` es el orden en pantalla.
+- **Quién decide**: `planAgua(c)` calcula vuelta a vuelta qué neumático conviene para lo que queda, contando lo que cuesta parar. Lo usan los rivales, el ingeniero y los pinchazos.
+- **Calle de boxes**: entre cajón y cajón cabe un coche (`pitInfo().s`, `.esp`). Con el compañero parado, el segundo (`c.ew`) espera detrás, pegado a los garajes y fuera del carril. En los circuitos sin edificio de boxes la calle es más larga y elige el lado despejado. Los rivales no hacen doble parada si pueden esperar una vuelta.
+- **DRS**: zonas pintadas en 3D y en la vista clásica (línea verde, letras, bordes verdes, línea blanca al final) y paneles a los lados; también en verde en el minimapa. Libre en clasificación, libres, tests y contrarreloj (`drsLibre()`). En carrera, desde la vuelta 2 y a menos de 1 s al llegar a la línea (`c.drsZ`); desactivado con la pista mojada (`WX.drs`) y con safety car. Igual para los rivales.
+- **Minimapa**: gira con el mismo ángulo que la cámara, así que la marcha siempre va hacia arriba. Tu coche es una flecha.
+- El trofeo de lluvia y las preguntas de prensa cuentan como carrera mojada desde un 30 % de agua, para que valga la lluvia débil.

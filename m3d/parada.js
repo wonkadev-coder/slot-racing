@@ -41,7 +41,7 @@ export async function equipos(G){const kart=G.KL.id==='kart',pro=grande(G.KL.id)
   let RU4=null;g.userData={q,ruedas:v=>{RU4=v;},tira(){q.userData.tira();for(const o of [pis,gat,pal,len]){o.geometry.dispose();o.material.dispose();o.dispose();}},
     // luces(x,y,z,rojo/verde) pinta el resplandor; t es el reloj
     actualiza(G,t,luz){const PI=G.pitInfo(),C=G.center;let n=0,np=0,ng=0,nl=0;const W=RU4||[[1.6,0.78],[1.6,0.78],[-1.6,0.78],[-1.6,0.78]];
-      G.CARS.forEach((eq,i)=>{const b=PI.box[i%PI.box.length],bo=G.sample(C,(PI.sE+b)%C.len),car=G.cars.find(c=>c.state==='pit'&&c.liv===i&&(c.pph<2&&c.pbx-c.pd<(pro?430:230)||c.pph===3&&!(c.gar>0)||c.pph===2&&c.pd-c.pbx<(pro?330:60))),A=car?avance(car,G):null,co=Math.cos(bo.a),si=Math.sin(bo.a),of=G.KL.off*M,ld=PI.side;
+      G.CARS.forEach((eq,i)=>{const b=PI.box[i%PI.box.length],bo=G.sample(C,(PI.sE+b)%C.len),car=G.cars.filter(c=>c.state==='pit'&&c.liv===i&&!c.esp&&(c.pph<2&&c.pbx-c.pd<(pro?430:230)||c.pph===3&&!(c.gar>0)||c.pph===2&&c.pd-c.pbx<(pro?330:60))).sort((a,b)=>(a.pph===2)-(b.pph===2)||b.pd-a.pd)[0],A=car?avance(car,G):null,co=Math.cos(bo.a),si=Math.sin(bo.a),of=G.KL.off*M,ld=PI.side;
         const X0=(bo.x-si*ld*PI.PB)*M-co*of,Z0=(bo.y+co*ld*PI.PB)*M-si*of,mun=(x,z)=>[X0+co*x-si*z,Z0+si*x+co*z],dir=(dx,dz)=>Math.atan2(co*dx-si*dz,si*dx+co*dz);
         // figura en (x,z) del coche mirando hacia (dx,dz)
         let fk=0;const an=pro&&car?car.pph===0?suave(1-(car.pbx-car.pd-150)/230):car.pph===2?1-suave((car.pd-car.pbx-70)/230):1:1,mov=an>0.001&&an<0.999;
