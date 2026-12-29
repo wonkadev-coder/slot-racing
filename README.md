@@ -1188,3 +1188,10 @@ Un Worker de Cloudflare con un Durable Object (SQLite). Sirve también la web de
 - **Salida** (`rejoinOK`): se espera antes, con el morro aún dentro, y se cuenta la trazada real del que pasa.
 - **Sin saltos**: al entrar o salir de boxes el coche se movía de lado hasta 7 unidades en un fotograma; ahora es continuo (`vo`, `vk`).
 - **Mecánicos** (`m3d/parada.js`): el del gato trasero se aparta si hay un coche esperando detrás.
+
+## v224 · DRS con física real y adelantar junto a quien entra en boxes
+
+- **DRS** (`special`): se abre dentro de la zona con el gas pisado y sigue abierto mientras no sueltes, también pasada la zona. Al levantar (o frenar, con el control de dos pedales) se cierra solo y hay que volver a pulsar. Se cierra también con safety car, pista mojada, en boxes o al salirse.
+- **Se va de atrás** (`DRSG`, `c.dA`): con el alerón abierto en curva hay entre un 20 % (lentas) y un 32 % (rápidas) menos de agarre; el coche colea, pierde velocidad y puede salirse si se insiste. El botón se pone rojo («Suelta») y se explica las dos primeras veces. Los rivales lo cierran siempre al final de la zona.
+- **Freno fantasma en recta** (`look`): la ayuda de frenada tomaba la punta normal del coche por una curva y frenaba al superarla con DRS o rebufo. Ahora el DRS bien usado gana entre 0,3 y 1,1 s por vuelta.
+- **Adelantar a quien entra en boxes** (`pairs`): se cuenta el sitio real de los dos coches, tu coche guarda distancia hasta que el otro se ha apartado del todo y, si vais emparejados, se abre un poco.
