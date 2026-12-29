@@ -1204,3 +1204,12 @@ Un Worker de Cloudflare con un Durable Object (SQLite). Sirve también la web de
 - **Toques en la primera vuelta**: `enSalida` + `guarda` levantan o frenan antes de dar al de delante (siempre con ayuda completa; en la salida con cualquiera). Daño de contacto ×0,3 y sin sanción en la primera vuelta.
 - **DRS**: se abre solo con el botón y en cada zona de nuevo (`c.zA`); se cierra al soltar el gas.
 - **Difícil**: `TECHO[2]` −0,009, `RIT` 0,022, márgenes de `ajRace`/`ajQuali`, reacciones de los rivales por nivel y `salidaIA` (buscan el hueco libre en la primera vuelta).
+
+## v226 · Mejoras que dependen del circuito, desgaste según conduces y primera vuelta fluida
+
+- **Selector de casco**: las miniaturas del diseño no se pintaban por unas comillas dobles de más en `helmet` (desde la v157).
+- **Primera vuelta**: `guarda` ya no actúa en la vuelta 1, y después solo levanta (no frena) con la ayuda completa. En la vuelta 1 un toque por detrás es un empujón (`ini` en `pairs`: ×0,94 de velocidad, daño ×0,22, sin sanción). Los rivales se acompasan al de delante con tiempo en vez de clavar el freno (`drive`). Un contacto justo en la meta ya no puede contar una vuelta de más.
+- **Mejoras** (`MEJ`, `perfOf(u,id)`): coeficientes por categoría `[punta, estirada, agarre rápidas, agarre lentas, tracción, agarre a la salida]`, ajustados con simulaciones y carreras de equipos especializados. `fastU` reparte las curvas entre aerodinámica y chasis. El motor manda en circuitos de rectas largas; en el resto, aerodinámica, chasis o tracción.
+- **Quinta parte, Suspensión** (`n`): −9 % de desgaste por nivel (`gomaDe`, `c.ku`). El motor y la tracción gastan algo más; agarrar mejor, algo menos. Los rivales también la desarrollan. Las partidas guardadas empiezan con nivel 0.
+- **Desgaste** (`GOM`, `gasta`): depende de la carga en curva, de ir a fondo en ella y del derrape. Cada piloto rival tiene su mano (`mano`, `c.es`, de 0,84 a 1,18). `GASTO` recalculado: la vida anunciada coincide con la mediana real. El ingeniero avisa si castigas o cuidas el neumático frente a lo previsto (`engLap`).
+- **Mapas** (`MAPP`, `MAPA`, `MAPF`, `MAPG`): ataque +2,8 % de punta y 1,4 vueltas de gasolina por vuelta; ahorro −3,2 % y 0,66. `FUEL0` 1,08. El marcador enseña si ganas o pierdes margen y al cambiar de mapa sale la cifra. Los rivales alternan mapas con histéresis.
