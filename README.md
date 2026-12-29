@@ -1222,3 +1222,14 @@ Un Worker de Cloudflare con un Durable Object (SQLite). Sirve también la web de
 - **Personas** (`m3d/gente.js`): brazos con longitud real y giro repartido (`brazos`), codos que eligen la postura natural (`calcula`), puños y agarres nuevos, animación por curvas (`pista`), respiración (`vivo`) y andares (`anda`).
 - **Llegada, celebración y podio** (`m3d/final.js`): gestos rehechos; las ruedas giran lo que avanza el coche. `centra` (`m3d/coches.js`) endereza y centra cada rueda sobre su eje: las delanteras iban descentradas un 7 % y por eso daban saltos.
 - **Gala** (`m3d/gala.js`): los tres premiados salen andando de traje (`arteTraje`), reciben la copa en mano, la levantan ante el público y acaban juntos en las peanas. Los rótulos siguen los tiempos de la escena (`S`, `ENT`, `GRUPO`).
+
+## v228 · Animaciones con más física y mejor imagen
+
+- **Champán** (`m3d/champan.js`): cada gota sale de la boca de la botella con su velocidad y sigue su parábola con freno del aire; al nacer se calcula contra qué choca (suelo, escalones o personas) y ahí salpica. Tres clases: centro del chorro, gotas finas y bruma. Espuma en el cuello, corcho, charcos en el podio y monos que se mojan (`uMo`). Las gotas se dibujan después del desenfoque (`encima` en `cine.js`) para que no se deshagan.
+- **El ganador baja del coche** (`SUBE`, `ENCIMA`, `CEL` en `m3d/final.js`): se quita del modelo el piloto fundido (triángulos dentro de una zona por categoría), se pone de pie, celebra, salta desde el pontón (o el capó, o el kart) con caída real, amortigua y enlaza con la celebración. La suspensión del coche acusa el peso.
+- **Reloj del guion** (`hist`, `TB`, `LEN`): el parque cerrado va en segundos reales y la rociada al ganador, a cámara lenta.
+- **Cuerpo** (`vivo`): el peso pasa de una pierna a otra, la cadera se ladea (`rol`) y los hombros compensan. Los de los lados rocían al ganador, que se gira y responde; a quien le da el chorro se aparta y cierra los ojos.
+- **Tela** (`tela` en `m3d/gente.js`): muelles por zona (`uTl`) que retrasan y abomban el mono, y pliegues que salen al doblar codos y rodillas (`uFx`). Hay que pasar el tiempo a `postura(p,t)`.
+- **Carrera** (`corre`, `FASES`, `zancada`): mecánicos y comisarios corren con ocho fases según los metros recorridos, sin patinar.
+- **Confeti** (`confeti`): cañones y techo, revoloteo, brillo y piezas que se quedan en el suelo; también en la gala.
+- Gorra con visera larga y curva, dientes y gestos de la cara más vivos, público que salta.

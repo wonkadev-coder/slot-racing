@@ -1,8 +1,8 @@
 // Lo que queda de un accidente: alerones, placas y fibra por el suelo, neumáticos de la barrera, los comisarios que acuden y el piloto que baja del coche. index.html mueve los trozos (PZS); aquí se dibujan.
 import {T,M,lim,suave,rng} from './util.js';
-import {grupo} from './gente.js';
+import {grupo,FASES,zancada} from './gente.js';
 import {POS} from './parada.js';
-const P={quieto:POS.quieto,p1:POS.paso1,p2:POS.paso2,extintor:{cad:[0,0.86,-0.12],esp:[0,1,0.32],cab:[0,-0.35,1],mi:[0.10,0.92,0.48],md:[-0.16,0.78,0.30],pi:[0.16,0.09,0.22],pd:[-0.16,0.09,-0.26],puno:1},agacha:POS.sostiene,brazos:{mi:[0.55,1.55,0.10],md:[-0.55,1.55,0.10],ci:[1,-0.2,0],cd:[-1,-0.2,0],puno:0.2},alto:{mi:[0.40,1.95,0.10],md:[-0.40,1.95,0.10],ci:[1,0,0.2],cd:[-1,0,0.2],puno:0.2},cabeza:POS.cabeza};
+const P={quieto:POS.quieto,...FASES,extintor:{cad:[0,0.86,-0.12],esp:[0,1,0.32],cab:[0,-0.35,1],mi:[0.10,0.92,0.48],md:[-0.16,0.78,0.30],pi:[0.16,0.09,0.22],pd:[-0.16,0.09,-0.26],puno:1},agacha:POS.sostiene,brazos:{mi:[0.55,1.55,0.10],md:[-0.55,1.55,0.10],ci:[1,-0.2,0],cd:[-1,-0.2,0],puno:0.2},alto:{mi:[0.40,1.95,0.10],md:[-0.40,1.95,0.10],ci:[1,0,0.2],cd:[-1,0,0.2],puno:0.2},cabeza:POS.cabeza};
 const K=Object.fromEntries(Object.keys(P).map((k,i)=>[k,i]));
 export async function restos(){const g=new T.Group(),NG=26,q=await grupo(NG,Object.values(P),['cabeza','gorra','visera_gorra','pelo','ojos']);g.add(q);
   const une=l=>T.mergeGeometries(l.map(x=>{x.deleteAttribute("uv");return x.index?x.toNonIndexed():x;})),cj=(w,h,d,x,y,z,ry=0)=>new T.BoxGeometry(w,h,d).rotateY(ry).translate(x,y,z),mat=(r,m,o)=>new T.MeshStandardMaterial({color:'#fff',roughness:r,metalness:m,...o});
@@ -22,7 +22,7 @@ export async function restos(){const g=new T.Group(),NG=26,q=await grupo(NG,Obje
       // comisarios: dos con extintor y uno que avisa; el piloto baja y se va tras la barrera
       const S=g.userData.sin;S.clear();for(const c of G.cars){if(!c.out||c.state!=='out'||c.oi==null)continue;const Q=c.oQ=(c.oQ||0)+dt,cx=c.x*M,cz=c.y*M,ro=c.out==='Accidente';const kart=G.KL.id==='kart';if(ro&&Q>3.6&&!kart)S.add(c);if(!ve(cx,cz)||n>NG-5)continue;
         const X=C.nx[c.oi],Z=C.ny[c.oi],la=(c.x-C.x[c.oi])*X+(c.y-C.y[c.oi])*Z,sg=la<0?-1:1,D=G.barrera(c.oi,sg)[0],ux=X*sg,uz=Z*sg,bx=cx+ux*(D-Math.abs(la)+9)*M,bz=cz+uz*(D-Math.abs(la)+9)*M,tx=-uz,tz=ux;
-        const anda=(x0,z0,x1,z1,t0,T0,fin,fin2,mx,ox,oz,k1,k2,cara)=>{const u=lim((Q-t0)/T0,0,1),x=x0+(x1-x0)*u,z=z0+(z1-z0)*u;if(u<=0)return null;if(u<1)pon(n++,x,z,Math.atan2(x1-x0,z1-z0),K.p1,K.p2,0.5+0.5*Math.sin(Q*11+x0),k1,k2);else pon(n++,x,z,Math.atan2(ox-x,oz-z),K[fin],K[fin2||fin],mx,k1,k2);return [x,z,u];};
+        const anda=(x0,z0,x1,z1,t0,T0,fin,fin2,mx,ox,oz,k1,k2,cara)=>{const u=lim((Q-t0)/T0,0,1),x=x0+(x1-x0)*u,z=z0+(z1-z0)*u;if(u<=0)return null;if(u<1)pon(n++,x,z,Math.atan2(x1-x0,z1-z0),...zancada(u*Math.hypot(x1-x0,z1-z0),K.cor0),k1,k2);else pon(n++,x,z,Math.atan2(ox-x,oz-z),K[fin],K[fin2||fin],mx,k1,k2);return [x,z,u];};
         const N1='#ff6a13',N2='#f4f4f4',L=G.KL.clen*M;
         for(const h of [-1,1]){const x1=cx+tx*h*L*0.42+ux*1.75,z1=cz+tz*h*L*0.42+uz*1.75,r=anda(bx+tx*h*3.5,bz+tz*h*3.5,x1,z1,1.0+(h>0?0.35:0),1.9,'extintor','extintor',0,cx,cz,N1,N2);if(r&&nx<NG){const w=Math.atan2(cx-r[0],cz-r[1]);mete(ext,nx++,r[0]+Math.sin(w)*0.42,0.82,r[1]+Math.cos(w)*0.42,w,0.5,0,1,cc.set('#c4120e'));if(r[2]>=1&&Q<7.5&&Math.random()<dt*22&&G.smoke.length<220)G.smoke.push({x:(r[0]+(cx-r[0])*0.6)/M,y:(r[1]+(cz-r[1])*0.6)/M,r:4,l:0.9,vx:(cx-r[0])*6,vy:(cz-r[1])*6});}}
         {const f=0.5+0.5*Math.sin(t*7);anda(bx-tx*9,bz-tz*9,cx-Math.cos(C.ang[c.oi])*8+ux*2.6,cz-Math.sin(C.ang[c.oi])*8+uz*2.6,1.4,1.8,'brazos','alto',f,cx-Math.cos(C.ang[c.oi])*30,cz-Math.sin(C.ang[c.oi])*30,'#ffd21a','#ff6a13');}
