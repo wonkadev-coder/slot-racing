@@ -63,7 +63,8 @@ export async function equipos(G){const kart=G.KL.id==='kart',pro=grande(G.KL.id)
               // trae la nueva
               const u=NUEVA(t1,f),d=tr(t1,TP.n0,TP.n0+0.14),r=tr(t1,TP.n1,TP.n1+0.12);fig(wx+f*(0.80-0.18*d+0.12*r),z0*(wz+1.28-0.68*d+0.5*r+o),-f*(0.2+0.6*d),-z0*(1-0.35*d),'sostiene',r>0.5?'jarras':'empuja',r>0.5?(r-0.5)*2:d*(1-r*2));}}
           // gatos delante y detrás; se apartan al terminar
-          const L0=G.KL.clen*M*0.5*(kart?0.92:0.985);for(const f of [1,-1]){if(kart&&f>0&&!Q)continue;const L=L0,up=tr(A.g,0,TP.ga),dn=tr(A.g,TP.gb,TP.fin),ap=f>0?tr(A.g,TP.fin-0.03,1)*(A.s?1:1):0,x=f*(L+1.18+k*0.8)+(f>0?2.3*qh:0),z=ap*1.15*ld;
+          const L0=G.KL.clen*M*0.5*(kart?0.92:0.985),dt2=Math.max(0,...G.cars.filter(c=>c.state==='pit'&&c.liv===i&&c.esp).map(c=>suave(1-(c.pbx-c.pd-PI.esp)/70)));   // dt2: el compañero espera pegado detrás; el del gato trasero trabaja por el lado libre
+          for(const f of [1,-1]){if(kart&&f>0&&!Q)continue;const L=L0,up=tr(A.g,0,TP.ga),dn=tr(A.g,TP.gb,TP.fin),ap=f>0?tr(A.g,TP.fin-0.03,1)*(A.s?1:1):0,x=f*(L+1.18+k*0.8)+(f>0?2.3*qh:0),z=ap*1.15*ld+(f<0?(pro?0.7:-1.2)*ld*dt2:0);
             if(f>0&&Q>0){fig(L+1.18+2.5*qh,z+ld*1.75*qh,-0.75,-ld*0.5*qh,qs>0?'caido':'gato',qs>0?'suelo':'caido',qs>0?qs:qh);ob(gat,ng++,L+0.3+3.3*qh,0.02,z-ld*0.9*qh,-0.6,ld*0.8*qh,0);continue;}
             fig(x+(kart?0.1:0),z,-f,0,'gato','palanca',up*(1-dn));if(ng<24&&an>0.9)ob(gat,ng++,x-f*0.86,0,z,-f,0,-0.16*(1-up*(1-dn)));}
           // dos que sujetan el coche y el jefe de parada, que mira el semáforo

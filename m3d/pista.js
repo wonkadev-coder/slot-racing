@@ -129,7 +129,7 @@ diffuseColor.rgb*=0.78+0.42*fz(vMu*0.33+9.0);diffuseColor.rgb*=1.0-0.22*smoothst
   const asf=(ord,o)=>suelo('asfalto',ord,{tam:3.2,gris:'0.9',c:gris1('asfalto',0.056).multiply(new T.Color(1.03,1.0,0.94)),nor:1.0,man:0.2,ru:0.86,moj:'0.5',ruMoj:'mix(0.34,0.07,smoothstep(0.42,0.62,fz(vMu*0.22+11.0)))',antesN:'',...o});
   const pit=j=>dPit(j)<=PI.L;
   S0(cinta(()=>PI.side*(hw-1),j=>PI.side*Math.max(hw,sal(dPit(j))),pit,{paso:1}),asf(-60,{cab:'',cuerpo:''}));
-  S0(cinta(()=>PI.side*(PI.P+10),()=>PI.side*(PI.PB+(pro?(PI.gen?25:14):PI.gen?10+(PI.pad||0):14)),j=>{const d=dPit(j);return d>Math.min(Rr*0.98,PI.box[0]-PI.esp-G.KL.clen/2-10)&&d<PI.L-Rr*0.98;}),suelo('hormigon',-59,{tam:4,gris:'0.85',c:gris1('hormigon',0.3),man:0.15}));
+  S0(cinta(()=>PI.side*(PI.P+10),()=>PI.side*(PI.PB+(pro?(PI.gen?25:14):PI.gen?10+(PI.pad||0):14)),j=>{const d=dPit(j);return d>Math.min(Rr*0.98,PI.box[0]-PI.esp-G.KL.clen/2-26)&&d<PI.L-Rr*0.98;}),suelo('hormigon',-59,{tam:4,gris:'0.85',c:gris1('hormigon',0.3),man:0.15}));
 
   // ---- pista: el sombreador pinta en metros de pista (x = lateral, y = distancia) ----
   {const pos=[],nor=[],uv=[],la=[],ex=[],idx=[],W=hw+3.6,col4=[-1,-0.34,0.34,1],rub=new Float32Array(n),R0=G.RUB,bz=new Float32Array(n);

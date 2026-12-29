@@ -1179,3 +1179,12 @@ Un Worker de Cloudflare con un Durable Object (SQLite). Sirve también la web de
 - **DRS**: fuera las letras gigantes y la franja ancha. Queda una línea verde fina donde se abre, trazos verdes en los bordes, línea blanca donde se cierra y un cartel pequeño a cada lado. Las reglas no cambian.
 - **Menús** (`m3d/estudio.js`, `.scr`, `body.tapa`): sin el rótulo gigante en la pared, con tubos, focos y pantalla casi apagados, paneles opacos y el coche más quieto. Si los paneles ocupan toda la pantalla, el plató se queda parado y casi negro. La gala y el podio conservan las luces.
 - **Difícil**: ritmo de carrera +1,3 % (`RIT`, antes 0,8 %), clasificación una décima de punto más rápida (`TECHO`), pelotón más junto, defensa del interior (`cubre`) y un afinado que reacciona antes y llega más lejos (`ajRace`, `ajQuali`). Medido en 10 carreras, los cinco mejores rivales ruedan de media un 0,8 % más rápido. Fácil y medio no se tocan.
+
+## v223 · Boxes con lluvia: dobles paradas sin tocarse
+
+- **Causa**: con lluvia paran todos los equipos a la vez. El que esperaba a su compañero rozaba al coche del box de al lado al girar hacia su hueco, o ese coche le rozaba al salir.
+- **Hueco de espera** (`P.esp`, `P.eT`, `P.gar` en `pitInfo`): más pegado al compañero y, en GT, Fórmula Mundial y Serie Americana, algo hacia la calle; giros más cortos. Queda al menos 3 unidades libres en todas las categorías y circuitos.
+- **Entrada** (`pairs`, `entra`, `ladoB`): el que viene detrás ve al que va a boxes desde que empieza a cruzarse y hasta que ha dejado la pista, y guarda distancia. Al ceder el paso se frena con más suavidad.
+- **Salida** (`rejoinOK`): se espera antes, con el morro aún dentro, y se cuenta la trazada real del que pasa.
+- **Sin saltos**: al entrar o salir de boxes el coche se movía de lado hasta 7 unidades en un fotograma; ahora es continuo (`vo`, `vk`).
+- **Mecánicos** (`m3d/parada.js`): el del gato trasero se aparta si hay un coche esperando detrás.
