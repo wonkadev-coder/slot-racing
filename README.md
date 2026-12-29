@@ -1164,3 +1164,11 @@ Un Worker de Cloudflare con un Durable Object (SQLite). Sirve también la web de
 - Los que siguen en pista ven a los que entran y a los que salen (`entra`). En la calle se sigue al de delante contando su velocidad, así que la cola avanza más fluida.
 - Al salir, se espera el hueco antes de pisar la pista y no en medio del carril.
 - Un equipo no manda un tercer coche a boxes si ya hay dos dentro o llegando.
+
+## v221 · Ningún circuito se cruza consigo mismo
+
+- **Karting Lincoln** y **Circuito de Mie** tenían forma de ocho: dos tramos se cruzaban al mismo nivel. Ahora el bucle se recorre al revés y las dos curvas quedan separadas; la meta no se mueve.
+- **Circuit du Rocher** (horquilla), **Pacific Shoreline** (junto a la meta) y **Karting Riva Sud** (detrás de los boxes) tenían tramos demasiado pegados: se han separado.
+- `herramientas/circuitos/descruza.py` hace los dos arreglos: deshace cruces y aparta los tramos que quedan a menos de N anchos de pista.
+- Ningún puesto de comisarios, barrera de neumáticos ni valla puede caer sobre otro tramo (`solo` y `gb` en `buildScenery`, `mg` en `m3d/pista.js`). Pasaba en Rocher, Alabama Hills, Paulista, Buckeye Park, Mie y Lincoln.
+- `vr` en `TRACKS` es la versión del trazado y va en la clave del ranking (`21b_f1`): los tiempos y fantasmas de los cinco circuitos empiezan de cero, los de los demás siguen igual. `servidor/pistas.json` regenerado.

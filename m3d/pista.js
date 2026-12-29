@@ -192,7 +192,7 @@ float dz=fract(bq*4.0);diffuseColor.rgb*=mix(1.0,0.62+0.55*dz,clamp(1.0-fw*3.0,0
   const extr=(ok,off,pf,mat,o={})=>{const pos=[],uv=[],idx=[],L=pf.length,ps=o.paso||3;let pr=-1,sg=0;for(let i=0;i<=n;i+=ps){const j=i%n;const O=off(j);if(!ok(j)||!solo(...P(j,O),o.mg||6)){pr=-1;continue;}const s=Math.sign(O);if(pr>=0&&s!==sg)pr=-1;sg=s;const k=pos.length/3,d=(i>=n?C.len:C.cum[j])*M;pf.forEach(([a,y,v],q)=>{const p=P(j,O+s*a/M);pos.push(p[0],y,p[1]);uv.push(d/(o.lu||1),v!==undefined?v:q/(L-1));});
       if(pr>=0)for(let q=0;q<L-1;q++)s>0?idx.push(pr+q,pr+q+1,k+q,pr+q+1,k+q+1,k+q):idx.push(pr+q,k+q,pr+q+1,pr+q+1,k+q,k+q+1);pr=k;}
     if(!idx.length)return;const q=geo(pos,idx,{uv:[uv,2]});q.computeVertexNormals();const m=pon(new T.Mesh(q,mat));m.castShadow=!o.sin;m.receiveShadow=true;return m;};
-  const postes=(ok,off,cada,gm,mat,y=0)=>{const l=[];let ac=1e9;for(let i=0;i<n;i++){ac+=C.len/n*M;if(!ok(i)||ac<cada)continue;const p=P(i,off(i));if(!solo(p[0],p[1],6))continue;ac=0;l.push({x:p[0],z:p[1],y,r:-C.ang[i]});}if(l.length)porZonas(l,160,q=>pon(instancias(gm,mat,q,{som:1})));};
+  const postes=(ok,off,cada,gm,mat,y=0,mg=6)=>{const l=[];let ac=1e9;for(let i=0;i<n;i++){ac+=C.len/n*M;if(!ok(i)||ac<cada)continue;const p=P(i,off(i));if(!solo(p[0],p[1],mg))continue;ac=0;l.push({x:p[0],z:p[1],y,r:-C.ang[i]});}if(l.length)porZonas(l,160,q=>pon(instancias(gm,mat,q,{som:1})));};
   const acero=new T.MeshStandardMaterial({color:0xaab0b5,roughness:0.42,metalness:0.85,side:T.DoubleSide}),gris=matTinte({roughness:0.6,metalness:0.4}),W3=[];
   for(const y of [0.18,0.5,0.82]){W3.push([0.03,y-0.13],[-0.05,y-0.09],[-0.05,y-0.05],[0.02,y-0.012],[0.02,y+0.012],[-0.05,y+0.05],[-0.05,y+0.09],[0.03,y+0.13]);}
   // el carril de boxes y las gradas dejan hueco en el guardarraíl
@@ -200,22 +200,22 @@ float dz=fract(bq*4.0);diffuseColor.rgb*=mix(1.0,0.62+0.55*dz,clamp(1.0-fw*3.0,0
   const mh=r.hormigonM,muroH=new T.MeshStandardMaterial({map:r.hormigonC,normalMap:r.hormigonN,roughness:0.85,color:new T.Color(0.46/mh.r,0.46/mh.g,0.45/mh.b),side:T.DoubleSide});
   const vallaT=texLienzo(lienzo(128,128,(c)=>{c.clearRect(0,0,128,128);c.strokeStyle='rgba(190,196,202,.95)';c.lineWidth=2.2;c.beginPath();for(let k=0;k<=128;k+=16){c.moveTo(k,0);c.lineTo(k,128);c.moveTo(0,k);c.lineTo(128,k);}c.stroke();}),{rep:1,an:16});
   const reja=new T.MeshStandardMaterial({map:vallaT,transparent:true,alphaTest:0.02,side:T.DoubleSide,roughness:0.5,metalness:0.6,depthWrite:false}),pReja=caja(0.07,3.4,0.07,0,1.7,0,'#8f969d');
-  const rejaA=(ok,off,h=3.3,y0=0)=>{const q=extr(ok,off,[[0,y0,y0/0.8],[0,h-0.5,(h-0.5)/0.8],[-0.45,h,h/0.8+0.1]],reja,{lu:0.8,sin:1});if(q){q.renderOrder=5;}postes(ok,off,4,pReja,gris);};
+  const rejaA=(ok,off,h=3.3,y0=0,mg=6)=>{const q=extr(ok,off,[[0,y0,y0/0.8],[0,h-0.5,(h-0.5)/0.8],[-0.45,h,h/0.8+0.1]],reja,{lu:0.8,sin:1,mg});if(q){q.renderOrder=5;}postes(ok,off,4,pReja,gris,0,mg);};
   for(const E of S.edges){const O=()=>E.sg*(hw+30),ok=j=>E.mask[j]&&!hu[E.sg][j];
     if(urb||TH.key==='ovalo'){extr(ok,O,[[-0.02,0],[0,1.0],[0.3,1.0],[0.32,0]].map((p,i)=>[p[0],p[1],[0,0.5,0.65,1.1][i]]),muroH,{lu:2});rejaA(ok,()=>E.sg*(hw+31.5),4);}
     else{extr(ok,O,W3,acero,{paso:6,sin:!alta});postes(ok,()=>E.sg*(hw+31),2,caja(0.09,1.0,0.12,0,0.5,0,'#7d848b'),gris);}}
   // neumáticos apilados tras la grava, con su cinta de color, y valla alta
   {const nt=texLienzo(lienzo(256,256,(c)=>{c.fillStyle='#0b0b0c';c.fillRect(0,0,256,256);for(let k=0;k<4;k++)for(let y=0;y<5;y++){const x0=k*64,y0=y*51.2,q=c.createLinearGradient(x0,0,x0+64,0);q.addColorStop(0,'#050506');q.addColorStop(0.3,'#3a3b3e');q.addColorStop(0.55,'#2a2b2d');q.addColorStop(1,'#040405');c.fillStyle=q;c.fillRect(x0+1,y0+3,62,45);c.fillStyle='rgba(0,0,0,.55)';c.fillRect(x0,y0+44,64,7);c.fillStyle='rgba(255,255,255,.07)';c.fillRect(x0+4,y0+8,56,3);}}),{rep:1}),mn=new T.MeshStandardMaterial({map:nt,roughness:0.85,side:T.DoubleSide}),mt=new T.MeshStandardMaterial({color:col(TH.tw),roughness:0.6,side:T.DoubleSide}),mb=new T.MeshStandardMaterial({color:0xe8e8e6,roughness:0.6,side:T.DoubleSide}),O=ou(K0+12+20+62);
-    extr(gr,O,[[-0.5,0,0],[-0.5,1.05,1],[0.5,1.05,1.4],[0.5,0,2]],mn,{lu:2.4});extr(gr,O,[[-0.52,0.72],[-0.52,0.95]],mt,{sin:1});extr(gr,O,[[-0.52,0.42],[-0.52,0.62]],mb,{sin:1});
-    rejaA(gr,ou(K0+19+20+62));}
+    extr(gr,O,[[-0.5,0,0],[-0.5,1.05,1],[0.5,1.05,1.4],[0.5,0,2]],mn,{lu:2.4,mg:16});extr(gr,O,[[-0.52,0.72],[-0.52,0.95]],mt,{sin:1,mg:16});extr(gr,O,[[-0.52,0.42],[-0.52,0.62]],mb,{sin:1,mg:16});
+    rejaA(gr,ou(K0+19+20+62),3.3,0,16);}
 
   // ---- publicidad ----
   const pub=texLienzo(lienzo(2048,1536,(c)=>{MARCAS.forEach(([t,f,l],i)=>{const y=i*128;c.fillStyle=f;c.fillRect(0,y,2048,128);c.fillStyle=l;c.font='italic 800 92px "Barlow Condensed","Arial Narrow",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';const q=i===8?2:3;for(let k=0;k<q;k++)c.fillText(t,2048*(k+0.5)/q,y+68,2048/q-60);c.fillStyle='rgba(0,0,0,.18)';for(let k=1;k<4;k++)c.fillRect(k*512-1,y,2,128);});}),{an:16}),mPub=new T.MeshStandardMaterial({map:pub,roughness:0.55,side:T.DoubleSide});
   const banda=(pts,y0,y1,it)=>{const pos=[],uv=[],idx=[];let L=0,k=0;for(let i=0;i<pts.length;i++){if(i)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);const u=L/12.5,v=1-(it%MARCAS.length)*(1/12);pos.push(pts[i][0],y0,pts[i][1],pts[i][0],y1,pts[i][1]);uv.push(u,v-1/12+0.001,u,v-0.001);if(i)idx.push(k-2,k-1,k,k-1,k+1,k);k+=2;}return [pos,uv,idx];};
   const PB2={pos:[],uv:[],idx:[]},mete=([p,u,x],inv)=>{const k=PB2.pos.length/3;PB2.pos.push(...p);if(inv)for(let i=0;i<u.length;i+=2)u[i]=-u[i];PB2.uv.push(...u);PB2.idx.push(...x.map(q=>q+k));};pub.wrapS=T.RepeatWrapping;
-  {let it=0;const run=(ok,off,y0,y1,pr)=>{let i=0;while(i<n){if(!ok(i)){i++;continue;}const L=44+(az()*2|0)*44;let j=i;const pts=[];while(j<n&&j<i+L&&ok(j)&&Math.sign(off(j))===Math.sign(off(i))){if((j-i)%4===0){const p=P(j,off(j));if(!solo(p[0],p[1],6))break;pts.push(p);}j++;}if(pts.length>8&&az()<pr)mete(banda(pts,y0,y1,it++),off(i)<0?0:1);i=j+4;}};
+  {let it=0;const run=(ok,off,y0,y1,pr,mg=6)=>{let i=0;while(i<n){if(!ok(i)){i++;continue;}const L=44+(az()*2|0)*44;let j=i;const pts=[];while(j<n&&j<i+L&&ok(j)&&Math.sign(off(j))===Math.sign(off(i))){if((j-i)%4===0){const p=P(j,off(j));if(!solo(p[0],p[1],mg))break;pts.push(p);}j++;}if(pts.length>8&&az()<pr)mete(banda(pts,y0,y1,it++),off(i)<0?0:1);i=j+4;}};
     for(const E of S.edges){const ok=j=>E.mask[j]&&!hu[E.sg][j];urb||TH.key==='ovalo'?run(ok,()=>E.sg*(hw+29.7),0.12,0.92,0.75):run(ok,()=>E.sg*(hw+33),0.95,1.75,0.3);}
-    run(gr,ou(K0+12+20+62+5),1.1,2.0,0.6);}
+    run(gr,ou(K0+12+20+62+5),1.1,2.0,0.6,16);}
 
   // ---- piezas: gradas con público, boxes, árboles… ----
   const conM=(k,o={})=>new T.MeshStandardMaterial({map:r[k+'c'],normalMap:r[k+'n'],roughnessMap:r[k+'r'],roughness:1,metalness:0.1,side:T.DoubleSide,...o});
