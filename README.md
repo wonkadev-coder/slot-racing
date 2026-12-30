@@ -1233,3 +1233,12 @@ Un Worker de Cloudflare con un Durable Object (SQLite). Sirve también la web de
 - **Carrera** (`corre`, `FASES`, `zancada`): mecánicos y comisarios corren con ocho fases según los metros recorridos, sin patinar.
 - **Confeti** (`confeti`): cañones y techo, revoloteo, brillo y piezas que se quedan en el suelo; también en la gala.
 - Gorra con visera larga y curva, dientes y gestos de la cara más vivos, público que salta.
+
+## v229 · Accidentes con el coche en tres dimensiones
+
+- **Cuerpo del coche fuera de pista** (`paso3`, `cu3`, `q3`): cuatro ruedas con muelle y puntos rígidos (suelo, techo o arco, alerones). El morro se hunde, la carrocería se inclina, bota en hierba y grava (`bota`) y puede volcar en golpes fuertes. Solo en carrera; los karts no vuelcan. El movimiento en planta sigue en `pasoFuera`; en el aire o volcado cambia el rozamiento.
+- **Ruedas**: giran o se bloquean según el deslizamiento, la dirección contravolantea y un golpe medio deja la rueda doblada (`c.rt`) en vez de arrancarla. Las sueltas ruedan lo que avanzan y caen tambaleándose.
+- **Partículas**: chispas con altura, rebote y enfriamiento (`chispas`); piedras, tierra y césped (`tierra`, `TIE`); surcos; humo con semilla propia y seis tipos (`TH` en `m3d/motor3d.js`).
+- **Auxilio** (`m3d/accidente.js`): comisarios que saltan la barrera, extintores con polvo, bandera amarilla que ondea y un cuarto que acompaña al piloto. El piloto sale del coche (`SALE`, `SUBE`), salta, se repone y se va andando; si ha volcado, sale gateando.
+- **Coches parados en la pista** (`obstaculos`, `esquiva`, `contraParado`): los rivales frenan y los rodean en vez de atravesarlos; si les das tú, los empujas y te haces daño.
+- **Presentación**: el cartel de abandono va abajo (en horizontal, a la derecha), se ocultan los botones, calla la radio, la cámara vibra sin saltos y la cámara lenta sale poco a poco.
