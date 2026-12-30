@@ -1242,3 +1242,8 @@ Un Worker de Cloudflare con un Durable Object (SQLite). Sirve también la web de
 - **Auxilio** (`m3d/accidente.js`): comisarios que saltan la barrera, extintores con polvo, bandera amarilla que ondea y un cuarto que acompaña al piloto. El piloto sale del coche (`SALE`, `SUBE`), salta, se repone y se va andando; si ha volcado, sale gateando.
 - **Coches parados en la pista** (`obstaculos`, `esquiva`, `contraParado`): los rivales frenan y los rodean en vez de atravesarlos; si les das tú, los empujas y te haces daño.
 - **Presentación**: el cartel de abandono va abajo (en horizontal, a la derecha), se ocultan los botones, calla la radio, la cámara vibra sin saltos y la cámara lenta sale poco a poco.
+
+## v230 · El botón del DRS cuando vas primero
+
+- El botón medía siempre hasta el siguiente coche en la pista. Yendo líder, ese coche es el último de la fila, casi una vuelta por delante, y salía «+10 s». Ahora pone «Líder», y solo enseña segundos si hay un doblado a menos de dos.
+- Si no vas primero y el siguiente en la pista va por detrás en la carrera, se enseña la distancia al que te precede en la clasificación. La regla del segundo no cambia.
