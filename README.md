@@ -1247,3 +1247,11 @@ Un Worker de Cloudflare con un Durable Object (SQLite). Sirve también la web de
 
 - El botón medía siempre hasta el siguiente coche en la pista. Yendo líder, ese coche es el último de la fila, casi una vuelta por delante, y salía «+10 s». Ahora pone «Líder», y solo enseña segundos si hay un doblado a menos de dos.
 - Si no vas primero y el siguiente en la pista va por detrás en la carrera, se enseña la distancia al que te precede en la clasificación. La regla del segundo no cambia.
+
+## v231 · Los rivales pasan junto a un coche parado sin tocarlo
+
+- `esquiva` busca el hueco libre entre **todos** los coches parados cercanos y lo revisa en cada paso. Antes elegía lado una sola vez, a menudo el de fuera, donde no cabía, y solo contaba el último coche.
+- Por el hueco pasan de uno en uno: el de detrás cede y nadie se echa encima del que lleva al lado. Quien queda encerrado frena antes de llegar.
+- La frenada ante un obstáculo (`c.evV`) manda sobre el piloto automático y sobre la velocidad mínima (`FLOOR`), que la anulaban.
+- `rejoinOK`: un coche parado se reincorpora con menos hueco si los que llegan van muy despacio.
+- Ocho pruebas de 12 accidentes (Serie Americana y las otras cuatro categorías), v230 → v231: instantes de roce con parados 1084 → 61; rivales montados unos sobre otros 13 413 → 6 212.
