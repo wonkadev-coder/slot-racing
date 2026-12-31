@@ -1260,3 +1260,11 @@ Un Worker de Cloudflare con un Durable Object (SQLite). Sirve también la web de
 
 - `acc()` (en `drive`) no dejaba que la velocidad bajase con el gas pisado: al volver de Ataque a Normal o Ahorro, el coche conservaba la punta de Ataque. Ahora, por encima de la punta que da el motor en ese momento, el aire frena poco a poco hasta ella (unos 2 s de Ataque a Normal).
 - Vale igual para lo que se gana con el rebufo, el DRS o el Push cuando se acaban. A los rivales ya les pasaba.
+
+## v233 · Relanzadas desde atrás
+
+- **Soltar el gas frena de verdad en la relanzada** (`drive`): lo que haga falta para no llegar al de delante y hasta pararse. Antes el coche no bajaba de su velocidad mínima (`FLOOR`, o más con todas las ayudas) aunque la fila fuese más lenta. Con dos mandos, el freno también llega a esa fuerza.
+- **La fila ya no hace acordeón** (`scTick`): hacia atrás cada rival deja más hueco y mira el ritmo de toda la fila (`SC.vq`), no solo al de delante. Antes el frenazo del líder crecía de coche en coche y la cola se paraba.
+- Los rivales frenan como mucho a 1,35 veces la punta por segundo (antes 1,9), menos de lo que puede frenar el jugador.
+- «Te ha pillado el frenazo» solo sale si ibas con el gas pisado.
+- Con dos mandos el aviso de luces apagadas no cambia; con uno recuerda que soltar el gas frena.
