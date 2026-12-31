@@ -1255,3 +1255,8 @@ Un Worker de Cloudflare con un Durable Object (SQLite). Sirve también la web de
 - La frenada ante un obstáculo (`c.evV`) manda sobre el piloto automático y sobre la velocidad mínima (`FLOOR`), que la anulaban.
 - `rejoinOK`: un coche parado se reincorpora con menos hueco si los que llegan van muy despacio.
 - Ocho pruebas de 12 accidentes (Serie Americana y las otras cuatro categorías), v230 → v231: instantes de roce con parados 1084 → 61; rivales montados unos sobre otros 13 413 → 6 212.
+
+## v232 · Al bajar el modo de motor baja la velocidad
+
+- `acc()` (en `drive`) no dejaba que la velocidad bajase con el gas pisado: al volver de Ataque a Normal o Ahorro, el coche conservaba la punta de Ataque. Ahora, por encima de la punta que da el motor en ese momento, el aire frena poco a poco hasta ella (unos 2 s de Ataque a Normal).
+- Vale igual para lo que se gana con el rebufo, el DRS o el Push cuando se acaban. A los rivales ya les pasaba.
