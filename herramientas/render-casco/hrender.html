@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#888"><script src="three.min.js"></script><script src="GLTFLoader.js"></script><script>
+const SZ=360,renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(SZ,SZ);renderer.setClearColor(0,0);document.body.appendChild(renderer.domElement);
+renderer.outputEncoding=THREE.sRGBEncoding;
+const scene=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1.25,1.25,1.25,-1.25,0.1,50);
+const hemi=new THREE.HemisphereLight(0xffffff,0x202028,0.42),sun=new THREE.DirectionalLight(0xffffff,0.5),fill=new THREE.DirectionalLight(0xbfd4ff,0.12);scene.add(hemi,sun,fill);
+const pivot=new THREE.Group();scene.add(pivot);let mesh=null,geo=null;
+const posMat=new THREE.ShaderMaterial({vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;uniform vec3 mn;uniform vec3 mx;void main(){vec3 q=(p-mn)/(mx-mn);gl_FragColor=vec4(q,1.);}',uniforms:{mn:{value:new THREE.Vector3()},mx:{value:new THREE.Vector3()}}});
+const litMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.22,metalness:0.0});
+window.ready=new Promise(res=>new THREE.GLTFLoader().load('helmet.glb',g=>{g.scene.traverse(o=>{if(o.isMesh)geo=o.geometry;});geo.computeBoundingBox();if(!geo.attributes.normal)geo.computeVertexNormals();
+  posMat.uniforms.mn.value.copy(geo.boundingBox.min);posMat.uniforms.mx.value.copy(geo.boundingBox.max);mesh=new THREE.Mesh(geo,litMat);pivot.add(mesh);res({attrs:Object.keys(geo.attributes),bb:[geo.boundingBox.min.toArray(),geo.boundingBox.max.toArray()]});}));
+function view(yaw,pitch){const r=10,cy=Math.cos(pitch),d=new THREE.Vector3(Math.sin(yaw)*cy,Math.sin(pitch),Math.cos(yaw)*cy);cam.position.copy(d.multiplyScalar(r));cam.up.set(0,1,0);cam.lookAt(0,0,0);
+  sun.position.copy(cam.position).add(new THREE.Vector3(-4,7,3).applyQuaternion(cam.quaternion));fill.position.copy(cam.position).add(new THREE.Vector3(6,-2,2).applyQuaternion(cam.quaternion));}
+window.shot=(yaw,pitch,mode,rot)=>{pivot.rotation.set(...(rot||[0,0,0]));view(yaw,pitch);mesh.material=mode==='pos'?posMat:litMat;renderer.outputEncoding=mode==='pos'?THREE.LinearEncoding:THREE.sRGBEncoding;renderer.render(scene,cam);return renderer.domElement.toDataURL('image/png');};
+</script>

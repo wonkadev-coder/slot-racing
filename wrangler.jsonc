@@ -1,0 +1,9 @@
+// Web del juego + servidor del ranking en Cloudflare Workers. Instrucciones en el README, sección «v216».
+{
+  "name": "slot-racing",
+  "main": "servidor/index.js",
+  "compatibility_date": "2026-01-15",
+  "assets": { "directory": "./", "binding": "ASSETS" },
+  "durable_objects": { "bindings": [{ "name": "RANKING", "class_name": "Ranking" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Ranking"] }]
+}

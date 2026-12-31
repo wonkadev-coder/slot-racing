@@ -1,0 +1,184 @@
+<title>Maquetas de interfaz</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Página: cabecera con selector de estilo y cinco pantallas de móvil en fila que se apilan en estrecho */
+:root{--pg:#eef0f3;--pg-ink:#16181d;--pg-mute:#5c6470;--pg-line:#cfd4dc;--pg-chip:#ffffff;--pg-on:#16181d;--pg-on-ink:#ffffff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pg:#0b0c0f;--pg-ink:#eef0f3;--pg-mute:#99a1ae;--pg-line:#2a2e37;--pg-chip:#181b21;--pg-on:#eef0f3;--pg-on-ink:#0b0c0f;color-scheme:dark}}
+:root[data-theme="dark"]{--pg:#0b0c0f;--pg-ink:#eef0f3;--pg-mute:#99a1ae;--pg-line:#2a2e37;--pg-chip:#181b21;--pg-on:#eef0f3;--pg-on-ink:#0b0c0f;color-scheme:dark}
+body{background:var(--pg);color:var(--pg-ink);font-family:Barlow,system-ui,sans-serif;padding-block:22px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:800 30px/1.05 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.01em;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--pg-mute);max-width:62ch;margin:0 0 16px;font-size:15px;line-height:1.45}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.sw button{font:600 14px Barlow,system-ui,sans-serif;padding:9px 14px;border-radius:999px;border:1px solid var(--pg-line);background:var(--pg-chip);color:var(--pg-ink);cursor:pointer}
+.sw button[aria-pressed="true"]{background:var(--pg-on);color:var(--pg-on-ink);border-color:var(--pg-on)}
+.sw button:focus-visible{outline:2px solid #2f7bff;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:26px 22px;justify-content:center}
+figure{margin:0;display:flex;flex-direction:column;gap:9px;width:min(300px,100%)}
+figcaption{font-size:13.5px;color:var(--pg-mute);line-height:1.4}
+figcaption b{color:var(--pg-ink);font-weight:600}
+
+/* Móvil. Las pantallas usan sus propios tokens; el estilo se cambia con data-s en .row */
+.ph{--bg:#0e1014;--panel:#181b22;--panel2:#20242d;--ink:#f3f4f6;--mute:#8e96a4;--line:#2b303a;--acc:#e10600;--acc-ink:#fff;--acc2:#b14bf4;--ok:#2fd16b;
+  --fd:"Barlow Condensed",system-ui,sans-serif;--fb:Barlow,system-ui,sans-serif;--r:5px;--up:uppercase;--ls:.04em;--cut:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));--bshadow:none;
+  aspect-ratio:300/600;max-width:100%;border-radius:30px;border:7px solid #05060a;background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:13px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.row[data-s="b"] .ph{--bg:#0f2244;--panel:#1a3463;--panel2:#234279;--ink:#ffffff;--mute:#a8bfe3;--line:#2f518f;--acc:#ffc91a;--acc-ink:#1a1400;--acc2:#22d3c5;--ok:#5fe08a;
+  --fd:"Baloo 2",system-ui,sans-serif;--fb:Nunito,system-ui,sans-serif;--r:16px;--up:none;--ls:0;--cut:none;--bshadow:0 4px 0 rgba(0,0,0,.28)}
+.ph *{box-sizing:border-box}
+.pad{padding:16px 15px;display:flex;flex-direction:column;gap:11px;flex:1;min-height:0}
+.top{display:flex;align-items:center;justify-content:space-between;font:700 12px var(--fd);letter-spacing:var(--ls);text-transform:var(--up);color:var(--mute)}
+.top span:first-child{color:var(--ink);font-size:17px}
+.t1{font:800 23px/1 var(--fd);text-transform:var(--up);letter-spacing:var(--ls);margin:0}
+.eb{font:700 10.5px var(--fd);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:11px 12px}
+.btn{font:800 17px var(--fd);text-transform:var(--up);letter-spacing:var(--ls);background:var(--acc);color:var(--acc-ink);border-radius:var(--r);clip-path:var(--cut);box-shadow:var(--bshadow);padding:13px 14px;text-align:center}
+.btn.sec{background:var(--panel2);color:var(--ink)}
+.btn small{display:block;font:500 11px var(--fb);text-transform:none;letter-spacing:0;opacity:.85;margin-top:2px}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border-bottom:0}.kv span{color:var(--mute)}.kv b{font:700 15px var(--fd);letter-spacing:var(--ls);text-transform:var(--up)}
+.chips{display:flex;gap:6px}.chips i{flex:1;font:700 12px var(--fd);font-style:normal;text-transform:var(--up);letter-spacing:var(--ls);text-align:center;padding:7px 2px;border-radius:var(--r);background:var(--panel2);color:var(--mute)}
+.chips i.on{background:var(--ink);color:var(--bg)}
+.dots{display:flex;gap:7px;justify-content:center}.dots i{width:17px;height:17px;border-radius:50%;border:2px solid transparent}.dots i.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
+/* Inicio */
+.home{background:linear-gradient(to bottom,rgba(8,10,14,.25),rgba(8,10,14,.1) 35%,var(--bg) 78%),url(fondo.jpg) center top/cover}
+.logo{font:800 46px/.86 var(--fd);text-transform:uppercase;letter-spacing:.01em;margin-top:26px;text-shadow:0 3px 14px rgba(0,0,0,.6)}
+.logo em{font-style:normal;color:var(--acc);display:block}
+.sp{flex:1}
+/* Trayectoria */
+.drv{display:flex;gap:11px;align-items:center}
+.helmet{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7b0,#f2c40f 45%,#a57d00);border:2px solid var(--ink);flex:none;position:relative}
+.helmet::after{content:"";position:absolute;left:7px;right:7px;top:19px;height:9px;border-radius:5px;background:#0d1016}
+.drv h3{margin:0;font:800 20px/1 var(--fd);text-transform:var(--up);letter-spacing:var(--ls)}.drv p{margin:3px 0 0;color:var(--mute);font-size:12px}
+.badge{font:700 11px var(--fd);letter-spacing:.07em;text-transform:uppercase;background:var(--acc2);color:#08090c;border-radius:var(--r);padding:3px 7px;align-self:flex-start}
+.st{width:100%;border-collapse:collapse;color:inherit;font-variant-numeric:tabular-nums;font-size:12.5px}
+.st td{padding:4px 2px;border-bottom:1px solid var(--line)}.st tr:last-child td{border-bottom:0}.st td:first-child{width:18px;color:var(--mute)}.st td:last-child{text-align:right;font-weight:700}
+.st .me td{color:var(--acc)}
+.st i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.tabs{display:flex;border-top:1px solid var(--line);background:var(--panel)}
+.tabs i{flex:1;font:700 11.5px var(--fd);font-style:normal;text-transform:uppercase;letter-spacing:.06em;text-align:center;padding:11px 2px;color:var(--mute)}
+.tabs i.on{color:var(--ink);box-shadow:0 -3px 0 var(--acc) inset}
+/* Mejoras */
+.carbox{height:112px;border-radius:var(--r);background:radial-gradient(ellipse at center,var(--panel2),var(--panel));border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.carbox img{height:150px;transform:rotate(90deg)}
+.up{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center}
+.up b{font:700 15px var(--fd);text-transform:var(--up);letter-spacing:var(--ls)}.up small{color:var(--mute);font-size:11.5px;grid-column:1}
+.lv{display:flex;gap:3px;grid-column:1}.lv i{height:7px;flex:1;border-radius:2px;background:var(--panel2)}.lv i.on{background:var(--ok)}
+.plus{grid-row:1/span 3;grid-column:2;width:38px;height:38px;border-radius:var(--r);background:var(--acc);color:var(--acc-ink);font:800 22px/38px var(--fd);text-align:center;box-shadow:var(--bshadow)}
+.plus.off{background:var(--panel2);color:var(--mute);box-shadow:none}
+/* Escalera */
+.lad{display:flex;flex-direction:column;gap:0;align-items:stretch}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:9px 11px}
+.step b{font:800 16px var(--fd);text-transform:var(--up);letter-spacing:var(--ls);display:block}.step small{color:var(--mute);font-size:11.5px}
+.step.now{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}.step.lock{opacity:.55}
+.link{width:2px;height:13px;background:var(--line);margin:0 auto}
+.fork{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.track{height:74px;width:100%}
+.track path{fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}
+.track path.z{stroke:var(--acc2)}
+</style>
+
+<h1>Maquetas de interfaz</h1>
+<p class="lead">Cinco pantallas clave en dos estilos. Son dibujos para decidir el aspecto, no el juego: los datos de piloto, equipos y mejoras son ejemplos.</p>
+<div class="sw" role="group" aria-label="Estilo">
+  <button id="sA" aria-pressed="true">Estilo A · Retransmisión</button>
+  <button id="sB" aria-pressed="false">Estilo B · Arcade</button>
+</div>
+
+<div class="row" id="row" data-s="a">
+
+<figure>
+  <div class="ph"><div class="pad home">
+    <div class="logo">Slot<em>Racing</em></div>
+    <div class="sp"></div>
+    <div class="btn">Trayectoria<small>Continuar · Karting · carrera 3 de 6</small></div>
+    <div class="btn sec">Modo libre<small>Elige circuito y coche, y a correr</small></div>
+    <div class="top" style="justify-content:center;gap:22px;margin-top:2px"><span style="font-size:12px;color:var(--mute)">Ajustes</span><span>Récords</span></div>
+  </div></div>
+  <figcaption><b>1 · Inicio.</b> El circuito de fondo y dos entradas. La trayectoria enseña por dónde vas.</figcaption>
+</figure>
+
+<figure>
+  <div class="ph"><div class="pad">
+    <div class="top"><span>Modo libre</span><span>‹ Volver</span></div>
+    <div class="card">
+      <div class="eb">Circuito</div>
+      <svg class="track" viewBox="0 0 220 74" aria-hidden="true"><path d="M150 8 L62 62 Q50 70 40 60 Q30 48 44 40 L70 26 Q84 20 80 34 L72 50 Q70 58 80 54 L110 40 Q124 32 118 20 Q114 8 128 6 Z"/><path class="z" d="M150 8 L62 62"/></svg>
+      <div class="kv"><span>Circuit del Vallès</span><b>‹ 1 / 2 ›</b></div>
+    </div>
+    <div class="card">
+      <div class="eb" style="margin-bottom:7px">Coche</div>
+      <div class="chips"><i>Kart</i><i class="on">Fórmula</i><i>GT</i></div>
+      <div class="dots" style="margin-top:10px"><i class="on" style="background:#c3c8cf"></i><i style="background:#e10600"></i><i style="background:#1f6bff"></i><i style="background:#0d8a5f"></i><i style="background:#f07a10"></i><i style="background:#f2c40f"></i><i style="background:#8e44d6"></i></div>
+    </div>
+    <div class="card" style="padding-block:5px">
+      <div class="kv"><span>Vueltas</span><b>3</b></div>
+      <div class="kv"><span>Rivales</span><b>Normal</b></div>
+      <div class="kv"><span>Sales</span><b>10.º</b></div>
+    </div>
+    <div class="sp"></div>
+    <div class="btn">A la parrilla</div>
+  </div></div>
+  <figcaption><b>2 · Modo libre.</b> Circuito, coche y tres ajustes en una sola pantalla. Se puede dar a correr sin tocar nada.</figcaption>
+</figure>
+
+<figure>
+  <div class="ph"><div class="pad">
+    <div class="drv"><div class="helmet"></div><div><h3>J. Moreno · 27</h3><p>14 años · Volta Junior</p></div></div>
+    <span class="badge">Karting · Temporada 1</span>
+    <div class="card">
+      <div class="eb">Siguiente · carrera 3 de 6</div>
+      <div class="kv"><span>Circuit del Vallès</span><b>3 vueltas</b></div>
+      <div class="btn" style="margin-top:9px">Correr</div>
+    </div>
+    <div class="card" style="padding-block:7px">
+      <div class="eb" style="margin-bottom:3px">Campeonato</div>
+      <table class="st">
+        <tr><td>1</td><td><i style="background:#1f6bff"></i>Arlandis</td><td>43</td></tr>
+        <tr><td>2</td><td><i style="background:#e10600"></i>Kessel</td><td>36</td></tr>
+        <tr class="me"><td>3</td><td><i style="background:#c3c8cf"></i>Tú</td><td>33</td></tr>
+        <tr><td>4</td><td><i style="background:#0d8a5f"></i>Novak</td><td>27</td></tr>
+      </table>
+    </div>
+    <div class="sp"></div>
+  </div><div class="tabs"><i class="on">Temporada</i><i>Coche</i><i>Escalera</i></div></div>
+  <figcaption><b>3 · Trayectoria.</b> Tu piloto, la siguiente carrera y el campeonato. Es la pantalla a la que vuelves tras cada carrera.</figcaption>
+</figure>
+
+<figure>
+  <div class="ph"><div class="pad">
+    <div class="top"><span>Mejoras del coche</span><span style="color:var(--ok)">4 puntos</span></div>
+    <div class="carbox"><img src="coche.png" alt=""></div>
+    <div class="card up"><b>Motor</b><div class="lv"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div><small>+2 % de velocidad punta por nivel</small><div class="plus">+</div></div>
+    <div class="card up"><b>Agarre</b><div class="lv"><i class="on"></i><i></i><i></i><i></i><i></i></div><small>Paso por curva más rápido</small><div class="plus">+</div></div>
+    <div class="card up"><b>Frenos</b><div class="lv"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div><small>Frenas más tarde</small><div class="plus off">+</div></div>
+    <div class="sp"></div>
+  </div><div class="tabs"><i>Temporada</i><i class="on">Coche</i><i>Escalera</i></div></div>
+  <figcaption><b>4 · Mejoras.</b> Los resultados dan puntos de desarrollo que gastas en motor, agarre o frenos.</figcaption>
+</figure>
+
+<figure>
+  <div class="ph"><div class="pad">
+    <div class="top"><span>Escalera</span><span>14 años</span></div>
+    <div class="lad">
+      <div class="step now"><b>Karting</b><small>Estás aquí · acaba entre los 3 primeros para subir</small></div>
+      <div class="link"></div>
+      <div class="step lock"><b>Fórmula de promoción</b><small>Tu primer monoplaza</small></div>
+      <div class="link"></div>
+      <div class="eb" style="text-align:center;margin-bottom:6px">Aquí eliges camino</div>
+      <div class="fork">
+        <div class="step lock"><b>Fórmula 1</b><small>La cima de los monoplazas</small></div>
+        <div class="step lock"><b>GT</b><small>Resistencia y turismos</small></div>
+      </div>
+    </div>
+    <div class="sp"></div>
+  </div><div class="tabs"><i>Temporada</i><i>Coche</i><i class="on">Escalera</i></div></div>
+  <figcaption><b>5 · Escalera.</b> Karting, fórmula de promoción y, a partir de ahí, dos ramas: Fórmula 1 o GT.</figcaption>
+</figure>
+
+</div>
+
+<script>
+const row=document.getElementById('row'),A=document.getElementById('sA'),B=document.getElementById('sB');
+function set(s){row.dataset.s=s;A.setAttribute('aria-pressed',s==='a');B.setAttribute('aria-pressed',s==='b');}
+A.onclick=()=>set('a');B.onclick=()=>set('b');
+</script>
